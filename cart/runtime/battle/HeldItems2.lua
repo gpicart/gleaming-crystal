@@ -874,7 +874,7 @@ local function hooks()
   end
 end
 
-function H2.apply(mod, cache, Log)
+function H2.apply(_mod, _cache, Log)
   hooks()
   local Battle = require("src.battle.gen2.Battle")
   local Effects = require("src.battle.gen2.Effects")

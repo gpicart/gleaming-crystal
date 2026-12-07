@@ -102,9 +102,9 @@ do
   eq(#Announce.update(s4, { badges = 16, hof = true, leagueAgain = true, silverOpen = true }, true), 0,
     "Oak beaten before the call: dropped")
   Announce.update(s4, { badges = 16, hof = true, leagueAgain = true }, true)
-  local key, lines = Announce.take(s4)
-  eq(key, "silver", "the call is Mt. Silver's")
-  check(lines:find("Prof.Oak", 1, true) and lines:find("Pallet Town", 1, true), "Lyra sends you to Oak")
+  local key2, lines2 = Announce.take(s4)
+  eq(key2, "silver", "the call is Mt. Silver's")
+  check(lines2:find("Prof.Oak", 1, true) and lines2:find("Pallet Town", 1, true), "Lyra sends you to Oak")
   eq(#Announce.update(s4, { badges = 16, hof = true, leagueAgain = true }, true), 0, "told once")
 end
 
@@ -117,20 +117,20 @@ check(not Announce.reached("rainbow", { league = true, beasts = true, rainbowWin
 do
   local s5 = {}
   Announce.seed(s5, { badges = 16, hof = true, league = true }, true)
-  local p = { badges = 16, hof = true, league = true, beasts = true }
-  eq(table.concat(Announce.update(s5, p, false), ","), "", "EXTRAS Off: not queued")
-  eq(table.concat(Announce.update(s5, p, true), ","), "rainbow", "queued")
+  local p2 = { badges = 16, hof = true, league = true, beasts = true }
+  eq(table.concat(Announce.update(s5, p2, false), ","), "", "EXTRAS Off: not queued")
+  eq(table.concat(Announce.update(s5, p2, true), ","), "rainbow", "queued")
   eq(#Announce.update(s5, { badges = 16, hof = true, league = true, beasts = true, rainbowWing = true }, true), 0,
     "the Wing taken before the call: dropped")
-  Announce.update(s5, p, true)
-  local key, lines = Announce.take(s5)
-  eq(key, "rainbow", "the call is the Rainbow Wing's")
-  check(lines:find("Tin Tower", 1, true) and lines:find("Ecruteak", 1, true), "Lyra sends you to the Tin Tower")
-  eq(#Announce.update(s5, p, true), 0, "told once")
+  Announce.update(s5, p2, true)
+  local key3, lines3 = Announce.take(s5)
+  eq(key3, "rainbow", "the call is the Rainbow Wing's")
+  check(lines3:find("Tin Tower", 1, true) and lines3:find("Ecruteak", 1, true), "Lyra sends you to the Tin Tower")
+  eq(#Announce.update(s5, p2, true), 0, "told once")
   -- An old save that has the beasts already: seeded as told.
   local s6 = {}
-  Announce.seed(s6, p, true)
-  eq(#Announce.update(s6, p, true), 0, "an old save with the beasts: silent")
+  Announce.seed(s6, p2, true)
+  eq(#Announce.update(s6, p2, true), 0, "an old save with the beasts: silent")
 end
 
 -- Kurt's GS Ball: the League won while Kurt has not shown it; a visit to
@@ -151,31 +151,32 @@ do
   check(order:find("hof,.*gsball,doors,shrine$") ~= nil, "gsball, doors and shrine last, after hof (" .. order .. ")")
   local s7 = {}
   Announce.seed(s7, { badges = 8 }, true)
-  local p = { badges = 16, hof = true, league = true }
-  eq(table.concat(Announce.update(s7, p, false), ","), "", "EXTRAS Off: not queued")
-  eq(table.concat(Announce.update(s7, p, true), ","), "hof,gsball,doors", "the Champion's call, Kurt's, the Unown door's")
+  local p3 = { badges = 16, hof = true, league = true }
+  eq(table.concat(Announce.update(s7, p3, false), ","), "", "EXTRAS Off: not queued")
+  eq(table.concat(Announce.update(s7, p3, true), ","), "hof,gsball,doors",
+    "the Champion's call, Kurt's, the Unown door's")
   eq(table.concat(Announce.update(s7, { badges = 16, hof = true, league = true, gsBallShown = true }, true), ","),
     "hof,doors", "Kurt visited before the call: dropped")
   eq(table.concat(Announce.update(s7, { badges = 16, hof = true, league = true, gsBallShown = true,
     unownDoll = true }, true), ","), "hof", "the Unown Doll had before the call: dropped")
   local s8 = {}
-  Announce.seed(s8, p, true)
-  Announce.update(s8, p, true)
-  eq(#Announce.update(s8, p, true), 0, "an old save past the League: silent")
-  local q = { badges = 16, hof = true, league = true, gsBallShown = true, celebi = true }
-  eq(table.concat(Announce.update(s8, q, true), ","), "shrine", "Celebi caught: queued")
-  local key, lines = Announce.take(s8)
-  eq(key, "shrine", "the call is the shrine's")
-  check(lines:find("Ilex Forest", 1, true) and lines:find("Celebi", 1, true), "Lyra sends you to the shrine")
-  eq(#Announce.update(s8, q, true), 0, "told once")
+  Announce.seed(s8, p3, true)
+  Announce.update(s8, p3, true)
+  eq(#Announce.update(s8, p3, true), 0, "an old save past the League: silent")
+  local q2 = { badges = 16, hof = true, league = true, gsBallShown = true, celebi = true }
+  eq(table.concat(Announce.update(s8, q2, true), ","), "shrine", "Celebi caught: queued")
+  local key4, lines4 = Announce.take(s8)
+  eq(key4, "shrine", "the call is the shrine's")
+  check(lines4:find("Ilex Forest", 1, true) and lines4:find("Celebi", 1, true), "Lyra sends you to the shrine")
+  eq(#Announce.update(s8, q2, true), 0, "told once")
   local s9 = {}
   Announce.seed(s9, { badges = 16, hof = true, league = true, gsBallShown = true }, true)
-  Announce.update(s9, q, true)
+  Announce.update(s9, q2, true)
   eq(#Announce.update(s9, { badges = 16, hof = true, league = true, gsBallShown = true, celebi = true,
     timeTravel = true }, true), 0, "the trip made before the call: dropped")
   local s10 = {}
   Announce.seed(s10, { badges = 8 }, true)
-  Announce.update(s10, p, true)
+  Announce.update(s10, p3, true)
   Announce.take(s10)
   local k2, l2 = Announce.take(s10)
   check(k2 == "gsball" and l2:find("Kurt", 1, true) and l2:find("Azalea Town", 1, true), "Lyra sends you to Kurt")

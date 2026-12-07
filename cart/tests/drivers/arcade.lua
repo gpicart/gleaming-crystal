@@ -178,8 +178,8 @@ return function(game)
   L.check(said:find("roulette stops", 1, true) ~= nil, "the roulette's line")
   -- From the first battle on: the save dialog before it is the engine's
   -- (Vm:showRaw keeps the ROM's {DONE}, which TextBox.new strips on screen).
-  local battles = said:match("Battle 1 of 7.*") or said
-  L.check(not battles:find("{DONE}", 1, true), "the trainers' lines without their terminator")
+  local battles2 = said:match("Battle 1 of 7.*") or said
+  L.check(not battles2:find("{DONE}", 1, true), "the trainers' lines without their terminator")
   L.check((game.save.cartBattlePoints or 0) == 1 + 2 + 2 + 3 + 3 + 4 + 5 + 3,
     "the Tower's points and BP UP: 23 (%d)", game.save.cartBattlePoints or 0)
   L.check(count("PP_MAX") >= 1, "the PP Max")
@@ -193,8 +193,8 @@ return function(game)
   Annex.state.panels = { "NOTHING" }
   saveAt = 1
   local bp = game.save.cartBattlePoints or 0
-  battles = {}
-  said = desk("the second challenge")
+  battles2 = {}
+  desk("the second challenge")
   s = arcade()
   L.check(s.active and s.active.where == "saved" and s.active.battle == 1, "saved and ended after one win")
   local disk = Save.load(game.save.version)

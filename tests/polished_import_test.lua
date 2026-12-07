@@ -219,7 +219,7 @@ eq(rivals and rivals[9].class, "SCHOOLBOY", "slot 9 is a Schoolboy (Johnny)")
 eq(#(load("constants").bugContestFlags or {}), 10, "the ten rival flags")
 eq(load("constants").bugContestFlags[1], 1774, "EVENT_BUG_CATCHING_CONTESTANT_1A")
 local twoBuffers = 0
-for k, v in pairs(load("text_buffers")) do if type(v) == "table" then twoBuffers = twoBuffers + 1 end end
+for _, v in pairs(load("text_buffers")) do if type(v) == "table" then twoBuffers = twoBuffers + 1 end end
 check(twoBuffers >= 15, "the texts that read two string buffers (" .. twoBuffers .. ")")
 
 -- Every catalogue image the cache names is on disk.

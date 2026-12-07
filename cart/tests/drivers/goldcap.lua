@@ -98,7 +98,7 @@ return function(game)
   save.inventory[Items.engineId("GOLD_BOTTLE_CAP")] = 1
   L.say("stand-in: a fresh Quilava, a Bottle Cap and a Gold Bottle Cap")
   yesno, choices = { true, false, false }, { { 1, 2 } }
-  said = hyper("Mr. Hyper, one stat")
+  hyper("Mr. Hyper, one stat")
   L.check(trainedCount(lead) == 1 and lead.dvs.hyperTrained.speed, "Speed alone (%d)", trainedCount(lead))
   L.check(count("BOTTLE_CAP") == 0 and count("GOLD_BOTTLE_CAP") == 1, "the ordinary cap taken, the gold kept")
 
@@ -109,7 +109,7 @@ return function(game)
   save.inventory[Items.engineId("GOLD_BOTTLE_CAP")] = 1
   L.say("stand-in: CASUAL on, a Bottle Cap and a Gold Bottle Cap")
   yesno, choices = { true, true, false }, {}
-  said = hyper("Mr. Hyper, CASUAL")
+  hyper("Mr. Hyper, CASUAL")
   L.check(trainedCount(lead) == 6, "CASUAL: all six with a Bottle Cap (%d)", trainedCount(lead))
   L.check(count("BOTTLE_CAP") == 0 and count("GOLD_BOTTLE_CAP") == 1, "the ordinary cap spent first")
   Options.set(save, "casual", false)

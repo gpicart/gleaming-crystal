@@ -229,7 +229,8 @@ check(written["assets/generated/sprites/chris.png"] ~= nil, "the sheet is writte
 local decorations = written["data/generated/decorations.lua"] or {}
 local decoRows = decorations.rows or {}
 eq(decorations.source, ("ROM:DecorationAttributes %02x:6810"):format(FREE), "the table is found through its reader")
-check(decoRows[0] ~= nil and decoRows[2] ~= nil and decoRows[3] == nil, "three rows, from 0, and the stray bytes are not one")
+check(decoRows[0] ~= nil and decoRows[2] ~= nil and decoRows[3] == nil,
+  "three rows, from 0, and the stray bytes are not one")
 eq(decoRows[2] and decoRows[2].sprite, 0x83, "a row's block byte")
 eq(decoRows[2] and decoRows[2].flag, 0x225, "its event flag")
 eq(decoRows[2] and decoRows[2].command, 1, "its command")

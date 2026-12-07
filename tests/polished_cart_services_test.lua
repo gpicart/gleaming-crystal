@@ -42,10 +42,12 @@ eq(ElevatorView.nowOn(menu), "Now on 1F", "the bar's Now on")
 eq(ElevatorView.nowOn({ floors = seven, floorNames = NAMES }), nil, "no current floor: nothing in the bar")
 for map, label in pairs(Floors.LABELS) do
   smallFontHas(label, map)
-  check(ElevatorView.LABEL_X + SmallFont.width(label) < 156 - SmallFont.width("Here") - 4, map .. ": the label clears Here")
+  check(ElevatorView.LABEL_X + SmallFont.width(label) < 156 - SmallFont.width("Here") - 4,
+    map .. ": the label clears Here")
 end
 eq(Floors.label("ROCKET_HIDEOUT_B1F"), nil, "a floor with no entry: no label")
-eq(ElevatorView.rows({ floors = { { floorId = 3, destMap = "ROCKET_HIDEOUT_B1F" } }, floorNames = NAMES })[1].label, nil,
+eq(ElevatorView.rows({ floors = { { floorId = 3, destMap = "ROCKET_HIDEOUT_B1F" } }, floorNames = NAMES })[1].label,
+  nil,
   "the hideout's row has only its number")
 local three = store("CELADON_DEPT_STORE_", 0, 2, 4)
 eq(#ElevatorView.rows({ floors = three, floorNames = NAMES, index = 1 }), 3, "a three-floor list")
@@ -239,7 +241,8 @@ for v = 0, 3 do
   for _ in text:gmatch("%S+") do words = words + 1 end
   check(words <= 3, "three words at most: " .. text)
   smallFontHas("\xe2\x99\xa5 " .. text, "the bond")
-  check(SmallFont.width("\xe2\x99\xa5 " .. text) + 8 < 154 - 17 - SmallFont.width("Day-Care") - 8, "the pill fits: " .. text)
+  check(SmallFont.width("\xe2\x99\xa5 " .. text) + 8 < 154 - 17 - SmallFont.width("Day-Care") - 8,
+    "the pill fits: " .. text)
 end
 check(DayCareCard.shown({ side = "man" }) and DayCareCard.shown({ side = "lady" }), "the card while they talk")
 check(not DayCareCard.shown({ side = "outside" }), "no card at the egg handover")
@@ -333,7 +336,8 @@ eq(keys, 47, "a glyph on every key but the blanks")
 eq(empty, 0, "the blanks are empty keys, not space bars")
 eq(entries, 5, "the typed letters")
 eq(nexts, 1, "one orange underline")
-check(picked and picked.x == MailView.keyRect(4, 1).x + 1 and picked.y == MailView.keyRect(4, 1).y + 1, "the picked key")
+check(picked and picked.x == MailView.keyRect(4, 1).x + 1 and picked.y == MailView.keyRect(4, 1).y + 1,
+  "the picked key")
 eq(table.concat(buttons, ","), "lower,Del,End", "the buttons")
 local last = MailView.keyRect(9, 4)
 check(last.x + last.w <= 156 and last.y + last.h < MailView.WRITE.buttonY, "the board fits above the buttons")

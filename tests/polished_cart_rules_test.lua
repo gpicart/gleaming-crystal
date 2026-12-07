@@ -195,7 +195,6 @@ eq(Rules.wildItem(wild, true, script({ 255 })), "BERRY", "a legendary battle: th
 -- -------------------------------------------- through the engine's Battle
 local Battle = require("src.battle.gen2.Battle")
 local Mon = require("src.battle.gen2.Mon")
-local Effects = require("src.battle.gen2.Effects")
 local Prize = require("src.battle.gen2.Prize")
 local Hooks = require("src.mods.Hooks")
 local Events = require("src.mods.Events")
@@ -433,7 +432,8 @@ do
   Runtime.emit("battle.damage_dealt", { battle = b2, user = attacker, target = frozen, move = MOVES.EMBER, damage = 5 })
   eq(frozen.status, nil, "a Fire-type hit thaws the target")
   frozen.status = "freeze"
-  Runtime.emit("battle.damage_dealt", { battle = b2, user = attacker, target = frozen, move = MOVES.WATER_GUN, damage = 5 })
+  Runtime.emit("battle.damage_dealt",
+    { battle = b2, user = attacker, target = frozen, move = MOVES.WATER_GUN, damage = 5 })
   eq(frozen.status, "freeze", "a Water one does not")
 end
 

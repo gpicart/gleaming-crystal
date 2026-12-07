@@ -272,7 +272,7 @@ local function scene(fn, opts, ...)
   local co = coroutine.create(fn)
   local answers, n = opts.answers or {}, 0
   local args = { ... }
-  local okr, req = coroutine.resume(co, vm, run, env, (table.unpack or unpack)(args))
+  local okr, req = coroutine.resume(co, vm, run, env, unpack(args))
   local result
   while okr and coroutine.status(co) == "suspended" do
     n = n + 1
@@ -310,7 +310,8 @@ end
 do
   local o = { items = { ORANGETICKET = true, OLD_SEA_MAP = true }, choice = 2 }
   local out = scene(Rogue.ferryScene, o)
-  eq(table.concat(o.labels, ","), "Shamouti Isle,Faraway Isle,Trial Isle,Cancel", "the places the tickets open, then Trial Isle")
+  eq(table.concat(o.labels, ","), "Shamouti Isle,Faraway Isle,Trial Isle,Cancel",
+    "the places the tickets open, then Trial Isle")
   eq(o.menuText, L.ferryAsk, "the menu's question")
   eq(out.vm.scriptVar, 3, "Faraway Isle: Polished's Old Sea Map question")
   o = { items = { ORANGETICKET = true }, choice = 2 }
@@ -423,7 +424,7 @@ do
   ok((has(out.shown, " got\n") or has(out.shown, "Candy Jar")) and save.gleamingRogue.floor == 2, "the item room")
   ok(out.events[Rogue.FIRST_EVENT + 1] == false and out.events[Rogue.FIRST_EVENT] == true, "the balls shown")
   save = running({ "wild", "heal", "item" }, true)
-  out = scene(Rogue.doorScene, { save = save, answers = { true }, battle = "run" }, 5)
+  scene(Rogue.doorScene, { save = save, answers = { true }, battle = "run" }, 5)
   ok(save.gleamingRogue.floor == 2 and (save.cartBattlePoints or 0) == 0, "a wild mon run from: no points")
   save = running({ "trainer", "heal", "item" }, true)
   out = scene(Rogue.doorScene, { save = save, answers = { false } }, 5)
@@ -438,7 +439,8 @@ do
   local ops = {}
   for _, r in ipairs(out.rows) do ops[#ops + 1] = r.op end
   local seq = table.concat(ops, " ")
-  ok(seq:find("loadtrainer loadvar startbattle reloadmap", 1, true), "the boss: loadtrainer, CANLOSE, the battle, reloadmap")
+  ok(seq:find("loadtrainer loadvar startbattle reloadmap", 1, true),
+    "the boss: loadtrainer, CANLOSE, the battle, reloadmap")
   local lt
   for _, r in ipairs(out.rows) do if r.op == "loadtrainer" then lt = r end end
   ok(lt and lt.class == 4 and lt.member == 3, "the leader's class, the cart's member")
@@ -446,7 +448,8 @@ do
   save = running({ "boss" }, false, 10)
   out = scene(Rogue.doorScene, { save = save, answers = { true } }, 9)
   local s = save.gleamingRogue
-  ok(not s.active and s.wins == 1 and s.noBag == 1 and save.cartBattlePoints == 20, "boss 10 without the bag: won, 20 BP")
+  ok(not s.active and s.wins == 1 and s.noBag == 1 and save.cartBattlePoints == 20,
+    "boss 10 without the bag: won, 20 BP")
   ok(has(out.shown, L.won), "the win's line")
 end
 
@@ -568,7 +571,7 @@ do
   ok(not save.gleamingRogue.active and save.gleamingRogue.last.how == "quit", "the clerk: quit")
   ok(has(out.shown, "You earned 6 BP."), "what was earned")
   save = running({ "trainer", "heal", "item" }, true)
-  out = scene(Rogue.clerkScene, { save = save, answers = { false } })
+  scene(Rogue.clerkScene, { save = save, answers = { false } })
   ok(save.gleamingRogue.active, "the clerk: stay")
 end
 
@@ -706,7 +709,8 @@ if f then
   ok(lobby["9,8"], "the records sign is reached")
   local isle = reach(Rogue.ISLE, A.isleLanding)
   ok(isle["27,14"] and isle["29,16"], "the island's door and sign reached from the landing")
-  ok(scripts[Rogue.key("door:9")] and scripts[Rogue.key("receptionist")] and text[Rogue.key("lost")], "the scripts and lines")
+  ok(scripts[Rogue.key("door:9")] and scripts[Rogue.key("receptionist")] and text[Rogue.key("lost")],
+    "the scripts and lines")
 
   -- The bosses, the wild pool, the items, the tower's sets.
   -- Cap's and Laser's classes go in at boot (Rivals.prepare).

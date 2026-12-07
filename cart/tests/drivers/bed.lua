@@ -76,7 +76,8 @@ return function(game)
   L.U.shot(game, L.out .. "/bed-2-night.png")
 
   result = sleep(1, "MORNING at night")
-  L.check(result == "morning" and Clock.hour(save) == 6, "slept until morning (%s, %d)", tostring(result), Clock.hour(save))
+  L.check(result == "morning" and Clock.hour(save) == 6, "slept until morning (%s, %d)", tostring(result),
+    Clock.hour(save))
   L.check(Clock.weekday(save) == (weekday + 1) % 7, "past midnight: the next weekday (game-clock-plan.md, PR 2)")
   L.U.shot(game, L.out .. "/bed-3-morning.png")
 

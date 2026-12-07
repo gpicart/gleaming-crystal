@@ -353,7 +353,8 @@ local maps = {
 }
 local scripts = {}
 local sprites = { SPRITE_AROMA_LADY = { index = 83, palette = "PAL_OW_RED", paletteId = 0 } }
-eq(People.install(maps, scripts, sprites), 2, "two people added (the brother and Mr. Efficient only with CASUAL, phase 30)")
+eq(People.install(maps, scripts, sprites), 2,
+  "two people added (the brother and Mr. Efficient only with CASUAL, phase 30)")
 for _, who in ipairs(People.ORDER) do check(scripts[People.SCRIPT_PREFIX .. who] ~= nil, who .. "'s script") end
 eq(People.install(maps, scripts, sprites), 0, "and only once")
 local tea = maps.GOLDENROD_FLOWER_SHOP.objects[4]
@@ -369,7 +370,8 @@ eq(People.casualObjects({}, "GOLDENROD_POKECOM_CENTER_1F", sprites), nil, "witho
 local pair = People.casualObjects({ gleamingOptions = { casual = true } }, "GOLDENROD_POKECOM_CENTER_1F", sprites)
 eq(pair and #pair, 2, "with CASUAL: the two")
 eq(pair and pair[1].scriptKey, People.SCRIPT_PREFIX .. "hyper", "the brother first")
-eq(People.casualObjects({ gleamingOptions = { casual = true } }, "GOLDENROD_FLOWER_SHOP", sprites), nil, "nobody elsewhere")
+eq(People.casualObjects({ gleamingOptions = { casual = true } }, "GOLDENROD_FLOWER_SHOP", sprites), nil,
+  "nobody elsewhere")
 local clerk = maps.GOLDENROD_DEPT_STORE_4F.objects[2]
 check(clerk.x == 15 and clerk.y == 5, "the clerk behind the 4F counter at (15,5)")
 

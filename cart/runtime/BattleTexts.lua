@@ -110,7 +110,7 @@ function BattleTexts.render(entry, romText)
     return nil, ("%d slots in the label, %d args"):format(slots, #args)
   end
   local ordered, used = true, 0
-  for k, a in ipairs(args) do
+  for _, a in ipairs(args) do
     if type(a) == "number" then
       used = used + 1
       if a ~= used then ordered = false end

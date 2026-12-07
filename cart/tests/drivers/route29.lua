@@ -191,7 +191,8 @@ return function(game)
     end
     return true
   end
-  L.check(bg and objs and #objs == 44 and same(objs[38 + 1], bg[3]), "in the map's green (PAL_OW_COPY_BG_GREEN, %d OBJ palettes)",
+  L.check(bg and objs and #objs == 44 and same(objs[38 + 1], bg[3]),
+    "in the map's green (PAL_OW_COPY_BG_GREEN, %d OBJ palettes)",
     objs and #objs or 0)
   local tx, ty = tree.cellX, tree.cellY
   game.world:warpToMapId("ROUTE_29", tx, ty + 1, "up")
@@ -248,6 +249,7 @@ return function(game)
     if npc.def and npc.def.cartFruitTree then fruit = npc end
   end
   fdef = fruit and fruit.sprite and fruit.sprite.def
-  L.check(fdef and fdef.id == "SPRITE_CART_FRUIT_PICKED", "and stays bare after the map reloads (%s)", tostring(fdef and fdef.id))
+  L.check(fdef and fdef.id == "SPRITE_CART_FRUIT_PICKED", "and stays bare after the map reloads (%s)",
+    tostring(fdef and fdef.id))
   L.pass("Polished's Route 29: its Pokemon, its split, a wild battle, a cut tree, a berry tree")
 end

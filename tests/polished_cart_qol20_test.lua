@@ -88,7 +88,8 @@ eq(table.concat(texts(lines), "|"), " CHARMANDER| →CHARMELEON|  Lv. 16|  →CH
 check(lines[2].mark and not lines[1].mark and not lines[4].mark, "the entry's species is marked")
 
 lines = DexEvolution.lines(graph, "EEVEE")
-eq(table.concat(texts(lines), "|"), " EEVEE| →VAPOREON|  use WATER STONE| →LEAFEON|  use LEAF STONE|  or at ILEX|  FOREST",
+eq(table.concat(texts(lines), "|"),
+  " EEVEE| →VAPOREON|  use WATER STONE| →LEAFEON|  use LEAF STONE|  or at ILEX|  FOREST",
   "a branch, and two rows into one target joined by or")
 
 lines = DexEvolution.lines(graph, "PERRSERKER")
@@ -153,10 +154,12 @@ if f then
   for _, target in ipairs({ "VAPOREON", "JOLTEON", "FLAREON", "ESPEON", "UMBREON", "LEAFEON", "GLACEON", "SYLVEON" }) do
     check(eevee:find("→" .. target, 1, true), "Eevee -> " .. target)
   end
-  check(eevee:find("friendship,", 1, true) and eevee:find("morn/day", 1, true) and eevee:find("at ILEX", 1, true), "Eevee's rows (" .. eevee .. ")")
+  check(eevee:find("friendship,", 1, true) and eevee:find("morn/day", 1, true) and eevee:find("at ILEX", 1, true),
+    "Eevee's rows (" .. eevee .. ")")
   check(line("MANTINE"):find("with REMORAID in|  party", 1, true), "Mantyke's partner (" .. line("MANTINE") .. ")")
   check(line("HITMONTOP"):find("Atk=Def", 1, true), "Tyrogue's three (" .. line("HITMONTOP") .. ")")
-  check(line("PERRSERKER"):find("MEOWTH G", 1, true), "Perrserker's line names Galarian Meowth (" .. line("PERRSERKER") .. ")")
+  check(line("PERRSERKER"):find("MEOWTH G", 1, true),
+    "Perrserker's line names Galarian Meowth (" .. line("PERRSERKER") .. ")")
   local worst, count = 0, 0
   for id, def in pairs(cachePokemon) do
     if type(def) == "table" then

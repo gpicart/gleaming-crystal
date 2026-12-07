@@ -76,7 +76,7 @@ function Islands.withoutBattle(script)
   return out
 end
 
-function Islands.apply(mod, cache, Specials, Log)
+function Islands.apply(mod, _cache, Specials, Log)
   local EngineSpecials = require("src.script.gen2.Specials")
   Specials.HANDLERS.SpecialTrendyPhrase = function(vm)
     local world = vm.specials and vm.specials.world

@@ -53,7 +53,8 @@ eq(L[2][19].tile, 4, "and ends with $f7")
 eq(L[2][1].name, 0, "the name's tiles start at column 1")
 local bottom = {}
 for col = 0, 19 do bottom[#bottom + 1] = L[3][col].tile end
-eq(table.concat(bottom, ","), "5,7,7,6,6,7,7,6,6,7,7,6,6,7,7,6,6,7,7,5", "the bottom row's tiles ($f8, $fa $fa, $f9 $f9...)")
+eq(table.concat(bottom, ","), "5,7,7,6,6,7,7,6,6,7,7,6,6,7,7,6,6,7,7,5",
+  "the bottom row's tiles ($f8, $fa $fa, $f9 $f9...)")
 eq(Banner.nameOffset(#"Route 29"), 5, "an eight-letter name starts five tiles in")
 eq(Banner.nameOffset(18), 0, "eighteen letters fill the row")
 eq(Banner.frameLabel(1), "Signs", "SIGN_WOOD's frame")

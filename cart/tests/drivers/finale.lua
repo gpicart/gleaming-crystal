@@ -92,7 +92,8 @@ return function(game)
     -- The run's finale began when it beat Red (RivalsFinale's record);
     -- its start is moved back below like the stand-in run's.
     local f = save.gleamingFinale
-    L.say("chain: the run's finale record: %s", f and ("start " .. tostring(f.start) .. (f.won and ", won" or "")) or "none")
+    L.say("chain: the run's finale record: %s",
+      f and ("start " .. tostring(f.start) .. (f.won and ", won" or "")) or "none")
     L.check(not (f and f.won), "chain: the finale not won yet")
   end
   local set = 0

@@ -46,7 +46,8 @@ do
   eq(Hall.enter(save, a), false, "the first entry resets nothing")
   local s = Hall.state(save)
   s.ranks.FIRE = 4
-  eq(Hall.enter(save, { species = "GENGAR", dvs = { defense = 2, attack = 1, specialAttack = nil }, otId = 7 }), false, "the same mon keeps its ranks")
+  eq(Hall.enter(save, { species = "GENGAR", dvs = { defense = 2, attack = 1, specialAttack = nil }, otId = 7 }), false,
+    "the same mon keeps its ranks")
   eq(Hall.rank(s, "FIRE"), 4, "rank kept")
   eq(Hall.enter(save, b), true, "another mon (other DVs) resets them")
   eq(Hall.rank(s, "FIRE"), 1, "back to 1")
@@ -329,7 +330,7 @@ if f then
     for tier = 0, 3 do n = n + #((by[t] or {})[tier] or {}) end
     ok(n >= 10, ("%s: %d sets"):format(t, n))
     for r = 1, 10 do
-      local p = Hall.pickSet(by, t, r, {}, function(k) return 0 end)
+      local p = Hall.pickSet(by, t, r, {}, function(_k) return 0 end)
       ok(p ~= nil, ("%s at rank %d: a set"):format(t, r))
       if p then
         local set = BT.tiers[p.tier + 1][p.index + 1]

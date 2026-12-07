@@ -59,7 +59,7 @@ return function(game)
   L.check(game.stack:top() == screen, "B closes it")
   L.check(Options.get(save, "starter") == "classic", "with nothing picked: still Classic")
   L.U.tap(game, "a"); L.U.wait(10)
-  list = game.stack:top()
+  game.stack:top()
   L.U.tap(game, "a"); L.U.wait(10)
   L.check(game.stack:top() == screen, "A picks")
   L.check(Options.get(save, "starter") == "any" and Starter.chosen(save) == "BULBASAUR", "Any: Bulbasaur (%s, %s)",

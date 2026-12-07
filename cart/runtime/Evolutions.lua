@@ -390,7 +390,7 @@ function Evolutions.apply(mod, cache, Items, ItemUse, Log)
 
   Evolutions.countCrits(require("src.battle.gen2.Battle"))
   mod.events:on("game.ready", function() state.game = mod.game end)
-  mod.events:on("battle.started", function(p)
+  mod.events:on("battle.started", function(_p)
     state.game = mod.game
     state.crits = setmetatable({}, { __mode = "k" })
   end)

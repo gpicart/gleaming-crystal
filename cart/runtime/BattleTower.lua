@@ -223,7 +223,7 @@ function BattleTower.signNumbers(save, keys)
   return out
 end
 
-function BattleTower.apply(mod, Specials, Log, cache)
+function BattleTower.apply(_mod, Specials, Log, cache)
   local Save = require("src.core.gen2.Save")
   local function worldOf(vm) return vm and vm.specials and vm.specials.world end
   local function gameOf(vm) local w = worldOf(vm) return w and w.game end

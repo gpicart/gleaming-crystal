@@ -212,9 +212,9 @@ end
 -- The quantity's ceiling when buying: as many as the money pays for, 1 at
 -- least and 99 at most (Polished's CalculateMaximumBTQuantity, for every
 -- mart: plan, decision 8).
-function MartView.maxQuantity(money, price)
+function MartView.maxQuantity(money2, price)
   if not price or price <= 0 then return 99 end
-  local n = math.floor((money or 0) / price)
+  local n = math.floor((money2 or 0) / price)
   if n > 99 then n = 99 end
   if n < 1 then n = 1 end
   return n

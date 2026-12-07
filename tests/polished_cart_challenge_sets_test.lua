@@ -507,7 +507,8 @@ do
   check(has(rattata, "STRENGTH") and has(rattata, "KARATE_CHOP"),
     "nothing in the pool touches a Ghost: the set as before: " .. table.concat(rattata, ","))
   local raichu = Sets.moves("RAICHU", 30, 8, bdata, opts)
-  check(has(raichu, "THUNDERBOLT") and has(raichu, "SURF"), "Raichu: Surf beside Thunderbolt: " .. table.concat(raichu, ","))
+  check(has(raichu, "THUNDERBOLT") and has(raichu, "SURF"), "Raichu: Surf beside Thunderbolt: " .. table.concat(raichu,
+    ","))
 end
 
 print(("polished_cart_challenge_sets_test: %d/%d"):format(checks.passed, checks.total))

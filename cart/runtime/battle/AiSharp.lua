@@ -632,7 +632,7 @@ function AiSharp.punishRecord(Ai)
 end
 
 -- Does `mon` carry an answer to the boost (a move PUNISH encourages)?
-function AiSharp.hasAnswer(Ai, b, mon)
+function AiSharp.hasAnswer(_Ai, b, mon)
   for _, move in ipairs(mon.moves or {}) do
     local id = type(move) == "table" and move.id or move
     local def = id and b:moveDef(id)

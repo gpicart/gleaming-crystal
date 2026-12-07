@@ -919,7 +919,7 @@ end
 function World:extractDecorations()
   self:beginStage("Decorations")
   local at, why = self:findDecorationAttributes()
-  local rows = {}
+  local rows2 = {}
   if at then
     local row = 0
     while true do
@@ -927,7 +927,7 @@ function World:extractDecorations()
       if not inWindow(at.bank, address + DECO_ROW_BYTES - 1) then break end
       local kind = self.rom:byte(at.bank, address)
       if kind < 1 or kind > DECO_TYPES then break end
-      rows[row] = {
+      rows2[row] = {
         type = kind,
         name = self.rom:byte(at.bank, address + 1),
         command = self.rom:byte(at.bank, address + 2),
@@ -942,7 +942,7 @@ function World:extractDecorations()
     source = at and ("ROM:DecorationAttributes %s"):format(hex(at.bank, at.address))
       or ("not found: " .. tostring(why)),
     -- row index = DECO_* id, from 0
-    rows = rows,
+    rows = rows2,
   }
   -- Phase 25, PR 1: the names (DecorationNames, from 0) and Mom's two
   -- shopping lists, whose dolls are rows of the table above.

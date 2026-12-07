@@ -62,11 +62,13 @@ local function scripted(list)
   local i = 0
   return function(n) i = i + 1; local v = list[i] or 0; assert(v < n, "roll out of range"); return v end
 end
-eq(Forms.randomWild("MAGIKARP", scripted({ 19 })), "MAGIKARP_RAINDROP_FORM", "Magikarp: BattleRandomRange 20, +1 (19 -> 20)")
+eq(Forms.randomWild("MAGIKARP", scripted({ 19 })), "MAGIKARP_RAINDROP_FORM",
+  "Magikarp: BattleRandomRange 20, +1 (19 -> 20)")
 eq(Forms.randomWild("MAGIKARP", scripted({ 0 })), nil, "Magikarp's 1 is its plain pattern")
 eq(Forms.randomWild("EKANS", scripted({ 1 })), "ARBOK_KANTO_FORM", "Ekans: Johto or Kanto (1 -> 2)")
 eq(Forms.randomWild("ARBOK", scripted({ 0 })), nil, "Arbok's Johto form is its plain one")
-eq(Forms.randomWild("DUNSPARCE", scripted({ 0 })), "DUDUNSPARCE_THREE_SEGMENT_FORM", "Dunsparce: three segments one time in 25")
+eq(Forms.randomWild("DUNSPARCE", scripted({ 0 })), "DUDUNSPARCE_THREE_SEGMENT_FORM",
+  "Dunsparce: three segments one time in 25")
 eq(Forms.randomWild("DUNSPARCE", scripted({ 7 })), "DUDUNSPARCE_TWO_SEGMENT_FORM", "else two")
 eq(Forms.randomWild("PIDGEY", scripted({})), nil, "no roll for the rest")
 
@@ -105,7 +107,8 @@ local c = Forms.colors(engine, mon, { { 1, 1, 1 }, {}, {}, { 2, 2, 2 } })
 eq(c[2][1] .. "," .. c[2][2] .. "," .. c[2][3], "206,165,66", "the red Gyarados's light colour")
 eq(c[3][1] .. "," .. c[3][2] .. "," .. c[3][3], "222,82,41", "its dark colour")
 eq(c[1][1], 1, "white is the base palette's")
-eq(Forms.colors(engine, { species = "ARBOK", form = "ARBOK_KANTO_FORM" }, nil), nil, "a cosmetic form has no palette of its own")
+eq(Forms.colors(engine, { species = "ARBOK", form = "ARBOK_KANTO_FORM" }, nil), nil,
+  "a cosmetic form has no palette of its own")
 
 -- 5. The patches, on a stand-in Mon and Battle.
 local built = {}
@@ -118,7 +121,7 @@ FakeMon = {
       stats = FakeMon.stats(def.baseStats, opts and opts.dvs or {}, level) }
   end,
   stats = function(base) return { hp = base.hp } end,
-  gainExperience = function(mon2, amount, data) return data.pokemon[mon2.species].levelMoves end,
+  gainExperience = function(mon2, _amount, data) return data.pokemon[mon2.species].levelMoves end,
 }
 local FakeBattle = { speciesDef = function(self, m) return self.data.pokemon[m.species] end }
 local FakeState = { cachedMonColors = function() return { { 1 }, { 2 }, { 3 }, { 4 } } end }
@@ -169,11 +172,13 @@ Forms.state.defs = {}
 eq(FakeMon.stats(engine.pokemon.RATTATA.baseStats, { form = "ALOLAN_FORM" }, 10).hp, 99,
   "a restat of an Alolan Rattata reads the form's stats")
 eq(FakeMon.stats(engine.pokemon.RATTATA.baseStats, {}, 10).hp, 30, "a plain one its species'")
-eq(FakeMon.gainExperience(r, 100, engine)[1].move, "TACKLE", "Alolan Rattata's level-up moves come from the form (none of its own here)")
+eq(FakeMon.gainExperience(r, 100, engine)[1].move, "TACKLE",
+  "Alolan Rattata's level-up moves come from the form (none of its own here)")
 local learned = FakeMon.gainExperience(g, 100, engine)
 eq(learned[1].move, "BITE", "the red Gyarados learns the form's moves")
 eq(FakeBattle.speciesDef({ data = engine }, r).types[1], "DARK", "the battle reads the form's types")
-eq(FakeBattle.speciesDef({ data = engine }, { species = "RATTATA" }).types[1], "NORMAL", "and a plain mon's the species'")
+eq(FakeBattle.speciesDef({ data = engine }, { species = "RATTATA" }).types[1], "NORMAL",
+  "and a plain mon's the species'")
 local cols = FakeState.cachedMonColors({ cartVaryMon = g }, "GYARADOS", false)
 eq(cols[2][1], 206, "the battle pic's colours are the form's")
 
@@ -199,7 +204,8 @@ Forms.state.slotForms = forms
 eq(Forms.slotForm({ mapId = "ROUTE_34", terrain = "grass", daytime = "MORN" }, 1), "ALOLAN_FORM",
   "the morning's first slot, once the dropped one is gone, is the Alolan Rattata")
 eq(Forms.slotForm({ mapId = "ROUTE_34", terrain = "grass", daytime = "DAY" }, 1), nil, "the day's is plain")
-eq(Forms.slotForm({ mapId = "ROUTE_34", terrain = "grass", daytime = "DARK" }, 1), "ALOLAN_FORM", "DARK reads the night's")
+eq(Forms.slotForm({ mapId = "ROUTE_34", terrain = "grass", daytime = "DARK" }, 1), "ALOLAN_FORM",
+  "DARK reads the night's")
 eq(Forms.slotForm({ mapId = "LAKE", terrain = "water" }, 1), "GYARADOS_RED_FORM", "a water slot")
 
 -- 8. The battle types.

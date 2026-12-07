@@ -59,13 +59,13 @@ end
 -- still turn a seed's battle (phase 29's close lost one on seed 3), so the
 -- foe's Pokemon also hold nothing and only know Splash.  Logged as a
 -- stand-in.
-local function weaken(L, party)
+local function weaken(L2, party)
   for _, m in ipairs(party or {}) do
     m.hp = math.min(m.hp or 1, 1)
     m.item = nil
     m.moves = { { id = "SPLASH", pp = 40, maxPp = 40 } }
   end
-  L.say("stand-in: the foe's Pokemon at 1 HP, no item, only Splash (the win is made sure)")
+  L2.say("stand-in: the foe's Pokemon at 1 HP, no item, only Splash (the win is made sure)")
 end
 
 return function(game)

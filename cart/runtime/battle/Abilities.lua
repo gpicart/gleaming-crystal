@@ -204,7 +204,7 @@ function A.banner(b, mon)
 end
 
 -- BeginAbility ... EndAbility.
-function A.run(b, fn, ...)
+function A.run(_b, fn, ...)
   local outer = st.shown
   if not outer then st.shown = {} end
   local ok, err = pcall(fn, ...)
@@ -552,7 +552,7 @@ A.ABSORB = {
   VOLT_ABSORB = "heal", WATER_ABSORB = "heal", DRY_SKIN = "heal",
   LIGHTNING_ROD = { "specialAttack", 1 }, MOTOR_DRIVE = { "speed", 1 }, SAP_SIPPER = { "attack", 1 },
 }
-function A.nullify(b, attacker, defender, block)
+function A.nullify(b, attacker, _defender, block)
   st.stats.blocked = st.stats.blocked + 1
   b:markMissed()
   local mon, a = block.mon, block.ability

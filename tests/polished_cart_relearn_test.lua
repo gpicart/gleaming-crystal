@@ -95,7 +95,7 @@ package.loaded["src.ui.Screens"] = {
   end,
 }
 local happiness = {}
-require("src.core.gen2.Happiness").change = function(mon, kind) happiness[#happiness + 1] = kind end
+require("src.core.gen2.Happiness").change = function(_mon, kind) happiness[#happiness + 1] = kind end
 
 local function newGame(learnAnswer)
   local game = { data = data, said = {}, sfx = {}, learned = {} }

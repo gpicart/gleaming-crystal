@@ -21,7 +21,6 @@ return function(game)
   L.U.wait(30)
   local data, save, world = game.data, game.save, game.world
   local Gift = cartModule(game, "MysteryGift")
-  local Decorations = require("src.core.gen2.Decorations")
 
   world:warpToMapId("PLAYERS_HOUSE_2F", 2, 2, "up")
   L.U.wait(90)
@@ -107,7 +106,8 @@ return function(game)
     if g2 and g2.kind == "item" then break end
   end
   Bag.add = add
-  L.check(g2 and g2.pc and text2:find("went to the PC", 1, true), "an item to the PC when the bag is full (%s)", tostring(text2))
+  L.check(g2 and g2.pc and text2:find("went to the PC", 1, true), "an item to the PC when the bag is full (%s)",
+    tostring(text2))
   local id = cartModule(game, "Items").engineId(g2.item)
   L.check(((save.pcItems or {})[id] or 0) > 0, "%s in the PC", id)
 

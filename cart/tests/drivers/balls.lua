@@ -33,7 +33,8 @@ return function(game)
   end
   L.check(Balls ~= nil, "the cart's Balls module is loaded")
   L.check(Runtime.wantsHook("catch.rate"), "the catch.rate hook is installed")
-  L.check(Catching.FRIEND_BALL_HAPPINESS == 150, "the Friend Ball gives 150 (%s)", tostring(Catching.FRIEND_BALL_HAPPINESS))
+  L.check(Catching.FRIEND_BALL_HAPPINESS == 150, "the Friend Ball gives 150 (%s)",
+    tostring(Catching.FRIEND_BALL_HAPPINESS))
 
   local lead = Mon.new(data, "CYNDAQUIL", 30)
   lead.moves = { { id = "GROWL", pp = 40, maxPp = 40 } }
@@ -95,7 +96,7 @@ return function(game)
     screen:openPack()
     local pack = game.stack:top()
     L.check(pack and pack.drawList, "the bag is open over the battle")
-    for i = 1, 6 do
+    for _ = 1, 6 do
       if pack:pocket().id == "BALL" then break end
       pack:switchPocket(1)
     end
@@ -180,7 +181,8 @@ return function(game)
   end
   local p, r = odds("PIDGEY", 3, "POKE_BALL", 4000)
   local expect = (Balls.wobbleChance(r) / 256) ^ 4
-  L.check(math.abs(p - expect) < 0.03, "Poke Ball on a full Pidgey: %.1f%% (rate %d, Polished's %.1f%%)", p * 100, r, expect * 100)
+  L.check(math.abs(p - expect) < 0.03, "Poke Ball on a full Pidgey: %.1f%% (rate %d, Polished's %.1f%%)", p * 100, r,
+    expect * 100)
   local snorlax = data.pokemon.SNORLAX
   L.say("Snorlax: catch rate %s, weight %s hg", tostring(snorlax and snorlax.catchRate),
     tostring((Balls.cache:data("pokedex").entries.SNORLAX or {}).weight))
@@ -251,7 +253,7 @@ return function(game)
     end
     L.check(stars == 4, "four stars out of the ball (%d)", stars)
     local seen
-    for i = 1, 600 do
+    for _ = 1, 600 do
       if s.message and tostring(s.message):find("critical capture", 1, true) then seen = true break end
       if s.messagePages and s.messagePages[1] and tostring(s.messagePages[1]):find("critical capture", 1, true) then
         seen = true break

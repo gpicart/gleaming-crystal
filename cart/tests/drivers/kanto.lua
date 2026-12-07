@@ -123,7 +123,7 @@ function K.padPath(game, W, goalX, goalY)
   while queue[head] do
     local cur = queue[head]; head = head + 1
     if reach(cur[1], cur[2], goalX, goalY) then found = cur break end
-    for i, w in pairs(pads) do
+    for _, w in pairs(pads) do
       if reach(cur[1], cur[2], w.x, w.y) then
         local land = warps[w.warp or w.destWarp]
         if land and from[key(land.x, land.y)] == nil then
@@ -471,7 +471,7 @@ function K.maze(game, P, goal, label)
     end
     if found.last then path[#path + 1] = found.last end
     L.say("the maze of %s to %s: %d warps", here, label or tostring(goal), #path)
-    for i, w in ipairs(path) do
+    for _, w in ipairs(path) do
       local dest = w.map or w.destMap
       P.takeWarp(game, w, dest)
       if game.world.map.id ~= dest then return false end

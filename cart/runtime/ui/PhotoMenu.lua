@@ -185,7 +185,6 @@ function PhotoMenu.run(speech, data, NewGame, done)
   local game = speech.game
   local save = game and game.save
   if not (game and game.stack and save) then return done() end
-  local Screens = require("src.ui.Screens")
   local current = NewGame.gender(save)
   local index = 1
   for i, g in ipairs(NewGame.GENDERS) do if g == current then index = i end end

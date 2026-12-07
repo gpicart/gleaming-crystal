@@ -114,24 +114,24 @@ eq(#trainers.classes.ORANGE_RUDY.trainers, 2, "a second member: the rematch")
 eq(trainers.classes.ORANGE_RUDY.trainers[2].party[1].level, 73, "at 73")
 
 local function scene(gym, s)
-  local list = {}
+  local list2 = {}
   local env = { save = s, text = {}, aborted = function() return false end, setEvent = function() end,
     classIndex = function() return 0xEA end, machine = function() return 72 end }
   local r = OrangeGyms.leaderScene(gym, function(op, row)
-    list[#list + 1] = op .. (op == "loadtrainer" and (":" .. row.member) or "")
+    list2[#list2 + 1] = op .. (op == "loadtrainer" and (":" .. row.member) or "")
   end, env)
-  return r, table.concat(list, ",")
+  return r, table.concat(list2, ",")
 end
 local s = { gleamingOrangeBadges = { rudy = true } }
-local r, list = scene(rudy, s)
+local r, list3 = scene(rudy, s)
 eq(r, "after", "the badge and no Red: his line after")
 local events = { get = function(_, n2) return n2 == OrangeGyms.EVENT_BEAT_RED end }
 ok(OrangeGyms.noteRed(s, events), "Red beaten is noted")
 ok(OrangeGyms.noteRed(s, { get = function() return false end }), "and stays when the event is cleared")
-r, list = scene(rudy, s)
+r, list3 = scene(rudy, s)
 eq(r, "rematch", "Red beaten: the rematch")
-ok(list:find("loadtrainer:2", 1, true) and not list:find("verbosegivetmhm", 1, true)
-  and not list:find("playsound", 1, true), "member 2, no TM, no badge jingle (" .. list .. ")")
+ok(list3:find("loadtrainer:2", 1, true) and not list3:find("verbosegivetmhm", 1, true)
+  and not list3:find("playsound", 1, true), "member 2, no TM, no badge jingle (" .. list3 .. ")")
 r = scene(rudy, s)
 eq(r, "tomorrow", "once a day")
 ok(OrangeGyms.foughtToday(s, "rudy"), "the day's mark")

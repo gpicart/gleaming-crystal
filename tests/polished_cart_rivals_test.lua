@@ -78,7 +78,8 @@ eq(owed(), nil, "nothing owed: the last battle has no lapse")
 -- The latest only: a save past several moments owes the last one missed.
 local several = envWith({ [740] = true, [742] = true, [743] = true, [38] = true }, {})
 eq(Rivals.owed(cap, several), 3, "several missed: the latest is owed")
-ok(not Rivals.pending(cap, 1, envWith({ [740] = true }, { cap3 = true })), "a later battle fought: the gate's is not pending")
+ok(not Rivals.pending(cap, 1, envWith({ [740] = true }, { cap3 = true })),
+  "a later battle fought: the gate's is not pending")
 eq(Rivals.owed(cap, envWith({ [740] = true, [742] = true, [743] = true }, { cap2 = true })), nil,
   "a later battle fought: nothing earlier owed")
 
@@ -758,7 +759,8 @@ do
   })
   -- The speaker shown by the turns: he faces the other, who looks down;
   -- from the notice he faces the player and the other faces him.
-  eq(table.concat(log, " "), "m:Music_ZinniaEncounterORAS laser>d t1 laser>l cap>d t2 cap>r laser>d t3 laser>l cap>d t4 "
+  eq(table.concat(log, " "),
+    "m:Music_ZinniaEncounterORAS laser>d t1 laser>l cap>d t2 cap>r laser>d t3 laser>l cap>d t4 "
     .. "!cap player>r cap>l t5 cap>r t6 wlaser xlaser cap>l t7 wcap xcap m:map", "the west gate plays in order")
   ok(seen, "and is seen")
   local f2 = Rivals.flags({}).scenes
@@ -788,7 +790,7 @@ do
     return function(x, y)
       if x < 0 or y < 0 or x > 38 or y > 35 then return false end
       if x == me[1] and y == me[2] then return false end
-      for _, n in pairs(npcs) do if n ~= self and n.cellX == x and n.cellY == y then return false end end
+      for _, n6 in pairs(npcs) do if n6 ~= self and n6.cellX == x and n6.cellY == y then return false end end
       return true
     end
   end
@@ -798,8 +800,8 @@ do
     if op == "applymovement" then
       local npc = npcs[row.object + 1]
       local cells = { { npc.cellX, npc.cellY } }
-      for _, b in ipairs(movements[row.movement]) do
-        local dir = byNum[b]
+      for _, b3 in ipairs(movements[row.movement]) do
+        local dir = byNum[b3]
         if dir then
           npc.cellX, npc.cellY = npc.cellX + Rivals.DELTA[dir][1], npc.cellY + Rivals.DELTA[dir][2]
           cells[#cells + 1] = { npc.cellX, npc.cellY }
@@ -937,10 +939,10 @@ end
 -- when the scene starts (gpicart, 2026-11-26: on (19, 10), the rock's rim,
 -- he stood on the mountain in 3D).
 do
-  local b = Cap.battles[4]
-  eq(b.map, "MAHOGANY_TOWN", "Cap 4 is Mahogany's")
-  ok(b.hidden == true, "Cap 4 waits out of sight")
-  eq(b.at[1] .. "," .. b.at[2], "19,9", "Cap 4 comes in at the road's east edge")
+  local b4 = Cap.battles[4]
+  eq(b4.map, "MAHOGANY_TOWN", "Cap 4 is Mahogany's")
+  ok(b4.hidden == true, "Cap 4 waits out of sight")
+  eq(b4.at[1] .. "," .. b4.at[2], "19,9", "Cap 4 comes in at the road's east edge")
   local saved = Rivals.state.objects
   Rivals.state.objects = { ["cap:4"] = 5 }
   local appeared, enteringAtAppear, songs = nil, nil, {}
@@ -1203,10 +1205,10 @@ eq(Cap.battles[Cap.music.summitFrom].map, "ROUTE_26", "Cap's champion song start
 eq(Cap.battles[Cap.music.summitFrom].lapse.event, 73, "Route 26 is before the League")
 eq(Laser.battles[Laser.music.summitFrom].map, "BLACKTHORN_CITY", "Laser's champion song starts at Blackthorn")
 eq(Laser.battles[Laser.music.summitFrom].lapse.event, 73, "Blackthorn is before the League")
-for _, r in ipairs({ Cap, Laser }) do
-  for n = 1, #r.battles do
-    local want = n >= r.music.summitFrom and r.music.summit or nil
-    eq(Rivals.battleSong(r.class, r.class .. "_" .. n), want, ("%s battle %d's song"):format(r.key, n))
+for _, r2 in ipairs({ Cap, Laser }) do
+  for n7 = 1, #r2.battles do
+    local want = n7 >= r2.music.summitFrom and r2.music.summit or nil
+    eq(Rivals.battleSong(r2.class, r2.class .. "_" .. n7), want, ("%s battle %d's song"):format(r2.key, n7))
   end
 end
 eq(Rivals.battleSong("CAP", "GLEAMING_CUP"), nil, "the Cup keeps the class's song")

@@ -603,7 +603,7 @@ do
   local xb = itemBattle(100, Ai.ALWAYS_USE, { "X_ATTACK" })
   local used, raised = nil, nil
   function xb:enemyUseItem(id) used = id return true end
-  function xb:changeStage(m, stat, n) raised = stat .. n end
+  function xb:changeStage(_m, stat, n) raised = stat .. n end
   check(Ai.useItem(xb, "X_ATTACK") and used == "X_ATTACK" and raised == "attack2", "X Attack: +2 Attack")
 end
 

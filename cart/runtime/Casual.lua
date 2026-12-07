@@ -60,7 +60,7 @@ function Casual.halve(entries, armed)
   return entries
 end
 
-function Casual.apply(mod, Log)
+function Casual.apply(_mod, Log)
   local Prize = require("src.battle.gen2.Prize")
   local award = Patch.original(Prize, "award")
   Patch.wrap(Prize, "award", function(save, opts, ...)

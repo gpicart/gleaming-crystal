@@ -61,7 +61,8 @@ eq(SpinTiles.next("up", 0x84), "right", "COLL_SPIN_RIGHT turns it")
 eq(SpinTiles.next("left", 0x00), "left", "a plain tile keeps it")
 eq(SpinTiles.next("down", 0x80), nil, "COLL_STOP_SPIN ends it")
 eq(SpinTiles.next(nil, 0x00), nil, "no slide on a plain tile")
-check(SpinTiles.isSpin(0x80) and SpinTiles.isSpin(0x84) and not SpinTiles.isSpin(0x85), "$80 to $84 are spin tiles, $85 the puddle is not")
+check(SpinTiles.isSpin(0x80) and SpinTiles.isSpin(0x84) and not SpinTiles.isSpin(0x85),
+  "$80 to $84 are spin tiles, $85 the puddle is not")
 
 print(("pallet: %d/%d"):format(checks.passed, checks.total))
 if checks.passed ~= checks.total then os.exit(1) end

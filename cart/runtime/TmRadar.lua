@@ -226,12 +226,12 @@ function TmRadar.hookUse(mod)
   if not (mod and mod.hooks) then return end
   local id = require(ROOT .. "Items").engineId(TmRadar.ITEM)
   local HookOrder = require(ROOT .. "HookOrder")
-  mod.hooks:wrap("item.use", function(nextFn, game, battle, itemId, target, pack)
+  mod.hooks:wrap("item.use", function(nextFn, game2, battle, itemId, target, pack)
     if id and itemId == id and not battle and pack and pack.pocket and pack.storeCursor
         and TmRadar.openFrom(pack) then
       return
     end
-    return nextFn(game, battle, itemId, target, pack)
+    return nextFn(game2, battle, itemId, target, pack)
   end, HookOrder.of("item.use", "TmRadar"))
 end
 

@@ -216,8 +216,8 @@ do
   local hadLove = love
   love = love or { graphics = {} }
   local world = {}
-  local room = { pieces = {} }
-  local mm = Mode.new({ world = world }, { layout = room, attrOf = attrOf, name = function() return "" end,
+  local room2 = { pieces = {} }
+  local mm = Mode.new({ world = world }, { layout = room2, attrOf = attrOf, name = function() return "" end,
     owns = function() return true end, categories = {}, player = { 2, 6 }, cursor = { 4, 3 } })
   local drew = 0
   local cellRect = mm.cellRect

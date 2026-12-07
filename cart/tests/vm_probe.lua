@@ -205,7 +205,7 @@ local REWRITES = {
   iftrue_endtext = when(isTrue, seq("closetext", "end")),
   iffalse_endtext = when(isFalse, seq("closetext", "end")),
   -- one step: a movement list made on the spot (same step bytes as Crystal)
-  applyonemovement = function(next, ctx, args, cmd)
+  applyonemovement = function(next, ctx, _args, cmd)
     local key = "probe:one:" .. table.concat(cmd.steps or {}, ",")
     local bytes = {}
     for i, b in ipairs(cmd.steps or {}) do bytes[i] = b end
@@ -243,7 +243,7 @@ end
 local CAP = 400
 local steps = 0
 Runtime.wantsHook = function(name) return name == "script.command" end
-Runtime.call = function(name, vanilla, ctx, op, args, cmd)
+Runtime.call = function(_name, vanilla, ctx, op, args, cmd)
   steps = steps + 1
   if steps > CAP then error("probe: step cap") end
   local before = current

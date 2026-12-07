@@ -333,7 +333,7 @@ end
 -- and `dry` would take any water away, its 2D cell being a wall.  Its floor
 -- is the commonest tile at its feet at ground height, water included; the
 -- other floor passes leave it alone (S.cartOpenFloor).
-function VoxelTreeGround.open(S, tx, ty, bw, bh, baseClass)
+function VoxelTreeGround.open(S, tx, ty, bw, bh, _baseClass)
   if not (S and S.ground and S.skip and S.shapeAt and S.tileAt) then return nil end
   -- The open ground first (a tree beside it hands on the grass it stands
   -- on, so a rock at the sea's edge under a wood took the grass); the

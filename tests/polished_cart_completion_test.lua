@@ -56,7 +56,8 @@ for _, row in ipairs(rows) do
   local glyphs = 0
   for _ in line:gmatch("[%z\1-\127\194-\244][\128-\191]*") do glyphs = glyphs + 1 end
   eq(glyphs, Completion.WIDTH, row.key .. ": 16 glyphs")
-  check(line:sub(1, #row.label) == row.label and line:sub(-#tostring(row.all)) == tostring(row.all), row.key .. ": label and count")
+  check(line:sub(1, #row.label) == row.label and line:sub(-#tostring(row.all)) == tostring(row.all),
+    row.key .. ": label and count")
 end
 eq(Completion.line({ label = "POKéDEX", done = 251, all = 253 }), "POKéDEX  251/253", "é counts as one glyph")
 

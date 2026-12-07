@@ -53,7 +53,7 @@ local save = { party = {} }
 local game = { save = save }
 local fakeWorld = { game = game }
 local ran = {}
-local function next(_, op, args, cmd)
+local function next(_, op, _args, cmd)
   ran[#ran + 1] = { op = op, cmd = cmd }
   if op == "givepoke" then
     save.party[#save.party + 1] = { species = "DRATINI", level = cmd.level,

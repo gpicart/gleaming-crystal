@@ -118,7 +118,7 @@ return function(game)
   P.shot(game, "replanted")
 
   -- ------------------------------------------------ 4: the next days
-  said = P.joined(P.talkAt(game, G.x, G.y, "the gardener, the same day"))
+  P.joined(P.talkAt(game, G.x, G.y, "the gardener, the same day"))
   L.check(Garden.state.last == "none", "the same day: nothing ripe (%s)", tostring(Garden.state.last))
   day = day + 1
   L.say("stand-in: the next day")
@@ -130,7 +130,7 @@ return function(game)
     L.check(Garden.yield(p, i, DailyObjects.trainerId(save), save) ==
       Garden.yield(p, i, DailyObjects.trainerId(save)) + 1, "plot %d: one more for his watering", i)
   end
-  said = P.joined(P.talkAt(game, G.x, G.y, "the gardener, the next day"))
+  P.joined(P.talkAt(game, G.x, G.y, "the gardener, the next day"))
   L.check((save.inventory[oran] or 0) >= before + want - 3, "the Oran Berries picked again (%d -> %d)", before,
     save.inventory[oran] or 0)
 

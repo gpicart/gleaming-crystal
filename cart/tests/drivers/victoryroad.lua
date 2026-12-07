@@ -96,7 +96,8 @@ return function(game)
   end
   L.say("the waterfall: %s", up:gsub("\n", " "))
   L.check(game.world.player.cellY <= 7, "up the waterfall (%d,%d)", game.world.player.cellX, game.world.player.cellY)
-  L.check(P.voyage(game, 18, 5, heal), "above the other waterfall (%d,%d)", game.world.player.cellX, game.world.player.cellY)
+  L.check(P.voyage(game, 18, 5, heal), "above the other waterfall (%d,%d)", game.world.player.cellX,
+    game.world.player.cellY)
   -- (A wild battle can take the first step.)
   for _ = 1, 3 do
     if game.world.player.cellY >= 10 then break end
@@ -109,7 +110,8 @@ return function(game)
   P.goTo(game, "ROUTE_27")
   L.check(game.world.map.id == "ROUTE_27", "out on Route 27's east half (%s)", game.world.map.id)
   local granny = visit(game, 33, 7, "ROUTE_27_REST_HOUSE", 2, 4, "the rest house")
-  L.check(granny:find("Whereareyouoff", 1, true) ~= nil, "the rest house's granny: \"Where are you off to with Pokemon?\"")
+  L.check(granny:find("Whereareyouoff", 1, true) ~= nil,
+    "the rest house's granny: \"Where are you off to with Pokemon?\"")
   P.sail(game, "right", "ROUTE_26", heal)
   heal(game)
   P.shot(game, "route26")
@@ -136,7 +138,8 @@ return function(game)
   P.walkTo(game, 10, 1)
   local gate = P.joined(P.since(m))
   L.say("the gate: %s", gate:gsub("\n", " "):sub(-400))
-  L.check(gate:find("proven them", 1, true) ~= nil, "the officer: \"Only trainers who have proven themselves may pass.\"")
+  L.check(gate:find("proven them", 1, true) ~= nil,
+    "the officer: \"Only trainers who have proven themselves may pass.\"")
   -- Route 28's side: a Black Belt stands in the way until Mt. Silver opens.
   L.check(P.npcAt(game.world, 7, 5) ~= nil, "the way to Route 28 is kept shut")
   P.shot(game, "gate")

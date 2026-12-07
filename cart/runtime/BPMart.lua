@@ -39,7 +39,7 @@ function BPMart.maxQuantity(points, price)
   return require((MODULE or "cart.runtime.BPMart"):gsub("BPMart$", "") .. "ui.MartView").maxQuantity(points, price)
 end
 
-function BPMart.apply(mod, cache, Items, Log)
+function BPMart.apply(_mod, cache, Items, Log)
   local okMenu, MartMenu = Patch.require("src.ui.gen2.MartMenu")
   if not (okMenu and type(MartMenu) == "table") then return false end
   local CommonText = require("src.core.gen2.CommonText")

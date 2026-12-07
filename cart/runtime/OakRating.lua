@@ -48,7 +48,7 @@ end
 
 local MODULE = ...
 
-function OakRating.apply(mod, cache, Log)
+function OakRating.apply(_mod, cache, Log)
   local root = MODULE:match("^(.-)[^%.]+$")
   local Specials = require(root .. "Specials")
   local romText = cache and cache:data("rom_text") or {}

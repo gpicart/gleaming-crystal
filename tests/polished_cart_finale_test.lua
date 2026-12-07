@@ -106,7 +106,8 @@ for _, c in pairs(Finale.SUMMIT) do
 end
 eq(Finale.ROOM.cap[1] .. "," .. Finale.ROOM.cap[2], "8,4", "Cap on the visitor's cell")
 local HouseDecor = require("cart.runtime.HouseDecor")
-check(not HouseDecor.isAllowed(Finale.ROOM.laser[1], Finale.ROOM.laser[2]), "Laser's room cell is out of the decorating")
+check(not HouseDecor.isAllowed(Finale.ROOM.laser[1], Finale.ROOM.laser[2]),
+  "Laser's room cell is out of the decorating")
 
 -- Lavender: a scene of the scenes kind, once the finale is won.
 local lav = Rivals.sceneByKey("lavender")

@@ -153,7 +153,8 @@ return function(game)
   end
     local Runtime = require("src.mods.Runtime")
   local okOn = pcall(function()
-    Runtime.events:on("battle.turn_started", function(p) chosenByTurn = p.enemyAction and p.enemyAction.move or false end)
+    Runtime.events:on("battle.turn_started",
+      function(p) chosenByTurn = p.enemyAction and p.enemyAction.move or false end)
   end)
 
   local function setBadges(n)
@@ -456,7 +457,7 @@ return function(game)
 
   local battles, errors = 0, 0
   local shownTeams = {}
-  local function fight(diff, classId, class, member, record)
+  local function fight(diff, classId, _class, member, record)
     local okParty, party = pcall(Trainers.party, data, record)
     if not okParty or type(party) ~= "table" or #party == 0 then return end
     local top = 0
@@ -587,7 +588,7 @@ return function(game)
         local def = b:moveDef(chosen)
         effect, power = def and def.effect or "", def and def.power or 0
         local lowest, parts, ties = math.huge, {}, {}
-        for i, id in ipairs(last.moves) do
+        for i, _ in ipairs(last.moves) do
           local sc = last.scores[i] or 0
           if sc < lowest then lowest = sc end
         end
@@ -637,11 +638,11 @@ return function(game)
     if not (host and BossSets) then L.say("ERROR probe %s: no host %s", name, tostring(probe.host)) return end
     local okL, record = pcall(Trainers.lookup, data.trainers, host.class.index, host.member)
     if not (okL and record) then return end
-    local saved = BossSets.TEAMS[probe.host]
+    local saved2 = BossSets.TEAMS[probe.host]
     BossSets.TEAMS[probe.host] = probe.team
-    badgesById[record.id] = probe.badges or (saved and saved.badges)
+    badgesById[record.id] = probe.badges or (saved2 and saved2.badges)
     local ok, err = pcall(fight, diff, "PROBE_" .. name, host.class, host.member, record)
-    BossSets.TEAMS[probe.host] = saved
+    BossSets.TEAMS[probe.host] = saved2
     if not ok then errors = errors + 1; L.say("ERROR probe %s: %s", name, tostring(err)) end
   end
   for _, diff in ipairs(diffs) do

@@ -352,7 +352,7 @@ function UI.open(ctx, pack)
   return party
 end
 
-function UI.patch(state, WingCase, Log, mod)
+function UI.patch(state, WingCase, _Log, mod)
   local Items = require(ROOT .. "Items")
   local ctx = {
     state = state, WingCase = WingCase,

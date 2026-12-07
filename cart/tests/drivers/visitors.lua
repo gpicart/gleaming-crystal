@@ -198,7 +198,8 @@ return function(game)
   local g = V.guest(save, "lyra")
   L.check(g.wins == 1 and g.visits >= 1 and g.firstWin, "the guest's record: a win (%d visits)", g.visits or 0)
   local prize = V.state.prize
-  L.check(prize and prize.name, "the first win's prize: %s (%s)", tostring(prize and prize.name), tostring(prize and prize.kind))
+  L.check(prize and prize.name, "the first win's prize: %s (%s)", tostring(prize and prize.name),
+    tostring(prize and prize.kind))
   if prize and prize.kind == "deco" then
     L.check(game.world.events:get(prize.flag), "the decoration owned (flag %d)", prize.flag)
   end
@@ -213,7 +214,7 @@ return function(game)
   L.say("stand-in: a level 5 Magikarp")
   visitor("silver")
   P.input = function() if game.world.choicebox then return "a" end end
-  said = P.joined(P.talkAt(game, C[1], C[2], "Silver, YES"))
+  P.joined(P.talkAt(game, C[1], C[2], "Silver, YES"))
   P.settle(game)
   P.input = nil
   L.check(V.state.last == "lost", "the fight lost (%s)", tostring(V.state.last))
@@ -259,7 +260,7 @@ return function(game)
     fight = function()
       money0, bp0 = game.world:money(0), tonumber(save.cartBattlePoints) or 0
       P.input = function() if game.world.choicebox then return "a" end end
-      said = P.joined(P.talkAt(game, C[1], C[2], "Falkner, YES"))
+      P.joined(P.talkAt(game, C[1], C[2], "Falkner, YES"))
       P.settle(game)
       P.input = nil
     end,
@@ -267,7 +268,8 @@ return function(game)
     back = function() visitor("falkner") end,
   })
   L.check(V.state.last == "won", "Falkner's fight won (%s)", tostring(V.state.last))
-  L.check((tonumber(save.cartBattlePoints) or 0) == bp0 + 3, "3 BP (%d -> %d)", bp0, tonumber(save.cartBattlePoints) or 0)
+  L.check((tonumber(save.cartBattlePoints) or 0) == bp0 + 3, "3 BP (%d -> %d)", bp0,
+    tonumber(save.cartBattlePoints) or 0)
   L.check(game.world:money(0) == money0, "no money (%d -> %d)", money0, game.world:money(0))
   L.check(V.state.prize == deco0, "no decoration for a leader")
   L.check(V.guest(save, "falkner").wins == 1, "a win counted")

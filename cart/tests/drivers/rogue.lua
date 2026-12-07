@@ -193,7 +193,8 @@ return function(game)
   end
   local text = talk(6, 4, "the Seagallop sailor")
   P.input = function() if game.world.choicebox then return "a" end end
-  L.check(menuRows and menuRows:find("Shamouti Isle,Trial Isle,Cancel", 1, true), "the ferry's menu (%s)", tostring(menuRows))
+  L.check(menuRows and menuRows:find("Shamouti Isle,Trial Isle,Cancel", 1, true), "the ferry's menu (%s)",
+    tostring(menuRows))
   L.check(text:find("Trial Isle", 1, true), "the sailor asks (%s)", text:sub(1, 60))
   L.check(at(Rogue.ISLE), "on Trial Isle (%s)", game.world.map.id)
   L.check(game.world.player.cellX == 29 and game.world.player.cellY == 27, "on the south shore")
@@ -233,7 +234,7 @@ return function(game)
   for _, mon in ipairs(save.party) do mon.hp = math.floor((mon.maxHp or 2) / 2) end
   L.say("stand-in: the team at half HP")
   doors({ "trainer", "heal", "item" }, "the heal")
-  text = door(9, "floor 4, the heal")
+  door(9, "floor 4, the heal")
   local full = true
   for _, mon in ipairs(save.party) do if mon.hp ~= mon.maxHp then full = false end end
   L.check(full and rogue().floor == 5, "healed, floor 5")
@@ -288,7 +289,7 @@ return function(game)
       return last:find("your Bag", 1, true) and "b" or "a"
     end
   end
-  text = talk(10, 7, "the receptionist, no bag")
+  talk(10, 7, "the receptionist, no bag")
   L.check(at(Rogue.HALL) and rogue().active and not rogue().bag, "a run without the bag")
   local weak = Mon.new(data, "MAGIKARP", 5)
   weak.moves = { mv("SPLASH") }
@@ -310,7 +311,7 @@ return function(game)
   P.input = function() if game.world.choicebox then return "a" end end
   talk(10, 7, "the receptionist again")
   L.check(at(Rogue.HALL) and rogue().active, "a third run")
-  text = talk(12, 1, "the clerk")
+  talk(12, 1, "the clerk")
   L.check(at(Rogue.LOBBY) and rogue().last.how == "quit" and rogue().runs == 3, "quit at the clerk")
   text = talk(9, 7, "the records again")
   L.check(text:find("Best floor: 10", 1, true) and text:find("Wins: 1", 1, true), "the records (%s)", text:sub(1, 120))
@@ -321,7 +322,7 @@ return function(game)
   else
     into(Rogue.ISLE, 29, 26)
   end
-  text = talk(29, 28, "the sailor back")
+  talk(29, 28, "the sailor back")
   L.check(at("SEAGALLOP_FERRY_VERMILION_GATE"), "back in Vermilion's ferry gate (%s)", game.world.map.id)
   P.settle(game)
   L.check(game.world.player.cellX == 6 and game.world.player.cellY == 2, "walked in from the pier (%d,%d)",

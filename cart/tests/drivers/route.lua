@@ -129,7 +129,8 @@ local function fight(game, label)
     local lead = (game.save.party or {})[1]
     local ids = {}
     for _, mv in ipairs(lead and lead.moves or {}) do ids[#ids + 1] = type(mv) == "table" and tostring(mv.id) or tostring(mv) end
-    L.say("  lead %s L%s, moves %s", tostring(lead and lead.species), tostring(lead and lead.level), table.concat(ids, ","))
+    L.say("  lead %s L%s, moves %s", tostring(lead and lead.species), tostring(lead and lead.level), table.concat(ids,
+      ","))
   end
   local emit = battle.emit
   battle.emit = function(self, ev, ...)
@@ -169,8 +170,8 @@ local function fight(game, label)
       local top = game.stack:top()
       local target
       local forced = top and top.promptKey == "which"
-      for i, m in ipairs(forced and top.party or {}) do
-        if not target and (m.hp or 0) > 0 and not m.isEgg and m ~= battle.player then target = i end
+      for i2, m in ipairs(forced and top.party or {}) do
+        if not target and (m.hp or 0) > 0 and not m.isEgg and m ~= battle.player then target = i2 end
       end
       if forced and top.index and target and not top.itemResult then
         L.U.tap(game, top.index == target and "a" or top.index > target and "up" or "down")
@@ -287,7 +288,7 @@ end
 -- Every Pokemon of the party `by` levels up (to 100 at most), with its
 -- level's moves: the assist of a retry's last try.
 function P.raiseParty(game, by)
-  local Mon = require("src.battle.gen2.Mon")
+  local Mon2 = require("src.battle.gen2.Mon")
   local raised, names = {}, {}
   for _, mon in ipairs(game.save.party or {}) do
     if not (mon.egg or mon.isEgg) and (mon.level or 1) < 100 then
@@ -296,8 +297,8 @@ function P.raiseParty(game, by)
         local def = game.data.pokemon[mon.species]
         names[#names + 1] = ("%s L%d->L%d"):format(tostring(mon.species), mon.level or 1, to)
         mon.level = to
-        mon.experience = Mon.experienceForLevel(Mon.growthFor(game.data, def and def.growthRate), to)
-        Mon.refreshStats(mon, game.data)
+        mon.experience = Mon2.experienceForLevel(Mon2.growthFor(game.data, def and def.growthRate), to)
+        Mon2.refreshStats(mon, game.data)
         raised[mon] = true
       end
     end
@@ -337,9 +338,9 @@ function P.bestMove(game, battle)
   return best
 end
 
-local function through(game, label, since)
+local function through(game, label, since2)
   local last = game.world.lastText
-  if since ~= nil or last == nil then last = since end
+  if since2 ~= nil or last == nil then last = since2 end
   local pages, idle, stuck = {}, 0, 0
   for _ = 1, 30000 do
     local world = game.world
@@ -430,10 +431,10 @@ local function walkTo(game, x, y, noStandIn)
       return true
     end
     for _, dir in ipairs(path) do
-      local since = game.world.lastText or false
+      local since3 = game.world.lastText or false
       local _, bx, by = W.where(game.world)
       W.step(game, dir, true)
-      if busy(game.world) or inBattle(game) then through(game, "on the way on " .. map, since) break end
+      if busy(game.world) or inBattle(game) then through(game, "on the way on " .. map, since3) break end
       if game.world.map.id ~= map then return false end
       -- A warp to the same map (the Cliff Cave's ladders): the player jumped.
       -- A ledge's hop (two cells) or a slide over ice goes on in the step's
@@ -451,9 +452,9 @@ local function walkTo(game, x, y, noStandIn)
   return true
 end
 
-local function settle(game, since)
+local function settle(game, since4)
   L.U.wait(20)
-  return through(game, "arriving on " .. tostring(game.world.map.id), since)
+  return through(game, "arriving on " .. tostring(game.world.map.id), since4)
 end
 
 -- Leaves by the `dir` edge for the connected map `to`.
@@ -506,7 +507,7 @@ end
 
 local function warpsTo(def, to)
   local out = {}
-  for i, w in ipairs(def.warps or {}) do
+  for _, w in ipairs(def.warps or {}) do
     if (w.map or w.destMap) == to then out[#out + 1] = w end
   end
   return out
@@ -520,7 +521,7 @@ local BACK = { down = "up", up = "down", left = "right", right = "left" }
 local function takeWarp(game, w, to)
   local world = game.world
   local map = world.map.id
-  local since = world.lastText or false
+  local since5 = world.lastText or false
   local _, sx, sy = W.where(world)
   L.say("warp of %s at (%d,%d) to %s, from (%d,%d)", map, w.x, w.y, to, sx, sy)
   if W.route(world, w.x, w.y, warpCells(world, w.x, w.y)) then
@@ -554,7 +555,7 @@ local function takeWarp(game, w, to)
       end
     end
   end
-  local pages = settle(game, since)
+  local pages = settle(game, since5)
   local m, x, y = W.where(game.world)
   L.say("  now on %s (%d,%d)", m, x, y)
   return game.world.map.id == to, pages
@@ -660,10 +661,10 @@ local function talkAt(game, x, y, label)
         W.step(game, face, true)
       end
       -- The pages from here on, even one already up before `through` looks.
-      local since = game.world.lastText or false
+      local since6 = game.world.lastText or false
       L.U.tap(game, "a")
       L.U.wait(10)
-      return through(game, label, since)
+      return through(game, label, since6)
     end
   end
   L.fail("%s: no cell next to (%d,%d) on %s", label, x, y, world.map.id)
@@ -676,10 +677,10 @@ local function nurse(game, x, y)
   walkTo(game, x or 5, y or 3)
   game.world.player.facing = "up"
   W.step(game, "up", true)
-  local since = game.world.lastText or false
+  local since7 = game.world.lastText or false
   L.U.tap(game, "a")
   L.U.wait(10)
-  local pages = through(game, "the nurse", since)
+  local pages = through(game, "the nurse", since7)
   L.U.wait(30)
   return pages
 end
@@ -707,10 +708,10 @@ local function talkFacing(game, x, y, face, label)
   walkTo(game, nx, ny)
   game.world.player.facing = face
   W.step(game, face, true)
-  local since = game.world.lastText or false
+  local since8 = game.world.lastText or false
   L.U.tap(game, "a")
   L.U.wait(10)
-  return through(game, label, since)
+  return through(game, label, since8)
 end
 
 local function npcAt(world, x, y)
@@ -783,10 +784,10 @@ local function swimTo(game, x, y, after, waterOnly)
     local path = seaRoute(game.world, x, y, waterOnly)
     if not path then L.fail("no way over the sea of %s from (%d,%d) to (%d,%d)", map, px, py, x, y) end
     for _, dir in ipairs(path) do
-      local since = game.world.lastText or false
+      local since9 = game.world.lastText or false
       W.step(game, dir, true)
       if busy(game.world) or inBattle(game) then
-        through(game, "at sea on " .. map, since)
+        through(game, "at sea on " .. map, since9)
         if after then after(game) end
         break
       end
@@ -810,7 +811,7 @@ local function voyage(game, x, y, after, soft)
     if not path and soft then return false end
     if not path then L.fail("no way over land and sea of %s from (%d,%d) to (%d,%d)", map, px, py, x, y) end
     for _, dir in ipairs(path) do
-      local since = game.world.lastText or false
+      local since10 = game.world.lastText or false
       local _, bx, by = W.where(game.world)
       local moved = W.step(game, dir, true)
       local _, ax, ay = W.where(game.world)
@@ -818,7 +819,7 @@ local function voyage(game, x, y, after, soft)
       -- Carried off the path (a current): the route again from here.
       local carried = moved and (ax ~= bx + d[1] or ay ~= by + d[2])
       if busy(game.world) or inBattle(game) then
-        through(game, "on the way on " .. map, since)
+        through(game, "on the way on " .. map, since10)
         if after then after(game) end
         break
       end
@@ -885,9 +886,9 @@ local function waterfall(game, label)
   local prev = P.input
   P.input = function() if game.world.choicebox then return "a" end end
   game.world.player.facing = "up"
-  local since = game.world.lastText or false
+  local since11 = game.world.lastText or false
   L.U.tap(game, "a"); L.U.wait(10)
-  local pages = through(game, label, since)
+  local pages = through(game, label, since11)
   W.settle(game.world)
   P.input = prev
   return pages
@@ -971,15 +972,15 @@ local function pushBoulder(game, bx, by, gx, gy, avoid, label)
         game.world.map.id)
     end
     for _, a in ipairs(plan) do
-      local since = game.world.lastText or false
+      local since12 = game.world.lastText or false
       if a[1] == "push" and not game.world.strengthActive then
         local prev = P.input
         P.input = function() if game.world.choicebox then return "a" end end
         game.world.player.facing = a[2]
         L.U.tap(game, "a"); L.U.wait(10)
-        for _, t in ipairs(through(game, label .. ": Strength", since)) do pages[#pages + 1] = t end
+        for _, t in ipairs(through(game, label .. ": Strength", since12)) do pages[#pages + 1] = t end
         P.input = prev
-        since = game.world.lastText or false
+        since12 = game.world.lastText or false
       end
       if a[1] == "push" then
         -- One push: the player bumps and stays, so a held button would
@@ -1000,8 +1001,8 @@ local function pushBoulder(game, bx, by, gx, gy, avoid, label)
         W.step(game, a[2], true)
       end
       moves = moves + 1
-      if busy(game.world) or inBattle(game) or game.world.lastText ~= (since or nil) then
-        for _, t in ipairs(through(game, label, since)) do pages[#pages + 1] = t end
+      if busy(game.world) or inBattle(game) or game.world.lastText ~= (since12 or nil) then
+        for _, t in ipairs(through(game, label, since12)) do pages[#pages + 1] = t end
         break
       end
     end
@@ -1284,7 +1285,8 @@ local function fly(game, spawn, label)
   if not (menu and at) then
     local ids = {}
     for _, item in ipairs(menu and menu.items or {}) do ids[#ids + 1] = tostring(item.id) .. "/" .. tostring(item.label) end
-    L.fail("Fly: no Pokémon row in START on %s (%s)", from, table.concat(ids, ","))
+    L.fail("Fly: no Pokémon row in START on %s (%s)",
+      from, table.concat(ids, ","))
   end
   L.startMoveTo(game, menu, at)
   L.U.tap(game, "a"); L.U.wait(30)

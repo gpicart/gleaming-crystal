@@ -85,7 +85,8 @@ return function(game)
     settle(game)
     L.U.wait(60)
   end
-  L.check(Autosave.state.writes - before >= 3, "three map changes, three autosaves (%d)", Autosave.state.writes - before)
+  L.check(Autosave.state.writes - before >= 3, "three map changes, three autosaves (%d)",
+    Autosave.state.writes - before)
   L.check(Autosave.state.last and Autosave.state.last.map == "CHERRYGROVE_CITY", "the last on Cherrygrove (%s)",
     tostring(Autosave.state.last and Autosave.state.last.map))
   local again = Save.load()
@@ -162,7 +163,7 @@ return function(game)
   local x, y = world.player.cellX, world.player.cellY
   L.U.wait(20)
 
-  local function loseTo(leader)
+  local function loseTo(_leader)
     settle(game)
     local trainer = world:trainerParty(4, 1)
     L.check(trainer ~= nil, "Falkner's party")

@@ -83,7 +83,8 @@ return function(game)
   })
   local world, data, save = game.world, game.data, game.save
   if chained then
-    L.check((game.world.mapScenes.ROUTE_42 or 0) == 1, "Jasmine's win set Route 42's scene (%s)", tostring(game.world.mapScenes.ROUTE_42))
+    L.check((game.world.mapScenes.ROUTE_42 or 0) == 1, "Jasmine's win set Route 42's scene (%s)",
+      tostring(game.world.mapScenes.ROUTE_42))
   end
 
   -- 1. Route 42 and Lyra.  The mark goes first: a walk that surfs comes
@@ -344,7 +345,8 @@ return function(game)
     function v:setStringBuffer(s) self.stringBuffer = s end
     function v:showRaw(s) self.shown = s end
     Specials.HANDLERS.MagikarpHouseSign(v)
-    L.check(v.shown and v.shown:find("Current Record", 1, true), "the sign's special shows the record (%s)", tostring(v.shown))
+    L.check(v.shown and v.shown:find("Current Record", 1, true), "the sign's special shows the record (%s)",
+      tostring(v.shown))
   end
   -- The story's Hideout is hideout.lua's: its flag back.
   if chained then game.world.events:set(EV.CLEARED_ROCKET_HIDEOUT, false) end

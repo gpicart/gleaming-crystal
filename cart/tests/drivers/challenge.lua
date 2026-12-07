@@ -229,7 +229,7 @@ return function(game)
   -- 2b. The switch with a reason.
   local function switchTally(difficulty)
     Options.set(save, "difficulty", difficulty)
-    local tally = {}
+    local tally2 = {}
     for _ = 1, 10 do
       local gastly = mon("GASTLY", 25, { "LICK", "SHADOW_BALL" })
       save.party = { gastly }
@@ -242,9 +242,9 @@ return function(game)
       b:volatile(gastly).usedMoves = { "SHADOW_BALL" }
       b:enemyTrySwitchOrItem()
       local now = b.enemy and b.enemy.species or "?"
-      tally[now] = (tally[now] or 0) + 1
+      tally2[now] = (tally2[now] or 0) + 1
     end
-    return tally
+    return tally2
   end
   local hardSwitch, normalSwitch = switchTally("hard"), switchTally("normal")
   local function show(t)
@@ -390,7 +390,8 @@ return function(game)
   L.say("%s %s: Hard %s; Normal %s", pickClass, pickId, names(withCompany), names(romTeam))
   L.check(#withCompany == 3 and #romTeam == 2, "Hard: three Pokemon; Normal: the ROM's two")
   L.check(withCompany[3].species == romTeam[2].species, "the trainer's own last stays last")
-  L.check(withCompany[1].level == math.min(withCompany[2].level, withCompany[3].level), "the new one at the lowest level")
+  L.check(withCompany[1].level == math.min(withCompany[2].level, withCompany[3].level),
+    "the new one at the lowest level")
   L.check(names(withCompany) == names(withCompany2), "the same team a second time")
 
   -- 3c. (playtest, 2026-11-18) The Kimono Girls, Giovanni's Mewtwo and
@@ -564,7 +565,8 @@ return function(game)
   local hv = shop("hard", { ZEPHYRBADGE = true })
   local charcoal = data.items.CHARCOAL
   L.say("Hard, one badge: Violet sells %d rows; Charcoal at %s", #hv, tostring(charcoal and charcoal.price))
-  L.check(lists(hv, "CHARCOAL") and charcoal and charcoal.price == 1000, "Hard, one badge: Violet sells Charcoal at 1000")
+  L.check(lists(hv, "CHARCOAL") and charcoal and charcoal.price == 1000,
+    "Hard, one badge: Violet sells Charcoal at 1000")
   L.check(not lists(hv, "LEFTOVERS"), "and no Leftovers")
   local nv = shop("normal", { ZEPHYRBADGE = true })
   L.check(#nv == #Items.state.lists[violet] and not lists(nv, "CHARCOAL"), "Normal: the ROM's list")

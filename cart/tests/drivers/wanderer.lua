@@ -212,5 +212,6 @@ return function(game)
   L.check(Wanderer.today(save, game.world) == nil, "EXTRAS Off: no wanderer")
   Options.set(save, "extras", true)
 
-  L.pass("the wanderer: %s %s on %s, a team of four at L40, money and 3 BP; a loss the next day", w.class, w.name, w.map)
+  L.pass("the wanderer: %s %s on %s, a team of four at L40, money and 3 BP; a loss the next day",
+    w.class, w.name, w.map)
 end

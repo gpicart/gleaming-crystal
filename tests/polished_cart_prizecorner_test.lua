@@ -180,7 +180,8 @@ eq(PC.pick({ player = { coins = 499 } }, items[1]), "short", "499 coins: short")
 eq(PC.pick({ player = { coins = 500 } }, items[1]), "ask", "500 coins: ask")
 eq(PC.quantityName("Rare Candy", 1), "Rare Candy", "one: the name")
 eq(PC.quantityName("Rare Candy", 3), "3 Rare Candy", "three: the count first")
-eq(PC.fill("OK, so you wanted\na {STRBUF}?", "3 Rare Candy"), "OK, so you wanted\n3 Rare Candy?", "no article before a count")
+eq(PC.fill("OK, so you wanted\na {STRBUF}?", "3 Rare Candy"), "OK, so you wanted\n3 Rare Candy?",
+  "no article before a count")
 eq(PC.fill("OK, so you wanted\na {STRBUF}?", "Expert Belt"), "OK, so you wanted\nan Expert Belt?", "an Expert Belt")
 
 local base = { [0] = 4, [1] = 8, [2] = 12, [8] = 36, [16] = 61 }
@@ -189,7 +190,8 @@ eq(PC.level(30, 2, base), 30, "the ROM's level is the floor")
 eq(PC.level(5, 8, base), 36, "eight badges: the wild level")
 eq(PC.level(15, 20, base), 61, "more than sixteen counts as sixteen")
 eq(PC.level(10, 3, {}), 10, "no table: the ROM's level")
-eq(PC.badges({ player = { badges = { a = true, b = true, c = false }, kantoBadges = { d = true } } }), 3, "Johto's and Kanto's")
+eq(PC.badges({ player = { badges = { a = true, b = true, c = false }, kantoBadges = { d = true } } }), 3,
+  "Johto's and Kanto's")
 local lv = PC.entries("GOLDENROD_GAME_CORNER", "mon", data, { badges = 8, baseLevels = base })
 eq(lv[1].level, 36, "Abra at 36 with eight badges")
 eq(lv[1].romLevel, 5, "the ROM's level kept")

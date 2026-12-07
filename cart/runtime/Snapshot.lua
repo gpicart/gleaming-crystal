@@ -113,7 +113,7 @@ function Snapshot.onStep(fn)
   Snapshot.listeners[#Snapshot.listeners + 1] = fn
 end
 
-function Snapshot.patch(World, game)
+function Snapshot.patch(World, _game)
   if World.cartSnapshotPatched then return end
   World.cartSnapshotPatched = true
   local tick = Patch.original(World, "tickFrameClocks")

@@ -83,7 +83,7 @@ local storage = {
     writes[#writes + 1] = { key = key, value = value, game = gm }
     return true
   end,
-  read = function(_, gm, key)
+  read = function(_, _gm, key)
     for i = #writes, 1, -1 do
       if writes[i].key == key then return writes[i].value end
     end
@@ -260,8 +260,8 @@ do
   function Battle:endBattle(o) calls[#calls + 1] = "end:" .. o end
   local completed = 0
   local BattleState = { completeBattle = function() completed = completed + 1 end }
-  local world = { map = { id = "ELMS_LAB" } }
-  local fake = { save = saveOn, world = world, data = {} }
+  local world2 = { map = { id = "ELMS_LAB" } }
+  local fake = { save = saveOn, world = world2, data = {} }
   Retry.patch(Battle, BattleState, function() return fake end)
   Retry.state.point, Retry.state.pointMap = "SNAP", "ELMS_LAB"
   local elm = setmetatable({ battleType = 1, save = saveOn, trainer = { classId = 111, lossText = "Elm wins" } },
@@ -281,7 +281,7 @@ do
   calls = {}
   local falkner = setmetatable({ battleType = 0, save = saveOn, trainer = { classId = 4, lossText = "x" } },
     { __index = Battle })
-  world.map.id, Retry.state.pointMap = "VIOLET_GYM", "VIOLET_GYM"
+  world2.map.id, Retry.state.pointMap = "VIOLET_GYM", "VIOLET_GYM"
   Battle.lostBattle(falkner)
   eq(table.concat(calls, ","), "line,end:lose", "a whiteout boss loss: the line and the end, no whiteout yet")
   check(Retry.state.pending ~= nil, "and the retry on offer")

@@ -53,7 +53,8 @@ for t, want in pairs(types) do
 end
 eq(Starter.rival({}, "NOTHING"), "TOTODILE", "no data: Totodile")
 for rival, taken in pairs(Starter.TAKEN_FOR_RIVAL) do
-  eq(Starter.rival({ T = { types = { ({ CHIKORITA = "GRASS", CYNDAQUIL = "FIRE", TOTODILE = "WATER" })[taken] } } }, "T"),
+  eq(Starter.rival({ T = { types = { ({ CHIKORITA = "GRASS", CYNDAQUIL = "FIRE", TOTODILE = "WATER" })[taken] } } },
+    "T"),
     rival, "the ROM's rival for " .. taken)
 end
 

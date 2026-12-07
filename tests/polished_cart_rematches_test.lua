@@ -147,7 +147,8 @@ check(last == T.bye, "B on the list, then B on the party: goodbye")
 local shownAll, selects
 last, paid, outcome, offered, shownAll, selects = talk({ picks = { { species = "TOTODILE", moves = {} },
   { species = "TOTODILE", moves = {} } }, learn = { false, true } })
-check(outcome == "taught" and paid == 3000 and selects == 2, "B on the list is back to the party; the second pick learns")
+check(outcome == "taught" and paid == 3000 and selects == 2,
+  "B on the list is back to the party; the second pick learns")
 local whiches = 0
 for _, line in ipairs(shownAll) do if line == T.which then whiches = whiches + 1 end end
 eq(whiches, 2, "she asks which Pokemon again")

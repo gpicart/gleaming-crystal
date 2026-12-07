@@ -16,7 +16,6 @@
 local MODULE = ...
 local ROOT = (MODULE or "cart.runtime.ui.StarterList"):gsub("ui%.StarterList$", "")
 local Party = require(ROOT .. "ui.Party")
-local SmallFont = require(ROOT .. "ui.SmallFont")
 local MonCard = require(ROOT .. "ui.MonCard")
 local ExtrasBar = require(ROOT .. "ui.ExtrasBar")
 

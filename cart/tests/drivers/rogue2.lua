@@ -134,7 +134,8 @@ return function(game)
   text = door("trainee", "the trainee nurse")
   local first, others = save.party[1], true
   for i = 2, #save.party do if save.party[i].hp == save.party[i].maxHp then others = false end end
-  L.check(text:find("trainee", 1, true) and first.hp == first.maxHp and others, "the trainee: the first healed, the rest not")
+  L.check(text:find("trainee", 1, true) and first.hp == first.maxHp and others,
+    "the trainee: the first healed, the rest not")
   L.check(rogue().floor == 5, "floor 5")
   rogue().floor = 9
   L.say("stand-in: floor 9")
@@ -179,7 +180,7 @@ return function(game)
   local kept = table.concat(rogue().prizeChoices, ",")
   table.remove(save.party)
   L.say("stand-in: one of the party let go")
-  P.input = function(top)
+  P.input = function(_top)
     if game.world.choicebox then
       local last = tostring(game.world.lastText or "")
       if last:find("nickname", 1, true) then return "b" end

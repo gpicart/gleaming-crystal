@@ -102,7 +102,7 @@ end
 
 Inver.state = { score = 0, reward = nil }
 
-function Inver.apply(mod, cache, Log)
+function Inver.apply(mod, _cache, Log)
   local root = MODULE:match("^(.-)[^%.]+$")
   local BattleTypes = require(root .. "BattleTypes")
   local Items = require(root .. "Items")

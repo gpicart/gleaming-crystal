@@ -86,10 +86,10 @@ ok(VoxelClouds.invert({ 1, 2, 3, 4, 2, 4, 6, 8, 0, 0, 1, 0, 0, 0, 0, 1 }) == nil
 local function lum(c) return 0.299 * c[1] + 0.587 * c[2] + 0.114 * c[3] end
 local DAY = { haze = { 0.75, 0.85, 1.0 }, top = { 0.2, 0.35, 0.8 } }
 local function with(t)
-  local out = {}
-  for k, v in pairs(DAY) do out[k] = v end
-  for k, v in pairs(t) do out[k] = v end
-  return out
+  local out2 = {}
+  for k, v in pairs(DAY) do out2[k] = v end
+  for k, v in pairs(t) do out2[k] = v end
+  return out2
 end
 local dl, dd, dc = VoxelClouds.look(DAY)
 ok(lum(dl) > 0.85, "a day cloud is near white")

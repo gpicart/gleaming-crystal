@@ -240,7 +240,8 @@ eq(drawn[1] .. "/" .. printed[1], "ITEM/BERRY", "the berry pocket draws the item
 PackGfx.draw({}, "BALL")
 eq(drawn[2], "BALL", "the engine's pockets draw as before")
 local vm = { getItemPocketFn = function(i) return i == 1 and "MEDICINE" or "ITEM" end }
-eq(Vm.pocketName(vm, 1) .. "/" .. Vm.pocketName(vm, 2), "Med.Pocket/Item Pocket", "the pocket's name in text (ItemPocketNames)")
+eq(Vm.pocketName(vm, 1) .. "/" .. Vm.pocketName(vm, 2), "Med.Pocket/Item Pocket",
+  "the pocket's name in text (ItemPocketNames)")
 eq(Vm.pocketName({ getItemPocketFn = function() return "HELD" end }, 1), "Held Pocket", "and the held pocket's")
 PackMenu.rebuild({ pocket = function() return { id = "HELD" } end })
 PackGfx.draw({}, "HELD")

@@ -176,11 +176,11 @@ do
   eq(copy[1], case[3], "the floor on the left")
   -- (2026-11-30) The case against the north wall: its tiles, the wall's
   -- right half beside it; solid on its foot.
-  local wall, wcopy = ts.blocks[0xc7 + 1], ts.blocks[0xc8 + 1]
-  eq(wall[1], case[1], "against the wall: the case's own tiles")
-  eq(wall[14], case[14], "down to its foot")
-  eq(wall[3], 0x04 * 16 + 3, "the plain wall beside it")
-  eq(wall[15], 0x04 * 16 + 15, "and the wall's floor row")
+  local wall2, wcopy = ts.blocks[0xc7 + 1], ts.blocks[0xc8 + 1]
+  eq(wall2[1], case[1], "against the wall: the case's own tiles")
+  eq(wall2[14], case[14], "down to its foot")
+  eq(wall2[3], 0x04 * 16 + 3, "the plain wall beside it")
+  eq(wall2[15], 0x04 * 16 + 15, "and the wall's floor row")
   eq(ts.collision[0xc7 + 1][3], ts.collision[0x02 + 1][3], "solid on its foot")
   eq(wcopy[3], case[1], "its copy: the case on the right")
   eq(ts.collision[0xc5 + 1][1], 0x02 * 4 + 1, "solid where it stands, as the palm")
@@ -246,17 +246,17 @@ local function furnitureRows(x, y)
   local offers = HD.offers({ pieces = {} }, attrOf, cats, function(id) return HD.owns(nil, owner, id) end, x, y)
   local furn
   for _, g in ipairs(offers) do if g.label == "Furniture" then furn = g end end
-  local tv, case
+  local tv2, case
   for _, r in ipairs(furn and furn.rows or {}) do
-    if r.id == "cart_tv" then tv = r elseif r.id == "cart_trophy_case" then case = r end
+    if r.id == "cart_tv" then tv2 = r elseif r.id == "cart_trophy_case" then case = r end
   end
-  return furn, tv, case
+  return furn, tv2, case
 end
-local furn, tv, case = furnitureRows(4, 0)
-check(furn and furn.ok and tv and tv.ok, "the wall's row: the TV fits")
+local furn, tv3, case = furnitureRows(4, 0)
+check(furn and furn.ok and tv3 and tv3.ok, "the wall's row: the TV fits")
 check(case and case.ok, "the wall's row: the trophy case fits too, on the slot")
-furn, tv, case = furnitureRows(7, 1)
-check(tv and not tv.ok and tv.why == "wall", "before the back door: no slot for the TV")
+furn, tv3, case = furnitureRows(7, 1)
+check(tv3 and not tv3.ok and tv3.why == "wall", "before the back door: no slot for the TV")
 check(case and not case.ok and case.why == "floor", "the trophy case listed, greyed: it goes on the floor")
 eq(HD.why(HD.CART_PIECES.cart_tv, "anchor"), "wall", "a wall piece: on the wall")
 
@@ -265,24 +265,24 @@ eq(HD.why(HD.CART_PIECES.cart_tv, "anchor"), "wall", "a wall piece: on the wall"
 -- wall slot, painted with its wall block; one piece a slot.
 do
   local CASE = "cart_trophy_case"
-  local tx, ty, swap = HD.target(attrOf, CASE, 9, 1)
-  check(tx == 8 and ty == 0 and swap == "h", "the cursor on (9, 1): the slot (8, 0), the case on the right column")
-  local room = { pieces = { { id = "cart_champion_photo", x = 4, y = 0 } } }
-  check(HD.place(room, attrOf, CASE, tx, ty, swap), "the case on the free slot beside the photo")
+  local tx3, ty3, swap = HD.target(attrOf, CASE, 9, 1)
+  check(tx3 == 8 and ty3 == 0 and swap == "h", "the cursor on (9, 1): the slot (8, 0), the case on the right column")
+  local room2 = { pieces = { { id = "cart_champion_photo", x = 4, y = 0 } } }
+  check(HD.place(room2, attrOf, CASE, tx3, ty3, swap), "the case on the free slot beside the photo")
   local painted
-  for _, b in ipairs(HD.blocks(room, attrOf)) do
+  for _, b in ipairs(HD.blocks(room2, attrOf)) do
     if b.x == 4 and b.y == 0 then painted = b.block end
   end
   eq(painted, 0xc8, "painted with the wall block's right-column copy")
-  check(HD.at(room, attrOf, 9, 1) == 2 and HD.at(room, attrOf, 8, 1) == nil, "the case drawn on its column only")
-  local solid = HD.solid(room, attrOf)
-  check(solid["9,1"] and not solid["8,1"], "solid on its foot; the cell beside it free")
-  ok, why = HD.fits(room, attrOf, "cart_tv", 8, 0)
+  check(HD.at(room2, attrOf, 9, 1) == 2 and HD.at(room2, attrOf, 8, 1) == nil, "the case drawn on its column only")
+  local solid2 = HD.solid(room2, attrOf)
+  check(solid2["9,1"] and not solid2["8,1"], "solid on its foot; the cell beside it free")
+  ok, why = HD.fits(room2, attrOf, "cart_tv", 8, 0)
   check(not ok and why == "taken", "no TV on the case's column")
   -- 2026-12-06: the load's put-away pass (House.clearStairs) took the
   -- case off the wall every time the save loaded.
-  eq(#HD.putAway(room, attrOf), 0, "a load leaves the case on its wall slot")
-  check(HD.standing(room, CASE), "the case still stands after the load")
+  eq(#HD.putAway(room2, attrOf), 0, "a load leaves the case on its wall slot")
+  check(HD.standing(room2, CASE), "the case still stands after the load")
   ok, why = HD.fits({ pieces = { { id = "cart_champion_photo", x = 4, y = 0 } } }, attrOf, CASE, 4, 0, nil, nil, nil)
   check(not ok and why == "taken", "not on the photo's slot")
   ok, why = HD.fits({ pieces = {} }, attrOf, CASE, 6, 0)
@@ -416,8 +416,8 @@ do
   for _, p in ipairs(props) do byId[p.id] = p end
   check(byId.trophy_case and byId.champion_photo, "the case's and the photo's props")
   local asked = {}
-  local m = Props.model(byId.trophy_case, function(t) asked[#asked + 1] = t return #asked end)
-  check(m ~= nil and #m.voxelEdits > 0, "the case's model is built")
+  local m2 = Props.model(byId.trophy_case, function(t) asked[#asked + 1] = t return #asked end)
+  check(m2 ~= nil and #m2.voxelEdits > 0, "the case's model is built")
   eq(asked[1], "case:1:1", "by the drawn tiles' names")
   check(Props.model(byId.champion_photo, function() return 1 end) ~= nil, "the photo's model is built")
   check(Props.model(byId.trophy_case, function() return nil end) == nil, "none without its tiles")
@@ -440,32 +440,32 @@ eq(HD.kind(HD.CART_PIECES[PHOTO]), "wall", "the photo hangs on the wall")
 -- like the TV fits beside it"): a slot takes two tall wall pieces, one a
 -- column; never a third, never a picture.
 do
-  local CASE = "cart_trophy_case"
+  local CASE2 = "cart_trophy_case"
   local L = { pieces = {} }
-  local ok2, _, tx, ty, sw = HD.fitsAt(L, attrOf, CASE, 11, 1)
-  check(ok2 and tx == 10 and ty == 0 and sw == "h", "the case on (11, 1): slot (10, 0), right column")
-  HD.place(L, attrOf, CASE, tx, ty, sw)
-  local ok3, _, tx2, ty2, sw2 = HD.fitsAt(L, attrOf, "cart_tv", 10, 1)
-  check(ok3 and tx2 == 10 and ty2 == 0, "the TV beside it, on the same slot")
-  check(HD.place(L, attrOf, "cart_tv", tx2, ty2, sw2), "placed")
+  local ok22, _, tx4, ty4, sw = HD.fitsAt(L, attrOf, CASE2, 11, 1)
+  check(ok22 and tx4 == 10 and ty4 == 0 and sw == "h", "the case on (11, 1): slot (10, 0), right column")
+  HD.place(L, attrOf, CASE2, tx4, ty4, sw)
+  local ok3, _, tx22, ty22, sw2 = HD.fitsAt(L, attrOf, "cart_tv", 10, 1)
+  check(ok3 and tx22 == 10 and ty22 == 0, "the TV beside it, on the same slot")
+  check(HD.place(L, attrOf, "cart_tv", tx22, ty22, sw2), "placed")
   local painted, count = nil, 0
   for _, b in ipairs(HD.blocks(L, attrOf)) do
     if b.x == 5 and b.y == 0 then painted = b.block count = count + 1 end
   end
-  local HB = require("cart.runtime.HouseBlocks")
+  local HB2 = require("cart.runtime.HouseBlocks")
   eq(count, 1, "the slot painted once")
-  eq(painted, HB.PAIR[0x9e][HB.CASE_WALL], "with the TV + case pair block")
+  eq(painted, HB2.PAIR[0x9e][HB2.CASE_WALL], "with the TV + case pair block")
   eq(L.pieces[HD.at(L, attrOf, 10, 1)].id, "cart_tv", "the TV on the left cell")
-  eq(L.pieces[HD.at(L, attrOf, 11, 1)].id, CASE, "the case on the right one")
-  local solid = HD.solid(L, attrOf)
-  check(solid["10,1"] and solid["11,1"], "both solid")
+  eq(L.pieces[HD.at(L, attrOf, 11, 1)].id, CASE2, "the case on the right one")
+  local solid3 = HD.solid(L, attrOf)
+  check(solid3["10,1"] and solid3["11,1"], "both solid")
   check(not HD.fitsAt(L, attrOf, "cart_radio", 10, 1), "no third piece")
   check(not HD.fitsAt(L, attrOf, "cart_champion_photo", 10, 0), "no picture over them")
   eq(#HD.putAway(L, attrOf), 0, "a load leaves both")
   local moved, mwhy = HD.move(L, attrOf, 2, 10, 0, nil)
   check(not moved and mwhy == "taken", "the TV not moved onto the case's column")
   check(HD.move(L, attrOf, 2, 10, 0, "h"), "but back onto its own")
-  local single = { pieces = { { id = CASE, x = 10, y = 0, swap = "h" } } }
+  local single = { pieces = { { id = CASE2, x = 10, y = 0, swap = "h" } } }
   check(not HD.fits(single, attrOf, "cart_tv", 10, 0), "not on the case's own column")
   check(HD.fits(single, attrOf, "cart_tv", 10, 0, nil, nil, "h"), "on the other one")
 end

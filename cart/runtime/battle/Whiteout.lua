@@ -107,7 +107,7 @@ function Whiteout.patch(Battle, CallAsm)
   if CallAsm.ALL then Patch.replace(CallAsm.ALL, "HalveMoney", loseMoney) end
 end
 
-function Whiteout.apply(mod, cache, Log)
+function Whiteout.apply(_mod, cache, Log)
   Whiteout.state.romText = cache:data("rom_text")
   Whiteout.patch(require("src.battle.gen2.Battle"), require("src.script.gen2.CallAsm"))
   Log.say("whiteout: Polished's money loss and lines; the badge boosts off")

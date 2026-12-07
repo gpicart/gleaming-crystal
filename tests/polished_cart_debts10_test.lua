@@ -15,7 +15,8 @@ local function eq(a, b, label)
 end
 
 -- 1. WhirlpoolBlockPointers: each whirlpool block is its own replacement.
-eq(FieldMoveRules.whirlpoolBlock("TILESET_JOHTO_MODERN@OLIVINE", 0x83), 0x83, "Route 41's modern Johto whirlpool block stays")
+eq(FieldMoveRules.whirlpoolBlock("TILESET_JOHTO_MODERN@OLIVINE", 0x83), 0x83,
+  "Route 41's modern Johto whirlpool block stays")
 eq(FieldMoveRules.whirlpoolBlock("TILESET_JOHTO_MODERN", 0x83), 0x83, "with or without the roof variant")
 eq(FieldMoveRules.whirlpoolBlock("TILESET_JOHTO_TRADITIONAL@ECRUTEAK", 0x07), 0x07, "the traditional tileset's $07")
 eq(FieldMoveRules.whirlpoolBlock("TILESET_JOHTO_OVERCAST", 0x07), 0x07, "and the overcast one's")

@@ -195,10 +195,12 @@ local t1 = sg.objects[2]
 ok(t1.type == "OBJECTTYPE_GENERICTRAINER" and t1.trainer.event == D.FIRST_EVENT, "a map trainer with the cart's event")
 eq(t1.trainer.seenText, "cart:orange:rudy:t1:seen", "and his lines")
 ok(t1.trainer.member ~= nil and t1.trainer.class ~= nil, "the struct in the engine's shape (class, member)")
-ok(text["cart:orange:rudy:t1:seen"] and text["cart:orange:rudy:received"]:find("Spike Shell", 1, true), "the lines in the text table")
+ok(text["cart:orange:rudy:t1:seen"] and text["cart:orange:rudy:received"]:find("Spike Shell", 1, true),
+  "the lines in the text table")
 ok(text["cart:orange:rudy:statue:won"]:find("SHAMOUTI GYM", 1, true), "the statue names the gym")
 ok(scripts["cart:orange:rudy:leader"][1].op == OrangeGyms.OP, "Rudy's scene")
-ok(scripts["cart:orange:rudy:t1:afterscript"][1].text == "cart:orange:rudy:t1:after", "a trainer's line after the battle")
+ok(scripts["cart:orange:rudy:t1:afterscript"][1].text == "cart:orange:rudy:t1:after",
+  "a trainer's line after the battle")
 eq(#maps.FIRE_ISLAND_ROOF.objects, 4, "Danny and three trainers on the roof")
 local ice = maps.ICE_ISLAND_ROOF.objects
 ok(#ice == 3 and ice[1].x == 6 and ice[1].y == 1 and ice[1].sprite == "SPRITE_PI", "Drake at (6,1) in Pi's sprite")
@@ -430,10 +432,10 @@ do
     warps[12] = { x = 17, y = 23, destMap = "FIRE_ISLAND", destWarp = 11 }
     return { FIRE_ISLAND = { warps = warps } }
   end
-  local maps = cave()
-  ok(OrangeGyms.shortenFireCave(maps), "Fire Island's cave shortened")
-  eq(maps.FIRE_ISLAND.warps[9].destWarp, 12, "(9,19) leads to (17,23), beside the roof's way out")
-  eq(maps.FIRE_ISLAND.warps[12].destWarp, 11, "(17,23) still leads back into the maze")
+  local maps3 = cave()
+  ok(OrangeGyms.shortenFireCave(maps3), "Fire Island's cave shortened")
+  eq(maps3.FIRE_ISLAND.warps[9].destWarp, 12, "(9,19) leads to (17,23), beside the roof's way out")
+  eq(maps3.FIRE_ISLAND.warps[12].destWarp, 11, "(17,23) still leads back into the maze")
   local other = cave()
   other.FIRE_ISLAND.warps[9].x = 8
   ok(not OrangeGyms.shortenFireCave(other), "a cave of other cells is left alone")

@@ -191,7 +191,8 @@ return function(game)
   P.settle(game)
   L.say("the Pokemon vendor: %s", short(text(m), 300))
   local got = save.party[#save.party]
-  L.check(#save.party == party0 + 1 and got.species == "EEVEE", "an Eevee from the prize room (%s)", tostring(got and got.species))
+  L.check(#save.party == party0 + 1 and got.species == "EEVEE", "an Eevee from the prize room (%s)",
+    tostring(got and got.species))
   P.shot(game, "prize-room")
   goTo("CELADON_CITY")
 

@@ -129,7 +129,8 @@ return function(game)
   P.takeWarp(game, warpAt(30, 14), "FAST_SHIP_B1F")
   P.takeWarp(game, warpAt(1, 9), "FAST_SHIP_1F")
   P.takeWarp(game, warpAt(3, 15), "FAST_SHIP_CABINS_SE_SSE_CAPTAINS_CABIN")
-  L.check(game.world.map.id == "FAST_SHIP_CABINS_SE_SSE_CAPTAINS_CABIN", "into the captain's cabin (%s)", game.world.map.id)
+  L.check(game.world.map.id == "FAST_SHIP_CABINS_SE_SSE_CAPTAINS_CABIN", "into the captain's cabin (%s)",
+    game.world.map.id)
   P.shot(game, "captains-cabin")
   m = P.mark()
   P.talkAt(game, 2, 25, "the granddaughter")
@@ -218,7 +219,7 @@ return function(game)
   L.check(t:find("nothing in", 1, true) ~= nil and not game.world.events:get(EV.VERMILION_GYM_SWITCH_1),
     "a wrong first can: only trash")
   local first, second = cans.can1, cans.can2
-  t = openCan(first, "the first can")
+  openCan(first, "the first can")
   L.check(game.world.events:get(EV.VERMILION_GYM_SWITCH_1) and not fenceUp(4, 5) and not fenceUp(5, 5),
     "the first switch: the first fence is down")
   P.shot(game, "gym-first-fence")
@@ -254,7 +255,6 @@ return function(game)
   local money = game.world:money(0)
   m = P.mark()
   local pickedRareBone = false
-  local Screens = require("src.ui.Screens")
   P.input = function(top)
     local w = game.world
     if top and top.onChoose and top.items and not pickedRareBone then

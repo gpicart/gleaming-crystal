@@ -164,7 +164,8 @@ eq(BillsPC.step(0x12, "up"), 0x02, "up from the top row: the name")
 eq(BillsPC.step(0x02, "down"), 0x12, "down from the name: its column")
 eq(BillsPC.step(0x02, "up"), 0x52, "up from the name: the party")
 for col, slot in pairs({ [0] = 1, 2, 3, 5, 6 }) do
-  eq(BillsPC.locate(BillsPC.step(0x40 + col, "down"), 1).slot, slot, ("down from column %d: party %d"):format(col, slot))
+  eq(BillsPC.locate(BillsPC.step(0x40 + col, "down"), 1).slot, slot,
+    ("down from column %d: party %d"):format(col, slot))
 end
 for x, col in pairs({ [0] = 0, 1, 2, 3, 4, 4 }) do
   eq(BillsPC.step(0x50 + x, "up"), 0x40 + col, ("up from party %d: column %d"):format(x + 1, col))
@@ -298,7 +299,8 @@ eq(Storage.moveItem(s, { box = 1, slot = 1 }, { box = 0, slot = 2 }, data), Stor
   "a swap that sends Mail into storage")
 st = Storage.moveItem(s, { box = 0, slot = 2 }, { box = 0, slot = 3 }, data)
 check(st == Storage.OK and s.party[3].item == "FLOWER_MAIL", "Mail between party mons")
-eq(Storage.moveItem(s, { box = 1, slot = 1 }, { name = true, box = 1, slot = 0 }, data), Storage.ABORT, "the name: nothing")
+eq(Storage.moveItem(s, { box = 1, slot = 1 }, { name = true, box = 1, slot = 0 }, data), Storage.ABORT,
+  "the name: nothing")
 eq(Storage.moveItem(s, { box = 1, slot = 1 }, { box = 1, slot = 9 }, data), Storage.ABORT, "an empty cell: nothing")
 st = Storage.moveItem(s, { box = 1, slot = 1 }, { bag = true }, data)
 check(st == Storage.OK and s.inventory.LEFTOVERS == 1 and s.boxes[1][1].item == nil, "to the pack")
@@ -333,7 +335,8 @@ check(pc.held == nil and game.save.party[2].species == "B1" and Storage.get(game
   "placed onto a party mon: they swap")
 pc:nextMode()
 eq(pc.mode, BillsPC.ITEM, "SELECT: item")
-check(pc:bagShown() and pc:here().bag == nil and BillsPC.locate(0x03, 1, pc:bagShown()).bag, "the pack's cell in the item mode")
+check(pc:bagShown() and pc:here().bag == nil and BillsPC.locate(0x03, 1, pc:bagShown()).bag,
+  "the pack's cell in the item mode")
 pc.pos = 0x51
 pc:pressA()
 eq(pc.held, nil, "item mode: a mon with nothing is not picked")

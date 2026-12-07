@@ -160,7 +160,6 @@ function NewGame.apply(mod, cache, Log)
   if not game then return false end
   local romText = cache:data("rom_text") or {}
   local Strings = require("src.core.Strings")
-  local Runtime = require("src.mods.Runtime")
   local OakSpeech = require("src.ui.gen2.OakSpeech")
   local Palettes = require("src.world.gen2.Palettes")
   local FieldMoves = require("src.world.gen2.FieldMoves")

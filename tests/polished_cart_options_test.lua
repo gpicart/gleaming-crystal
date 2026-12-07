@@ -229,7 +229,8 @@ do
     eq(desc ~= Options.DESC.difficulty and desc:find(Options.showValue("difficulty", v), 1, true) == 1, true,
       v .. ": its own line, naming it")
     eq(OptionsView.footer(desc, nil, PlayStyle.MORE).fits, true, v .. ": fits beside SELECT: more")
-    eq(OptionsView.footer(desc, Options.capsValue("difficulty", "normal")).fits, true, v .. ": fits beside Default: Normal")
+    eq(OptionsView.footer(desc, Options.capsValue("difficulty", "normal")).fits, true,
+      v .. ": fits beside Default: Normal")
   end
   eq(Options.describe("statTags", true), Options.DESC.statTags, "another row: the one description")
   for _, box in ipairs(PlayStyle.boxes(PlayStyle.CART_TEXT.difficulty)) do

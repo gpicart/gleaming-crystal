@@ -22,8 +22,10 @@ eq(rate(c{ ball = "POKE_BALL", hp = 15, maxHp = 15, catchRate = 255, status = "s
 eq(rate(c{ ball = "POKE_BALL", hp = 15, maxHp = 15, catchRate = 255, status = "freeze" }), 212, "frozen x2.5")
 eq(rate(c{ ball = "POKE_BALL", hp = 15, maxHp = 15, catchRate = 255, status = "paralyze" }), 127, "paralysed x1.5")
 eq(rate(c{ ball = "POKE_BALL", hp = 15, maxHp = 15, catchRate = 255, status = "toxic" }), 127, "badly poisoned x1.5")
-eq(rate(c{ ball = "ULTRA_BALL", hp = 300, maxHp = 300, catchRate = 25 }), 16, "Snorlax at full HP, Ultra Ball (M over 255 halved)")
-eq(rate(c{ ball = "GREAT_BALL", hp = 15, maxHp = 15, catchRate = 255 }), 124, "Great Ball x1.5 (floored before the rate: 22 x 255)")
+eq(rate(c{ ball = "ULTRA_BALL", hp = 300, maxHp = 300, catchRate = 25 }), 16,
+  "Snorlax at full HP, Ultra Ball (M over 255 halved)")
+eq(rate(c{ ball = "GREAT_BALL", hp = 15, maxHp = 15, catchRate = 255 }), 124,
+  "Great Ball x1.5 (floored before the rate: 22 x 255)")
 eq(rate(c{ ball = "PARK_BALL", hp = 15, maxHp = 15, catchRate = 255 }), 124, "Park Ball x1.5")
 eq(rate(c{ ball = "FRIEND_BALL", hp = 15, maxHp = 15, catchRate = 255 }), 85, "Friend Ball x1")
 eq(rate(c{ ball = "POKE_BALL", hp = 255, maxHp = 255, catchRate = 1 }), 1, "a rate of 0 is 1")
@@ -99,7 +101,8 @@ check(not caught and throw.wobbles == 1 and throw.shakes == 1, "the second check
 caught, throw = Balls.roll(85, script{ 0, 208 }, 0, false)
 check(not caught and throw.wobbles == 0 and throw.shakes == 0, "a roll at the chance fails (it must come in under)")
 caught, throw = Balls.roll(85, script{ 0, 250, 250, 250, 250 }, 300, true)
-check(throw.critical and caught and throw.wobbles == 1, "a critical always holds (Gleaming): one wobble, even on rolls that would fail")
+check(throw.critical and caught and throw.wobbles == 1,
+  "a critical always holds (Gleaming): one wobble, even on rolls that would fail")
 caught, throw = Balls.roll(1, script{ 0, 255 }, 300, true)
 check(not throw.critical and not caught, "no critical at a rate whose threshold is 0")
 caught = Balls.roll(255, script{ 255, 255, 255, 255, 255 }, 0, false)
@@ -136,10 +139,10 @@ eq(Balls.period(real, at(18)), "EVE", "18:00 is the evening (the engine has no E
 eq(Balls.period(real, at(12)), "DAY", "noon is the day, whatever the battle's id")
 local function duskAt(hour, environment)
   Balls.game = { world = { hour = function() return hour end, map = { def = { environment = environment } } } }
-  local cond = Balls.conditions(real, "DUSK_BALL", enemy, def, {})
+  local cond2 = Balls.conditions(real, "DUSK_BALL", enemy, def, {})
   Balls.game = nil
-  cond.catchRate = 45
-  return rate(cond)
+  cond2.catchRate = 45
+  return rate(cond2)
 end
 eq(duskAt(22, "ROUTE"), 45, "a real battle at 22:00: the Dusk Ball's x3")
 eq(duskAt(19, "ROUTE"), 45, "a real battle at 19:00: x3")

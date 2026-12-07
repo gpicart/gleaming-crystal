@@ -159,7 +159,7 @@ return function(game)
   L.check(money() == 192500, "¥7,500 paid (%d left)", money())
   L.check(said:find("Tutor Master", 1, true) ~= nil, "the agent named him (%s)", said)
   rows, yesno = { 1 }, { true }
-  said = agent("the agent, five badges, the TM counter")
+  agent("the agent, five badges, the TM counter")
   L.check(Services.has(save, "tms"), "five badges: the TM counter bought")
   L.check(money() == 185000, "¥7,500 paid (%d left)", money())
   -- Nothing open: FURNITURE, CANCEL; on CANCEL she says what comes next.
@@ -180,7 +180,7 @@ return function(game)
   HallOfFame.hasEntered = function() return true end
   L.say("stand-in: the Hall of Fame entered")
   rows, yesno = { 1 }, { true }
-  said = agent("the agent, after the Hall of Fame")
+  agent("the agent, after the Hall of Fame")
   L.check(Services.has(save, "trainer"), "the trainer bought")
   L.check(money() == 150000, "¥25,000 paid (%d left)", money())
   HallOfFame.hasEntered = hof
@@ -258,7 +258,7 @@ return function(game)
   save.inventory.GOLD_BOTTLE_CAP = 1
   L.say("stand-in: a Bottle Cap and a Gold Bottle Cap")
   rows = { 1, 5 }
-  said = P.joined(P.talkAt(game, SP.trainer.x, SP.trainer.y, "the trainer, HYPER TRAIN"))
+  P.joined(P.talkAt(game, SP.trainer.x, SP.trainer.y, "the trainer, HYPER TRAIN"))
   L.check((save.inventory.GOLD_BOTTLE_CAP or 0) == 0, "the gold cap used")
   L.check((save.inventory.BOTTLE_CAP or 0) == 1, "the ordinary cap kept")
   L.check(#People.untrained(quilava) == 0, "every stat reads 15")
@@ -287,7 +287,7 @@ return function(game)
   require("mods.gleaming_crystal.runtime.Options").set(save, "casual", false)
   m0 = money()
   rows, yesno = { 2, 5 }, { true, true }
-  said = P.joined(P.talkAt(game, SP.trainer.x, SP.trainer.y, "the trainer, EFFORT"))
+  P.joined(P.talkAt(game, SP.trainer.x, SP.trainer.y, "the trainer, EFFORT"))
   L.check(editorShot, "the EV editor was up")
   L.check(quilava.statExp.hp == 100, "100 HP EVs (%s)", tostring(quilava.statExp.hp))
   L.check(m0 - money() == 500, "¥500 for the edit (%d)", m0 - money())
@@ -301,19 +301,20 @@ return function(game)
   rows, yesno = { 4, 3, wantNature == People.natureRow(3)[4] and 4 or 5, 5 }, { true }
   said = P.joined(P.talkAt(game, SP.trainer.x, SP.trainer.y, "the trainer, MINT TEA"))
   L.check(Services.state.last == "tea:changed", "MINT TEA (%s)", tostring(Services.state.last))
-  L.check((quilava.dvs or {}).nature == wantNature, "the nature is %s (%s)", wantNature, tostring((quilava.dvs or {}).nature))
+  L.check((quilava.dvs or {}).nature == wantNature, "the nature is %s (%s)", wantNature,
+    tostring((quilava.dvs or {}).nature))
   L.check(m0 - money() == 500, "¥500 for the tea (%d)", m0 - money())
   L.check(said:find("nature changed", 1, true) ~= nil, "his line: the nature changed")
 
   -- ------------------------------------------------ 6: NICKNAME
   rows = { 3, 5 }
-  said = P.joined(P.talkAt(game, SP.trainer.x, SP.trainer.y, "the trainer, NICKNAME"))
+  P.joined(P.talkAt(game, SP.trainer.x, SP.trainer.y, "the trainer, NICKNAME"))
   L.check(quilava.nickname == "SPARKY", "renamed SPARKY (%s)", tostring(quilava.nickname))
   L.check(Services.state.last == "nickname:renamed", "NICKNAME (%s)", tostring(Services.state.last))
   quilava.ot = "BILL"
   L.say("stand-in: the Quilava's OT is BILL")
   rows = { 3, 5 }
-  said = P.joined(P.talkAt(game, SP.trainer.x, SP.trainer.y, "the trainer, NICKNAME, traded"))
+  P.joined(P.talkAt(game, SP.trainer.x, SP.trainer.y, "the trainer, NICKNAME, traded"))
   L.check(Services.state.last == "nickname:traded", "another trainer's: refused (%s)", tostring(Services.state.last))
   L.check(quilava.nickname == "SPARKY", "the name kept")
 

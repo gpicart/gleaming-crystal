@@ -30,7 +30,7 @@ do
   local W = 16
   eq(n, 16 * 24, "the whole top is covered")
   local count = 0
-  for i in pairs(seen) do count = count + 1 end
+  for _ in pairs(seen) do count = count + 1 end
   eq(count, 1, "every top cell wears the same texel")
   eq(seen[1 * W + 3], true, "the lid's texel")
 end

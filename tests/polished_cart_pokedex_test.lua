@@ -151,7 +151,7 @@ eq(save.pokedex.caught.RATTATA, true, "the engine's flag is back")
 
 -- The battle HUD's caught ball asks the form (DrawEnemyHUD's
 -- CheckCosmeticCaughtMon): a Galarian Moltres caught, a plain one met.
-package.loaded["cart.runtime.Forms"].numberOf = function(species, name)
+package.loaded["cart.runtime.Forms"].numberOf = function(_species, name)
   if name == "ALOLAN_FORM" or name == "GALARIAN_FORM" then return 2 end
 end
 local hudSave = { pokedex = { seen = { MOLTRES = true, MAGIKARP = true, PIDGEY = true },

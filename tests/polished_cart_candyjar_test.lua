@@ -130,17 +130,22 @@ local view = { name = "Cyndaquil", level = 12, rows = rows, index = 5, phase = "
   names = { "Exp.Candy XS", "Exp.Candy S", "Exp.Candy M", "Exp.Candy L", "Exp.Candy XL" },
   exp = { level = 12, frac = 0.5, text = "50 to Lv13" }, preview = "One Exp.Candy XL: reaches Lv30" }
 local list = UI.layout(state, CandyJar, view)
-eq(#(function() local n = {} for _, d in ipairs(list) do if d.call == "icon" then n[#n + 1] = d end end return n end)(), 5,
+eq(#(function() local n = {} for _, d in ipairs(list) do if d.call == "icon" then n[#n + 1] = d end end return n end)(),
+  5,
   "five cards with an icon")
 check(find(list, function(d) return d.tile == "X_CANDY" end) ~= nil, "the Candy Jar's tile")
-check(find(list, function(d) return d.text == "Exp.Candy S" and d.ink == COL.grey end) ~= nil, "a candy at zero in grey")
-check(find(list, function(d) return d.text == "Exp.Candy XL" and d.ink == COL.ink end) ~= nil, "one the jar holds in ink")
+check(find(list, function(d) return d.text == "Exp.Candy S" and d.ink == COL.grey end) ~= nil,
+  "a candy at zero in grey")
+check(find(list, function(d) return d.text == "Exp.Candy XL" and d.ink == COL.ink end) ~= nil,
+  "one the jar holds in ink")
 check(find(list, function(d) return d.small == "\xc3\x9712" end) ~= nil, "XL's count")
-check(find(list, function(d) return d.small == "One Exp.Candy XL: reaches Lv30" end) ~= nil, "the preview in the footer")
+check(find(list, function(d) return d.small == "One Exp.Candy XL: reaches Lv30" end) ~= nil,
+  "the preview in the footer")
 check(find(list, function(d) return d.small == "50 to Lv13" end) ~= nil, "the experience to go")
 view.phase, view.quantity = "qty", 7
 list = UI.layout(state, CandyJar, view)
-check(find(list, function(d) return d.small == "\xc3\x977" and d.colour == COL.white end) ~= nil, "the quantity on the card")
+check(find(list, function(d) return d.small == "\xc3\x977" and d.colour == COL.white end) ~= nil,
+  "the quantity on the card")
 
 -- PrintStatDifferences: the box's rows and the widest "+N".
 local srows, width = UI.statDifferences({ hp = 33, attack = 19, defense = 17, specialAttack = 21, specialDefense = 19, speed = 22 },

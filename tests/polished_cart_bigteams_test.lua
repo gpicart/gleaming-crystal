@@ -81,7 +81,8 @@ sp = party({ { "HAUNTER", 20 }, { "MAGNEMITE", 18 }, { "DROWZEE", 19 }, { "ZUBAT
 eq(Bosses.extend(silver, sp, { difficulty = "normal", johtoBadges = 3, newMon = newMon }), 0, "Normal: Polished's five")
 local entry = { trainer = { id = "BUGSY_T" } }
 local p = party({ { "BUTTERFREE", 14 }, { "BEEDRILL", 14 }, { "YANMA", 14 }, { "SCYTHER", 17 } })
-eq(Bosses.extend(entry, p, { difficulty = "hard", johtoBadges = 1, newMon = newMon }), 1, "Bugsy on Hard, one badge: one more")
+eq(Bosses.extend(entry, p, { difficulty = "hard", johtoBadges = 1, newMon = newMon }), 1,
+  "Bugsy on Hard, one badge: one more")
 eq(names(p), "BUTTERFREE:14 BEEDRILL:14 YANMA:14 PARAS:14 SCYTHER:17", "before the ace, at the lowest level")
 check(p[4].cartBossExtra and p[4].item == "ORAN_BERRY", "the added slot marked, with its item")
 eq(p[5].cartBossRow, 4, "the ace keeps its row")

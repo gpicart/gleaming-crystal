@@ -22,7 +22,8 @@ eq(def and def.image, "MILTANK.png", "Moomoo wears Miltank's icon")
 eq(def and def.palette, "PAL_OW_PINK", "in the object's palette")
 eq(def and def.id, "SPRITE_MON_ICON", "named as Polished's sprite")
 eq(M.spriteFor({ sprite = "SPRITE_TWIN" }, byIndex, build), nil, "other sprites are left alone")
-eq(M.spriteFor({ sprite = "SPRITE_MON_ICON", monIcon = { species = 999 } }, byIndex, build), nil, "an unknown species spawns nothing")
+eq(M.spriteFor({ sprite = "SPRITE_MON_ICON", monIcon = { species = 999 } }, byIndex, build), nil,
+  "an unknown species spawns nothing")
 local cache = {}
 local view = M.view(moomoo, def, cache)
 eq(view.sprite, def, "the copy carries the built sprite")

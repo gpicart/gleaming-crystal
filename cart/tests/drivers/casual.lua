@@ -27,7 +27,8 @@ return function(game)
 
   -- 1. The row.
   local group = Options.groupRows(game, "modes")
-  L.check(group[1] and group[1].id == "gleaming.casual", "CASUAL first on MODES (%s)", tostring(group[1] and group[1].id))
+  L.check(group[1] and group[1].id == "gleaming.casual", "CASUAL first on MODES (%s)",
+    tostring(group[1] and group[1].id))
   Options.openGroup(game, "modes")
   L.U.wait(20)
   P.shot(game, "casual-modes")

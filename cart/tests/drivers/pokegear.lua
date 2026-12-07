@@ -368,9 +368,9 @@ return function(game)
   L.U.shot(game, L.out .. "/pokegear-10-phone-list.png")
   -- At night the contacts keep the DAY palettes (PG.MENU_DAYTIME): the
   -- world's NITE set made them dull on the light list.
-  local world = game.world
-  local savedDaytime = world and world.daytime
-  if world then world.daytime = "NITE" end
+  local world2 = game.world
+  local savedDaytime = world2 and world2.daytime
+  if world2 then world2.daytime = "NITE" end
   gear.polishedPhoneSprites = nil
   L.U.wait(4)
   gear:drawPanel()
@@ -383,7 +383,7 @@ return function(game)
     end
   end
   L.check(nightKeys > 0, "contact sprites drawn at night (%d)", nightKeys)
-  if world then world.daytime = savedDaytime end
+  if world2 then world2.daytime = savedDaytime end
   local beverly = L.gearCall(game, gear, "Beverly", true)
   L.check(beverly == 7 and gear.phoneScroll == 1 and gear.phoneCursor == 5, "the seventh row scrolls the list (%d, %d)",
     gear.phoneScroll, gear.phoneCursor)

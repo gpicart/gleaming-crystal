@@ -49,7 +49,7 @@ eq(d .. "/" .. slot, "5/30", "Silph's mart in its own slot")
 -- gen1recomp v0.4.7's shape: LABELS only, MART_TYPES local to the engine,
 -- so the clerk's number reaches MartMenu.new as the type's name.
 local seen
-local menu047 = { LABELS = {}, new = function(game, opts) seen = opts.martType return opts end }
+local menu047 = { LABELS = {}, new = function(_game, opts) seen = opts.martType return opts end }
 eq(Items.registerClerkMarts(menu047), true, "v0.4.7: registered")
 eq(menu047.LABELS.BP.intro, "BTMartHowMayIHelpYouText", "v0.4.7: the BP mart's labels")
 menu047.new(nil, { martType = 11 })

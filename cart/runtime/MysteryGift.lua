@@ -218,7 +218,7 @@ function Gift.apply(mod, Log)
     local D = require(ROOT .. "Decorations")
     local given = {}
     local cleared = Gift.repair(save, events, function(flag)
-      for id, attr in pairs(Engine.ATTRIBUTES) do
+      for _, attr in pairs(Engine.ATTRIBUTES) do
         if attr.flag == flag and D.state.recs then
           local to = D.translate(attr, D.state.recs, D.state.notes)
           if to and Engine.give(events, to) then given[#given + 1] = Engine.name(to) end

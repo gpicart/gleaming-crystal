@@ -40,7 +40,8 @@ return function(game)
   local rec = Missions.record(save, data)
   L.check(rec and #rec.rows == 3, "three missions today")
   for _, row in ipairs(rec.rows) do
-    L.say("mission: %s n=%s type=%s item=%s base=%s", row.kind, tostring(row.n), tostring(row.type), row.item, tostring(row.base))
+    L.say("mission: %s n=%s type=%s item=%s base=%s",
+      row.kind, tostring(row.n), tostring(row.type), row.item, tostring(row.base))
   end
   local kinds = rec.rows[1].kind .. rec.rows[2].kind .. rec.rows[3].kind
   save[Missions.KEY] = nil

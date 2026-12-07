@@ -446,7 +446,7 @@ function ScriptLink.ownCore(K)
   end
   OWN.readvar, OWN.writevar, OWN.loadvar = variable, variable, variable
 
-  function OWN.checktime(_, ctx, _, args, cmd)
+  function OWN.checktime(_, ctx, _, args, _cmd)
     local mask = (args and args[1]) or 0
     local bit = ScriptLink.PERIOD_BIT[env.period()] or 0
     answer(ctx, (bit ~= 0 and math.floor(mask / bit) % 2 == 1) and 1 or 0)
@@ -889,7 +889,7 @@ function ScriptLink.ownCommands2(K)
   -- where Crystal's looks it up in FruitTreeItems.  The tree's flag is the
   -- engine's (its daily refill and its check), set for any of Polished's
   -- trees, whose object then goes bare (FruitTrees.lua).
-  function OWN.fruittree(next, ctx, op, args, cmd)
+  function OWN.fruittree(next, ctx, _op, args, cmd)
     local tree = (args and args[1]) or cmd.tree or 0
     local fruit = (args and args[2]) or 0
     local vm = ctx.vm

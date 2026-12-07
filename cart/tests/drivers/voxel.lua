@@ -277,7 +277,7 @@ return function(game)
   L.check(#drawnOver == 0, "every pinned tile a map draws is under 256 or kept past it (%d over 255, none lost: %s)",
     report.over or 0, #drawnOver == 0 and "ok" or table.concat(drawnOver, " "))
   local current = Voxel.state.api:current()
-  for key, def in pairs(tilesets) do
+  for _, def in pairs(tilesets) do
     if type(def) == "table" and def.base and cartModule(game, "compat.VoxelShapes").FILES[def.base] then
       L.check(current.tilesets[def.id] ~= nil, "%s has its shapes in the mod's profile", def.id)
     end

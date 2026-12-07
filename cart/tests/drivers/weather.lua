@@ -193,7 +193,8 @@ return function(game)
   local icons = gear.polishedView.icons or {}
   local kinds = {}
   for _, icon in ipairs(icons) do kinds[icon.icon] = (kinds[icon.icon] or 0) + 1 end
-  L.say("icons: %d (rain %d, sun %d, hail %d, outbreak %d, contest %d, gym %d)", #icons, kinds.rain or 0, kinds.sun or 0,
+  L.say("icons: %d (rain %d, sun %d, hail %d, outbreak %d, contest %d, gym %d)",
+    #icons, kinds.rain or 0, kinds.sun or 0,
     kinds.hail or 0, kinds.outbreak or 0, kinds.contest or 0, kinds.gym or 0)
   L.check(kinds.rain == 1 and kinds.sun == 1 and kinds.hail == 1, "a drop, a sun and a snowflake on Johto's map")
   L.check(kinds.gym == 8, "a badge at each Johto gym (%d)", kinds.gym or 0)

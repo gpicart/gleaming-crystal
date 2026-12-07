@@ -41,7 +41,8 @@ do
   local Region = require("cart.runtime.Region")
   local seen
   local orig = function(_, def) seen = def.tileset end
-  Region.whiteoutSpawn(orig, {}, { tileset = "TILESET_POKECOM_CENTER", environment = "INDOOR" }, "GOLDENROD_POKECOM_CENTER_1F")
+  Region.whiteoutSpawn(orig, {}, { tileset = "TILESET_POKECOM_CENTER", environment = "INDOOR" },
+    "GOLDENROD_POKECOM_CENTER_1F")
   eq(seen, "TILESET_POKECENTER", "the Pokecom Center is taken as a Pokemon Center")
   Region.whiteoutSpawn(orig, {}, { tileset = "TILESET_MART" }, "X")
   eq(seen, "TILESET_MART", "another tileset is left alone")

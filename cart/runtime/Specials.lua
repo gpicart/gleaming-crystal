@@ -741,8 +741,8 @@ end
 
 function Specials.apply(mod, cache)
   Specials.patchNumbers(require("src.script.gen2.Vm"))
-  local engine = require("src.script.gen2.Specials")
-  engine.MANIA_OT, engine.MANIA_OT_ID = Specials.SHUCKIE_OT, Specials.SHUCKIE_ID
+  local engine2 = require("src.script.gen2.Specials")
+  engine2.MANIA_OT, engine2.MANIA_OT_ID = Specials.SHUCKIE_OT, Specials.SHUCKIE_ID
   Specials.state.apricornBox = require(mod.path:gsub("[/\\]", ".") .. ".runtime.ApricornBox")
   Specials.state.overcast = require(mod.path:gsub("[/\\]", ".") .. ".runtime.Overcast")
   Specials.state.apricornNames = cache and (cache:data("names") or {}).apricorns or nil

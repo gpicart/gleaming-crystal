@@ -176,7 +176,7 @@ function Region.whiteoutSpawn(orig, world, def, mapId, ...)
   return orig(world, def, mapId, ...)
 end
 
-function Region.apply(mod, cache, MapPalettes, Log)
+function Region.apply(_mod, cache, MapPalettes, Log)
   local constants = cache:data("constants") or {}
   Region.init(constants.landmarkOrder)
 

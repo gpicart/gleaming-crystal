@@ -519,7 +519,7 @@ end
 
 -- The Gleaming section of OPTIONS' top level: the GUIDE, then the four
 -- pages (`section` puts them first, ui/OptionsView.lua's order).
-function Options.menuRows(game)
+function Options.menuRows(_game)
   local rows = {
     { id = "gleaming.guide", label = "Guide", port = true, desc = Options.GUIDE_DESC, section = "Gleaming",
       activate = function(g)

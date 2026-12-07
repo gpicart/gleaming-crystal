@@ -63,7 +63,7 @@ local waveSpec = audio.waveBanks["1"]
 local waves = Translate.waves(banks(waveSpec.bank), waveSpec.address, 13)
 
 -- An event as text: every field, nested tables included, keys sorted.
-local function serialize(value, seen)
+local function serialize(value, _seen)
   if type(value) ~= "table" then return tostring(value) end
   local keys = {}
   for k in pairs(value) do keys[#keys + 1] = k end
@@ -116,7 +116,7 @@ local function polishedEngine(song, options)
     local tableAt = 0x4002
     local instrumentAt = 0x4040
     local bytes = { string.char(0x02, 0x40) }
-    for p = 0, 15 do bytes[#bytes + 1] = string.char(0x40, 0x40) end
+    for _ = 0, 15 do bytes[#bytes + 1] = string.char(0x40, 0x40) end
     local head = table.concat(bytes)
     local bank = head .. string.rep("\0", instrumentAt - 0x4000 - #head) .. rows
     local temp = setmetatable({ banks = { [0x81] = bank }, drumkits = { bank = 0x81, address = 0x4000 },

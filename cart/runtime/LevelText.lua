@@ -29,7 +29,7 @@ function LevelText.patch(TextBox)
   end)
 end
 
-function LevelText.apply(mod, Log)
+function LevelText.apply(_mod, Log)
   LevelText.patch(require("src.render.TextBox"))
   if Log then Log.say("level text: <LV> reads Lv in the text boxes") end
 end

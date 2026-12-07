@@ -12,7 +12,6 @@ local Abilities2 = require("cart.runtime.battle.Abilities2")
 local Identity = require("cart.runtime.battle.Identity")
 local HeldItems = require("cart.runtime.battle.HeldItems")
 local HeldItems2 = require("cart.runtime.battle.HeldItems2")
-local Damage = require("cart.runtime.battle.Damage")
 
 local checks = require("tests.polished_harness").new()
 local check, eq = checks.check, checks.eq
@@ -449,7 +448,8 @@ do
   battle:useMove(battle.player, battle.enemy, "TACKLE")
   local line = texts(battle)
   check(battle.player == p2, "Red Card: the attacker is dragged out")
-  check(e1.item == nil and has(line, "RED CARD activated") and has(line, "dragged out"), "with the lines, the card used up")
+  check(e1.item == nil and has(line, "RED CARD activated") and has(line, "dragged out"),
+    "with the lines, the card used up")
   eq(battle.moveRulePursuitSpent and battle.moveRulePursuitSpent.player, battle.turn, "and that side does not move")
   -- Suction Cups.
   p1, p2 = newMon(withAbility("SUCTION_CUPS"), { "TACKLE" }), newMon("BBB", { "TACKLE" })
@@ -493,7 +493,8 @@ do
   texts(battle)
   battle:useMove(e, p, "GROWL")
   local line = texts(battle)
-  check(stage(battle, p, "attack") == 0 and p.item == nil and has(line, "regained stats"), "White Herb: the drop undone")
+  check(stage(battle, p, "attack") == 0 and p.item == nil and has(line, "regained stats"),
+    "White Herb: the drop undone")
   battle, p, e = newBattle(holding(newMon("AAA"), "MIRROR_HERB"), newMon("BBB", { "SWORDS_DANCE" }))
   texts(battle)
   battle:useMove(e, p, "SWORDS_DANCE")
@@ -611,7 +612,8 @@ do
   p.hp = 1
   battle:tickSeedAndCurse(e)
   local sap = hpOf(e) - e.hp
-  eq(p.hp, 1 + math.max(1, math.floor(sap / 2)), "Leech Seed: the seeder gets half the sap (Polished's HandleLeechSeed)")
+  eq(p.hp, 1 + math.max(1, math.floor(sap / 2)),
+    "Leech Seed: the seeder gets half the sap (Polished's HandleLeechSeed)")
 end
 
 -- ------------------------------------------------- the end of the turn
@@ -644,7 +646,8 @@ do
   battle:checkBerserkGene(p)
   battle:checkBerserkGene(e)
   local c = battle:volatile(p).confuseCount
-  check(stage(battle, p, "attack") == 2 and p.item == nil and c and c >= 2 and c <= 3, "Berserk Gene: +2, confused 2-3 turns")
+  check(stage(battle, p, "attack") == 2 and p.item == nil and c and c >= 2 and c <= 3,
+    "Berserk Gene: +2, confused 2-3 turns")
   battle, p, e = newBattle(holding(newMon(withAbility("OWN_TEMPO")), "BERSERK_GENE"), "BBB")
   battle:checkBerserkGene(p)
   check(stage(battle, p, "attack") == 2 and not battle:volatile(p).confuseCount, "and no confusion with Own Tempo")

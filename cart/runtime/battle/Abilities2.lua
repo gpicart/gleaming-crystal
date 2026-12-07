@@ -42,7 +42,6 @@ local BASE = MODULE:match("^(.-)[^%.]+$")
 local A = require(BASE .. "Abilities")
 local Moves = require(BASE .. "Moves")
 local Identity = require(BASE .. "Identity")
-local Strings = require("src.core.Strings")
 
 local P = {}
 
@@ -369,7 +368,7 @@ function P.after(b, ctx)
   parentalBond(b, ctx)
 end
 
-function P.mods(b, user, target, def, out)
+function P.mods(_b, _user, _target, _def, out)
   if st.secondHit then out.mods[#out.mods + 1] = { 1, 4 } end
 end
 
@@ -512,7 +511,7 @@ function P.switchOut(b, mon, foe)
 end
 
 -- --------------------------------------------------------------- patches
-function P.patch(Battle, Effects)
+function P.patch(Battle, _Effects)
   -- HandleWeather: the weather abilities, then block A (fastest first).
   local tickWeather = Patch.original(Battle, "tickWeather")
   Patch.wrap(Battle, "tickWeather", function(self)
@@ -726,7 +725,7 @@ function P.register(mod, Log)
   if not ok and Log then Log.say("abilities: EFFECT_ABILITY_CHECKED refused: %s", tostring(err)) end
 end
 
-function P.apply(mod, cache, Log)
+function P.apply(_mod, _cache, Log)
   hooks()
   P.patch(require("src.battle.gen2.Battle"), require("src.battle.gen2.Effects"))
   if Log then Log.say("abilities: part 2 (contact, end of turn, speed, priority, switching) on") end

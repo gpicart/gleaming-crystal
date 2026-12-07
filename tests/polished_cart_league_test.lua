@@ -81,7 +81,8 @@ Phone.CONTACTS[Phone.PHONECONTACT_ELM].name = "ELM SAN"
 eq((Phone.contactName(Phone.PHONECONTACT_ELM)), "ELM SAN", "a name a mod set stays")
 Phone.CONTACTS[Phone.PHONECONTACT_ELM].name = saved
 local trainerName, trainerClass = Phone.contactName(10, { classes = {} })
-eq(trainerName ~= "Prof.Elm" and trainerName ~= nil, true, "a trainer contact is untouched (" .. tostring(trainerName) .. "/" .. tostring(trainerClass) .. ")")
+eq(trainerName ~= "Prof.Elm" and trainerName ~= nil, true,
+  "a trainer contact is untouched (" .. tostring(trainerName) .. "/" .. tostring(trainerClass) .. ")")
 
 -- RespawnOneOffs' one-offs (cart/runtime/Beasts.lua).
 local Beasts = dofile("cart/runtime/Beasts.lua")

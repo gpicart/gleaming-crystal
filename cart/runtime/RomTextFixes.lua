@@ -393,7 +393,8 @@ function RomTextFixes.apply(mod, cache, Log)
     load("src.battle.gen2.Battle"), load("src.core.RomText"), load("src.render.TextBox"))
   RomTextFixes.state = { aliased = aliased, refused = refused, code = code, strings = strings }
   if Log then
-    Log.say("rom text: %d Crystal labels in Polished's words, %d code strings, %d field strings%s", aliased, code, strings,
+    Log.say("rom text: %d Crystal labels in Polished's words, %d code strings, %d field strings%s", aliased, code,
+      strings,
       #refused > 0 and (", slots differ: " .. table.concat(refused, ", ")) or "")
   end
   return true

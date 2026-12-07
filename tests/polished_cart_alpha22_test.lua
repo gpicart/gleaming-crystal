@@ -89,10 +89,10 @@ eq(#DailyObjects.tiles(fakeMap({ "#####", "#...#", "#####" }), false), 0, "a cor
 do
   local Permissions = require("src.world.gen2.Permissions")
   local BYTE = { ["#"] = 0x07, ["."] = 0x00, g = 0x18, ["~"] = 0x29, v = 0xa3, T = 0x12 }
-  local function collMap(rows, def, conns)
-    local m = { def = def or {}, heightCells = #rows, widthCells = #rows[1], connections = conns or {} }
+  local function collMap(rows3, def2, conns)
+    local m = { def = def2 or {}, heightCells = #rows3, widthCells = #rows3[1], connections = conns or {} }
     function m:cellCollision(x, y)
-      local r = rows[y + 1]
+      local r = rows3[y + 1]
       local c = r and x >= 0 and r:sub(x + 1, x + 1) or "#"
       return BYTE[c ~= "" and c or "#"]
     end
@@ -304,7 +304,8 @@ end
 for _, t in ipairs({ Wanderer.WIN, Wanderer.LOSS, Wanderer.PAID }) do
   for line in (t .. "\n"):gsub("\v", "\n"):gmatch("([^\n]*)\n") do check(#line <= 18, "line fits: " .. line) end
 end
-eq(Wanderer.partyLevel({ { level = 12 }, { level = 30, isEgg = true }, { level = 17 } }), 17, "the party's top, eggs aside")
+eq(Wanderer.partyLevel({ { level = 12 }, { level = 30, isEgg = true }, { level = 17 } }), 17,
+  "the party's top, eggs aside")
 
 -- ------------------------------------------------------------ the icons and the counter
 
@@ -415,8 +416,8 @@ if encounters and cpk and cmaps and tilesets then
           if #n > 0 then withGround = withGround + 1 end
           if encounters.grass[id] then grassRoutes = grassRoutes + 1 end
           local bySurf = DailyObjects.reachable(map, true)
-          for _, list in ipairs({ g, n }) do
-            for _, t in ipairs(list) do
+          for _, list2 in ipairs({ g, n }) do
+            for _, t in ipairs(list2) do
               check(bySurf[t.y * 1024 + t.x], ("%s: (%d,%d) is reached"):format(id, t.x, t.y))
             end
           end

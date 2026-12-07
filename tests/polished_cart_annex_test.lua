@@ -69,7 +69,7 @@ end
 
 do
   local changed = {}
-  local base = { cellCollision = function(_, x, y) return 0x71 end }
+  local base = { cellCollision = function(_, _x, _y) return 0x71 end }
   local world = { map = base }
   function world:changeBlock(x, y, b) changed[#changed + 1] = { x, y, b } return true end
   eq(Annex.shutDoor(world), 2, "the two door blocks swapped")
@@ -224,7 +224,8 @@ if f then
     ok(M[id].objects[1].eventFlag, id .. ": hidden by a flag")
   end
   ok(SP[Annex.DESK_SPRITE] and SP[Annex.NURSE_SPRITE], "the desks' and the nurse's sprites")
-  ok(scripts[Annex.key("hallDesk")] and scripts[Annex.key("records")] and text[Annex.key("sign")], "the scripts and lines")
+  ok(scripts[Annex.key("hallDesk")] and scripts[Annex.key("records")] and text[Annex.key("sign")],
+    "the scripts and lines")
 else
   print("(no POKEPORT_POLISHED_CACHE: the ROM's data is not checked)")
 end

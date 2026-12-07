@@ -92,7 +92,8 @@ return function(game)
   local pages = talkAt(game, 8, 2, "Elder Li")
   shot(game, "elder")
   local li = log[before + 1]
-  L.check(li and li.trainer and li.trainer:find("ELDER") ~= nil, "Elder Li battled as ELDER (%s)", tostring(li and li.trainer))
+  L.check(li and li.trainer and li.trainer:find("ELDER") ~= nil, "Elder Li battled as ELDER (%s)",
+    tostring(li and li.trainer))
   L.check(li and li.outcome == "win", "and lost (%s)", tostring(li and li.outcome))
   L.check(has(game, "TM_FLASH") or has(game, "TM70"), "TM70 Flash is in the bag")
 
@@ -131,7 +132,8 @@ return function(game)
   for i = before + 1, #log do
     if log[i].trainer and log[i].trainer:find("FALKNER") then falkner = log[i] end
   end
-  L.check(falkner ~= nil and falkner.outcome == "win", "Falkner battled and lost (%s)", tostring(falkner and falkner.outcome))
+  L.check(falkner ~= nil and falkner.outcome == "win", "Falkner battled and lost (%s)",
+    tostring(falkner and falkner.outcome))
   local badges = game.save.player.badges or {}
   L.check(badges.ZEPHYR or badges[1], "the Zephyr Badge")
   L.check(has(game, "TM_ROOST") or has(game, "TM31"), "TM31 Roost is in the bag")
@@ -170,9 +172,11 @@ return function(game)
   through(game, "the nurse")
   L.U.wait(30)
   local party = game.save.party[1]
-  L.check(party.hp == (party.stats and party.stats.hp or party.maxHp or party.hp), "the nurse healed the party (%s HP)", tostring(party.hp))
+  L.check(party.hp == (party.stats and party.stats.hp or party.maxHp or party.hp), "the nurse healed the party (%s HP)",
+    tostring(party.hp))
   local song = Music.current and Music.current()
-  L.check(song ~= nil and song ~= 0 and song ~= "MUSIC_NONE", "the Pokemon Center's song is back after the heal (%s)", tostring(song))
+  L.check(song ~= nil and song ~= 0 and song ~= "MUSIC_NONE", "the Pokemon Center's song is back after the heal (%s)",
+    tostring(song))
   goTo(game, "ROUTE_32")
 
   -- 7. Union Cave to Route 33.
@@ -267,7 +271,8 @@ return function(game)
   L.say("lesson lines: %s", (lesson:gsub("\n", " ")))
   L.check(asLyra and not lesson:find("DUDE", 1, true), "the lesson is Lyra's (the trainer's name during it)")
   L.check(game.save.player.name == name, "the player's name is back (%s)", tostring(game.save.player.name))
-  L.check((game.save.mom and game.save.mom.name) == mom, "Mom keeps her name (%s)", tostring(game.save.mom and game.save.mom.name))
+  L.check((game.save.mom and game.save.mom.name) == mom, "Mom keeps her name (%s)",
+    tostring(game.save.mom and game.save.mom.name))
 
   for _, entry in ipairs(log) do
     L.say("fought: %s: %s (%s) -> %s", entry.label, tostring(entry.trainer), entry.party, entry.outcome)

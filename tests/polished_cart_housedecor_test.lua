@@ -41,7 +41,8 @@ check(HD.isAllowed(0, 1) and HD.isAllowed(11, 7), "corners of the floor")
 check(not HD.isAllowed(2, 2), "not in front of the PC")
 check(not HD.isAllowed(2, 6) and not HD.isAllowed(3, 7), "not the door nor above it")
 check(HD.isAllowed(0, 4) and HD.isAllowed(1, 5), "the bed's old block is floor like any other (2026-11-25)")
-check(not HD.isAllowed(7, 5) and not HD.isAllowed(6, 6) and not HD.isAllowed(8, 7), "not the table, its chairs, the row under it")
+check(not HD.isAllowed(7, 5) and not HD.isAllowed(6, 6) and not HD.isAllowed(8, 7),
+  "not the table, its chairs, the row under it")
 check(not HD.isAllowed(8, 4), "the visitor's cell beside the table stays free")
 check(not HD.isAllowed(5, 0), "not the wall")
 
@@ -173,7 +174,8 @@ eq(byPos["0,3"], 0x71, "the plant's")
 eq(#HB.COPIES, 28, "28 copies")
 eq(HB.COPIES[1].id, 0xa6, "from $a6")
 local copy = HB.extraBlocks()[1]
-check(copy.tiles[1][1] == 0x77 and copy.tiles[1][2] == 3 and copy.tiles[3][2] == 1, "a copy's tiles: the halves swapped")
+check(copy.tiles[1][1] == 0x77 and copy.tiles[1][2] == 3 and copy.tiles[3][2] == 1,
+  "a copy's tiles: the halves swapped")
 check(copy.coll[1][2] == 2 and copy.coll[2][2] == 1, "and its collision")
 -- A one-cell plant's "v" copy: moved down one tile row, so the pot (the
 -- base's third row) stays under the leaves, on the copy's last row.
@@ -211,6 +213,7 @@ eq(HD.lineFor(ROWS[27]), "_LookGiantDecoText", "a big doll's")
 eq(HD.lineFor(ROWS[31]), "_LookAdorableDecoText", "a doll's")
 
 local solid = HD.solid(room, attrOf)
-check(solid["0,4"] and solid["0,5"] and solid["1,6"] and solid["5,2"], "the bed, the plant's cell and the doll are solid")
+check(solid["0,4"] and solid["0,5"] and solid["1,6"] and solid["5,2"],
+  "the bed, the plant's cell and the doll are solid")
 
 S.finish()

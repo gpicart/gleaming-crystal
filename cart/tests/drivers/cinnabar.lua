@@ -109,7 +109,8 @@ return function(game)
   P.settle(game)
   L.say("Blue: %s", short(text(m), 400))
   L.check(ev("LISTENED_TO_BLUE_INTRO"), "Blue's intro heard")
-  L.check(not ev("BLUE_IN_CINNABAR") and P.npcAt(game.world, 20, 14), "Blue stays in the pass: fewer than fifteen badges")
+  L.check(not ev("BLUE_IN_CINNABAR") and P.npcAt(game.world, 20, 14),
+    "Blue stays in the pass: fewer than fifteen badges")
   L.check(not W.route(game.world, 20, 12), "the north half is shut")
 
   -- 3. The Seafoam Islands, by the harbor's sea east (its bottom row).

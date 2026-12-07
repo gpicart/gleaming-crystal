@@ -105,14 +105,15 @@ eq(ok, true, "every frame seed names a front pic, a frame past the base and a pi
 -- line: the page inside them is cleared.
 eq(VoxelBattle.PIC_GAPS["trainers/will"] ~= nil, true, "Will's ring is a gap")
 eq(VoxelBattle.PIC_GAPS["trainers/yellow"] ~= nil, true, "Yellow's line closes a gap")
-eq(#(VoxelBattle.PIC_GAPS["trainers/yellow"] or {}), 2, "Yellow: the line's gap and the one between her rod and her arm")
+eq(#(VoxelBattle.PIC_GAPS["trainers/yellow"] or {}), 2,
+  "Yellow: the line's gap and the one between her rod and her arm")
 eq(#(VoxelBattle.PIC_GAPS["trainers/bruno"] or {}), 2, "Bruno's two gaps under his arms")
 do
   -- A ring of light line closed by a dark body on its right, as in Will's
   -- pic: the white inside it is cleared, the white outside stays the
   -- border's (the mask starts empty here) and the body is kept.
   local w, h = 9, 9
-  local rows = {
+  local rows2 = {
     ".........",
     "..:::#...",
     ".:...#...",
@@ -123,18 +124,20 @@ do
     ".....#...",
     ".........",
   }
-  local function pixel(x, y)
-    local c = rows[y + 1]:sub(x + 1, x + 1)
+  local function pixel2(x, y)
+    local c = rows2[y + 1]:sub(x + 1, x + 1)
     if c == "." then return 1, 1, 1, 1 end
     if c == ":" then return .6, .6, .6, 1 end
     return 0, 0, 0, 1
   end
   local saved = VoxelBattle.PIC_GAPS["trainers/test_ring"]
   VoxelBattle.PIC_GAPS["trainers/test_ring"] = { { 3, 3 } }
-  local mask = VoxelBattle.addGaps({}, w, h, pixel, "trainers/test_ring")
+  local mask = VoxelBattle.addGaps({}, w, h, pixel2, "trainers/test_ring")
   VoxelBattle.PIC_GAPS["trainers/test_ring"] = saved
-  eq(mask[3 * w + 3] == true and mask[2 * w + 2] == true and mask[4 * w + 4] == true, true, "the ring's inside is cleared")
-  eq(mask[0] == nil and mask[1 * w + 2] == nil and mask[3 * w + 5] == nil, true, "the line, the body and the outside stay")
+  eq(mask[3 * w + 3] == true and mask[2 * w + 2] == true and mask[4 * w + 4] == true, true,
+    "the ring's inside is cleared")
+  eq(mask[0] == nil and mask[1 * w + 2] == nil and mask[3 * w + 5] == nil, true,
+    "the line, the body and the outside stay")
 end
 
 -- PIC_TINT: shade 0 of a tinted cutout's palette, in 3D only
@@ -176,7 +179,7 @@ eq(VoxelBattle.ownSheet(nil), false, "no path")
 do
   local calls = {}
   local Cut = { background = function() return {} end,
-    image = function(original, path, trueColor) calls[#calls + 1] = trueColor; return original end }
+    image = function(original, _path, trueColor) calls[#calls + 1] = trueColor; return original end }
   VoxelBattle.installCutout({ require = function() return Cut end })
   Cut.image("sheet", own, true)
   Cut.image("bw", "mods/bw_sprites/anim/pikachu.png", true)

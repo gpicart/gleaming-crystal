@@ -718,7 +718,7 @@ end
 
 -- ------------------------------------------------------------ apply
 
-function T.apply(mod, cache, Specials, Items, Log)
+function T.apply(_mod, cache, Specials, Items, Log)
   local data = cache and cache:data("battle_tower")
   if not (data and data.trainers and #data.trainers > 0) then
     if Log then Log.say("battle tower: no battle_tower.lua in the cache, the challenge is off") end

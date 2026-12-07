@@ -144,7 +144,8 @@ return function(game)
   P.input = nil
   L.check(F.state.last == "photo", "A on the photo opened the viewer (%s)", tostring(F.state.last))
   local walked = table.concat(teams, ",")
-  L.check(walked:find("^1") and walked:find("2") and walked:find("2,1"), "the newest, right to the older, left back (%s)",
+  L.check(walked:find("^1") and walked:find("2") and walked:find("2,1"),
+    "the newest, right to the older, left back (%s)",
     walked)
   L.check(dated, "the photo carries its date")
   L.check(game.stack:top() == nil, "B closes it")

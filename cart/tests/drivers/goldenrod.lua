@@ -90,7 +90,7 @@ return function(game)
   local oddEgg = game.save.party[#game.save.party]
   if oddEgg and oddEgg.isEgg then
     local dizzy = false
-    for _, m in ipairs(oddEgg.moves or {}) do if m.id == "DIZZY_PUNCH" then dizzy = true end end
+    for _, m2 in ipairs(oddEgg.moves or {}) do if m2.id == "DIZZY_PUNCH" then dizzy = true end end
     L.check(dizzy and oddEgg.dvs and oddEgg.dvs.shiny and oddEgg.eggSteps == 20,
       "Polished's Odd Egg: %s, shiny, Dizzy Punch, 20 cycles", tostring(oddEgg.species))
   end
@@ -194,7 +194,8 @@ return function(game)
     end
     if whitney then break end
   end
-  L.check(whitney ~= nil and whitney.outcome == "win", "Whitney battled and lost (%s)", tostring(whitney and whitney.outcome))
+  L.check(whitney ~= nil and whitney.outcome == "win", "Whitney battled and lost (%s)",
+    tostring(whitney and whitney.outcome))
   local cry = P.joined(talkNear(game, 8, 3, "Whitney crying"))
   L.say("whitney after: %s", cry:sub(1, 120))
   -- Jo by the gym's middle (coord_event 8, 5, scene 1).

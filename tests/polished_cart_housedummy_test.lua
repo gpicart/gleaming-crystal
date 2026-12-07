@@ -14,7 +14,8 @@ local check, eq = checks.check, checks.eq
 -- ------------------------------------------------------------ the targets
 local pokemon = { PIDGEY = { index = 16 }, BULBASAUR = { index = 1 }, ZUBAT = { index = 41 }, ODD = {} }
 local save = { pokedex = { seen = { ZUBAT = true, PIDGEY = true, BULBASAUR = true, ODD = true, MISSINGNO = true } } }
-eq(table.concat(Dummy.targets(save, pokemon), ","), "BULBASAUR,PIDGEY,ZUBAT", "seen, in the Pokedex's order, known species only")
+eq(table.concat(Dummy.targets(save, pokemon), ","), "BULBASAUR,PIDGEY,ZUBAT",
+  "seen, in the Pokedex's order, known species only")
 eq(#Dummy.targets({}, pokemon), 0, "nothing seen")
 eq(Dummy.level({ { level = 12 }, { level = 40, isEgg = true }, { level = 31 } }), 31, "the highest, eggs out")
 eq(Dummy.level({}), 5, "no party: 5")
@@ -149,7 +150,7 @@ local function talk(opts)
   local ops, shown = {}, {}
   local vm = { showRaw = function(_, t) shown[#shown + 1] = t end, battleOutcome = opts.outcome }
   local sv = opts.save
-  local run = function(op, row)
+  local run = function(op, _row)
     ops[#ops + 1] = op
     if op == "startbattle" and opts.during then opts.during(sv) end
   end

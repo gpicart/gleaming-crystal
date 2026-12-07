@@ -96,7 +96,8 @@ eq(Fx.cycling(bg()), false, "a pool without effects: not cycling")
 for _, byte in ipairs({ dc(0, 1, 2, 3), dc(1, 2, 0, 3), dc(2, 0, 1, 3) }) do
   local cr = Fx.read({ bg = cyclingBg({ bgp = byte }), animId = "CONFUSE_RAY" })
   eq(cr.flash, nil, ("cycling %02x: no flash on the 3D picture"):format(byte))
-  eq(cr.dx == 0 and cr.dy == 0 and not cr.rows and not cr.tint, true, ("cycling %02x: nothing else either"):format(byte))
+  eq(cr.dx == 0 and cr.dy == 0 and not cr.rows and not cr.tint, true,
+    ("cycling %02x: nothing else either"):format(byte))
 end
 local cyc = { bg = cyclingBg({ bgp = dc(1, 2, 0, 3), scx = 2 }), animId = "CONFUSE_RAY" }
 local cfx = Fx.read(cyc)

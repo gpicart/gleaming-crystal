@@ -121,8 +121,8 @@ Strings.load({})
 
 -- The third stage.
 local Effects = {
-  statName = function(data, stat) return ({ attack = "Attack" })[stat] end,
-  stageMessage = function(data, name, stat, applied) return "engine " .. name .. " " .. applied end,
+  statName = function(_data, stat) return ({ attack = "Attack" })[stat] end,
+  stageMessage = function(_data_, name, _stat, applied) return "engine " .. name .. " " .. applied end,
 }
 rom.StatRoseDrasticallyText = "{USER}'s\n{STRBUF} rose\vdrastically!{PROMPT}"
 rom.StatSeverelyFellText = "{USER}'s\n{STRBUF} severely\vfell!{PROMPT}"

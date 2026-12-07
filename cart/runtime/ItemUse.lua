@@ -572,7 +572,7 @@ end
 
 -- The Sweet Honey's script command, once ScriptLink's link exists.
 function ItemUse.link(link, mod)
-  link.OWN[ItemUse.SWEET_HONEY_OP] = function(_, ctx)
+  link.OWN[ItemUse.SWEET_HONEY_OP] = function(_, _ctx)
     local game = mod.game
     local world = game and game.world
     local romText = ItemUse.state and ItemUse.state.romText

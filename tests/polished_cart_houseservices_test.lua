@@ -323,7 +323,7 @@ eq(table.concat(Services.ABILITY_ITEMS, ","), "ABILITY_CAP,ABILITYPATCH", "the C
 -- MINT TEA (gpicart, 2026-11-23): the Flower Shop's tea, with his lines.
 do
   local realTea, got = People.talkTea, nil
-  People.talkTea = function(_, penv, own) got = own return "changed" end
+  People.talkTea = function(_, _penv, own) got = own return "changed" end
   shown, picks = {}, { 4, 5 }
   last = Services.talkTrainer(vm, { save = function() return {} end }, function() return table.remove(picks, 1) end)
   People.talkTea = realTea
@@ -451,21 +451,21 @@ do
   eq(Services.UPGRADES.pen2.price, 15000, "PEN LVL 2: ¥15,000")
   eq(Services.UPGRADES.pen3.price, 20000, "PEN LVL 3: ¥20,000")
   -- No milestone (gpicart, 2026-11-27): each level only after the one before.
-  local open, later = Services.offers(pens(), { badges = 0 })
-  eq(table.concat(open, ","), "pen1", "no badge: PEN LVL 1")
-  eq(later, nil, "PEN LVL 2 not named before PEN LVL 1")
-  open, later = Services.offers(pens({ pen1 = true }), { badges = 0 })
-  eq(table.concat(open, ","), "pen2", "PEN LVL 1 bought, no Hall of Fame: PEN LVL 2")
-  eq(later, nil, "nothing later")
-  open = Services.offers(pens({ pen1 = true, pen2 = true }), { badges = 7 })
-  eq(table.concat(open, ","), "pen3", "PEN LVL 2 bought, Red not beaten: PEN LVL 3")
+  local open2, later2 = Services.offers(pens(), { badges = 0 })
+  eq(table.concat(open2, ","), "pen1", "no badge: PEN LVL 1")
+  eq(later2, nil, "PEN LVL 2 not named before PEN LVL 1")
+  open2, later2 = Services.offers(pens({ pen1 = true }), { badges = 0 })
+  eq(table.concat(open2, ","), "pen2", "PEN LVL 1 bought, no Hall of Fame: PEN LVL 2")
+  eq(later2, nil, "nothing later")
+  open2 = Services.offers(pens({ pen1 = true, pen2 = true }), { badges = 7 })
+  eq(table.concat(open2, ","), "pen3", "PEN LVL 2 bought, Red not beaten: PEN LVL 3")
   local s = pens()
   s.gleamingRedBeaten = true
   check(Services.progress(s).red == true, "the progress reads Red")
-  local wallet = 100000
-  local env = { money = function() return wallet end, spend = function(n) wallet = wallet - n end }
-  local ok, why = Services.buy(pens(), "pen2", { badges = 0 }, env)
-  check(not ok and why == "early" and wallet == 100000, "PEN LVL 2 without PEN LVL 1 refused")
+  local wallet3 = 100000
+  local env3 = { money = function() return wallet3 end, spend = function(n) wallet3 = wallet3 - n end }
+  local ok2, why2 = Services.buy(pens(), "pen2", { badges = 0 }, env3)
+  check(not ok2 and why2 == "early" and wallet3 == 100000, "PEN LVL 2 without PEN LVL 1 refused")
   -- The level and its chances.
   eq(Pen.level(pens()), 1, "no upgrade: the base")
   eq(Pen.level(pens({ pen1 = true })), 2, "PEN LVL 1")
@@ -478,19 +478,20 @@ do
   check(o.rare == 20 and o.perfect == 5 and o.shiny == 32, "PEN LVL 2: 20%, 5 perfect, 1/32")
   o = Pen.odds(pens({ pen1 = true, pen2 = true, pen3 = true }))
   check(o.rare == 30 and o.perfect == 6 and o.shiny == 6, "PEN LVL 3: 30%, 6 perfect, 1/6")
-  eq(Pen.oddsText(pens({ pen1 = true, pen2 = true })), "PEN LVL 2  Rare 20%  Shiny 1/32", "the sign's line at PEN LVL 2")
+  eq(Pen.oddsText(pens({ pen1 = true, pen2 = true })), "PEN LVL 2  Rare 20%  Shiny 1/32",
+    "the sign's line at PEN LVL 2")
   -- Her lines.
   local cheap = pens()
-  local shown = {}
+  local shown2 = {}
   local w = 100000
-  local _, what = Services.confirm({ showRaw = function(_, t) shown[#shown + 1] = t end }, {
+  local _, what2 = Services.confirm({ showRaw = function(_, t) shown2[#shown2 + 1] = t end }, {
     money = function() return w end, spend = function(n) w = w - n end,
-    yesNo = function(t) shown[#shown + 1] = t return true end,
+    yesNo = function(t) shown2[#shown2 + 1] = t return true end,
   }, cheap, { badges = 6 }, "pen1")
-  eq(what, "bought:pen1", "PEN LVL 1 bought")
-  local text = table.concat(shown, "|")
-  check(text:find("garden pen", 1, true) and text:find("10,000", 1, true) and text:find("the pen", 1, true),
-    "her lines: " .. text)
+  eq(what2, "bought:pen1", "PEN LVL 1 bought")
+  local text4 = table.concat(shown2, "|")
+  check(text4:find("garden pen", 1, true) and text4:find("10,000", 1, true) and text4:find("the pen", 1, true),
+    "her lines: " .. text4)
 end
 
 -- ---------------------------------------------------------------- the clerk's new rows
@@ -508,20 +509,20 @@ do
   eq(Services.UPGRADES.boutique.price, 10000, "BOUTIQUE: ¥10,000")
   eq(Services.UPGRADES.candy.price, 10000, "CANDY: ¥10,000")
   -- Without the clerk neither is offered, nor named as "later".
-  local open, later = Services.offers(bare(), { badges = 8, hof = true })
-  eq(table.concat(open, ","), "shop,tms,trainer", "no clerk: neither upgrade offered")
-  eq(later, nil, "and none later")
+  local open3, later3 = Services.offers(bare(), { badges = 8, hof = true })
+  eq(table.concat(open3, ","), "shop,tms,trainer", "no clerk: neither upgrade offered")
+  eq(later3, nil, "and none later")
   local wallet2 = 100000
   local env2 = { money = function() return wallet2 end, spend = function(n) wallet2 = wallet2 - n end }
   local okb, whyb = Services.buy(bare(), "boutique", { badges = 8 }, env2)
   check(not okb and whyb == "early" and wallet2 == 100000, "no clerk: BOUTIQUE refused")
   -- With the clerk: BOUTIQUE at six, CANDY at seven.
   local withShop = bare({ shop = true, tms = true, trainer = true })
-  open, later = Services.offers(withShop, { badges = 6 })
-  eq(table.concat(open, ","), "boutique", "six badges: BOUTIQUE")
-  eq(later, "candy", "CANDY later")
-  open = Services.offers(withShop, { badges = 7 })
-  eq(table.concat(open, ","), "boutique,candy", "seven badges: both")
+  open3, later3 = Services.offers(withShop, { badges = 6 })
+  eq(table.concat(open3, ","), "boutique", "six badges: BOUTIQUE")
+  eq(later3, "candy", "CANDY later")
+  open3 = Services.offers(withShop, { badges = 7 })
+  eq(table.concat(open3, ","), "boutique,candy", "seven badges: both")
   local what3, text3, menu3 = agent(withShop, { badges = 7 }, 2, true)
   eq(what3, "bought:candy", "CANDY bought from the agent")
   eq(menu3, "BOUTIQUE,CANDY,CANCEL", "the agent's menu")
@@ -538,19 +539,19 @@ do
 
   -- The rows.
   local stock = { "POTION", "POKE_BALL", "REPEL" }
-  local function labels(rows)
-    local out = {}
-    for i, r in ipairs(rows) do out[i] = r.label end
-    return table.concat(out, ",")
+  local function labels(rows2)
+    local out3 = {}
+    for i, r in ipairs(rows2) do out3[i] = r.label end
+    return table.concat(out3, ",")
   end
   eq(labels(Services.clerkRows(stock, bare({ shop = true }), 8)), "RECOVERY,Poké Balls,OTHER",
     "the clerk alone: the catalogue's rows")
   local both = bare({ shop = true, boutique = true, candy = true })
-  local rows = Services.clerkRows(stock, both, 0)
-  eq(labels(rows), "RECOVERY,Poké Balls,OTHER,CANDY,STONES", "no badge: no held item yet")
-  rows = Services.clerkRows(stock, both, 6)
-  eq(labels(rows), "RECOVERY,Poké Balls,OTHER,CANDY,STONES,HELD ITEMS", "all six rows")
-  local candy, stones, held = rows[4], rows[5], rows[6]
+  local rows3 = Services.clerkRows(stock, both, 0)
+  eq(labels(rows3), "RECOVERY,Poké Balls,OTHER,CANDY,STONES", "no badge: no held item yet")
+  rows3 = Services.clerkRows(stock, both, 6)
+  eq(labels(rows3), "RECOVERY,Poké Balls,OTHER,CANDY,STONES,HELD ITEMS", "all six rows")
+  local candy, stones, held = rows3[4], rows3[5], rows3[6]
   eq(table.concat(candy.items, ","), "RARE_CANDY,EXP_CANDY_XS,EXP_CANDY_S,EXP_CANDY_M,EXP_CANDY_L,EXP_CANDY_XL",
     "CANDY: Rare Candy and the five Exp. Candies")
   eq(candy.prices.RARE_CANDY, 4800, "Rare Candy at the Underground market's ¥4,800")
@@ -587,30 +588,30 @@ do
 
   -- The talk: the jar handed over once, the day's line, the Rare Candy off
   -- the row once the day's are bought.
-  local function shop(save2, picks, jar, left)
-    local shown, opened, gave = {}, {}, 0
-    local vm = { showRaw = function(_, t) shown[#shown + 1] = t end }
+  local function shop(save2, picks2, jar, left)
+    local shown3, opened, gave = {}, {}, 0
+    local vm2 = { showRaw = function(_, t) shown3[#shown3 + 1] = t end }
     local k = 0
-    Services.talkShop(vm, {
+    Services.talkShop(vm2, {
       rows = function() return Services.clerkRows(stock, save2, 8) end,
-      menu = function() k = k + 1 return picks[k] or 0 end,
+      menu = function() k = k + 1 return picks2[k] or 0 end,
       hasJar = function() return jar end,
       giveJar = function() gave = gave + 1; jar = true end,
       candyLeft = function() return left end,
       open = function(items) opened[#opened + 1] = table.concat(items, ",") end,
     })
-    return table.concat(shown, "|"), opened, gave
+    return table.concat(shown3, "|"), opened, gave
   end
-  local said, opened, gave = shop(both, { 4, 4 }, false, 3)
+  local said3, opened, gave = shop(both, { 4, 4 }, false, 3)
   eq(gave, 1, "no jar: handed over once")
-  check(said:find("CANDY JAR", 1, true) and said:find("3", 1, true), "the jar's and the day's lines: " .. said)
+  check(said3:find("CANDY JAR", 1, true) and said3:find("3", 1, true), "the jar's and the day's lines: " .. said3)
   check(opened[1]:find("RARE_CANDY", 1, true) == 1, "Rare Candy on the row")
-  said, opened = shop(both, { 4 }, true, 0)
-  check(said:find("tomorrow", 1, true) ~= nil, "none left: said so: " .. said)
+  said3, opened = shop(both, { 4 }, true, 0)
+  check(said3:find("tomorrow", 1, true) ~= nil, "none left: said so: " .. said3)
   check(not opened[1]:find("RARE_CANDY", 1, true) and opened[1]:find("EXP_CANDY_XL", 1, true),
     "none left: the Exp. Candies alone")
-  said, opened = shop(both, { 4 }, true, nil)
-  check(not said:find("RARE CANDY", 1, true), "no limit: no line")
+  said3, opened = shop(both, { 4 }, true, nil)
+  check(not said3:find("RARE CANDY", 1, true), "no limit: no line")
 
   -- The mart's prices, CASUAL halving the clerk's own.
   local Items = require("cart.runtime.Items")

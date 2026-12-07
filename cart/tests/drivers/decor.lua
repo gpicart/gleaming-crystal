@@ -220,7 +220,7 @@ return function(game)
   P.shot(game, "poster-floor")
   if listed then
     local idx
-    for i, l in ipairs(listed.labels) do if l == Engine.name(POSTER) then idx = i end end
+    for i2, l in ipairs(listed.labels) do if l == Engine.name(POSTER) then idx = i2 end end
     L.check(idx and listed.notes and listed.notes[idx] == "wall", "under the wall: the poster grey (%s)",
       tostring(idx and listed.notes and listed.notes[idx]))
   else
@@ -299,7 +299,8 @@ return function(game)
   L.check(not mode(), "B leaves")
   L.check(House.state.last == "decorated", "the room changed (%s)", tostring(House.state.last))
   local p = game.world.player
-  L.check(game.world.map.id == House.ROOM and p.cellX == px and p.cellY == py, "the room again, the player where they stood")
+  L.check(game.world.map.id == House.ROOM and p.cellX == px and p.cellY == py,
+    "the room again, the player where they stood")
   local deco = 0
   for _, npc in ipairs(game.world.npcs or {}) do
     if not npc.hidden and npc.def and npc.def.cartDaily == "housedecor" then deco = deco + 1 end

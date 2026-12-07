@@ -178,7 +178,7 @@ return function(game)
   local st = Engine.state(save)
   L.check(st.playerScore == score, "the judge used Polished's score (%s, want %d)", tostring(st.playerScore), score)
   local named = 0
-  for slot, row in ipairs(Engine.CONTESTANTS) do
+  for _, row in ipairs(Engine.CONTESTANTS) do
     if all:find(row.className .. " " .. row.name, 1, true) then named = named + 1 end
   end
   L.check(named >= 1, "the podium names Polished's rivals (%d named)", named)

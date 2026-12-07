@@ -74,7 +74,7 @@ CaughtData.landmarkIndex = landmarkIndex
 
 -- The wraps.  `env.period()` is Polished's period now ("MORN", "DAY",
 -- "EVE" or "NITE"); `env.landmarks()` the landmark table.
-function CaughtData.apply(mod, env, Log)
+function CaughtData.apply(_mod, env, Log)
   local Mon = require("src.battle.gen2.Mon")
   local Breeding = require("src.core.gen2.Breeding")
   local BattleState = require("src.ui.gen2.BattleState")

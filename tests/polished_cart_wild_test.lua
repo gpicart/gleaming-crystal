@@ -84,7 +84,7 @@ local hook = MoveSplit.hook(categories, stats)
 local darkType = { category = "special", index = 17 }
 local types = { DARK = darkType, FIRE = { category = "special" } }
 local screens = {}
-local battle = { screenActive = function(_, target, physical) screens[#screens + 1] = physical return physical end }
+local battle = { screenActive = function(_, _target, physical) screens[#screens + 1] = physical return physical end }
 local seen
 local c = { battle = battle, target = {}, move = { id = "BITE" },
   opts = { moveType = "DARK", types = types, screen = false } }

@@ -55,7 +55,8 @@ eq(mon.name, "box", "five in a box stops the walk before the party")
 eq(box, 2, "box 2")
 
 -- The match's line: the ID, then the box's name.
-eq(LuckyNumber.fill("of {STRBUF} in Box\n“{STRBUF}”.", { "12345", "Box 3" }), "of 12345 in Box\n“Box 3”.", "the box's line")
+eq(LuckyNumber.fill("of {STRBUF} in Box\n“{STRBUF}”.", { "12345", "Box 3" }), "of 12345 in Box\n“Box 3”.",
+  "the box's line")
 
 print(("%d/%d passed"):format(passed, total))
 if passed ~= total then os.exit(1) end

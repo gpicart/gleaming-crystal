@@ -391,17 +391,17 @@ function HouseScan.build(data, shapes, load, bigList)
       local function down(a, b, y0)
         local phase, y1 = "roof", y0 - 1
         for y = y0, h - 1 do
-          local built, roofs, band = 0, 0, 0
+          local built2, roofs, band = 0, 0, 0
           for x = a, b do
             local k = at(x, y)
-            if k then built = built + 1 end
+            if k then built2 = built2 + 1 end
             if k == "roof" then
               roofs = roofs + 1
               if bands[math.floor(g[y * w + x] / 256)] then band = band + 1 end
             end
           end
           local n = b - a + 1
-          if built * 2 <= n then break end
+          if built2 * 2 <= n then break end
           local roofy = roofs * 2 > n
           -- Playtest (2026-12-01): the band between the storeys of Kanto's
           -- two-storey houses is the flat roof's bottom edge; the scan

@@ -90,7 +90,7 @@ eq(pts, 12, "12 rental points")
 eq(st.factoryCur .. "/" .. st.swapCount .. "/" .. st.towerTop, "7/2/10", "the Factory's own streak and swaps")
 -- Lost in rental mode: the swaps back to 0.
 sram.status, sram.curTrainerAndSwap = BattleTower.LOST_CHALLENGE + BattleTower.RENTALMODE, 1 + 8
-result = BattleTower.commitChallengeResult(save)
+BattleTower.commitChallengeResult(save)
 eq(st.factoryCur .. "/" .. st.factoryTop .. "/" .. st.swapCount, "0/8/0", "streak and swaps reset, record 8")
 
 -- The streak signs' numbers.

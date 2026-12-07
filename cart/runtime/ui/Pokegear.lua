@@ -1095,7 +1095,7 @@ function PG.applyCards(K)
     return stem and (stem .. (ui.texts.day or "day")) or nil
   end
   -- The clock the AGENDA's head shows.
-  function state.agendaClock(gear, hour, minute, weekday)
+  function state.agendaClock(_gear, hour, minute, weekday)
     return {
       weekdayName = state.weekdayName(weekday),
       time = (PG.hoursMins(hour or 0, minute or 0):gsub("^%s+", "")),

@@ -636,7 +636,8 @@ do
   local battle = newBattle(newMon("BBB"), "AAA")
   battle.enemy = light
   eq(Moves.hooks.weight(battle, battle.player, light, 1001), 500, "Light Metal: the weight halved (1001 -> 500)")
-  eq(Moves.lowKickPower(Moves.hooks.weight(battle, battle.player, light, 1001)), 60, "... so Low Kick goes from 100 to 60 power")
+  eq(Moves.lowKickPower(Moves.hooks.weight(battle, battle.player, light, 1001)), 60,
+    "... so Low Kick goes from 100 to 60 power")
   eq(Moves.hooks.weight(battle, battle.player, battle.player, 1001), 1001, "no Light Metal: the weight")
   local breaker = newMon(withAbility("MOLD_BREAKER"))
   local b2 = newBattle(breaker, "AAA")

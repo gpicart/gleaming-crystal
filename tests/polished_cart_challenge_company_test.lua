@@ -68,11 +68,14 @@ do
   -- Ultra's identity (ai-trainers-difficulty plan, PR 5): every short team,
   -- not the chosen third, up to three.
   local two = { mon("BELLSPROUT", 12), mon("HOPPIP", 14) }
-  eq(Company.team(entry(skipped), two, env({ difficulty = "ultra" })), 1, "Ultra, a trainer outside the third: one more")
+  eq(Company.team(entry(skipped), two, env({ difficulty = "ultra" })), 1,
+    "Ultra, a trainer outside the third: one more")
   eq(#two, 3, "  three")
   one = { mon("ONIX", 20) }
-  eq(Company.team(entry(skipped), one, env({ difficulty = "ultra" })), 2, "Ultra, outside the third, a team of one: two more")
-  check(Company.picked(40, skipped, "ultra") and not Company.picked(40, skipped, "hard"), "Company.picked: Ultra all, Hard the third")
+  eq(Company.team(entry(skipped), one, env({ difficulty = "ultra" })), 2,
+    "Ultra, outside the third, a team of one: two more")
+  check(Company.picked(40, skipped, "ultra") and not Company.picked(40, skipped, "hard"),
+    "Company.picked: Ultra all, Hard the third")
 end
 
 -- ------------------------------------------------------------ exempt classes
@@ -109,7 +112,8 @@ do
   local owns = { mon("PIDGEOTTO", 25), mon("RATICATE", 25) }
   local e = env()
   e.encounters = { grass = { ROUTE_32 = { slots = { DAY = { { species = "PIDGEY" }, { species = "RATTATA" } } } } } }
-  eq(Company.team(entry(chosen), owns, e), 0, "the table has only the team's own lines, the pool none of its types: nothing")
+  eq(Company.team(entry(chosen), owns, e), 0,
+    "the table has only the team's own lines, the pool none of its types: nothing")
   local mixed = { mon("PIDGEOTTO", 25) }
   e.encounters.grass.ROUTE_32.slots.DAY[3] = { species = "PIDGEY" }
   Company.team(entry(chosen), mixed, e)

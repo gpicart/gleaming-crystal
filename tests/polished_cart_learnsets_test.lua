@@ -139,7 +139,8 @@ do
   for id in pairs(BattleMoves.SELF_DROP_MOVES) do check(NewMoves.MOVES[id] ~= nil, id .. ": a self drop for a move there is") end
   eq(BattleMoves.MOVE_FLINCH.FIRE_FANG .. BattleMoves.MOVE_FLINCH.ICE_FANG .. BattleMoves.MOVE_FLINCH.THUNDER_FANG,
     "101010", "the three fangs flinch at 10%")
-  eq(require("cart.runtime.battle.challenge.Sets").SELF_DROP.DRACO_METEOR, true, "the set pickers weigh Draco Meteor's drop")
+  eq(require("cart.runtime.battle.challenge.Sets").SELF_DROP.DRACO_METEOR, true,
+    "the set pickers weigh Draco Meteor's drop")
   eq(NewMoves.CHARGE_LABELS.PHANTOM_FORCE, NewMoves.VANISH_LABEL, "Phantom Force says its own charge line")
 end
 local table1 = { TACKLE = { type = "NORMAL" } }
@@ -293,20 +294,20 @@ if dir then
   local f = io.open(dir .. "/polished_battle_anims.lua", "r")
   if f then
     f:close()
-    local Play = require("cart.runtime.battle.anims.Play")
+    local Play2 = require("cart.runtime.battle.anims.Play")
     local data = dofile(dir .. "/polished_battle_anims.lua")
-    local map = Play.moveScripts(data)
-    eq(map.WAVE_CRASH, Play.composedKey("WAVE_CRASH"), "Wave Crash plays the cart's script")
-    local script = data.scripts[Play.composedKey("WAVE_CRASH")]
+    local map = Play2.moveScripts(data)
+    eq(map.WAVE_CRASH, Play2.composedKey("WAVE_CRASH"), "Wave Crash plays the cart's script")
+    local script = data.scripts[Play2.composedKey("WAVE_CRASH")]
     check(script and #script > 20 and script[#script][1] == "ret", "a whole script, ending in ret")
     -- And the seven of PR 2: each one built (a name the dataset lacks
     -- would leave it out) and played from the cart's script.  That they
     -- play to the end in the game is the driver's (drivers/newmoves.lua).
     for id in pairs(SEVEN) do
-      eq(map[id], Play.composedKey(id), id .. " plays the cart's script")
-      local rows = data.scripts[Play.composedKey(id)]
-      check(rows and #rows > 10 and rows[#rows][1] == "ret", id .. ": a whole script, ending in ret")
-      check(data.scripts[Play.composedKey3d(id)] ~= nil, id .. ": a 3D version")
+      eq(map[id], Play2.composedKey(id), id .. " plays the cart's script")
+      local rows2 = data.scripts[Play2.composedKey(id)]
+      check(rows2 and #rows2 > 10 and rows2[#rows2][1] == "ret", id .. ": a whole script, ending in ret")
+      check(data.scripts[Play2.composedKey3d(id)] ~= nil, id .. ": a 3D version")
     end
   end
 else

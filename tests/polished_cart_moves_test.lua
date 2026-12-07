@@ -246,7 +246,8 @@ local function stage(battle, mon, stat) return battle.stages[battle:sideOf(mon)]
 do
   local battle, player = newBattle()
   battle:useMove(player, battle.enemy, "BULK_UP")
-  eq(stage(battle, player, "attack") .. "/" .. stage(battle, player, "defense"), "1/1", "Bulk Up: +1 Attack and Defense")
+  eq(stage(battle, player, "attack") .. "/" .. stage(battle, player, "defense"), "1/1",
+    "Bulk Up: +1 Attack and Defense")
   battle:useMove(player, battle.enemy, "CALM_MIND")
   eq(stage(battle, player, "specialAttack") .. "/" .. stage(battle, player, "specialDefense"), "1/1", "Calm Mind")
   battle:useMove(player, battle.enemy, "DRAGON_DANCE")
@@ -262,7 +263,8 @@ end
 do
   local battle, player = newBattle()
   battle:useMove(player, battle.enemy, "SHELL_SMASH")
-  eq(table.concat({ stage(battle, player, "defense"), stage(battle, player, "specialDefense"), stage(battle, player, "attack"),
+  eq(table.concat({ stage(battle, player, "defense"), stage(battle, player, "specialDefense"), stage(battle, player,
+    "attack"),
     stage(battle, player, "specialAttack"), stage(battle, player, "speed") }, " "), "-1 -1 2 2 2", "Shell Smash")
   battle:useMove(player, battle.enemy, "GROWTH")
   eq(stage(battle, player, "attack"), 3, "Growth: +1 without sun")
@@ -500,7 +502,8 @@ do
   took, dealt = turn("COUNTER", "SWIFT")
   check(took > 0 and dealt == 0, "a real turn: Counter fails against a special hit")
   took, dealt = turn("MIRROR_COAT", "SWIFT")
-  check(took > 0 and dealt == took * 2, ("a real turn: Mirror Coat sends Swift back double (%d, %d)"):format(took, dealt))
+  check(took > 0 and dealt == took * 2,
+    ("a real turn: Mirror Coat sends Swift back double (%d, %d)"):format(took, dealt))
   took, dealt = turn("MIRROR_COAT", "TACKLE")
   check(took > 0 and dealt == 0, "a real turn: Mirror Coat fails against a physical hit")
   took = turn("PROTECT", "TACKLE")
@@ -567,7 +570,8 @@ do
   check(gyro > 0 and gyro < damageOf(battle, player, enemy, "TACKLE"), "Gyro Ball at equal Speed is 25 power")
   enemy.stats.speed = 400
   local fast = damageOf(battle, player, enemy, "GYRO_BALL")
-  check(fast >= gyro * 3 and fast <= gyro * 5, "and 100 against a mon four times faster (" .. gyro .. " -> " .. fast .. ")")
+  check(fast >= gyro * 3 and fast <= gyro * 5,
+    "and 100 against a mon four times faster (" .. gyro .. " -> " .. fast .. ")")
 end
 do
   local battle, player, enemy = newBattle("AAA", "HEAVY")
@@ -660,7 +664,8 @@ do
   battle.screens.enemy.reflect, battle.screens.enemy.lightScreen = 5, 5
   texts(battle)
   battle:useMove(player, enemy, "BRICK_BREAK")
-  eq((battle.screens.enemy.reflect or 0) + (battle.screens.enemy.lightScreen or 0), 0, "Brick Break breaks both screens")
+  eq((battle.screens.enemy.reflect or 0) + (battle.screens.enemy.lightScreen or 0), 0,
+    "Brick Break breaks both screens")
   local line = texts(battle)
   check(line:find("[BrokeReflectText]", 1, true) and line:find("[BrokeLightScreenText]", 1, true), "with both lines")
   local before = enemy.hp

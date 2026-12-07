@@ -105,7 +105,8 @@ Decorations.migrate(fresh, function(id) return C[id] end, recs, notes)
 check(fresh[Decorations.MIGRATED], "a save with no room is marked too")
 
 local state = { bed = 4, poster = 4, leftOrnament = 9 }
-eq(Decorations.sanitize(state, function(id) return recs[id] end), 2, "a poster in the bed slot and a big doll on a shelf")
+eq(Decorations.sanitize(state, function(id) return recs[id] end), 2,
+  "a poster in the bed slot and a big doll on a shelf")
 eq(state.bed, 0, "emptied")
 eq(state.poster, 4, "the diploma stays a poster")
 

@@ -97,7 +97,8 @@ return function(game)
   r = rows(gear)
   L.say("agenda you: %s | head %s", table.concat(r, " / "), tostring(head(gear).note))
   L.check(has(r, "^Mystery Gift: "), "the Mystery Gift's row")
-  L.check(tostring(head(gear).note):find("to do$") or head(gear).note == "All done", "the head counts what is left (%s)",
+  L.check(tostring(head(gear).note):find("to do$") or head(gear).note == "All done",
+    "the head counts what is left (%s)",
     tostring(head(gear).note))
   still("1b-you")
 
@@ -181,7 +182,8 @@ return function(game)
   Outbreaks.record(save).told = o.day
   r = rows(gear)
   local name = game.data.pokemon[o.met].name
-  L.check(has(r, "^Outbreak: " .. name:gsub("%p", "%%%0") .. " %- "), "after Oak: %s (%s)", name, table.concat(r, " / "))
+  L.check(has(r, "^Outbreak: " .. name:gsub("%p", "%%%0") .. " %- "), "after Oak: %s (%s)", name, table.concat(r,
+    " / "))
   local id = world:engineFlagId("ENGINE_JOEY_READY_FOR_REMATCH")
   save.engineFlags = save.engineFlags or {}
   save.engineFlags[id] = true
@@ -215,7 +217,8 @@ return function(game)
     L.U.tap(game, "down"); L.U.wait(4)
   end
   gear:drawPanel()
-  L.check((gear.agendaCursor or 0) + 1 == at, "the cursor on Joey's row (%s of %s)", tostring(gear.agendaCursor), tostring(at))
+  L.check((gear.agendaCursor or 0) + 1 == at, "the cursor on Joey's row (%s of %s)", tostring(gear.agendaCursor),
+    tostring(at))
   still("3-cursor")
   local route30 = gear.radioData and select(2, pcall(gear.radioData, gear))
   route30 = type(route30) == "table" and route30.mapLandmark and route30.mapLandmark.ROUTE_30

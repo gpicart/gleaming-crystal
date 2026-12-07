@@ -121,7 +121,7 @@ return function(game)
     end
   end
   local money = save.player.money
-  pages = talkCandyMan(game, "the candy shop")
+  talkCandyMan(game, "the candy shop")
   L.check(shots["2-intro"], "the shop's intro")
   L.check(candies[2] == 5, "4 S bought: 5 in the jar (%d)", candies[2])
   L.check(candies[5] == 3, "3 XL bought (%d)", candies[5])

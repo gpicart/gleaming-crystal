@@ -38,7 +38,6 @@ local H2 = require(BASE .. "HeldItems2")
 -- Ten of Polished's berries keep Crystal's id in the engine (ORAN_BERRY is
 -- BERRY, SITRUS_BERRY is GOLD_BERRY...): runtime/Items.lua's RENAMES.
 local Items = require((BASE:gsub("battle%.$", "")) .. "Items")
-local Strings = require("src.core.Strings")
 local RomText = require("src.core.RomText")
 local TextBox = require("src.render.TextBox")
 
@@ -433,7 +432,7 @@ end
 
 -- EndMoveDamageChecks' .EndMoveOpponentItems: Kee (physical) and Maranga
 -- (special) raise a stat by one, then go.  True when the foe's item was one.
-function B.defendHit(b, attacker, foe, moveId)
+function B.defendHit(b, _attacker, foe, moveId)
   local effect, param = B.edible(b, foe)
   if effect ~= "HELD_DEFEND_HIT" then return false end
   if category(moveId) ~= B.CATEGORY[param] then return true end
@@ -662,7 +661,7 @@ end
 B.WATCHED = { "tickStatus", "tickSeedAndCurse", "tickWrap", "tickWeather", "applyFieldResiduals", "spikesDamage",
   "tickFutureSight", "tickScreens", "tickPerish" }
 
-function B.patch(Battle, Effects)
+function B.patch(Battle, _Effects)
   -- The move under way: whose item Knock Off or Bug Bite will take.
   local useMove = Patch.original(Battle, "useMove")
   Patch.wrap(Battle, "useMove", function(self, attacker, defender, moveId)
@@ -731,8 +730,8 @@ function B.patch(Battle, Effects)
   -- HandleLeppaBerry and HandleHealingItems, after block B.
   Patch.replace(Battle, "tickMysteryBerry", function() end)
   local tickHeldItem = Patch.original(Battle, "tickHeldItem")
-  Patch.wrap(Battle, "tickHeldItem", function(self, mon, category)
-    if category ~= "healing" then return tickHeldItem(self, mon, category) end
+  Patch.wrap(Battle, "tickHeldItem", function(self, mon, category2)
+    if category2 ~= "healing" then return tickHeldItem(self, mon, category2) end
     local first = self.mirrored and self.enemy or self.player
     if mon == first then
       B.watch(self)
@@ -774,7 +773,7 @@ local function hooks()
   end)
 end
 
-function B.apply(mod, cache, Log)
+function B.apply(_mod, _cache, Log)
   hooks()
   local Battle = require("src.battle.gen2.Battle")
   local Effects = require("src.battle.gen2.Effects")

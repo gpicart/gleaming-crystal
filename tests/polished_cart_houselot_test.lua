@@ -63,7 +63,8 @@ eq(#Lot.pick(saveWith(2), 100, 1), 2, "two in the boxes: both shown")
 eq(#Lot.pick(saveWith(0, 2), 100, 1), 0, "only eggs: nobody")
 eq(#Lot.pick({}, 100, 1), 0, "no boxes: nobody")
 check(Lot.identity(mon(1)) ~= Lot.identity(mon(2)), "two Pokemon, two identities")
-eq(Lot.identity(mon(1)), Lot.identity(mon(1, { happiness = 200, boxSlot = 7 })), "the identity ignores happiness and the cell")
+eq(Lot.identity(mon(1)), Lot.identity(mon(1, { happiness = 200, boxSlot = 7 })),
+  "the identity ignores happiness and the cell")
 
 -- The finder and the find.
 local berries, items = 0, 0

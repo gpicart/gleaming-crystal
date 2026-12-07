@@ -89,7 +89,7 @@ eq(FieldAbilities.pickupItem(1, script({ 99 })), FieldAbilities.PICKUP_BASE[1], 
 -- The swap.
 local made = {}
 local Mon = {
-  new = function(data, species, level, opts)
+  new = function(_data, species, level, opts)
     local m = { species = species, level = level, dvs = opts.dvs, nickname = opts.nickname, maxHp = 30, hp = 30 }
     made[#made + 1] = m
     return m

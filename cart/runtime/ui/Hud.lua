@@ -627,7 +627,7 @@ function Hud.patchAlarm(BattleState)
   end)
 end
 
-function Hud.apply(mod, cache, Log)
+function Hud.apply(_mod, cache, Log)
   pcall(function() Hud.patchAlarm(require("src.ui.gen2.BattleState")) end)
   local ok, ui = pcall(cache.data, cache, "battle_ui")
   if not ok then

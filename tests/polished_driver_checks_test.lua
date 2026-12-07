@@ -8,7 +8,6 @@ if not rawget(_G, "love") then
 end
 
 local C = dofile("cart/tests/drivers/checks.lua")
-local SaveSerializer = require("src.core.SaveSerializer")
 local Save = require("src.core.gen2.Save")
 
 local checks = require("tests.polished_harness").new()
@@ -161,8 +160,10 @@ check(not C.suspect("[warn] [gleaming_crystal] the audio registry is deprecated;
 check(not C.suspect("[info] saved gold game"), "info is not")
 check(C.suspect("[polished] import FAILED after 1.00 s: x"), "the cart's FAILED is suspect")
 check(C.suspect("[polished] house day care: step failed: x"), "the cart's failed is suspect")
-check(C.suspect("[polished] items: 3 of the engine's given, 1 new, 2 removed, 2 refused; 5 marts"), "a non-zero refused count is suspect")
-check(not C.suspect("[polished] items: 3 of the engine's given, 1 new, 2 removed, 0 refused; 5 marts"), "zero refused is not")
+check(C.suspect("[polished] items: 3 of the engine's given, 1 new, 2 removed, 2 refused; 5 marts"),
+  "a non-zero refused count is suspect")
+check(not C.suspect("[polished] items: 3 of the engine's given, 1 new, 2 removed, 0 refused; 5 marts"),
+  "zero refused is not")
 check(C.suspect("[polished] evolutions: EEVEE refused: x"), "a refusal with its reason is suspect")
 check(C.suspect("[polished]   items refused: X"), "the refusal list's lines are suspect")
 check(not C.suspect("[polished] audio: 221 sound effects (15 new, 0 of Crystal's removed, 0 failed); 289 cries (0 of Crystal's removed, 0 silent, 0 headers failed)"),
@@ -183,7 +184,8 @@ f:close()
 local allow = C.loadAllow(path)
 os.remove(path)
 eq(#allow, 2, "the allow list's two rows")
-check(C.allowed(allow, "errors", "violet", "[error] mod mystery_dungeon_follower failed: x"), "a * row allows every driver")
+check(C.allowed(allow, "errors", "violet", "[error] mod mystery_dungeon_follower failed: x"),
+  "a * row allows every driver")
 check(C.allowed(allow, "roundtrip", "box", "changed boxes.1: 1 -> 2"), "a driver row allows its driver")
 check(not C.allowed(allow, "roundtrip", "party", "changed boxes.1: 1 -> 2"), "and no other")
 check(not C.allowed(allow, "sanity", "box", "changed boxes.1"), "nor another check")
@@ -213,7 +215,8 @@ eq(table.concat(missing, ", "), "badge HIVE, Kanto badge BOULDER, event E2, item
 local sum = C.summary({ player = { badges = { ZEPHYR = true, HIVE = true }, kantoBadges = {}, money = 1234 },
   party = { { species = "QUILAVA", level = 20 } }, pokedex = { seen = { A = true, B = true }, caught = { A = true } },
   playTime = { hours = 2, minutes = 5 }, position = { map = "AZALEA_TOWN" } })
-eq(sum, "badges=2 kanto=0 party=1 lead=QUILAVA:20 dex=1/2 money=1234 play=2:05 map=AZALEA_TOWN", "the ledger's state line")
+eq(sum, "badges=2 kanto=0 party=1 lead=QUILAVA:20 dex=1/2 money=1234 play=2:05 map=AZALEA_TOWN",
+  "the ledger's state line")
 
 print(("%d/%d passed"):format(checks.passed, checks.total))
 os.exit(checks.passed == checks.total and 0 or 1)

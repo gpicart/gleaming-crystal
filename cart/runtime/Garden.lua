@@ -478,7 +478,7 @@ function Garden.apply(mod, link, Log)
   local Items = require(ROOT .. "Items")
   local ApricornBox = require(ROOT .. "ApricornBox")
   if link and link.OWN then
-    link.OWN[Garden.OP] = function(next, ctx, _op, _args, cmd)
+    link.OWN[Garden.OP] = function(_next, ctx, _op, _args, cmd)
       local vm = ctx and ctx.vm
       local g = mod.game
       if not (vm and g and g.save and g.world and cmd and (cmd.plot or cmd.gardener)) then return nil end

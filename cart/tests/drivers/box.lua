@@ -269,9 +269,9 @@ return function(game)
     L.U.wait(10)
   end
   -- 8 (6b). BOX in START opens the same box.
-  local menu, at = L.startPick(game, "Box")
-  L.check(at ~= nil, "BOX in START")
-  if menu and at then
+  local menu, at2 = L.startPick(game, "Box")
+  L.check(at2 ~= nil, "BOX in START")
+  if menu and at2 then
     L.check(isBox(top()), "BOX opens the box")
     L.check(isBox(top()) and top().box == 3, "on the current box")
     L.U.still(game, L.out .. "/box-start.png")

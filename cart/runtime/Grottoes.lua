@@ -151,7 +151,6 @@ function Grottoes.apply(mod, cache, Log)
   local runtime = (MODULE or ""):gsub("Grottoes$", "")
   local Specials = require(runtime .. "Specials")
   local Encounters = require(runtime .. "Encounters")
-  local Items = require(runtime .. "Items")
   local Identity = require(runtime .. "battle.Identity")
 
   local function game() return mod.game end

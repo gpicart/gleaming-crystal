@@ -203,7 +203,8 @@ local link = wrapped["script.command"]
 check(link ~= nil, "Inver wraps script.command")
 if link then
   eq(link.prio, HookOrder.of("script.command", "Inver"), "at its place")
-  check(link.prio < HookOrder.of("script.command", "BattleTypes") and link.prio < HookOrder.of("script.command", "ScriptLink"),
+  check(link.prio < HookOrder.of("script.command", "BattleTypes") and link.prio < HookOrder.of("script.command",
+    "ScriptLink"),
     "inside BattleTypes and ScriptLink")
   local row = { op = "loadvar", var = BattleTypes.VAR_BATTLETYPE, value = BattleTypes.toEngine(BattleTypes.POLISHED.INVERSE),
     args = { BattleTypes.VAR_BATTLETYPE, 0 } }

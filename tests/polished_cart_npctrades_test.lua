@@ -17,7 +17,7 @@ local function eq(a, b, label)
 end
 
 -- Mon.new as a record of what it was asked for.
-Mon.new = function(data, species, level, opts)
+Mon.new = function(_data, species, level, opts)
   return { species = species, level = level, dvs = opts.dvs, nickname = opts.nickname, item = opts.item }
 end
 

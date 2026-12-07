@@ -212,7 +212,7 @@ return function(game)
   L.check(dc and dc.man and dc.man.mon and dc.man.mon.species == "PIDGEY" and not dc.man.mon.dvs.female,
     "the male Pidgey left in the man's place")
   PLACE, SLOT = 2, 1
-  said = person("the lady's place")
+  person("the lady's place")
   L.check(dc.lady and dc.lady.mon and dc.lady.mon.species == "PIDGEY" and dc.lady.mon.dvs.female,
     "the female Pidgey left in the lady's place")
   L.check(#save.party == 2, "two left in the party (%d)", #save.party)
@@ -227,12 +227,12 @@ return function(game)
   -- They walk round their places (2026-12-03).
   for _ = 1, 600 do L.U.wait(1) end
   local walked = false
-  for i, npc in pairs(monNpcs()) do
+  for i, npc2 in pairs(monNpcs()) do
     local h = HDC.MON_CELLS[i]
-    L.check(npc.kind == "walk" and math.abs(npc.cellX - h[1]) <= HDC.WANDER[1]
-      and math.abs(npc.cellY - h[2]) <= HDC.WANDER[2], "place %d's Pidgey walks near (%d,%d): at (%d,%d), %s",
-      i, h[1], h[2], npc.cellX, npc.cellY, tostring(npc.kind))
-    if npc.cellX ~= h[1] or npc.cellY ~= h[2] then walked = true end
+    L.check(npc2.kind == "walk" and math.abs(npc2.cellX - h[1]) <= HDC.WANDER[1]
+      and math.abs(npc2.cellY - h[2]) <= HDC.WANDER[2], "place %d's Pidgey walks near (%d,%d): at (%d,%d), %s",
+      i, h[1], h[2], npc2.cellX, npc2.cellY, tostring(npc2.kind))
+    if npc2.cellX ~= h[1] or npc2.cellY ~= h[2] then walked = true end
   end
   L.check(monNpcs()[1] and monNpcs()[2], "both stand down there")
   L.say("after 10 s: %s", walked and "moved off their places" or "still on their places (the roll)")
@@ -307,7 +307,7 @@ return function(game)
   L.say("stand-in: the party filled to six with Sentret")
   PLACE = 1
   menuPages = {}
-  said = person("the man's place, back to the box")
+  person("the man's place, back to the box")
   said = table.concat(menuPages, " / ")
   L.say("back to the box: %s", said:sub(1, 400))
   L.check(not dc.man.mon, "the man's place empty again")

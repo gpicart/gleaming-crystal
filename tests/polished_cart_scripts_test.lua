@@ -281,7 +281,8 @@ link.call(next, ctx, "giveitem", { 0xff, 1 }, { op = "giveitem", item = 0xff, ar
 eq(ran[1].cmd.item, 0xff, "ITEM_FROM_MEM goes through")
 reset()
 link.call(next, ctx, "verbosegiveitemvar", { 18, 19 }, { op = "verbosegiveitemvar", args = { 18, 19 } })
-eq(ran[1].args[1] .. "," .. ran[1].args[2], "18,22", "verbosegiveitemvar renames its variable to Crystal's (VAR_KURT_APRICORNS $13 -> $16)")
+eq(ran[1].args[1] .. "," .. ran[1].args[2], "18,22",
+  "verbosegiveitemvar renames its variable to Crystal's (VAR_KURT_APRICORNS $13 -> $16)")
 reset()
 link.call(next, ctx, "verbosegivetmhm", { 50 }, { op = "verbosegivetmhm", args = { 50 } })
 eq(ran[1].op .. ":" .. ran[1].cmd.item, "verbosegiveitem:336", "verbosegivetmhm gives the TM item (0-based constant)")
@@ -302,7 +303,8 @@ martLink.call(next, ctx, "pokemart", { 0, 0 }, { op = "pokemart", martType = 0, 
 eq(ran[1].cmd.martType .. "/" .. ran[1].cmd.martId, "0/0", "Cherrygrove's mart is the engine's mart 0")
 reset()
 martLink.call(next, ctx, "pokemart", { 5, 35 }, { op = "pokemart", martType = 5, martId = 35, args = { 5, 35 } })
-eq(ran[1].cmd.martType .. "/" .. ran[1].cmd.martId, "5/33", "a later mart is staged in slot 33, Silph as its own dialog")
+eq(ran[1].cmd.martType .. "/" .. ran[1].cmd.martId, "5/33",
+  "a later mart is staged in slot 33, Silph as its own dialog")
 eq(martLists.lists[34] and martLists.lists[34][1], "ULTRA_BALL", "with its list")
 reset()
 martLink.call(next, ctx, "pokemart", { 11, 38 }, { op = "pokemart", martType = 11, martId = 38, args = { 11, 38 } })
@@ -405,7 +407,8 @@ eq(#ran, 0, "a Polished-only call is dropped")
 local crystalSfx = { "Sfx_DexFanfare50To79", "Sfx_Item", "Sfx_CaughtMon", "Sfx_Save", "Sfx_BallWobble" }
 local polishedSfx = { "Sfx_DexFanfare50To79", "Sfx_Item", "Sfx_Save", "Sfx_BallWiggle", "Sfx_PolishedOnly" }
 local merged = Audio.sfxOrder(crystalSfx, polishedSfx)
-eq(table.concat(merged, ","), "Sfx_DexFanfare50To79,Sfx_Item,Sfx_CaughtMon,Sfx_Save,Sfx_BallWobble,Sfx_BallWiggle,Sfx_PolishedOnly",
+eq(table.concat(merged, ","),
+  "Sfx_DexFanfare50To79,Sfx_Item,Sfx_CaughtMon,Sfx_Save,Sfx_BallWobble,Sfx_BallWiggle,Sfx_PolishedOnly",
   "Crystal's effects keep their ids; Polished's own come after")
 local engineAudio = { sfxOrder = merged }
 local audioLink = ScriptLink.new({ period = function() return "DAY" end, world = function() end,
@@ -510,18 +513,19 @@ local fruitMaps = { ROUTE_29 = { objects = {
 eq(FruitTrees.apply(spr, fruitMaps), 1, "one fruit tree")
 local fruitObj = fruitMaps.ROUTE_29.objects[1]
 eq(fruitObj.sprite, "SPRITE_CART_FRUIT_BERRY", "on the berry sheet")
-eq(spr.SPRITE_CART_FRUIT_PICKED.image, "assets/generated/sprites/cart_fruit_picked.png", "the bare sheet beside the source")
+eq(spr.SPRITE_CART_FRUIT_PICKED.image, "assets/generated/sprites/cart_fruit_picked.png",
+  "the bare sheet beside the source")
 eq(fruitMaps.ROUTE_29.objects[2].sprite, "SPRITE_BALL_CUT_FRUIT", "an item ball keeps the ball")
 eq(FruitTrees.wanted(fruitObj, true), "SPRITE_CART_FRUIT_PICKED", "a picked tree is bare")
 eq(FruitTrees.apply(spr, fruitMaps), 0, "running it twice changes nothing")
 eq(spr.SPRITE_CART_FRUIT_SOIL.paletteId, 3, "the garden's soft soil wears the brown palette")
 -- The soft soil sheet: the mound in the source's shades, at each frame's bottom.
-local function fakeImage(w, h)
+local function fakeImage(w2, h)
   local px = {}
-  return { getWidth = function() return w end, getHeight = function() return h end,
-    getPixel = function(_, x, y) local p = px[y * w + x] or { 1, 1, 1, 1 } return p[1], p[2], p[3], p[4] end,
-    setPixel = function(_, x, y, r, g, b, a) px[y * w + x] = { r, g, b, a } end,
-    mapPixel = function(self, fn) for y = 0, h - 1 do for x = 0, w - 1 do self:setPixel(x, y, fn(x, y)) end end end }
+  return { getWidth = function() return w2 end, getHeight = function() return h end,
+    getPixel = function(_, x, y) local p = px[y * w2 + x] or { 1, 1, 1, 1 } return p[1], p[2], p[3], p[4] end,
+    setPixel = function(_, x, y, r, g, b, a) px[y * w2 + x] = { r, g, b, a } end,
+    mapPixel = function(self, fn) for y = 0, h - 1 do for x = 0, w2 - 1 do self:setPixel(x, y, fn(x, y)) end end end }
 end
 local fruitSource = fakeImage(16, 48)
 fruitSource:setPixel(0, 0, 0.6, 0.6, 0.6, 1)
@@ -555,9 +559,9 @@ end
 do
   eq(ScriptLink.ASM[0x784000], "CheckForLures", "CheckForLures is answered")
   eq(ScriptLink.ASM[0x78402f], "SetUpLureMenu", "SetUpLureMenu is answered")
-  local function bag(list)
+  local function bag(list2)
     local set = {}
-    for _, id in ipairs(list) do set[id] = true end
+    for _, id in ipairs(list2) do set[id] = true end
     return function(id) return set[id] or false end
   end
   eq(ScriptLink.lureMask(bag({})), 0, "no lure: 0, the tree only says its name")

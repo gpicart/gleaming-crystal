@@ -32,14 +32,16 @@ eq(N.firstEncounter(save, "ROUTE_29", "PIDGEY", false, false), "taken", "the sec
 eq(N.firstEncounter(save, "ROUTE_29", "PIDGEY", true, false), "shiny", "a shiny always")
 eq(N.firstEncounter(save, "ROUTE_30", "RATTATA", false, true), "dupe", "a dupe does not count")
 eq(N.firstEncounter(save, "ROUTE_30", "CATERPIE", false, false), "counts", "the next one does")
-check(N.mayCatch("counts") and N.mayCatch("shiny") and N.mayCatch(nil), "may catch: the map's, a shiny, outside the rule")
+check(N.mayCatch("counts") and N.mayCatch("shiny") and N.mayCatch(nil),
+  "may catch: the map's, a shiny, outside the rule")
 check(not N.mayCatch("taken") and not N.mayCatch("dupe"), "not the others")
 check(N.refusal("taken", "Sentret"):find("Sentret", 1, true), "the refusal names the first")
 check(N.refusal("dupe"):find("own", 1, true), "the dupe's refusal")
 
 -- The dupes clause reads the evolution line.
 local base = function(_, s) return ({ RATICATE = "RATTATA", FURRET = "SENTRET" })[s] or s end
-check(N.owned({ pokedex = { caught = { RATICATE = true } } }, {}, "RATTATA", base), "a Raticate caught: Rattata is a dupe")
+check(N.owned({ pokedex = { caught = { RATICATE = true } } }, {}, "RATTATA", base),
+  "a Raticate caught: Rattata is a dupe")
 check(N.owned({ pokedex = { caught = { RATTATA = true } } }, {}, "RATICATE", base), "and the other way")
 check(not N.owned({ pokedex = { caught = { FURRET = true } } }, {}, "RATTATA", base), "another line is not")
 

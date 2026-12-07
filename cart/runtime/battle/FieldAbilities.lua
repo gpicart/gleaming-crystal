@@ -479,7 +479,7 @@ function F.patch(World, Encounter, Breeding, StepEvents)
   Patch.replace(StepEvents, "poisonStep", F.poisonStep)
 end
 
-function F.apply(mod, cache, Log)
+function F.apply(mod, _cache, Log)
   st.mod = mod
   F.patch(require("src.world.gen2.World"), require("src.battle.gen2.Encounter"),
     require("src.core.gen2.Breeding"), require("src.world.gen2.StepEvents"))

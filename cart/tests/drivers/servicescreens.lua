@@ -274,16 +274,16 @@ return function(game)
   L.say("  man %s Lv%d +%d fee %d; lady %s Lv%d +%d fee %d", m.man.name, m.man.level, m.man.grown, m.man.fee,
     m.lady.name, m.lady.level, m.lady.grown, m.lady.fee)
   L.check(m.man.fee == Breeding.retrievePrice(m.man.grown), "the man's fee")
-  local closed
+  local closed2
   Screens.push(game, "Gen2DayCareMenu", { save = save, side = "lady", text = world.text,
-    onClose = function() closed = true; game.stack:pop() end })
+    onClose = function() closed2 = true; game.stack:pop() end })
   L.U.wait(40)
   P.shot(game, "2-daycare")
   for _ = 1, 40 do
-    if closed then break end
+    if closed2 then break end
     tap(game, "b"); L.U.wait(6)
   end
-  L.check(closed, "the talk ends")
+  L.check(closed2, "the talk ends")
   save.dayCare = nil
 
   -- 7. A letter from the party.
@@ -314,11 +314,11 @@ return function(game)
 
   -- 8. The mailbox.
   local authors = { "KENJI", "MOM", "gpicart", "ELM", "LYRA", "BILL" }
-  local kinds = { "FLOWER_MAIL", "SURF_MAIL", "MIRAGE_MAIL", "LITEBLUEMAIL", "LOVELY_MAIL", "MUSIC_MAIL" }
+  local kinds2 = { "FLOWER_MAIL", "SURF_MAIL", "MIRAGE_MAIL", "LITEBLUEMAIL", "LOVELY_MAIL", "MUSIC_MAIL" }
   local mstate = Mail.state(save)
   mstate.box = {}
   for i, who in ipairs(authors) do
-    mstate.box[i] = Mail.entry(kinds[i], ("Letter %d from\n%s, see you!"):format(i, who), who, i, "PIKACHU")
+    mstate.box[i] = Mail.entry(kinds2[i], ("Letter %d from\n%s, see you!"):format(i, who), who, i, "PIKACHU")
   end
   L.say("stand-in: six letters in the mailbox")
   local boxClosed
@@ -329,7 +329,8 @@ return function(game)
   L.check(mbox.isOpaque, "the mailbox is a full screen")
   local mcards = MailView.cards(mbox, mbox:box())
   L.check(#mcards == 5, "five cards in view (%d)", #mcards)
-  L.check(mcards[1].author == "KENJI" and mcards[1].preview:find("Letter 1 from", 1, true), "a card's author and preview")
+  L.check(mcards[1].author == "KENJI" and mcards[1].preview:find("Letter 1 from", 1, true),
+    "a card's author and preview")
   P.shot(game, "3-mailbox")
   tap(game, "down", 5)
   L.check(mbox.index == 6 and mbox.scroll == 1, "the sixth scrolls in (index %d, scroll %d)", mbox.index, mbox.scroll)
@@ -359,7 +360,8 @@ return function(game)
   L.U.wait(10)
   local compose = top(game)
   L.check(compose ~= held and compose.text ~= nil, "the compose screen is up")
-  L.check(compose.cartHolder == butterfree and compose.cartItem == "FLOWER_MAIL", "it knows the holder and the stationery")
+  L.check(compose.cartHolder == butterfree and compose.cartItem == "FLOWER_MAIL",
+    "it knows the holder and the stationery")
   -- H is row 0 col 7, I row 0 col 8 on the ROM's board.
   tap(game, "right", 7); tap(game, "a"); tap(game, "right"); tap(game, "a")
   L.check(compose.text == "HI", "typed on the keys (%s)", tostring(compose.text))

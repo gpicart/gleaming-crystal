@@ -577,7 +577,7 @@ Cup.RIVAL_LINES = {
   },
 }
 
-function Cup.rivalEntry(game, key, classes)
+function Cup.rivalEntry(_game, key, classes)
   local ok, Rivals = pcall(require, ROOT .. "Rivals")
   local r = ok and Rivals.byKey(key)
   if not r then return nil end
@@ -689,7 +689,7 @@ function Cup.apply(mod, link, Log)
             restat = function(mon) Identity.restat(mon, g.data) end,
           })
         end,
-        trainer = function(n, seed)
+        trainer = function(_n, seed)
           local row = Wanderer.CLASSES[Generated.hash(seed, 1) % #Wanderer.CLASSES + 1]
           local names = Wanderer.NAMES[row[3]]
           local class = classes[row[1]] or {}

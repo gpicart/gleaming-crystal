@@ -247,7 +247,8 @@ return function(game)
     L.say("the photographer: %s", photo:sub(1, 300))
     L.check(photo:find("Presto", 1, true) or photo:find("All done", 1, true), "the photograph is taken")
     local after = lead.happiness or lead.friendship
-    L.check(after and before and after > before, "and the lead is happier (%s -> %s)", tostring(before), tostring(after))
+    L.check(after and before and after > before, "and the lead is happier (%s -> %s)", tostring(before),
+      tostring(after))
     P.goTo(game, "CIANWOOD_CITY")
 
     -- Kirk's Shuckie.
@@ -265,7 +266,8 @@ return function(game)
     P.input = nil
     L.say("Kirk: %s", P.joined(ask):sub(1, 300))
     local shuckie = game.save.party[#game.save.party]
-    L.check(#game.save.party == n + 1 and shuckie.species == "SHUCKLE", "Kirk's Shuckie joins (%s)", tostring(shuckie and shuckie.species))
+    L.check(#game.save.party == n + 1 and shuckie.species == "SHUCKLE", "Kirk's Shuckie joins (%s)",
+      tostring(shuckie and shuckie.species))
     L.check(shuckie.otId == 518 and (shuckie.ot == "Kirk" or shuckie.otName == "Kirk"),
       "with Kirk's OT and ID (%s, %s)", tostring(shuckie.ot or shuckie.otName), tostring(shuckie.otId))
     L.check(event(game, EV.GOT_SHUCKIE), "EVENT_GOT_SHUCKIE")
@@ -300,7 +302,8 @@ return function(game)
       local words = P.through(game, "the boulder")
       if #words > 0 then L.say("the boulder at (%d,%d): %s", bx, by, P.joined(words):sub(1, 160)) end
       W.step(game, dir, true); P.settle(game)
-      L.check(npc.cellX ~= bx or npc.cellY ~= by, "Strength pushes the boulder at (%d,%d) %s, to (%d,%d)", bx, by, dir, npc.cellX, npc.cellY)
+      L.check(npc.cellX ~= bx or npc.cellY ~= by, "Strength pushes the boulder at (%d,%d) %s, to (%d,%d)", bx, by, dir,
+        npc.cellX, npc.cellY)
     end
     if not W.route(game.world, chuck.x, chuck.y + 1) then
       push(3, 7, "up")
@@ -398,7 +401,8 @@ return function(game)
     P.walkTo(game, 50, 18)
     P.settle(game)
     local after = game.world.map:blockAt(23, 9)
-    L.check(after ~= before, "Route 47's bridge over the falls is underfoot ($%02x -> $%02x)", before or -1, after or -1)
+    L.check(after ~= before, "Route 47's bridge over the falls is underfoot ($%02x -> $%02x)", before or -1,
+      after or -1)
     P.walkTo(game, 43, 18)
     local _, bx, by = W.where(game.world)
     L.check(bx == 43 and by == 18, "over the falls on the bridge (%d,%d)", bx, by)
@@ -516,13 +520,15 @@ return function(game)
   local map = game.world.map
   local function blockAt(cx, cy) return map:blockAt(math.floor(cx / 2), math.floor(cy / 2)) end
   local overhead = blockAt(34, 16)
-  L.say("the bridge's block at (34,16): $%02x (scene %s)", overhead or -1, tostring(game.world.vm and game.world.vm.getSceneFn and game.world.vm.getSceneFn()))
+  L.say("the bridge's block at (34,16): $%02x (scene %s)", overhead or -1,
+    tostring(game.world.vm and game.world.vm.getSceneFn and game.world.vm.getSceneFn()))
   P.walkTo(game, 32, 16)
   P.walkTo(game, 33, 16)
   P.settle(game)
   local underfoot = blockAt(34, 16)
   L.say("after (33,16): $%02x", underfoot or -1)
-  L.check(underfoot ~= overhead, "the bridge's blocks change when the player steps on its end ($%02x -> $%02x)", overhead or -1, underfoot or -1)
+  L.check(underfoot ~= overhead, "the bridge's blocks change when the player steps on its end ($%02x -> $%02x)",
+    overhead or -1, underfoot or -1)
   L.check(map:isWalkableCell(35, 16), "and the bridge is walkable")
   P.walkTo(game, 38, 16)
   local _, bx, by = W.where(game.world)

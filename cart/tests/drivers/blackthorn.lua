@@ -158,14 +158,16 @@ return function(game)
     if w.x == 7 and w.y == 9 then ladder = w end
   end
   P.takeWarp(game, ladder, "BLACKTHORN_GYM_1F")
-  L.check(game.world.map.id == "BLACKTHORN_GYM_1F" and game.world.player.cellY == 9, "down 2F's other ladder (%s %d,%d)",
+  L.check(game.world.map.id == "BLACKTHORN_GYM_1F" and game.world.player.cellY == 9,
+    "down 2F's other ladder (%s %d,%d)",
     game.world.map.id, game.world.player.cellX, game.world.player.cellY)
   P.input = nil
   heal(game)
   P.shot(game, "gym-1f-filled")
   local standIns = #P.standIns
   P.walkTo(game, 5, 4)
-  L.check(#P.standIns == standIns, "over the filled pits to Clair (%d,%d)", game.world.player.cellX, game.world.player.cellY)
+  L.check(#P.standIns == standIns, "over the filled pits to Clair (%d,%d)", game.world.player.cellX,
+    game.world.player.cellY)
 
   -- Clair: the battle, no badge, the Dragon's Den.
   local m = P.mark()
@@ -214,7 +216,8 @@ return function(game)
   P.settle(game)
   P.input = nil
   L.say("the whirlpool: %s", pool:gsub("\n", " "))
-  L.check(game.world.player.cellY == 21, "through the whirlpool (%d,%d)", game.world.player.cellX, game.world.player.cellY)
+  L.check(game.world.player.cellY == 21, "through the whirlpool (%d,%d)", game.world.player.cellX,
+    game.world.player.cellY)
   local shrineDoor
   for _, w in ipairs(game.world.map.def.warps or {}) do
     if (w.map or w.destMap) == "DRAGON_SHRINE" then shrineDoor = w end
@@ -259,7 +262,8 @@ return function(game)
   L.check(not ev("ANSWERED_DRAGON_MASTER_QUIZ_WRONG"), "every answer right")
   L.check(save.player.badges.RISING, "the Rising Badge")
   local Phone = require("src.core.gen2.Phone")
-  L.check(Phone.specialCallVar(save) == 8, "Elm's Master Ball call is queued (%s)", tostring(Phone.specialCallVar(save)))
+  L.check(Phone.specialCallVar(save) == 8, "Elm's Master Ball call is queued (%s)",
+    tostring(Phone.specialCallVar(save)))
   P.shot(game, "shrine")
 
   -- 4. Back on B1F: Clair and TM Dragon Pulse.
@@ -289,7 +293,8 @@ return function(game)
   local mon = save.party[#save.party]
   local moves = {}
   for _, mv2 in ipairs(mon.moves or {}) do moves[#moves + 1] = mv2.id end
-  L.say("Dratini: %s L%d, %s, holding %s", tostring(mon.species), mon.level or 0, table.concat(moves, ","), tostring(mon.item))
+  L.say("Dratini: %s L%d, %s, holding %s",
+    tostring(mon.species), mon.level or 0, table.concat(moves, ","), tostring(mon.item))
   L.check(mon.species == "DRATINI" and mon.level == 15, "a Dratini at level 15")
   L.check(table.concat(moves, ","):find("EXTREMESPEED", 1, true) ~= nil, "with Extreme Speed")
 

@@ -23,7 +23,6 @@ local Abilities = require(BASE .. "Abilities")
 local Abilities2 = require(BASE .. "Abilities2")
 local HeldItems = require(BASE .. "HeldItems")
 local StatusAnims = require(BASE .. "StatusAnims")
-local Strings = require("src.core.Strings")
 
 local Rules = {}
 

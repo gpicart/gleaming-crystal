@@ -157,7 +157,7 @@ b = battle({ A, B, C })
 log = award(b, { 1 }, { exp = "old", expShare = "gen6reduced" })
 eq(log[2].amount, 19, "Gen 6 reduced: a quarter")
 b = battle({ A })
-log = award(b, { 1 }, { exp = "old", expShare = "gen6" })
+award(b, { 1 }, { exp = "old", expShare = "gen6" })
 eq(#b.msgs, 0, "no rest, no summary line")
 
 -- New on the award: the base from GetNewBaseExp, the scale by each mon's level.
@@ -166,11 +166,16 @@ log = award(b, { 1 }, { exp = "new", expShare = "held" })
 eq(log[1].amount, 70, "New: 50 x 7 / 5 = 70 at the foe's level")
 
 -- EXP RATE: a percentage of the whole, last, at least 1.
-eq(Experience.amount({ base = 55, foeLevel = 5, participants = 1, participant = true, rate = 100 }), 39, "EXP RATE 100%: 39")
-eq(Experience.amount({ base = 55, foeLevel = 5, participants = 1, participant = true, rate = 75 }), 29, "EXP RATE 75%: 29")
-eq(Experience.amount({ base = 55, foeLevel = 5, participants = 1, participant = true, rate = 50 }), 19, "EXP RATE 50%: 19")
-eq(Experience.amount({ base = 55, foeLevel = 5, participants = 1, participant = true, rate = 25 }), 9, "EXP RATE 25%: 9")
-eq(Experience.amount({ base = 1, foeLevel = 2, participants = 1, participant = true, rate = 25 }), 1, "EXP RATE: at least 1")
+eq(Experience.amount({ base = 55, foeLevel = 5, participants = 1, participant = true, rate = 100 }), 39,
+  "EXP RATE 100%: 39")
+eq(Experience.amount({ base = 55, foeLevel = 5, participants = 1, participant = true, rate = 75 }), 29,
+  "EXP RATE 75%: 29")
+eq(Experience.amount({ base = 55, foeLevel = 5, participants = 1, participant = true, rate = 50 }), 19,
+  "EXP RATE 50%: 19")
+eq(Experience.amount({ base = 55, foeLevel = 5, participants = 1, participant = true, rate = 25 }), 9,
+  "EXP RATE 25%: 9")
+eq(Experience.amount({ base = 1, foeLevel = 2, participants = 1, participant = true, rate = 25 }), 1,
+  "EXP RATE: at least 1")
 
 -- Phase 33, PR 2: real battles in the ROM (tests/fixtures/exp_parity_rom.lua,
 -- measured by tools/rom/exp_parity.py).  Old takes the ROM's base

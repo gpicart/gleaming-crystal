@@ -189,7 +189,7 @@ return function(game)
 
   m0 = money()
   yesno = { true, true }
-  said = P.joined(P.talkAt(game, 31, 6, "Mr. Efficient"))
+  P.joined(P.talkAt(game, 31, 6, "Mr. Efficient"))
   L.check(editorShot, "the editor was up")
   L.check(quilava.statExp.hp == 100, "100 HP EVs (%s)", tostring(quilava.statExp.hp))
   L.check(m0 - money() == 200, "¥200 for the edit, half with CASUAL (%d)", m0 - money())

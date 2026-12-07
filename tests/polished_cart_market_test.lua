@@ -79,7 +79,8 @@ local ev = bits(flags)
 local gave = {}
 local s3 = { [Gift.KEY] = { day = 1 } }
 local cleared = Gift.repair(s3, ev, function(f) gave[#gave + 1] = f end)
-eq(table.concat(cleared, ","), "688,697,702,715", "the stones, the intro, the door and the hole; the Tower stays (Hall of Fame)")
+eq(table.concat(cleared, ","), "688,697,702,715",
+  "the stones, the intro, the door and the hole; the Tower stays (Hall of Fame)")
 eq(table.concat(gave, ","), "688,697,702,715", "each cleared one's decoration is given")
 check(flags[703] and flags[710] and not flags[702], "703 kept, 710 left, 702 cleared")
 eq(#Gift.repair(s3, ev), 0, "once per save")

@@ -174,7 +174,7 @@ return function(game)
   -- case with a whiteout (the battle RNG's draws shift as the cart grows).
   local strong = mon("PIDGEY", 40, { wild = true })
   strong.moves = { { id = "GROWL", pp = 40, maxPp = 40 } }
-  lines = fight({ a }, strong, { exp = "new", expShare = "held" }, "new")
+  fight({ a }, strong, { exp = "new", expShare = "held" }, "new")
   L.check(newBase == 50, "GetNewBaseExp: Pidgey 50")
   L.check(a.experience - ea == 742, "New: a L40 Pidgey to a L20 mon pays 742 (got %d)", a.experience - ea)
 

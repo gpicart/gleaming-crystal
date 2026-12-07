@@ -93,7 +93,8 @@ return function(game)
   local outcome, list = scene("the foe at 1 HP", 1)
   L.check(outcome == "win", "1: the battle is won (%s)", tostring(outcome))
   L.check(not list, "1: no Which PKMN? list opened")
-  L.check(DoubleFaint.state.dropped > before, "1: the engine's queued list was dropped (%d)", DoubleFaint.state.dropped - before)
+  L.check(DoubleFaint.state.dropped > before, "1: the engine's queued list was dropped (%d)",
+    DoubleFaint.state.dropped - before)
 
   before = DoubleFaint.state.dropped
   outcome, list = scene("the foe at full HP", nil)

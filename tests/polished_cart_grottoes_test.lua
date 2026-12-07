@@ -76,7 +76,8 @@ eq(kind, Grottoes.ITEM, "the first visit rolls")
 eq(grotto and grotto.warp, 5, "and gives the warp back")
 eq(Grottoes.initialize(st, data, 100, queue(0, 0), sawFirst, setSaw), Grottoes.ITEM, "the same day keeps it")
 st.contents[1] = { type = Grottoes.EMPTY }
-eq(Grottoes.initialize(st, data, 100, queue(0, 0), sawFirst, setSaw), Grottoes.EMPTY, "an emptied grotto stays empty that day")
+eq(Grottoes.initialize(st, data, 100, queue(0, 0), sawFirst, setSaw), Grottoes.EMPTY,
+  "an emptied grotto stays empty that day")
 eq(Grottoes.initialize(st, data, 101, queue(0, 0), sawFirst, setSaw), Grottoes.POKEMON, "a new day rolls again")
 eq(st.day, 101, "the day is kept")
 eq(Grottoes.current(st).species, "MAREEP", "the content")

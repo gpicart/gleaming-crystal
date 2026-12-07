@@ -185,7 +185,8 @@ eq(Scaling.evolve(pokemon, "GLOOM", 25, 29, T), "GLOOM", "fixed target: under 30
 eq(Scaling.evolve(pokemon, "GLOOM", 30, 34, T), "VILEPLUME", "fixed target: Gloom, Vileplume")
 eq(Scaling.evolve(pokemon, "GLOOM", 30, 50), "GLOOM", "today's rule: Gloom stays")
 eq(Scaling.evolve(pokemon, "SCYTHER", 30, 40, T), "SCIZOR", "fixed target: Scyther, Scizor")
-eq(Scaling.evolve(pokemon, "SCYTHER", 30, 40, { trainer = true, item = "EVERSTONE" }), "SCYTHER", "an Everstone still stays")
+eq(Scaling.evolve(pokemon, "SCYTHER", 30, 40, { trainer = true, item = "EVERSTONE" }), "SCYTHER",
+  "an Everstone still stays")
 local e1 = Scaling.evolve(pokemon, "EEVEE", 20, 40, { trainer = true, seed = 4 * 131 + 1 })
 local e2 = Scaling.evolve(pokemon, "EEVEE", 25, 45, { trainer = true, seed = 4 * 131 + 1 })
 eq(e1 ~= "EEVEE", true, "Eevee: a trainer's one")
@@ -196,10 +197,14 @@ local kinds = 0
 for _ in pairs(seen) do kinds = kinds + 1 end
 eq(kinds, 8, "Eevee: eight seeds, the eight targets")
 eq(Scaling.evolve(pokemon, "EEVEE", 20, 29, { trainer = true, seed = 3 }), "EEVEE", "Eevee: under 30 stays")
-eq(Scaling.evolve(pokemon, "TYROGUE", 10, 30, { trainer = true, stats = { attack = 40, defense = 30 } }), "HITMONLEE", "Tyrogue: Attack above, Hitmonlee")
-eq(Scaling.evolve(pokemon, "TYROGUE", 10, 30, { trainer = true, stats = { attack = 30, defense = 40 } }), "HITMONCHAN", "Tyrogue: below, Hitmonchan")
-eq(Scaling.evolve(pokemon, "TYROGUE", 10, 30, { trainer = true, stats = { attack = 30, defense = 30 } }), "HITMONTOP", "Tyrogue: equal, Hitmontop")
-eq(Scaling.evolve(pokemon, "TYROGUE", 10, 19, { trainer = true, stats = { attack = 40, defense = 30 } }), "TYROGUE", "Tyrogue: under 20 stays")
+eq(Scaling.evolve(pokemon, "TYROGUE", 10, 30, { trainer = true, stats = { attack = 40, defense = 30 } }), "HITMONLEE",
+  "Tyrogue: Attack above, Hitmonlee")
+eq(Scaling.evolve(pokemon, "TYROGUE", 10, 30, { trainer = true, stats = { attack = 30, defense = 40 } }), "HITMONCHAN",
+  "Tyrogue: below, Hitmonchan")
+eq(Scaling.evolve(pokemon, "TYROGUE", 10, 30, { trainer = true, stats = { attack = 30, defense = 30 } }), "HITMONTOP",
+  "Tyrogue: equal, Hitmontop")
+eq(Scaling.evolve(pokemon, "TYROGUE", 10, 19, { trainer = true, stats = { attack = 40, defense = 30 } }), "TYROGUE",
+  "Tyrogue: under 20 stays")
 eq(Scaling.evolve(pokemon, "TYROGUE", 10, 30), "TYROGUE", "today's rule: Tyrogue stays")
 local chain = { "CHARMANDER" }
 Scaling.evolve(pokemon, "CHARMANDER", 10, 40, { trainer = true, chain = chain })
@@ -231,7 +236,8 @@ local function ids(moves)
 end
 local ms = set("GUST", "MUD_SLAP", "QUICK_ATTACK", "ROOST")
 eq(Scaling.addMoves(ms, { "HURRICANE", "AIR_SLASH", "WING_ATTACK" }, moveDef, makeMove), 2, "two at most")
-eq(ids(ms), "AIR_SLASH,HURRICANE,QUICK_ATTACK,ROOST", "the weakest attacks go (Mud-Slap, then the first 40), Roost stays")
+eq(ids(ms), "AIR_SLASH,HURRICANE,QUICK_ATTACK,ROOST",
+  "the weakest attacks go (Mud-Slap, then the first 40), Roost stays")
 ms = set("GUST", "MUD_SLAP", "QUICK_ATTACK", "ROOST")
 Scaling.addMoves(ms, { "AGILITY", "TACKLE", "WING_ATTACK" }, moveDef, makeMove)
 eq(ids(ms), "WING_ATTACK,TACKLE,QUICK_ATTACK,ROOST", "a status candidate needs a free slot; Tackle beats Mud-Slap")
@@ -371,7 +377,7 @@ Scaling.trainerParty(falkner, t, env)
 eq(ids(t[1].moves), "EMBER,TACKLE,LEER,HURRICANE", "under 6 on Hard: the picker's moves")
 env.pickMoves = nil
 env.save = { party = mons(32, 32, 32) }
-env.pickMoves = function(species, level) return { "HURRICANE", "DRAGON_BREATH", "AGILITY" } end
+env.pickMoves = function(_species, _level) return { "HURRICANE", "DRAGON_BREATH", "AGILITY" } end
 t = bteam({ 26 })
 t[1].species = "CHARMELEON"
 Scaling.trainerParty(falkner, t, env)
@@ -473,8 +479,8 @@ do
   Scaling.trainerParty({ class = { index = 4 }, trainer = { party = { { species = "CHARMANDER" } } } }, m, e)
   eq(m[1].species, "CHARMANDER", "Hard, Off: a boss keeps its rows")
   -- A row with its own moves keeps them, with the set picker's new ones.
-  local moveDef = function(id) return ({ SCRATCH = { power = 40 }, FLAMETHROWER = { power = 90 } })[id] end
-  e.moveDef, e.makeMove = moveDef, function(id) return { id = id } end
+  local moveDef2 = function(id) return ({ SCRATCH = { power = 40 }, FLAMETHROWER = { power = 90 } })[id] end
+  e.moveDef, e.makeMove = moveDef2, function(id) return { id = id } end
   e.pickMoves = function() return { "FLAMETHROWER" } end
   m = one("CHARMANDER", 40)
   m[1].moves = { { id = "SCRATCH" }, { id = "GROWL" } }
@@ -521,7 +527,8 @@ do
   end
   eq(Scaling.evolve(pokemon, "PIKACHU", 30, 70, { trainer = true }), "RAICHU", "a plain one does")
   pokemon.PICHU = { evolutions = { { method = "EVOLVE_HAPPINESS", into = "PIKACHU" } } }
-  eq(Scaling.evolve(pokemon, "PICHU", 30, 70, { trainer = true, form = "PICHU_SPIKY_EARED_FORM" }), "PICHU", "the spiky-eared Pichu stays")
+  eq(Scaling.evolve(pokemon, "PICHU", 30, 70, { trainer = true, form = "PICHU_SPIKY_EARED_FORM" }), "PICHU",
+    "the spiky-eared Pichu stays")
   -- The Pokefans' Pikachu: raised and on Hard unraised.
   local joshua = { class = { index = 32, id = "POKEFANM" }, trainer = { id = "JOSHUA", party = { { species = "PIKACHU" } } } }
   m = pika(40)
@@ -560,11 +567,14 @@ do
   eq(Scaling.contestTop(data), 18, "the contest's top level")
 end
 eq(Scaling.wildLevel(95, 95, 200), 100, "capped at 100")
-eq(Scaling.highest({ { level = 3 }, { level = 7 }, { day = { level = 9 }, nite = { level = 4 } } }), 9, "the highest, rods' day and nite too")
+eq(Scaling.highest({ { level = 3 }, { level = 7 }, { day = { level = 9 }, nite = { level = 4 } } }), 9,
+  "the highest, rods' day and nite too")
 local tables = { grass = { R29 = { slots = { DAY = { { level = 2 }, { level = 4 } }, NITE = { { level = 6 } } } } },
   water = { R29 = { slots = { { level = 10 } } } } }
-eq(Scaling.highest(Scaling.rolledSlots(tables, { mapId = "R29", terrain = "grass", daytime = "DAY" })), 4, "grass by day")
-eq(Scaling.highest(Scaling.rolledSlots(tables, { mapId = "R29", terrain = "grass", daytime = "DARK" })), 6, "DARK reads NITE")
+eq(Scaling.highest(Scaling.rolledSlots(tables, { mapId = "R29", terrain = "grass", daytime = "DAY" })), 4,
+  "grass by day")
+eq(Scaling.highest(Scaling.rolledSlots(tables, { mapId = "R29", terrain = "grass", daytime = "DARK" })), 6,
+  "DARK reads NITE")
 eq(Scaling.highest(Scaling.rolledSlots(tables, { mapId = "R29", terrain = "water" })), 10, "the water list")
 
 -- WILD SCALING evolves the rare slots (ai-wild plan, PR 4).
@@ -578,7 +588,8 @@ local rod = { { species = "MAGIKARP" }, { species = "GOLDEEN" }, { day = { speci
 eq(Scaling.isLastEntry(rod, "POLIWAG", false), true, "the rod's last entry, by day")
 eq(Scaling.isLastEntry(rod, "POLIWHIRL", true), true, "and by night")
 eq(Scaling.isLastEntry(rod, "GOLDEEN", false), false, "not the last")
-eq(Scaling.isLastEntry({ { species = "ZUBAT" }, { species = "ZUBAT" } }, "ZUBAT"), false, "a last entry that repeats a common one: not rare")
+eq(Scaling.isLastEntry({ { species = "ZUBAT" }, { species = "ZUBAT" } }, "ZUBAT"), false,
+  "a last entry that repeats a common one: not rare")
 local POKE = {
   PIDGEY = { evolutions = { { method = "EVOLVE_LEVEL", level = 18, into = "PIDGEOTTO" } } },
   PIDGEOTTO = { evolutions = { { method = "EVOLVE_LEVEL", level = 36, into = "PIDGEOT" } } },
@@ -596,17 +607,22 @@ for _, t2 in ipairs({ "JOLTEON", "VAPOREON", "FLAREON", "ESPEON", "UMBREON", "LE
 end
 eq(Scaling.wildEvolve(POKE, "PIDGEY", 3, 40, "ROUTE_29"), "PIDGEOT", "a Pidgey raised 3 -> 40: Pidgeot")
 eq(Scaling.wildEvolve(POKE, "PIDGEY", 3, 20, "ROUTE_29"), "PIDGEOTTO", "3 -> 20: Pidgeotto, never past the level")
-eq(Scaling.wildEvolve(POKE, "PIDGEY", 20, 20, "ROUTE_29"), "PIDGEY", "no raise: no change (no catch-up without a raise)")
+eq(Scaling.wildEvolve(POKE, "PIDGEY", 20, 20, "ROUTE_29"), "PIDGEY",
+  "no raise: no change (no catch-up without a raise)")
 local e12 = Scaling.wildEvolve(POKE, "EEVEE", 20, 40, "ROUTE_29")
 eq(Scaling.wildEvolve(POKE, "EEVEE", 20, 40, "ROUTE_29"), e12, "Eevee: the same target on the same map")
 eq(e12 ~= "EEVEE", true, "Eevee evolves past 34 (" .. tostring(e12) .. ")")
 -- Common slots: each evolution level Scaling.COMMON_EVOLVE_DELAY later.
 eq(Scaling.COMMON_EVOLVE_DELAY, 10, "common slots evolve 10 levels late")
 eq(Scaling.wildEvolve(POKE, "PIDGEY", 3, 27, "ROUTE_29", nil, true), "PIDGEY", "a common Pidgey at 27: still a Pidgey")
-eq(Scaling.wildEvolve(POKE, "PIDGEY", 3, 28, "ROUTE_29", nil, true), "PIDGEOTTO", "a common Pidgey at 28 (18 + 10): Pidgeotto")
-eq(Scaling.wildEvolve(POKE, "PIDGEY", 3, 46, "ROUTE_29", nil, true), "PIDGEOT", "a common Pidgey at 46 (36 + 10): Pidgeot")
-eq(Scaling.wildEvolve(POKE, "PIDGEY", 30, 30, "ROUTE_29", nil, true), "PIDGEY", "a common slot with no raise: no change")
-eq(Scaling.wildEvolve(POKE, "EEVEE", 20, 39, "ROUTE_29", nil, true), "EEVEE", "a common Eevee at 39: a stone row (30) counts from 40")
+eq(Scaling.wildEvolve(POKE, "PIDGEY", 3, 28, "ROUTE_29", nil, true), "PIDGEOTTO",
+  "a common Pidgey at 28 (18 + 10): Pidgeotto")
+eq(Scaling.wildEvolve(POKE, "PIDGEY", 3, 46, "ROUTE_29", nil, true), "PIDGEOT",
+  "a common Pidgey at 46 (36 + 10): Pidgeot")
+eq(Scaling.wildEvolve(POKE, "PIDGEY", 30, 30, "ROUTE_29", nil, true), "PIDGEY",
+  "a common slot with no raise: no change")
+eq(Scaling.wildEvolve(POKE, "EEVEE", 20, 39, "ROUTE_29", nil, true), "EEVEE",
+  "a common Eevee at 39: a stone row (30) counts from 40")
 eq(Scaling.wildEvolve(POKE, "EEVEE", 20, 40, "ROUTE_29", nil, true), e12, "a common Eevee at 40: the map's target")
 -- The encounter.roll link, through Scaling.apply with a stand-in mod.
 do
@@ -668,14 +684,14 @@ do
   Scaling.apply(mod, Options, nil)
   local cmdHook = hooks["script.command"]
   local function load(species, level, op)
-    local seen
+    local seen2
     local cmd = { op = op or "loadwildmon", species = species, level = level, args = { species % 256, 0, level } }
-    cmdHook(function(_, _, args, row) seen = { row = row, args = args } end, {}, op or "loadwildmon", cmd.args, cmd)
-    return seen.row, seen.args, cmd
+    cmdHook(function(_, _, args, row2) seen2 = { row = row2, args = args } end, {}, op or "loadwildmon", cmd.args, cmd)
+    return seen2.row, seen2.args, cmd
   end
-  local row, args, cmd = load(100, 30)
-  eq(row.level, 40, "the trap Voltorb 30 -> 40 (reference 50 - 10)")
-  eq(row.species, 100, "the species stays (Explosion is Voltorb's)")
+  local row3, args, cmd = load(100, 30)
+  eq(row3.level, 40, "the trap Voltorb 30 -> 40 (reference 50 - 10)")
+  eq(row3.species, 100, "the species stays (Explosion is Voltorb's)")
   eq(args[3], 30, "the operand bytes are not touched")
   eq(cmd.level, 30, "the script's own row is not changed")
   eq(load(250, 75).level, 75, "Ho-Oh 75 is above 40: never down")

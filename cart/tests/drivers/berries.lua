@@ -99,7 +99,8 @@ return function(game)
   b:useMove(p, e, "BUG_BITE")
   line = texts(b)
   L.say("Bug Bite on a Sitrus Berry: %s (Ledyba %d -> %d)", line, before, p.hp)
-  L.check(e.item == nil and p.hp == before + math.floor(full(p) / 4), "Bug Bite: the Sitrus Berry's quarter for the user")
+  L.check(e.item == nil and p.hp == before + math.floor(full(p) / 4),
+    "Bug Bite: the Sitrus Berry's quarter for the user")
 
   -- Leppa Berry at the end of a real turn.
   b, p, e = battle(mon("SENTRET", 30, { "TACKLE", "GROWL" }), mon("RATTATA", 30, { "GROWL" }, true))

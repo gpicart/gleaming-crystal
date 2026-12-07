@@ -249,8 +249,8 @@ function Graphics:extractSummaryUi()
   -- SummaryScreen_Egg's hatch lines, by egg cycles left: below 6, 11, 41,
   -- and the rest.
   for index, name in ipairs({ "SoonString", "CloseString", "MoreTimeString", "ALotMoreTimeString" }) do
-    local at = self:symbol("SummaryScreen_Egg." .. name)
-    out.eggStatus[index] = self.text:string(at.bank, at.address)
+    local at2 = self:symbol("SummaryScreen_Egg." .. name)
+    out.eggStatus[index] = self.text:string(at2.bank, at2.address)
   end
   -- EggPic (gfx/pokemon/egg/front.animated.2bpp.lz): the first 5x5 tiles
   -- are the egg at rest, in a pic's column order.
@@ -270,19 +270,19 @@ function Graphics:extractSummaryUi()
   -- are 1-based here: badge n is row n + 1.
   out.badgeNames, out.badgeColors = {}, {}
   pcall(function()
-    local at = self:symbol("BadgeNames")
-    local address = at.address
+    local at3 = self:symbol("BadgeNames")
+    local address = at3.address
     for i = 1, 16 do
-      out.badgeNames[i], address = self.text:string(at.bank, address)
+      out.badgeNames[i], address = self.text:string(at3.bank, address)
     end
   end)
   for region, label in ipairs({ "JohtoBadgePalettes", "KantoBadgePalettes" }) do
     pcall(function()
-      local at = self:symbol(label)
-      local colors = self:colors(at.bank, at.address, 32)
+      local at4 = self:symbol(label)
+      local colors2 = self:colors(at4.bank, at4.address, 32)
       for i = 0, 7 do
         out.badgeColors[(region - 1) * 8 + i + 1] =
-          { colors[i * 4 + 1], colors[i * 4 + 2], colors[i * 4 + 3], colors[i * 4 + 4] }
+          { colors2[i * 4 + 1], colors2[i * 4 + 2], colors2[i * 4 + 3], colors2[i * 4 + 4] }
       end
     end)
   end

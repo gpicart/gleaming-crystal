@@ -172,7 +172,8 @@ return function(L)
     if not (done or lostBefore) then return end
     local first = lead(game)
     local trainer = battle.trainer or {}
-    L.say("fair: %d %s %s %s%s (lead %s L%s, natural L%d)", B.fair, tostring(trainer.classId or trainer.class or "wild"),
+    L.say("fair: %d %s %s %s%s (lead %s L%s, natural L%d)",
+      B.fair, tostring(trainer.classId or trainer.class or "wild"),
       tostring(trainer.name or ""), entry.outcome, lostBefore and " before the boss" or "",
       tostring(first and first.species), tostring(first and first.level), B.natural(game))
     B.stop()

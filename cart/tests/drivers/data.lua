@@ -110,16 +110,16 @@ return function(game)
     -- "cart:bg:<map>:<n>") and the fruit tree sprites (FruitTrees.lua,
     -- "SPRITE_CART_FRUIT_<kind>") and its own maps (OrangeGyms.lua, a def
     -- with `source = "cart:..."`); every other entry is the cache's.
-    local own = 0
+    local own2 = 0
     for id, entry in pairs(held or {}) do
       if kept[id] then entry = { source = "cart:fill" } end
       -- DataRouting.textLabels' lines ("polished:<label>", "crystal:<label>").
       local cartOwn = type(id) == "string" and (id:sub(1, 5) == "cart:" or id:sub(1, 12) == "SPRITE_CART_"
           or id:sub(1, 9) == "polished:" or id:sub(1, 8) == "crystal:" or (t.field == "text" and id == "labels"))
         or (type(entry) == "table" and type(entry.source) == "string" and entry.source:sub(1, 5) == "cart:")
-      if not cartOwn then own = own + 1 end
+      if not cartOwn then own2 = own2 + 1 end
     end
-    if own ~= count(polished) then
+    if own2 ~= count(polished) then
       local odd = {}
       for id, entry in pairs(held or {}) do
         -- The ones counted as the cache's that it does not have, first.
@@ -129,10 +129,10 @@ return function(game)
         if polished[id] == nil and not cartish then table.insert(odd, 1, tostring(id)) end
       end
       while #odd > 6 do table.remove(odd) end
-      L.say("%s: own %d, the cache's %d; not the cache's: %s", t.field, own, count(polished), table.concat(odd, ", "))
+      L.say("%s: own %d, the cache's %d; not the cache's: %s", t.field, own2, count(polished), table.concat(odd, ", "))
     end
-    L.check(own == count(polished), "%s has the cart's %d entries (%d added by the cart)",
-      t.field, count(polished), count(held) - own)
+    L.check(own2 == count(polished), "%s has the cart's %d entries (%d added by the cart)",
+      t.field, count(polished), count(held) - own2)
   end
   L.say("entries: %s", table.concat(details, ", "))
   L.check(crystalOnly == 0, "%d Crystal-only ids visible in the world's tables", crystalOnly)

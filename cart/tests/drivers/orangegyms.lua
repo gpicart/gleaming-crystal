@@ -82,7 +82,7 @@ return function(game)
     local pal = pals and pals.trainers
     local function flat(p)
       local out = {}
-      for _, c in ipairs(p or {}) do out[#out + 1] = type(c) == "table" and table.concat(c, ",") or tostring(c) end
+      for _, c2 in ipairs(p or {}) do out[#out + 1] = type(c2) == "table" and table.concat(c2, ",") or tostring(c2) end
       return table.concat(out, ";")
     end
     local mine, his = pal and pal[g.leader.class], pal and pal[g.leader.pic]

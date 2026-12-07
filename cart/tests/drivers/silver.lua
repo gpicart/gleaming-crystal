@@ -143,7 +143,8 @@ return function(game)
   P.walkTo(game, 15, 4)
   P.settle(game)
   L.say("the rival: %s", short(text(m), 500))
-  L.check(flag("ENGINE_INDIGO_PLATEAU_RIVAL_FIGHT"), "the rival's battle at the Plateau (ENGINE_INDIGO_PLATEAU_RIVAL_FIGHT)")
+  L.check(flag("ENGINE_INDIGO_PLATEAU_RIVAL_FIGHT"),
+    "the rival's battle at the Plateau (ENGINE_INDIGO_PLATEAU_RIVAL_FIGHT)")
   game.world.clockDay = nil
 
   -- 3. Route 22 from Viridian: Kukui, and the League's gate, where the

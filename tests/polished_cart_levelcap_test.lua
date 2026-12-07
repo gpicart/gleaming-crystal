@@ -74,11 +74,11 @@ local battle = {
   emit = function(_, e) lines[#lines + 1] = e.text end,
 }
 local env = { pending = {}, restText = function() return "" end,
-  expAt = function(mon, level) return level == 13 and 2197 or nil end,
+  expAt = function(_mon, level) return level == 13 and 2197 or nil end,
   capLine = function(mon) return mon.species .. " is at the level cap!" end }
 local paid = {}
 local ctx = { battle = battle, loser = battle.enemy, recipients = { 1, 2 },
-  applyShare = function(mon, _, withExp) applied[#applied + 1] = mon paid[mon] = env.pending[mon] end }
+  applyShare = function(mon, _, _withExp) applied[#applied + 1] = mon paid[mon] = env.pending[mon] end }
 Experience.award(battle, ctx, { exp = "old", expShare = "held", expRate = 100, levelCap = 13 }, env)
 eq(#applied, 2, "both get their share (the EVs)")
 eq(paid[mons[1]], 0, "the capped one gets no experience")

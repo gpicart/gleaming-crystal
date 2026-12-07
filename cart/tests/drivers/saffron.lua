@@ -96,7 +96,8 @@ return function(game)
   P.talkAt(game, 4, 3, "Copycat")
   P.settle(game)
   L.say("Copycat: %s", short(text(m), 500))
-  L.check(ev("MET_COPYCAT_FOUND_OUT_ABOUT_LOST_ITEM"), "Copycat lost her doll (EVENT_MET_COPYCAT_FOUND_OUT_ABOUT_LOST_ITEM)")
+  L.check(ev("MET_COPYCAT_FOUND_OUT_ABOUT_LOST_ITEM"),
+    "Copycat lost her doll (EVENT_MET_COPYCAT_FOUND_OUT_ABOUT_LOST_ITEM)")
   P.shot(game, "copycat")
   P.goTo(game, "COPYCATS_HOUSE_1F")
   P.goTo(game, "SAFFRON_CITY")
@@ -279,7 +280,7 @@ return function(game)
         P.shot(game, "scene-walked-in")
       end
     end
-    local m = P.mark()
+    local m2 = P.mark()
     -- West, off the gates' cells: the first step anywhere starts it (as
     -- after Fly or out of a building's door).
     P.walkTo(game, 34, 18)
@@ -294,13 +295,14 @@ return function(game)
       L.check(c[2] and Rivals.onScreen({ c[2], c[3] }, inScene.me), "%s is on screen for the lines", c[1])
     end
     L.check(shotTaken, "a shot at the first line")
-    local said = text(m)
+    local said = text(m2)
     L.say("the scene: %s", short(said, 400))
     for _, w in ipairs({ "same kid", "outlasted", "Our own", "Mt. Silver", "studied him" }) do
       L.check(said:find(w, 1, true), "the scene has %q", w)
     end
     L.check(Rivals.sceneSeen(save, scene), "the scene is seen")
-    L.check(standing() == 0 and game.world.map.id == "SAFFRON_CITY", "both have gone (%d), still in Saffron", standing())
+    L.check(standing() == 0 and game.world.map.id == "SAFFRON_CITY", "both have gone (%d), still in Saffron",
+      standing())
     P.shot(game, "scene-after")
     enter()
     L.check(standing() == 0, "and they are not there again")

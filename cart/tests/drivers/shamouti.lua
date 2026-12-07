@@ -123,7 +123,8 @@ return function(game)
   P.shot(game, "beautiful-beach")
   leave("left", "SHAMOUTI_ISLAND")
   L.check(at("SHAMOUTI_ISLAND"), "Shamouti Island (%s)", game.world.map.id)
-  L.say("on Shamouti: %s at (%d,%d)", tostring(game.world.playerState), game.world.player.cellX, game.world.player.cellY)
+  L.say("on Shamouti: %s at (%d,%d)",
+    tostring(game.world.playerState), game.world.player.cellX, game.world.player.cellY)
   P.shot(game, "shamouti-island")
 
   -- The battles' songs (PlayBattleMusic by region).

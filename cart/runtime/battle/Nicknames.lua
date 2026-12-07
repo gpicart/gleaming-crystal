@@ -56,7 +56,7 @@ Nicknames.RIVALS = {
 
 -- The class's { root = nickname } for this trainer, or nil when it names
 -- none.  `root(species)` is the line's root (Shinies.roots).
-function Nicknames.names(class, trainer, root)
+function Nicknames.names(class, _trainer, root)
   local classId = type(class) == "table" and class.id or class
   local list = Nicknames.RIVALS[classId]
   if not list then return nil end

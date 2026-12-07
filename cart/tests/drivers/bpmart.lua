@@ -189,7 +189,8 @@ return function(game)
       if m.message then L.U.tap(game, "a") end
       L.U.wait(4)
     end
-    L.say("%s: phase %s, confirm %s, message %s, bag %d, points %d", label, tostring(m.phase), tostring(m.confirm ~= nil),
+    L.say("%s: phase %s, confirm %s, message %s, bag %d, points %d",
+      label, tostring(m.phase), tostring(m.confirm ~= nil),
       tostring(m.message ~= nil), save.inventory[entry.id] or 0, save.cartBattlePoints)
     local line = m.confirm and table.concat((m.confirm.pages or {})[m.confirm.page] or {}, " ") or ""
     L.say("%s: %s", label, line)
@@ -293,7 +294,8 @@ return function(game)
   L.say("won: %s", short(said, 400))
   L.check(said:find("Congratulations", 1, true) ~= nil, "the congratulations")
   L.check(count("ABILITYPATCH") == patch + 1, "the Ability Patch")
-  L.check(save.cartBattlePoints == bp + 20, "seven trainers from a streak of 0: 20 points (%d)", save.cartBattlePoints - bp)
+  L.check(save.cartBattlePoints == bp + 20, "seven trainers from a streak of 0: 20 points (%d)",
+    save.cartBattlePoints - bp)
   L.check(ev("BEAT_PALMER"), "EVENT_BEAT_PALMER")
   L.check(st.towerCur == 7 and st.towerTop == 7, "the streak 7, its record 7 (%d, %d)", st.towerCur, st.towerTop)
   L.check(BattleTower.challengeState(save) == 0, "the state back to 0")
@@ -303,8 +305,10 @@ return function(game)
   bp = save.cartBattlePoints
   said = challenge("BATTLE_TOWER_1F", BattleTower.LOST_CHALLENGE, 3, { 1, 2, 3 }, "a Tower room lost at the fourth")
   L.say("lost: %s", short(said, 300))
-  L.check(save.cartBattlePoints == bp + 8, "three trainers from a streak of 7: 8 points (%d)", save.cartBattlePoints - bp)
-  L.check(st.towerCur == 0 and st.towerTop == 10, "the streak back to 0, the record 10 (%d, %d)", st.towerCur, st.towerTop)
+  L.check(save.cartBattlePoints == bp + 8, "three trainers from a streak of 7: 8 points (%d)",
+    save.cartBattlePoints - bp)
+  L.check(st.towerCur == 0 and st.towerTop == 10, "the streak back to 0, the record 10 (%d, %d)", st.towerCur,
+    st.towerTop)
   L.check(count("ABILITYPATCH") == patch + 1, "no prize")
   BattleTower.setChallengeState(save, BattleTower.CHALLENGE_IN_PROGRESS)
   L.check(onDisk() == BattleTower.CHALLENGE_IN_PROGRESS, "a challenge's state written through at once")

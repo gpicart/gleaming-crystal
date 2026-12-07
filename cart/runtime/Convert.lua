@@ -172,7 +172,7 @@ function Convert.drawnMaps(cache)
   return out
 end
 
-function Convert.ensure(mod, cache, fresh)
+function Convert.ensure(_mod, cache, fresh)
   local okD, drawn = pcall(Convert.drawnMaps, cache)
   if not okD then Log.say("3D: drawn tiles not found (%s)", tostring(drawn)) end
   VoxelShapes.setDrawn(okD and drawn or nil)

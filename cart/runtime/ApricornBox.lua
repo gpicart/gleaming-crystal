@@ -119,7 +119,7 @@ local COUNT_TEXT = { "_ObtainedOneFruitText", "_ObtainedTwoFruitText", "_Obtaine
 --   fruitName(), apricornName()   the names
 --   giveItem(qty), hasMulch(), takeMulch(), sound(), notify(name)
 --   random               for the count (tests)
-function ApricornBox.fruitTree(io, tree, fruit)
+function ApricornBox.fruitTree(io, _tree, fruit)
   local T = io.text
   io.show(T._FruitBearingTreeText)
   if io.reset then io.reset() end

@@ -54,7 +54,8 @@ return function(game)
     starter.dvs.abilitySlot, tostring(Identity.abilityOf(starter)))
   -- Zero, unless a battle on the way out of the lab already gave some.
   L.check(Stats.isEVs(starter.statExp), "an EV table (%d in all)", Stats.evTotal(starter.statExp))
-  L.check(stats(starter.stats) == stats(formula(starter)), "its stats are Polished's formula (%s)", stats(starter.stats))
+  L.check(stats(starter.stats) == stats(formula(starter)), "its stats are Polished's formula (%s)",
+    stats(starter.stats))
   L.check(starter.hp == starter.maxHp, "at full HP (%d)", starter.hp)
   L.say("for mGBA: Cyndaquil L5 DVs (HP/Atk/Def/Spe/SAt/SDf) %s, %s, %s, stats %s, gender %s, shiny %s",
     dvs(starter.dvs), starter.dvs.nature, tostring(Identity.abilityOf(starter)), stats(starter.stats),
@@ -106,7 +107,8 @@ return function(game)
   local johnny = team("SCHOOLBOY", "JOHNNY")
   local nick = {}
   for _, mon in ipairs(johnny) do nick[#nick + 1] = mon.species .. "=" .. tostring(mon.nickname) end
-  L.check(johnny[1] and johnny[1].nickname == "Gold", "Johnny's Bellsprout is called Gold (%s)", table.concat(nick, ", "))
+  L.check(johnny[1] and johnny[1].nickname == "Gold", "Johnny's Bellsprout is called Gold (%s)", table.concat(nick,
+    ", "))
 
   -- 3. Wild.
   local natures, hidden, n = {}, 0, 4096

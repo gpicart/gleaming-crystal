@@ -98,7 +98,7 @@ function VaryColors.patchBattle(BattleState, paint)
   end)
 end
 
-function VaryColors.apply(mod, cache, Log)
+function VaryColors.apply(_mod, cache, Log)
   local ok, ui = pcall(cache.data, cache, "summary_ui")
   VaryColors.paint = ok and ui and ui.smearglePaint or nil
   VaryColors.patchBattle(require("src.ui.gen2.BattleState"), VaryColors.paint)

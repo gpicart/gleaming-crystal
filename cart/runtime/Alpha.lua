@@ -262,10 +262,10 @@ function Alpha.apply(mod, cache, link, Identity, Log)
   -- The AGENDA's row (the WORLD page).
   local Agenda = require(ROOT .. "ui.Agenda")
   Agenda.sources[#Agenda.sources + 1] = function(save, _, gear)
-    local ok, rd = pcall(function() return gear.radioData and gear.radioData(gear) end)
+    local ok2, rd = pcall(function() return gear.radioData and gear.radioData(gear) end)
     local world = gear.game and gear.game.world
     return { today = Alpha.agendaRows(save, world, function(m)
-      return DailyObjects.placeName(ok and rd or nil, m)
+      return DailyObjects.placeName(ok2 and rd or nil, m)
     end) }
   end
   if link and link.OWN then

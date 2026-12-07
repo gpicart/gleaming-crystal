@@ -57,7 +57,8 @@ eq(seen.FIGHTING_DOJO or seen.BATTLE_TOWER_BATTLE_ROOM, nil, "not the Dojo or th
 -- (docs/dev/trial-isle-entrance-plan.md, decision 4).
 for _, g in ipairs(VoxelField.GYMS) do
   if g.id == "CART_TRIAL_ISLE_ROOM" or g.id == "CART_HALL_ROOM" or g.id == "CART_ARCADE_ROOM" then
-    eq(g.field .. " " .. tostring(g.template), "CART_GYM_FIELD_TRIAL BATTLE_TOWER_BATTLE_ROOM", g.id .. " on the tower's field")
+    eq(g.field .. " " .. tostring(g.template), "CART_GYM_FIELD_TRIAL BATTLE_TOWER_BATTLE_ROOM",
+      g.id .. " on the tower's field")
   end
 end
 eq(seen.CART_TRIAL_ISLE_ROOM and seen.CART_HALL_ROOM and seen.CART_ARCADE_ROOM, true, "Trial Isle's three battle rooms")

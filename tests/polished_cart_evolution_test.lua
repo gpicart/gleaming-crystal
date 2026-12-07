@@ -64,10 +64,12 @@ local magneton = { species = "MAGNETON" }
 check(M.EVOLVE_LOCATION.check(magnezone, magneton, { landmark = "MAGNET_TUNNEL" }), "Magnezone in Magnet Tunnel")
 check(M.EVOLVE_LOCATION.check(magnezone, magneton, { landmark = "DIM_CAVE" }), "Magnezone in Dim Cave")
 check(not M.EVOLVE_LOCATION.check(magnezone, magneton, { landmark = "ROUTE_10" }), "not on Route 10")
-check(M.EVOLVE_MOVE.check(mamo, { species = "PILOSWINE", moves = { { id = "ANCIENTPOWER" } } }), "Mamoswine knowing the move")
+check(M.EVOLVE_MOVE.check(mamo, { species = "PILOSWINE", moves = { { id = "ANCIENTPOWER" } } }),
+  "Mamoswine knowing the move")
 check(not M.EVOLVE_MOVE.check(mamo, { species = "PILOSWINE", moves = { { id = "TACKLE" } } }), "not without it")
 local mantyke = { species = "MANTYKE" }
-check(M.EVOLVE_PARTY.check(mantine, mantyke, { party = { mantyke, { species = "REMORAID" } } }), "Mantine with a Remoraid")
+check(M.EVOLVE_PARTY.check(mantine, mantyke, { party = { mantyke, { species = "REMORAID" } } }),
+  "Mantine with a Remoraid")
 check(not M.EVOLVE_PARTY.check(mantine, mantyke, { party = { mantyke } }), "not alone")
 local sneasel = { species = "SNEASEL", item = "RAZOR_CLAW" }
 ok, _, eats = M.EVOLVE_HOLDING.check(weavile, sneasel, { timeOfDay = "NITE" })

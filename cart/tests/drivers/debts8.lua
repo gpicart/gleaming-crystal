@@ -87,7 +87,8 @@ return function(game)
   L.say("stand-in: warped to Route 29")
   world:warpToMapId("ROUTE_29", 50, 8, "left")
   local s, standing, wys = watch("sign-route29", 140)
-  L.check(s and s.current and s.current.name == "Route 29", "Route 29's sign (%s)", tostring(s and s.current and s.current.name))
+  L.check(s and s.current and s.current.name == "Route 29", "Route 29's sign (%s)",
+    tostring(s and s.current and s.current.name))
   L.check(s.current.sign == "SIGN_ROUTE", "with SIGN_ROUTE's frame (%s)", tostring(s.current.sign))
   L.check(wys[142] and wys[134] and wys[126], "it slid in (WY 142, 134, 126)")
   L.check(standing >= 70 and standing <= 80, "it stood at WY 120 for %d frames (the ROM: 77)", standing)
@@ -149,7 +150,7 @@ return function(game)
     end
     return draw(ctx, box)
   end
-  P.input = function(top)
+  P.input = function(_top)
     local w = game.world
     local text = w.lastText or ""
     if w.choicebox and text:lower():find("nickname", 1, true) then return "b" end

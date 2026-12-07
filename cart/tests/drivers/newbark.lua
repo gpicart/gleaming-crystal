@@ -53,7 +53,7 @@ local function samePixels(a, ax, ay, b, bx, by)
 end
 
 -- Every (block, tile) of `converted` against the extractor's sheet.
-local function checkConversion(world, root, source, converted, roofs)
+local function checkConversion(_world, root, source, converted, roofs)
   local src = love.image.newImageData(root .. source.image)
   local out = love.image.newImageData(converted.image)
   local roofImage = converted.roof and roofs.roofs[converted.roof]

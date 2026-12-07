@@ -56,13 +56,13 @@ end
 
 -- A trainer by where it stood: one that saw the player walked up to it,
 -- so it is spoken to where it is now.
-local function talkTrainer(P, game, x, y, label)
+local function talkTrainer(P2, game, x, y, label)
   for _, n in ipairs(game.world.npcs or {}) do
     if n.def and (n.def.x == x and n.def.y == y) and not n.hidden then
-      return P.talkAt(game, n.cellX, n.cellY, label)
+      return P2.talkAt(game, n.cellX, n.cellY, label)
     end
   end
-  return P.talkAt(game, x, y, label)
+  return P2.talkAt(game, x, y, label)
 end
 
 local function npcBySprite(game, sprite)
@@ -150,7 +150,7 @@ return function(game)
     L.say("the camera: %s", P.joined(P.since(m)):sub(1, 200))
     L.check(#P.log > battles, "a camera calls a grunt (%d battles)", #P.log - battles)
     heal(game)
-    m = P.mark()
+    P.mark()
     pages = P.talkFacing(game, 19, 11, "up", "the secret switch")
     L.say("the switch: %s", P.joined(pages or {}):sub(1, 200))
     L.check(ev("TURNED_OFF_SECURITY_CAMERAS"), "the secret switch turns the cameras off")
@@ -167,7 +167,8 @@ return function(game)
     P.settle(game)
     L.say("Lance: %s", P.joined(P.since(m)):sub(1, 200))
     L.check(ev("LANCE_HEALED"), "Lance heals the party")
-    L.check(save.party[1].hp == save.party[1].maxHp, "the party is healed (%s/%s)", save.party[1].hp, save.party[1].maxHp)
+    L.check(save.party[1].hp == save.party[1].maxHp, "the party is healed (%s/%s)", save.party[1].hp,
+      save.party[1].maxHp)
 
     -- B3F: Lance's passwords on arrival, then the floor's two parts.  The
     -- bottom (from B2F's east stairs) holds the two grunts; the west part
@@ -317,7 +318,8 @@ return function(game)
   -- The weird broadcast: Pryce's script queues Elm's call, which rings on
   -- the first steps outside.
   local Phone = require("src.core.gen2.Phone")
-  L.check(Phone.specialCallVar(save) == 4, "Elm's call is queued (special call %s)", tostring(Phone.specialCallVar(save)))
+  L.check(Phone.specialCallVar(save) == 4, "Elm's call is queued (special call %s)",
+    tostring(Phone.specialCallVar(save)))
   heal(game)
   m = P.mark()
   P.goTo(game, "MAHOGANY_TOWN")

@@ -51,8 +51,10 @@ return function(game)
     if b:volatile(p).disabled == "TACKLE" then cursed = cursed + 1 end
   end
   L.say("Static %d/%d, Cursed Body %d/%d", static, n, cursed, n)
-  L.check(static >= n * 0.15 and static <= n * 0.45, "Elekid's Static paralyzes about 30%% of the contact hits (%d/%d)", static, n)
-  L.check(cursed >= n * 0.15 and cursed <= n * 0.45, "Cubone's Cursed Body disables about 30%% of the time (%d/%d)", cursed, n)
+  L.check(static >= n * 0.15 and static <= n * 0.45, "Elekid's Static paralyzes about 30%% of the contact hits (%d/%d)",
+    static, n)
+  L.check(cursed >= n * 0.15 and cursed <= n * 0.45, "Cubone's Cursed Body disables about 30%% of the time (%d/%d)",
+    cursed, n)
 
   local b, p, e = battle(mon("SENTRET", 20, 2, { "TACKLE" }), mon("WOBBUFFET", 20, 1, { "COUNTER" }, true))
   L.check(b:switchLocked() and b:tryRun() == false, "Wobbuffet's Shadow Tag: no switching, no running")
@@ -84,7 +86,8 @@ return function(game)
   b = battle(slowpoke, mon("SENTRET", 20, 2, { "TACKLE" }, true), { slowpoke, mon("CYNDAQUIL", 20, 1, { "TACKLE" }) })
   slowpoke.hp = 5
   b:switch(2)
-  L.check(slowpoke.hp == 5 + math.floor(maxHp(slowpoke) / 3), "Slowpoke's Regenerator: a third back on the way out (%d)",
+  L.check(slowpoke.hp == 5 + math.floor(maxHp(slowpoke) / 3),
+    "Slowpoke's Regenerator: a third back on the way out (%d)",
     slowpoke.hp)
 
   b, p, e = battle(mon("TENTACOOL", 20, 3, { "BUBBLE" }), mon("SENTRET", 20, 2, { "TACKLE" }, true))

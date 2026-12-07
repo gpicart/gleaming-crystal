@@ -84,12 +84,11 @@ return function(game)
       L.say("stand-in: a Typhlosion L40 and a Clefairy L20")
     end,
   })
-  local world, data, save = game.world, game.data, game.save
+  local data, save = game.data, game.save
   if chained then save.repelSteps = 99999 end
 
   -- 1. The Squirtbottle.
   P.reach(game, "GOLDENROD_FLOWER_SHOP", 2, 6, "up", "Goldenrod's Flower Shop")
-  world = game.world
   local shop = P.talkAt(game, 2, 4, "the flower shop's teacher")
   L.check(P.has(game, "SQUIRTBOTTLE"), "the Squirtbottle after Whitney (%s)", P.joined(shop):sub(1, 160))
   P.shot(game, "flower-shop")

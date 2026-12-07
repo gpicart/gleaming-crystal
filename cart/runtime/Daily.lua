@@ -80,7 +80,7 @@ function Daily.strict(order)
   return function(name) return index[name] or Daily.NONE end
 end
 
-function Daily.apply(mod, cache, Log)
+function Daily.apply(_mod, cache, Log)
   local order = cache and (cache:data("constants") or {}).engineFlagOrder
   if type(order) ~= "table" then
     if Log then Log.say("daily: no engine flag order in the cache, the engine's reset as it is") end

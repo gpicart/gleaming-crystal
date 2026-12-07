@@ -313,7 +313,8 @@ function OrangeTreasures.apply(mod, link, Log, OrangeGyms)
           outcome = OrangeTreasures.shrineScene(roof, run, env)
         end
       end
-      if Log then Log.say("orange treasures: %s %s -> %s", tostring(cmd.what), tostring(cmd.roof or ""), tostring(outcome)) end
+      if Log then Log.say("orange treasures: %s %s -> %s",
+        tostring(cmd.what), tostring(cmd.roof or ""), tostring(outcome)) end
       return nil
     end
   end

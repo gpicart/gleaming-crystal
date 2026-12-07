@@ -258,7 +258,8 @@ return function(game)
   day = 91
   L.say("stand-in: the day counter at %d (a rival week)", day)
   L.check(Cup.rivalWeek(day) and Cup.ruleFor(save, day) == "NO_ITEMS", "day %d: NO ITEMS, a rival week", day)
-  L.check(L.agendaText(Cup.agendaRows(save, day)[1]) == "Weekly Cup: No Items rules", "the AGENDA does not name him: %s",
+  L.check(L.agendaText(Cup.agendaRows(save, day)[1]) == "Weekly Cup: No Items rules",
+    "the AGENDA does not name him: %s",
     L.agendaText(Cup.agendaRows(save, day)[1]))
   WANT, battles = { 1, 2, 3 }, {}
   said = steward("NO ITEMS, a rival week")

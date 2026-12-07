@@ -45,7 +45,7 @@ function RadioTexts.nameOf(pokemon, names)
   end
 end
 
-function RadioTexts.apply(mod, cache, Log)
+function RadioTexts.apply(_mod, cache, Log)
   local nameOf = RadioTexts.nameOf(cache:data("pokemon") or {}, (cache:data("names") or {}).pokemon or {})
   local ok, Pokegear = Patch.require("src.ui.gen2.Pokegear")
   local Radio = ok and type(Pokegear) == "table" and Pokegear.Radio

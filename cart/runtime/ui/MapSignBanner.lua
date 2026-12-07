@@ -242,8 +242,8 @@ function MapSignBanner.applyDraw(K)
       -- engine's charmap is Crystal's, which has none).
       local note = MapSignBanner.NOTE
       if name:sub(1, #note) == note then
-        local img, quad = noteGlyph()
-        if img then G.draw(img, quad, x, wy + 8) end
+        local img2, quad = noteGlyph()
+        if img2 then G.draw(img2, quad, x, wy + 8) end
         name, x = name:sub(#note + 1), x + 8
       end
       Font.draw(name, x, wy + 8)
@@ -268,7 +268,7 @@ function MapSignBanner.applyDraw(K)
   end)
 end
 
-function MapSignBanner.apply(mod, cache, Log)
+function MapSignBanner.apply(_mod, cache, Log)
   local function load(name)
     local ok, value = pcall(cache.data, cache, name)
     return ok and value or nil

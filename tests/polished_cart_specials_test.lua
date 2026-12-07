@@ -103,7 +103,8 @@ function FakeVm.showText(self, key) self.shown = self.text[key] end
 Specials.patchNumbers(FakeVm)
 local fv = { cartNum = 12, text = { aide = "caught {NUM} kinds" } }
 FakeVm.showText(fv, "aide")
-check(fv.shown == "caught 12 kinds" and fv.text.aide == "caught {NUM} kinds", "{NUM} filled in a map text, the text kept")
+check(fv.shown == "caught 12 kinds" and fv.text.aide == "caught {NUM} kinds",
+  "{NUM} filled in a map text, the text kept")
 FakeVm.showRaw(fv, "Got {NUM}!")
 check(fv.shown == "Got 12!", "and in a raw one")
 fv.cartNum = nil
@@ -148,7 +149,8 @@ local b = { save = save, trainer = { lossText = "" }, battleType = 0,
   emit = function(_, ev) emitted[#emitted + 1] = ev end, endBattle = function(_, o) ended = o end,
   printWinLossText = function() emitted[#emitted + 1] = { kind = "loss-text" } end }
 Battle.lostBattle(b)
-check(ended == "lose" and emitted[1] and emitted[1].text:find("paid\n¥120", 1, true), "a lost trainer battle says what it costs")
+check(ended == "lose" and emitted[1] and emitted[1].text:find("paid\n¥120", 1, true),
+  "a lost trainer battle says what it costs")
 CallAsm.ALL.HalveMoney({ game = { save = save } })
 check(save.player.money == 880, "and takes it, not half")
 check(Battle.lostBattle({ battleType = 1 }) == "engine", "a battle that can be lost is the engine's")
@@ -163,7 +165,8 @@ local lsave = { player = { name = "KRIS" }, mom = { name = "MOM" } }
 CT.begin(lsave)
 check(CT.DUDE_NAME == "Lyra" and CT.PACK.POKE_BALL == 10 and CT.PACK.PREMIER_BALL == 1, "Lyra and her pack")
 check(lsave.mom.name == "MOM", "Mom keeps her name")
-check(CatchLesson.backPath({ graphics = { LyraBackpic = { image = "assets/generated/gfx/battle/lyra_back.png" } } }, "cache/")
+check(CatchLesson.backPath({ graphics = { LyraBackpic = { image = "assets/generated/gfx/battle/lyra_back.png" } } },
+  "cache/")
   == "cache/assets/generated/gfx/battle/lyra_back.png", "Lyra's back-pic from the cart's cache")
 
 -- The box specials (phase 6, PR 5).

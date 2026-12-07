@@ -288,7 +288,7 @@ function Mart.applyPremier(K)
   end)
 end
 
-function Mart.apply(mod, cache, Log)
+function Mart.apply(_mod, cache, Log)
   local function load(name)
     local ok, value = pcall(cache.data, cache, name)
     return ok and value or nil

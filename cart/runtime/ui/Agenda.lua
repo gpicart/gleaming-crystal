@@ -641,7 +641,7 @@ function Agenda.iconFile()
   return data:encode("png")
 end
 
-function Agenda.apply(mod, cache, Log)
+function Agenda.apply(_mod, cache, Log)
   local okM, maps = pcall(cache.data, cache, "maps")
   maps = okM and type(maps) == "table" and (maps.maps or maps) or {}
   local dojo = maps.FIGHTING_DOJO

@@ -138,7 +138,8 @@ return function(game)
   save[QuickItem.KEY] = "POKE_BALL"
   L.U.tap(game, "select") L.U.wait(10)
   L.U.still(game, L.out .. "/quickitem-3-ball.png")
-  L.check(save.inventory.POKE_BALL == 4, "SELECT threw a Poke Ball at once (%s left)", tostring(save.inventory.POKE_BALL))
+  L.check(save.inventory.POKE_BALL == 4, "SELECT threw a Poke Ball at once (%s left)",
+    tostring(save.inventory.POKE_BALL))
   for _ = 1, 1200 do
     local inside = false
     for _, st in ipairs(game.stack.states or {}) do if st == screen then inside = true end end

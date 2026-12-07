@@ -93,7 +93,7 @@ for _, m in ipairs(team) do
   check(has, m.species .. " is " .. env.type)
 end
 env = { pokemon = P, pool = pool, seed = 9, avoid = { "WATER" } }
-team = Cup.foeTeam("MONOTYPE", env)
+Cup.foeTeam("MONOTYPE", env)
 check(env.type ~= "WATER", "never the player's type")
 team = Cup.foeTeam("INVERSE", { pokemon = P, pool = pool, seed = 3 })
 eq(#team, 3, "INVERSE: three foes")
@@ -336,7 +336,8 @@ end
 local DailyObjects = require("cart.runtime.DailyObjects")
 local hof = DailyObjects.hofEntered
 DailyObjects.hofEntered = function() return true end
-eq(require("cart.runtime.ui.Agenda").text(Cup.agendaRows({}, 7)[1]), "Weekly Cup: Monotype rules", "the AGENDA names the rule")
+eq(require("cart.runtime.ui.Agenda").text(Cup.agendaRows({}, 7)[1]), "Weekly Cup: Monotype rules",
+  "the AGENDA names the rule")
 eq(#Cup.agendaRows({ gleamingCup = { day = 7 } }, 8), 0, "and drops it once entered")
 eq(#Cup.agendaRows({ gleamingOptions = { extras = false } }, 7), 0, "nothing with EXTRAS Off")
 check(not Cup.open({ gleamingOptions = { extras = false } }), "no cup with EXTRAS Off")

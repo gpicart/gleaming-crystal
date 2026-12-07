@@ -32,7 +32,8 @@ return function(game)
   L.check(world.map.id == Market.NPC.map, "in the Underground (%s)", tostring(world.map.id))
   local pages = W.talkTo(game, "left", "the seller", L.out .. "/market-1-closed.png")
   L.say("closed: %s", table.concat(pages, " | "))
-  L.check(Market.state.last == "closed" and table.concat(pages, " "):find("Rockets", 1, true), "closed before the Radio Tower is cleared")
+  L.check(Market.state.last == "closed" and table.concat(pages, " "):find("Rockets", 1, true),
+    "closed before the Radio Tower is cleared")
 
   -- ------------------------------------------------ 2: open
   world.events:set(Market.EVENT_CLEARED_RADIO_TOWER, true)

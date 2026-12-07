@@ -61,7 +61,8 @@ return function(game)
     if onDefender then e.item = nil else p.item = nil end
     return with / plain, plain, with
   end
-  local r, a, z = ratio("CHOICE_BAND", mon("RATTATA", 30, 1, { "TACKLE" }), mon("SENTRET", 30, 1, { "GROWL" }, true), "TACKLE")
+  local r, a, z = ratio("CHOICE_BAND", mon("RATTATA", 30, 1, { "TACKLE" }), mon("SENTRET", 30, 1, { "GROWL" }, true),
+    "TACKLE")
   L.say("Choice Band: %.1f -> %.1f (x%.2f)", a, z, r)
   L.check(math.abs(r - 1.5) < 0.08, "Choice Band: about x1.5 on Tackle")
   r = ratio("LIFE_ORB", mon("RATTATA", 30, 1, { "TACKLE" }), mon("SENTRET", 30, 1, { "GROWL" }, true), "TACKLE")

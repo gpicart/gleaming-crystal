@@ -359,8 +359,8 @@ function MailView.apply(Patch, Log, mod, cache)
       self.cartHolder, self.cartItem = opts and opts.holder, opts and opts.item
       local below = game and game.stack and game.stack:top()
       if not self.cartHolder and okH and below and getmetatable(below) == HeldItemMenu and below.mon then
-        local okM, mon = pcall(below.mon, below)
-        if okM and mon then self.cartHolder, self.cartItem = mon, self.cartItem or mon.item end
+        local okM2, mon = pcall(below.mon, below)
+        if okM2 and mon then self.cartHolder, self.cartItem = mon, self.cartItem or mon.item end
       end
       return self
     end)

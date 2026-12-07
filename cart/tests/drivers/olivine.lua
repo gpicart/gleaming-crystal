@@ -147,7 +147,8 @@ return function(game)
   local baker = objectAt(game, function(o) return o.sprite == "SPRITE_BAKER" end)
   local chelsie = P.talkAt(game, baker.x, baker.y, "Baker Chelsie")
   P.input = nil
-  L.check(#P.log > 0 and P.log[#P.log].outcome == "win", "Baker Chelsie's battle (where Crystal's sailor gave HM Strength)")
+  L.check(#P.log > 0 and P.log[#P.log].outcome == "win",
+    "Baker Chelsie's battle (where Crystal's sailor gave HM Strength)")
   L.check((save.inventory[itemId("AMULET_COIN")] or 0) > before, "the Cafe gives the Amulet Coin")
   P.goTo(game, "OLIVINE_CITY")
   P.goTo(game, "OLIVINE_GYM")

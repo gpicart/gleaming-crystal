@@ -911,7 +911,7 @@ function Services.tmRowsFor(data)
   local items = data and data.items or {}
   local moves = data and data.moves or {}
   local machines = {}
-  for id, def in pairs(items) do
+  for _, def in pairs(items) do
     if type(def) == "table" and def.polishedMachine and type(def.polishedId) == "string" then
       machines[#machines + 1] = { id = def.polishedId, number = def.polishedMachine, move = def.teaches }
     end

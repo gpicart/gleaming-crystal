@@ -105,13 +105,13 @@ return function(game)
   stack:pop()
 
   -- The battle's submenu.
-  screen = push({ battleSubmenu = true })
+  push({ battleSubmenu = true })
   tap("a"); shot("battle-submenu")
   stack:pop()
 
   -- No Pokémon: the prompt says so, A leaves.
   local depth = #stack.states
-  screen = push({ party = {}, submenu = true })
+  push({ party = {}, submenu = true })
   shot("empty")
   tap("a")
   L.check(#stack.states == depth, "A on an empty party leaves")

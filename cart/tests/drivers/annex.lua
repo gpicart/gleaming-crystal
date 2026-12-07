@@ -75,7 +75,8 @@ return function(game)
 
   -- 2. The lobby.
   text = across(14, 8, "the Hall's desk")
-  L.check(text:find("Battle Hall", 1, true) and text:find("come", 1, true), "the Hall's desk answers (%s)", text:sub(1, 80))
+  L.check(text:find("Battle Hall", 1, true) and text:find("come", 1, true), "the Hall's desk answers (%s)",
+    text:sub(1, 80))
   text = across(18, 8, "the Arcade's desk")
   L.check(text:find("Battle Arcade", 1, true), "the Arcade's desk answers (%s)", text:sub(1, 80))
   local Mon = require("src.battle.gen2.Mon")

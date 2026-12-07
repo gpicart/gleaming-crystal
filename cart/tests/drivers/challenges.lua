@@ -142,7 +142,7 @@ return function(game)
   save.party = { solo, second }
   L.say("stand-in: CHALLENGE Solo, Totodile and Pidgey")
   local switchRefused
-  screen = fight({ wild = Mon.new(data, "RATTATA", 3, { wild = true }) }, function(s)
+  fight({ wild = Mon.new(data, "RATTATA", 3, { wild = true }) }, function(s)
     s:openParty(false)
     L.U.wait(10)
     local list = game.stack:top()
@@ -204,7 +204,8 @@ return function(game)
   for _, r in ipairs(page) do
     if r.id == "gleaming.levelCap" or r.id == "gleaming.challenge" then r.step(game, 1) end
   end
-  L.check(Options.get(save, "levelCap") == true and Options.get(save, "challenge") == "hardcore", "the page does not move them")
+  L.check(Options.get(save, "levelCap") == true and Options.get(save, "challenge") == "hardcore",
+    "the page does not move them")
   local rows = require("src.mods.Runtime").call("ui.options.rows", function(_, r) return r end, game, {
     { key = "battleStyle", values = { "SHIFT", "SET" } } })
   local styleRow = rows and rows[1]

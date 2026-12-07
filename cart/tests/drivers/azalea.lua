@@ -118,7 +118,8 @@ return function(game)
   for i = before + 1, #P.log do
     if P.log[i].trainer and P.log[i].trainer:find("PROTON") then proton = P.log[i] end
   end
-  L.check(proton ~= nil and proton.outcome == "win", "Proton battled and lost (%s)", tostring(proton and proton.outcome))
+  L.check(proton ~= nil and proton.outcome == "win", "Proton battled and lost (%s)",
+    tostring(proton and proton.outcome))
   W.at(game.world, "KURTS_HOUSE", nil, nil, "back at Kurt's after the well")
   P.talkAt(game, 3, 2, "Kurt and the box")
   L.check(P.has(game, "APRICORN_BOX"), "Kurt gave the Apricorn Box")
@@ -226,7 +227,8 @@ return function(game)
     P.goTo(game, "AZALEA_TOWN")
     local rainy = blocksNow()
     L.check(rainy ~= clear, "Tuesday: Azalea's Raining blocks")
-    L.check(sim and (sim.weather == 1 or sim.weather == 3), "Tuesday: rain in Azalea (%s)", tostring(sim and sim.weather))
+    L.check(sim and (sim.weather == 1 or sim.weather == 3), "Tuesday: rain in Azalea (%s)",
+      tostring(sim and sim.weather))
     L.U.wait(40)
     L.check(next(sim.slots) ~= nil, "raindrops on screen")
     local Palettes = require("src.world.gen2.Palettes")
@@ -260,12 +262,12 @@ return function(game)
     local battle
     local dirs = { "left", "right", "up", "down" }
     local best
-    for y = 0, map.height * 2 - 1 do
-      for x = 0, map.width * 2 - 1 do
+    for y2 = 0, map.height * 2 - 1 do
+      for x2 = 0, map.width * 2 - 1 do
         -- The nearest grass by the walk (the route hops ledges, so the
         -- nearest by distance can be a long way round through other grass).
-        local path = map:isGrassCell(x, y) and W.route(world, x, y)
-        if path and (not best or #path < best[3]) then best = { x, y, #path } end
+        local path = map:isGrassCell(x2, y2) and W.route(world, x2, y2)
+        if path and (not best or #path < best[3]) then best = { x2, y2, #path } end
       end
     end
     if best then W.goTo(game, best[1], best[2]) end
@@ -273,10 +275,10 @@ return function(game)
       local top = game.stack:top()
       if top and top.battle then battle = top break end
       local dir = dirs[(i % 4) + 1]
-      local x, y = world.player.cellX, world.player.cellY
+      local x3, y3 = world.player.cellX, world.player.cellY
       local dx = dir == "left" and -1 or dir == "right" and 1 or 0
       local dy = dir == "up" and -1 or dir == "down" and 1 or 0
-      if map:isGrassCell(x + dx, y + dy) then W.step(game, dir, true) else L.U.wait(1) end
+      if map:isGrassCell(x3 + dx, y3 + dy) then W.step(game, dir, true) else L.U.wait(1) end
       for _ = 1, 60 do
         top = game.stack:top()
         if top and top.battle then battle = top break end
@@ -391,7 +393,7 @@ return function(game)
     local Rivals = loaded("runtime.Rivals", "sceneByKey")
     local Options = loaded("runtime.Options", "extrasOn")
     L.check(Rivals and Options, "the cart's Rivals and Options are loaded")
-    local scene = Rivals.sceneByKey("azalea")
+    local scene2 = Rivals.sceneByKey("azalea")
     local backMap, backX, backY = W.where(game.world)
     local save = game.save
     local wasOff, wasExtras = Rivals.state.off, Options.extrasOn(save)
@@ -404,7 +406,7 @@ return function(game)
     P.standIn("the extra rivals on, the Azalea scene's flag cleared, warps in and out of Azalea")
     local function standing()
       local n = 0
-      for _, a in ipairs(scene.actors) do
+      for _, a in ipairs(scene2.actors) do
         if P.npcAt(game.world, a.at[1], a.at[2]) then n = n + 1 end
       end
       return n
@@ -417,16 +419,16 @@ return function(game)
     game.world:warpToMapId("AZALEA_TOWN", 31, 13, "up"); P.settle(game)
     L.check(standing() == 2, "EXTRAS On: Cap and Laser by the well's path (%d)", standing())
     P.shot(game, "scene-before")
-    local m = P.mark()
+    local m2 = P.mark()
     P.walkTo(game, 31, 11)
     P.through(game, "the Azalea scene")
     P.settle(game)
-    local said = P.joined(P.since(m))
+    local said = P.joined(P.since(m2))
     L.say("the scene: %s", said:sub(1, 400))
     for _, w in ipairs({ "Bug Gym", "Or burn it", "See? You need", "think first", "Ilex", "shortcut" }) do
       L.check(said:find(w, 1, true), "the scene has %q", w)
     end
-    L.check(Rivals.sceneSeen(save, scene), "the scene is seen")
+    L.check(Rivals.sceneSeen(save, scene2), "the scene is seen")
     L.check(standing() == 0 and game.world.map.id == "AZALEA_TOWN", "both have gone (%d), still in Azalea", standing())
     P.shot(game, "scene-after")
     game.world:warpToMapId("AZALEA_POKECENTER_1F", 3, 7, "up"); P.settle(game)

@@ -36,7 +36,8 @@ return function(game)
   local Options = runtimeModule("runtime.Options")
   local R = runtimeModule("runtime.Randomizer")
   local NewGame = runtimeModule("runtime.NewGame")
-  L.check(Options and R and NewGame and NewGame.playStyle, "the cart's Options, Randomizer and the play style are loaded")
+  L.check(Options and R and NewGame and NewGame.playStyle,
+    "the cart's Options, Randomizer and the play style are loaded")
   L.check(Options.get(save, "randomizer") == "off", "RANDOMIZER off by default")
   save.gleamingRandomizer = nil
 

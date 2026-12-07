@@ -327,12 +327,12 @@ return function(game)
   card = openCard(game)
   L.check(type(card.cartView.rank) == "table", "the licence reads the ranks")
   local order = { "hof", "badges", "dex", "completion" }
-  for n = 0, 4 do
+  for n2 = 0, 4 do
     local rank = {}
-    for i = 1, n do rank[order[i]] = true end
+    for i = 1, n2 do rank[order[i]] = true end
     card.cartView.rank = rank
     L.U.wait(4)
-    P.shot(game, "rank-" .. n)
+    P.shot(game, "rank-" .. n2)
   end
   close(card)
 

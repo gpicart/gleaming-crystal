@@ -241,8 +241,8 @@ do
   local result = { areas = { { level = -32 }, { level = 0 }, { level = 16 } } }
   eq(VoxelLevels.raise(result, { { id = "CART_TEST_LOW" } }), 32, "raised by the lowest floor's depth")
   eq(result.areas[1].level .. "/" .. result.areas[3].level, "0/48", "every floor moves with it")
-  local other = { areas = { { level = -16 } } }
-  eq(VoxelLevels.raise(other, { { id = "ROUTE_48" } }), 0, "a map without the flag keeps its levels")
+  local other2 = { areas = { { level = -16 } } }
+  eq(VoxelLevels.raise(other2, { { id = "ROUTE_48" } }), 0, "a map without the flag keeps its levels")
   VoxelLevels.data.maps.CART_TEST_LOW = saved
 end
 

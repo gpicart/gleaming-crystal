@@ -526,7 +526,7 @@ function Rogue.sailBackScene(vm, run, env)
   warp(run, env, Rogue.GATE, Rogue.AT.gateLanding, Rogue.UP)
 end
 
-function Rogue.nurseScene(vm, run, env)
+function Rogue.nurseScene(vm, _run_, env)
   if not yesNo(vm, L.nurse) then return show(vm, L.nurseNo) end
   env.heal()
   show(vm, L.nurseDone)
@@ -826,7 +826,8 @@ function Rogue.battle(vm, run, env, plan, s)
   if not member then return "win" end
   local own = L.bosses[plan.class]
   show(vm, own and own[1] or L.boss)
-  run("winlosstext", { winText = Rogue.key(own and ("bossWin:" .. plan.class) or "bossWin"), lossText = Rogue.key("lost") })
+  run("winlosstext",
+    { winText = Rogue.key(own and ("bossWin:" .. plan.class) or "bossWin"), lossText = Rogue.key("lost") })
   run("setlasttalked", { object = Rogue.OPPONENT, args = { Rogue.OPPONENT } })
   run("loadtrainer", { class = index, member = member, args = { index, member } })
   run("loadvar", { args = { Rogue.VAR_BATTLETYPE, Rogue.BATTLETYPE_CANLOSE } })
@@ -944,7 +945,7 @@ function Rogue.envBattles(env, K)
   end
 end
 
-function Rogue.env(mod, link, T)
+function Rogue.env(mod, _link, T)
   local Items = require(ROOT .. "Items")
   local Mon = require("src.battle.gen2.Mon")
   local Scaling = require(ROOT .. "battle.Scaling")
@@ -1053,7 +1054,8 @@ function Rogue.env(mod, link, T)
     local bp
     for i, name in ipairs(state.martTypes or {}) do if name == "MARTTYPE_BP" then bp = i - 1 end end
     if not bp then return end
-    run("pokemart", { martType = bp, martId = Rogue.MART, args = { bp, Rogue.MART % 256, math.floor(Rogue.MART / 256) } })
+    run("pokemart",
+      { martType = bp, martId = Rogue.MART, args = { bp, Rogue.MART % 256, math.floor(Rogue.MART / 256) } })
   end
   function env.seed()
     if love and love.math and love.math.random then return love.math.random(1, 2147483646) end

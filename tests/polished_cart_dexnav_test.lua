@@ -17,7 +17,8 @@ local DexNavIcons = require("cart.runtime.ui.DexNavIcons")
 local checks = require("tests.polished_harness").new()
 local check, eq = checks.check, checks.eq
 local function near(a, b, label)
-  check(type(a) == "number" and math.abs(a - b) < 1e-9, label .. " (got " .. tostring(a) .. ", want " .. tostring(b) .. ")")
+  check(type(a) == "number" and math.abs(a - b) < 1e-9,
+    label .. " (got " .. tostring(a) .. ", want " .. tostring(b) .. ")")
 end
 
 -- Forms: Rattata's Alolan form is a variant, Magikarp's pattern cosmetic.
@@ -263,9 +264,11 @@ end
 -- Pidgeotto; at reference 30 (18-19) it stays.  Rattata (slot 5, 2 -> 28) crosses 20; Hoppip
 -- (slots 6 and 7, 3 -> 29 and 4 -> 30) crosses 18 and 27: Jumpluff.
 local E = evolvedAt("DAY", 40)
-check(row(E.GRASS_DAY, "PIDGEY") == nil and row(E.GRASS_DAY, "PIDGEOTTO") ~= nil, "a common slot 10 past its level evolves")
+check(row(E.GRASS_DAY, "PIDGEY") == nil and row(E.GRASS_DAY, "PIDGEOTTO") ~= nil,
+  "a common slot 10 past its level evolves")
 local E30 = evolvedAt("DAY", 30)
-check(row(E30.GRASS_DAY, "PIDGEY") ~= nil and row(E30.GRASS_DAY, "PIDGEOTTO") == nil, "a common slot just past its level stays")
+check(row(E30.GRASS_DAY, "PIDGEY") ~= nil and row(E30.GRASS_DAY, "PIDGEOTTO") == nil,
+  "a common slot just past its level stays")
 local raticate = row(E.GRASS_DAY, "RATICATE")
 check(raticate ~= nil and row(E.GRASS_DAY, "RATTATA") == nil, "the rare Rattata shows as Raticate")
 eq(raticate and raticate.evolvedFrom, "RATTATA", "the row knows what it evolved from")
@@ -522,7 +525,7 @@ check(DexNav.pickRandom(all, { GRASS_DAY = true }) == nil, "nothing to call when
 local captured = {}
 local mod = {
   events = { on = function(_, name, fn) captured[name] = fn end },
-  hooks = { wrap = function(_, name, fn, prio) captured[name] = fn end },
+  hooks = { wrap = function(_, name, fn, _prio) captured[name] = fn end },
 }
 DexNav.apply(mod)
 local function items() return { { value = "pokedex" }, { value = "pokemon" }, { value = "pack" } } end
@@ -536,7 +539,8 @@ eq(out[3].desc[1], "Search the", "its description")
 eq(DexNav.rowAt({ { value = "pokedex" }, { value = "pack" } }), 2, "no party: under the Pokedex")
 eq(DexNav.rowAt({ { value = "pack" } }), 2, "neither: at the end")
 local noDex = { save = { engineFlags = {}, party = {} }, world = { map = {} } }
-eq(#captured["ui.start_menu.items"](function(_, list) return list end, noDex, items()), 3, "no DEXNAV without the Pokedex")
+eq(#captured["ui.start_menu.items"](function(_, list) return list end, noDex, items()), 3,
+  "no DEXNAV without the Pokedex")
 local BugContest = require("src.core.gen2.BugContest")
 local isActive = BugContest.isActive
 BugContest.isActive = function() return true end

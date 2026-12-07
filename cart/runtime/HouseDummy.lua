@@ -159,7 +159,7 @@ end
 
 -- The wraps on the engine's Battle (a table of its methods) and
 -- BattleState; each is a no-op unless `self.cartDummy`.
-function Dummy.patch(Battle, BattleState, mod)
+function Dummy.patch(Battle, _BattleState, mod)
   -- The ball, on the battle's `item.use` (it wrapped
   -- BattleState.useItem before).
   if mod and mod.hooks and not Dummy.linked then
@@ -288,7 +288,7 @@ function Dummy.talk(vm, run, env)
   return "fought:" .. id
 end
 
-function Dummy.apply(mod, link, Log, Identity, cache)
+function Dummy.apply(mod, _link, Log, Identity, cache)
   local okB, Battle = Patch.require("src.battle.gen2.Battle")
   local okS, BattleState = Patch.require("src.ui.gen2.BattleState")
   if okB then Dummy.patch(Battle, okS and BattleState or nil, mod) end
@@ -314,7 +314,6 @@ function Dummy.apply(mod, link, Log, Identity, cache)
     end
   end
   Dummy.state.ctx = nil
-  local People = require(ROOT .. "GoldenrodPeople")
   local S = function() return require("src.script.gen2.Specials").shared end
   Dummy.handler = function(vm, run)
     local g = mod.game

@@ -163,7 +163,8 @@ return function(game)
   local dolls = {}
   for _, r in ipairs(MomShopping.ITEMS_2) do if r.kind == 2 then dolls[#dolls + 1] = Engine.name(r.item) end end
   L.say("Mom's dolls: %s", table.concat(dolls, ", "))
-  L.check(table.concat(dolls, ",") == "Poliwag Doll,Clefairy Doll,Pikachu Doll,Togepi Doll", "Mom buys Polished's dolls")
+  L.check(table.concat(dolls, ",") == "Poliwag Doll,Clefairy Doll,Pikachu Doll,Togepi Doll",
+    "Mom buys Polished's dolls")
   L.check(MomShopping.ITEMS_2[2].item ~= nil and MomShopping.ITEMS_2[2].cost == 450, "and Polished's items (%s)",
     tostring(MomShopping.ITEMS_2[2].item))
 

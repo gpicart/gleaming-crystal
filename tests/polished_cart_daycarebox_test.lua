@@ -111,7 +111,7 @@ game.save.boxes[1] = { mon("PIDGEY", 7) }
 local chosen, cancelled, checked
 local pc = BillsPC.new(ctx, game, { pick = {
   startParty = true,
-  check = function(l, m) checked = l; if l.box == 0 and l.slot == 2 then return { "No." } end end,
+  check = function(l, _m) checked = l; if l.box == 0 and l.slot == 2 then return { "No." } end end,
   onChoose = function(l, m) chosen = { l, m } end,
   onCancel = function() cancelled = true end,
 } })
@@ -127,7 +127,8 @@ game.input = input("a"); pc:update()
 check(pc.text == nil and not pc.closed, "the PC stays open")
 pc.pos = 0x10
 game.input = input("a"); pc:update()
-check(chosen and chosen[1].box == 1 and chosen[1].slot == 1 and chosen[2].species == "PIDGEY", "the boxed Pidgey chosen")
+check(chosen and chosen[1].box == 1 and chosen[1].slot == 1 and chosen[2].species == "PIDGEY",
+  "the boxed Pidgey chosen")
 check(pc.closed, "closed after the pick")
 local pc2 = BillsPC.new(ctx, game, { pick = { onCancel = function() cancelled = true end } })
 eq(pc2.pos, BillsPC.FIRST, "without startParty: the box's first cell")

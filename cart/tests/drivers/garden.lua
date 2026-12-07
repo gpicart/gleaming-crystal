@@ -21,7 +21,6 @@
 local L = dofile(os.getenv("POLISHED_CART_DIR") .. "/tests/drivers/lib.lua")
 local W = dofile(os.getenv("POLISHED_CART_DIR") .. "/tests/drivers/walking.lua")(L)
 local P = dofile(os.getenv("POLISHED_CART_DIR") .. "/tests/drivers/route.lua")(L, W, "garden")
-local Mon = require("src.battle.gen2.Mon")
 
 local function module(suffix, field)
   for key, value in pairs(package.loaded) do
@@ -167,7 +166,7 @@ return function(game)
   L.check(save.inventory[oran] == 2 + want1, "%d Oran Berries (watered)", want1)
   L.check(want1 >= 4 and want1 <= 6, "4 to 6 watered (%d)", want1)
   local want2 = Garden.yield(Garden.plot(save, 2), 2, DailyObjects.trainerId(save))
-  text = talk(2, "plot 2, pick")
+  talk(2, "plot 2, pick")
   L.check(ApricornBox.box(save)[3] == 1 + want2, "%d Yellow Apricorns into the box", want2)
   L.check(not Garden.plot(save, 1) and not Garden.plot(save, 2), "the plots empty again")
   L.check(shown(1) == "SPRITE_CART_FRUIT_SOIL", "plot 1 back to soft soil (%s)", tostring(shown(1)))

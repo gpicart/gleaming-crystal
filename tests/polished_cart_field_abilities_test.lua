@@ -55,7 +55,7 @@ local World = { tryWildEncounter = function(self) return Encounter.triggers(self
 local B, SE = { doEggStep = Breeding.doEggStep }, { poisonStep = StepEvents.poisonStep }
 F.patch(World, Encounter, B, SE)
 local rolls = {}
-F.random = function(n)
+F.random = function(_n)
   local v = table.remove(rolls, 1)
   return v or 0
 end
@@ -90,7 +90,7 @@ local saved = Encounter.triggers
 -- Fishing: Suction Cups and Sticky Hold try twice.
 do
   local calls = 0
-  local fake = function(rate, random) calls = calls + 1 return calls == 2 end
+  local fake = function(_rate, _random) calls = calls + 1 return calls == 2 end
   local real = saved
   -- Rebuild the patch over a counting triggers.
   local W2 = { tryWildEncounter = function() end, rollFishing = function(self) return Encounter.triggers(10, nil) end,
@@ -178,7 +178,7 @@ check(F.honey(100, r({ 8 })) == true, "Honey Gather, level 100, r = 9: 12, honey
 local Bag = require("src.inventory.Bag")
 local bagged = {}
 local add = Bag.add
-Bag.add = function(save, id) bagged[#bagged + 1] = id return true end
+Bag.add = function(_save, id) bagged[#bagged + 1] = id return true end
 local cure = mon("NATURAL_CURE", 20, { status = "par" })
 local pick = mon("PICKUP", 5)
 local holder = mon("PICKUP", 5, { item = "BERRY" })

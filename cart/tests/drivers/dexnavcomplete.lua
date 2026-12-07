@@ -157,7 +157,8 @@ return function(game)
   nav:select("GRASS_DAY", function(r) return r.species == "PIDGEY" end)
   L.U.wait(6)
   v = nav:view()
-  L.check(v.footer and v.footer.stateKind == "complete", "the complete line on the footer (%s)", tostring(v.footer and v.footer.state))
+  L.check(v.footer and v.footer.stateKind == "complete", "the complete line on the footer (%s)",
+    tostring(v.footer and v.footer.state))
   L.U.still(game, L.out .. "/dexnavcomplete-done.png")
   closeAll()
 

@@ -70,7 +70,8 @@ return function(game)
   -- 1. The house's call.
   town("four badges")
   L.check(Announce.state.queued == "house", "the house's call queued (%s)", tostring(Announce.state.queued))
-  L.check(Phone.specialCallVar(save) == Announce.ID, "the cart's call in the engine's slot (%d)", Phone.specialCallVar(save))
+  L.check(Phone.specialCallVar(save) == Announce.ID, "the cart's call in the engine's slot (%d)",
+    Phone.specialCallVar(save))
   Announce.state.last = nil
   local said = walk()
   L.say("the call: %s", said:gsub("\n", " "):sub(1, 400))
@@ -95,7 +96,7 @@ return function(game)
   Phone.clearSpecialCall(save)
   town("after the ROM call")
   L.check(Announce.state.queued == "red", "then Red's call queued (%s)", tostring(Announce.state.queued))
-  said = walk()
+  walk()
   L.check(Announce.state.last == "red", "Lyra rang about the rematches (%s)", tostring(Announce.state.last))
 
   -- 3. EXTRAS Off.

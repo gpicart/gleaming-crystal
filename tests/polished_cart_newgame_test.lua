@@ -44,7 +44,8 @@ eq(data.soThisIsYou, "So this is you?{DONE}", "So this is you?")
 local steps = NewGame.steps(function() end)
 local ids = {}
 for i, step in ipairs(steps) do ids[i] = step.id end
-eq(table.concat(ids, ","), "init_clock,oak_welcome,demo_mon,world_spiel,oak_study,gender_select,ask_player_name,name_player,legend,shrink",
+eq(table.concat(ids, ","),
+  "init_clock,oak_welcome,demo_mon,world_spiel,oak_study,gender_select,ask_player_name,name_player,legend,shrink",
   "the beats in Polished's order")
 eq(steps[3].cry, "GLACEON", "Glaceon's cry")
 eq(steps[6].kind, "fn", "the photo is the cart's")

@@ -245,7 +245,8 @@ do
   local list = Book.layout({ rows = brows, offset = 0, total = #V.PEOPLE })
   local function find(pred) for _, d in ipairs(list) do if pred(d) then return d end end end
   check(find(function(d) return d.tile == "X_GUEST" end) ~= nil, "the guest book's tile")
-  check(find(function(d) return d.small == "2/" .. #V.PEOPLE .. " guests" end) ~= nil, "the count in the bar, out of everybody")
+  check(find(function(d) return d.small == "2/" .. #V.PEOPLE .. " guests" end) ~= nil,
+    "the count in the bar, out of everybody")
   check(find(function(d) return d.call == "sprite" and d.row == brows[1] end) ~= nil, "Mom's sprite")
   check(find(function(d) return d.small == "W2" end) ~= nil and find(function(d) return d.small == "L1" end) ~= nil,
     "Lyra's record as two pills")
@@ -368,7 +369,7 @@ do
     check(k.count == 3 and k.item:find("_BALL$") and k.more[1].apricorn and k.more[1].count == 3,
       "Kurt: three balls and three Apricorns")
     local ball
-    for i, b in ipairs(V.KURT_BALLS) do if b == k.item then ball = i end end
+    for i2, b in ipairs(V.KURT_BALLS) do if b == k.item then ball = i2 end end
     check(ball and ball ~= k.more[1].apricorn, "of another kind")
     local b = V.gift("bill", d, 3)
     check(b.count == 1 and b.item:find("STONE"), "Bill: a stone")
@@ -417,13 +418,13 @@ do
   local apr
   eq(V.scene(vmF, function() end, { save = sK, day = dK, trainerId = 1, pool = ek,
     giveItem = function(item) return item, false end,
-    giveApricorn = function(n, c) apr = n .. "x" .. c return "APRICORNS" end }), "gift", "Kurt's gift")
+    giveApricorn = function(n, c2) apr = n .. "x" .. c2 return "APRICORNS" end }), "gift", "Kurt's gift")
   check(apr and apr:find("x3$"), "three Apricorns (" .. tostring(apr) .. ")")
 
   -- The guest book's count.
-  local Book = require("cart.runtime.ui.GuestBook")
-  eq(Book.countText(3, #V.PEOPLE), "3/25 guests", "the count out of the total (nine and the sixteen leaders)")
-  eq(Book.countText(1, 9), "1/9 guests", "one")
+  local Book2 = require("cart.runtime.ui.GuestBook")
+  eq(Book2.countText(3, #V.PEOPLE), "3/25 guests", "the count out of the total (nine and the sixteen leaders)")
+  eq(Book2.countText(1, 9), "1/9 guests", "one")
 end
 
 -- ---------------------------------------------------------------- the lines
@@ -464,10 +465,10 @@ do
   eq(V.group("blue"), "leaders", "the leaders' own group")
   eq(V.person("lt_surge").tab, "Surge", "Surge's tab, as REMATCH's")
   eq(V.person("lt_surge").name, "LT.SURGE", "his name")
-  local c, i, m = V.trainerOf(V.person("clair"), ev({}), false)
-  check(c == "CLAIR" and i == nil and m == 1, "before Red: the first roster")
-  c, i, m = V.trainerOf(V.person("clair"), ev({}), true)
-  check(m == 2, "after Red: the second (the Dojo's)")
+  local c3, i3, m2 = V.trainerOf(V.person("clair"), ev({}), false)
+  check(c3 == "CLAIR" and i3 == nil and m2 == 1, "before Red: the first roster")
+  c3, i3, m2 = V.trainerOf(V.person("clair"), ev({}), true)
+  check(m2 == 2, "after Red: the second (the Dojo's)")
   for _, l in ipairs(V.LEADERS) do
     local L = V.LINES[l[1]:lower()]
     check(L and L.ask and L.later and L.win and L.loss and L.after, l[1] .. " has every line")
@@ -478,12 +479,12 @@ do
   -- Their group is a quarter of the visits once there are leaders.
   local all = {}
   for _, l in ipairs(V.LEADERS) do all[l[2]] = true end
-  local pool = V.pool(withBadges(all))
-  local byGroup, prev = {}, nil
+  local pool2 = V.pool(withBadges(all))
+  local byGroup, prev3 = {}, nil
   for d = 1, 1200 do
-    local k = V.draw(d, 99, pool, prev, function() return true end)
+    local k = V.draw(d, 99, pool2, prev3, function() return true end)
     if k then byGroup[V.group(k)] = (byGroup[V.group(k)] or 0) + 1 end
-    prev = k or nil
+    prev3 = k or nil
   end
   check((byGroup.leaders or 0) > 150 and (byGroup.leaders or 0) < 350,
     "sixteen leaders, one group: about a quarter (" .. tostring(byGroup.leaders) .. ")")
@@ -536,27 +537,27 @@ do
   end
   check(dX ~= nil, "Laser comes")
   eq(V.mode("laser", eX), "friend", "before his last battle: a friend")
-  local shown, ops, gave, loaded, asked = {}, {}, 0, nil, {}
-  local vmX = { showRaw = function(_, t) shown[#shown + 1] = t end, battleOutcome = "win" }
+  local shown3, ops2, gave2, loaded, asked = {}, {}, 0, nil, {}
+  local vmX = { showRaw = function(_, t) shown3[#shown3 + 1] = t end, battleOutcome = "win" }
   local answer = false
   local function envX()
     return { save = sX, day = dX, trainerId = 1, pool = eX, badges = 6,
-      giveItem = function(item) gave = gave + 1 return item, false end,
+      giveItem = function(item) gave2 = gave2 + 1 return item, false end,
       yesNo = function(t) asked[#asked + 1] = t return answer end,
       data = { trainers = { classes = {} } }, playerTop = function() return 50 end }
   end
-  local run = function(op, row)
-    ops[#ops + 1] = op
+  local run2 = function(op, row)
+    ops2[#ops2 + 1] = op
     if op == "loadtrainer" then loaded = row end
   end
-  eq(V.scene(vmX, run, envX()), "later", "the gift, then NO: he stays")
-  eq(gave, 1, "the gift given")
+  eq(V.scene(vmX, run2, envX()), "later", "the gift, then NO: he stays")
+  eq(gave2, 1, "the gift given")
   eq(asked[1], V.LINES.friendAsk.laser, "he asks for a battle after the gift")
   eq(V.guest(sX, "laser").visits, 1, "the visit counted once")
   eq(V.waiting(sX, dX, 1, eX), "laser", "still there after NO")
   answer = true
-  eq(V.scene(vmX, run, envX()), "won", "talked to again: the battle")
-  eq(gave, 1, "no second gift")
+  eq(V.scene(vmX, run2, envX()), "won", "talked to again: the battle")
+  eq(gave2, 1, "no second gift")
   eq(#asked, 2, "asked again")
   check(loaded and loaded.class == laser.index and loaded.member == 3,
     "his party: the last story battle fought (3)")
@@ -565,8 +566,8 @@ do
   eq(sX.cartBattlePoints, V.BP, "the BP")
   eq(V.waiting(sX, dX, 1, eX), nil, "then he leaves")
   -- After his last battle: the rematch with his last party, no gift.
-  local c, i, m = V.trainerOf(V.person("laser"), function() return false end, false, nil)
-  check(c == laser.class and m == #laser.battles, "a rematch: his last party")
+  local c4, i4, m3 = V.trainerOf(V.person("laser"), function() return false end, false, nil)
+  check(c4 == laser.class and m3 == #laser.battles, "a rematch: his last party")
 end
 
 S.finish()

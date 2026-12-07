@@ -14,7 +14,6 @@ local Identity = require("cart.runtime.battle.Identity")
 local HeldItems = require("cart.runtime.battle.HeldItems")
 local HeldItems2 = require("cart.runtime.battle.HeldItems2")
 local Berries = require("cart.runtime.battle.Berries")
-local Damage = require("cart.runtime.battle.Damage")
 
 local checks = require("tests.polished_harness").new()
 local check, eq = checks.check, checks.eq
@@ -361,7 +360,8 @@ do
   battle:useMove(e, p, "TACKLE")
   local line = texts(battle)
   local hit = half(p) + 1 - (p.hp - quarter(p))
-  check(p.item == nil and has(line, "recovered using") and has(line, "SITRUS BERRY"), "Sitrus Berry: eaten right after the hit that halves HP")
+  check(p.item == nil and has(line, "recovered using") and has(line, "SITRUS BERRY"),
+    "Sitrus Berry: eaten right after the hit that halves HP")
   check(hit > 0 and p.hp <= hpOf(p), "and a quarter back (" .. p.hp .. "/" .. hpOf(p) .. ")")
   eq(lostAfterBattle(p), nil, "Sitrus Berry: gone after the battle")
 
@@ -485,7 +485,8 @@ do
   local battle, p, e = newBattle(holding(newMon("GRASSY"), "ENIGMA_BERRY"), newMon("FIREY", { "EMBER" }))
   local before = p.hp - damage(battle, e, p, "EMBER")
   battle:useMove(e, p, "EMBER")
-  check(p.item == nil and p.hp == math.min(hpOf(p), before + quarter(p)), "Enigma Berry: a quarter after a super-effective hit")
+  check(p.item == nil and p.hp == math.min(hpOf(p), before + quarter(p)),
+    "Enigma Berry: a quarter after a super-effective hit")
   battle, p, e = newBattle(holding(newMon("AAA"), "ENIGMA_BERRY"), newMon("BBB"))
   battle:useMove(e, p, "TACKLE")
   eq(p.item, "ENIGMA_BERRY", "Enigma Berry: not on a neutral hit")
@@ -645,7 +646,8 @@ do
   p.hp = 500
   texts(battle)
   battle:useMove(e, p, "TACKLE")
-  check(p.item == "LEFTOVERS" and e.item == nil and has(texts(battle), "stole LEFTOVERS"), "Pickpocket: takes a contact attacker's item")
+  check(p.item == "LEFTOVERS" and e.item == nil and has(texts(battle), "stole LEFTOVERS"),
+    "Pickpocket: takes a contact attacker's item")
   battle, p, e = newBattle(newMon(withAbility("PICKPOCKET")), holding(newMon("BBB", { "SWIFT" }), "LEFTOVERS"))
   p.hp = 500
   battle:useMove(e, p, "SWIFT")

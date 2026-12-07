@@ -72,7 +72,8 @@ return function(game)
     local withdrew = table.concat(ItemPcMenu.romLines(pc, "_PlayersPCWithdrewItemsText", 2, "Berry"), " ")
     local how = table.concat(ItemPcMenu.romLines(pc, "_ItemsTossOutHowManyText", "Berry"), " ")
     L.say("item PC: %s / %s", withdrew, how)
-    L.check(withdrew:find("Berries", 1, true) and how:find("Berries", 1, true), "the item PC's lines count their plural")
+    L.check(withdrew:find("Berries", 1, true) and how:find("Berries", 1, true),
+      "the item PC's lines count their plural")
     local hits = { data = data }
     local h1, h3 = Battle.hitTimesText(hits, nil, 1), Battle.hitTimesText(hits, nil, 3)
     L.say("hits: %s / %s", flat(h1), flat(h3))

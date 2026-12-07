@@ -308,22 +308,22 @@ return function(game)
   L.check(game.stack:top() ~= card, "B twice: the card closed")
 
   -- ------------------------------------------------ 1: the Dex's fourth page
-  local save = game.save
-  save.pokedex = save.pokedex or {}
-  save.pokedex.seen = save.pokedex.seen or {}
+  local save2 = game.save
+  save2.pokedex = save2.pokedex or {}
+  save2.pokedex.seen = save2.pokedex.seen or {}
   local eeveelutions = { "VAPOREON", "JOLTEON", "FLAREON", "ESPEON", "UMBREON", "LEAFEON", "GLACEON", "SYLVEON" }
   local wasSeen = {}
   for _, id in ipairs({ "EEVEE", "ABRA", "KADABRA", "ALAKAZAM", "ONIX", "STEELIX", "SENTRET", "FURRET",
-      (unpack or table.unpack)(eeveelutions) }) do
-    wasSeen[id] = save.pokedex.seen[id]
-    save.pokedex.seen[id] = true
+      unpack(eeveelutions) }) do
+    wasSeen[id] = save2.pokedex.seen[id]
+    save2.pokedex.seen[id] = true
   end
-  save.pokedex.seen.JOLTEON = nil
+  save2.pokedex.seen.JOLTEON = nil
   L.say("stand-in: the lines of Eevee, Abra, Onix and Sentret seen in the Pokedex, Jolteon not")
   local dex, eevee, count = dexPage4(game, "EEVEE", "1-eevee")
   L.check(not eevee:find("JOLTEON", 1, true) and eevee:find("→???", 1, true), "an unseen Jolteon is ???")
   closeDex(game, dex)
-  save.pokedex.seen.JOLTEON = true
+  save2.pokedex.seen.JOLTEON = true
   dex, eevee, count = dexPage4(game, "EEVEE", "1-eevee")
   for _, target in ipairs(eeveelutions) do
     L.check(eevee:find("→" .. target, 1, true), "Eevee's page lists %s", target)
@@ -338,7 +338,8 @@ return function(game)
 
   local abra
   dex, abra = dexPage4(game, "KADABRA", "1-kadabra")
-  L.check(abra:find("LV. 16", 1, true) and abra:find("LV. 37", 1, true), "Abra at 16, Alakazam at 37 (the cart's Linking Cord)")
+  L.check(abra:find("LV. 16", 1, true) and abra:find("LV. 37", 1, true),
+    "Abra at 16, Alakazam at 37 (the cart's Linking Cord)")
   closeDex(game, dex)
   local onix
   dex, onix = dexPage4(game, "ONIX", "1-onix")
@@ -347,7 +348,7 @@ return function(game)
   local sentret
   dex, sentret = dexPage4(game, "SENTRET", "1-sentret")
   L.check(sentret:find("→FURRET", 1, true), "Sentret's line")
-  for id, v in pairs(wasSeen) do save.pokedex.seen[id] = v end
+  for id, v in pairs(wasSeen) do save2.pokedex.seen[id] = v end
   closeDex(game, dex)
 
   L.pass("phase 20's comforts: the Dex's evolution page, the encounter counter, the DexNav chain, QUICK HEAL, sorting, RECORDS 2")

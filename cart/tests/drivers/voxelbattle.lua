@@ -103,7 +103,8 @@ return function(game)
   L.check(Cards.state.hud ~= nil and not Cards.state.failed, "the cards draw (no fall back)")
   L.U.shot(game, L.out .. "/voxelbattle-menu.png")
   local hint = Cards.quickHint(screen)
-  L.check(hint and hint.count == 3, "SELECT's chip: %s x%s", tostring(hint and hint.name), tostring(hint and hint.count))
+  L.check(hint and hint.count == 3, "SELECT's chip: %s x%s", tostring(hint and hint.name),
+    tostring(hint and hint.count))
   -- A long name and a two-digit count (two lines on a narrow window).
   save.inventory.HYPER_POTION = 12
   save[QuickItem.KEY] = "HYPER_POTION"

@@ -50,7 +50,8 @@ return function(game)
   L.check(world:openFlyMap(mon), "the Fly screen opens")
   L.U.wait(30)
   local gear = game.stack:top()
-  L.check((gear.flyRegion or gear:polishedRegion()) == "kanto", "it opens on Kanto (%s)", tostring(gear.flyRegion or gear:polishedRegion()))
+  L.check((gear.flyRegion or gear:polishedRegion()) == "kanto", "it opens on Kanto (%s)",
+    tostring(gear.flyRegion or gear:polishedRegion()))
   local names = {}
   for _, row in ipairs(gear.fly or {}) do names[#names + 1] = row.landmark end
   L.say("offered: %s", table.concat(names, ", "))

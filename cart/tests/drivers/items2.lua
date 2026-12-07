@@ -25,7 +25,7 @@ local function count(game, id) return (game.save.inventory or {})[id] or 0 end
 local function warp(game, map, x, y, facing)
   game.world:warpToMapId(map, x, y, facing or "down")
   L.U.wait(30)
-  for i = 1, 5 do
+  for _ = 1, 5 do
     local ms = game.world.mapSetup
     if not ms then break end
     L.say("setup: phase %s step %s wait %s; top %s", tostring(ms.phase), tostring(ms.step), tostring(ms.wait),
@@ -256,7 +256,8 @@ return function(game)
   local Fishing = require("mods.gleaming_crystal.runtime.Fishing")
   warp(game, "ROUTE_32", 6, 10)
   local def = world.maps.ROUTE_32
-  L.check(def.fishGroup == "FISHGROUP_QWILFISH", "Route 32 fishes Polished's Qwilfish group (%s)", tostring(def.fishGroup))
+  L.check(def.fishGroup == "FISHGROUP_QWILFISH", "Route 32 fishes Polished's Qwilfish group (%s)",
+    tostring(def.fishGroup))
   local group = Fishing.state.groups[def.fishGroup]
   local allowed = {}
   for _, row in ipairs(group.old) do allowed[row.species or "?"] = true end
@@ -358,7 +359,8 @@ return function(game)
     if top and top.battle then battle = top break end
     if world.textbox then L.U.tap(game, "a") end
   end
-  L.check(battle ~= nil and count(game, "SWEET_HONEY") == 1, "on Route 31, it starts a wild battle and one is used (%d left)",
+  L.check(battle ~= nil and count(game, "SWEET_HONEY") == 1,
+    "on Route 31, it starts a wild battle and one is used (%d left)",
     count(game, "SWEET_HONEY"))
   L.U.wait(30)
   L.U.shot(game, L.out .. "/items2-honey.png")

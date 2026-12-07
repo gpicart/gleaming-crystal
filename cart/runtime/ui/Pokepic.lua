@@ -47,7 +47,7 @@ function Pokepic.done(frames, sfxBusy, need)
   return frames >= math.max(Pokepic.MIN_FRAMES, need or 0) and not sfxBusy
 end
 
-function Pokepic.apply(mod, Log)
+function Pokepic.apply(_mod, Log)
   local okW, World = Patch.require("src.world.gen2.World")
   if not (okW and type(World) == "table" and World.showPokePic) then
     if Log then Log.say("pokepic: no World:showPokePic in the engine") end

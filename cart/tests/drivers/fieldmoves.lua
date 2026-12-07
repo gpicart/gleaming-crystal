@@ -84,7 +84,8 @@ local function freeHms(game, save, data, objectWith)
   L.U.tap(game, "a"); L.U.wait(4)
   local noBadge = P.through(game, "the shore without the Fog Badge")
   P.settle(game)
-  L.check(game.world.playerState ~= "surf", "on: no Fog Badge, no Surf (%s)", P.joined(noBadge):gsub("\n", " "):sub(1, 80))
+  L.check(game.world.playerState ~= "surf", "on: no Fog Badge, no Surf (%s)",
+    P.joined(noBadge):gsub("\n", " "):sub(1, 80))
   save.player.badges.FOG = true
 
   -- Surf.
@@ -132,10 +133,12 @@ local function freeHms(game, save, data, objectWith)
   end
   local cut = P.talkAt(game, tree.x, tree.y, "the cut tree")
   if Split then Split.step = step end
-  L.check(Split and Split.state.played == played + 1, "the tree split in half (%s)", tostring(Split and Split.state.played))
+  L.check(Split and Split.state.played == played + 1, "the tree split in half (%s)",
+    tostring(Split and Split.state.played))
   L.say("the tree: %s", P.joined(cut):gsub("\n", " "):sub(1, 200))
   L.check(P.npcAt(game.world, tree.x, tree.y) == nil, "on: the Magikarp cuts the tree")
-  L.check(P.joined(cut):find("used", 1, true) and game.stringBuffer == name, "the Cut line names it (%s)", tostring(game.stringBuffer))
+  L.check(P.joined(cut):find("used", 1, true) and game.stringBuffer == name, "the Cut line names it (%s)",
+    tostring(game.stringBuffer))
   -- Out and back in: the next Cut asks and says its line again
   -- (ResetOWMapState clears ENGINE_AUTOCUT_ACTIVE; gpicart's playtest: after
   -- the first Cut of the game, no Cut showed its line or its pokepic).
@@ -408,7 +411,8 @@ return function(game)
   L.U.tap(game, "a"); L.U.wait(4)
   local pages = P.through(game, "the shore")
   P.settle(game)
-  L.check(asked ~= nil and asked:find("Want to Surf?", 1, true), "it asks to surf in Polished's words (%s)", tostring(asked and asked:gsub("\n", " ")))
+  L.check(asked ~= nil and asked:find("Want to Surf?", 1, true), "it asks to surf in Polished's words (%s)",
+    tostring(asked and asked:gsub("\n", " ")))
   L.check(game.world.playerState == "surf", "and the Feraligatr surfs (%s)", tostring(game.world.playerState))
   P.shot(game, "surfing")
 
@@ -467,7 +471,8 @@ return function(game)
   game.world.playerState = "bike"; save.onBike = true
   local bike = framesPerTile("left", false, 4)
   game.world.playerState = "normal"; save.onBike = false
-  L.say("walking %s, running %s, the Bicycle %s", table.concat(walk, ","), table.concat(run, ","), table.concat(bike, ","))
+  L.say("walking %s, running %s, the Bicycle %s", table.concat(walk, ","), table.concat(run, ","), table.concat(bike,
+    ","))
   L.check(walk[#walk] == 16, "walking: 16 frames a tile")
   L.check(run[#run] == 8, "running with B: 8 frames a tile")
   L.check(bike[#bike] == 4, "the Bicycle: 4 frames a tile")
@@ -493,7 +498,8 @@ return function(game)
   P.through(game, "the dark")
   P.settle(game)
   P.input = nil
-  L.check(flashAsk and flashAsk:find("pitch black", 1, true), "it asks to use Flash (%s)", tostring(flashAsk and flashAsk:gsub("\n", " ")))
+  L.check(flashAsk and flashAsk:find("pitch black", 1, true), "it asks to use Flash (%s)",
+    tostring(flashAsk and flashAsk:gsub("\n", " ")))
   L.check(game.world.flashUsed, "and the cave is lit")
   P.shot(game, "flash-lit")
 
@@ -523,7 +529,8 @@ return function(game)
       if not boulder or obj.y > boulder.y then boulder = obj end
     end
   end
-  L.check(boulder ~= nil, "the gym has a boulder (%s,%s)", tostring(boulder and boulder.x), tostring(boulder and boulder.y))
+  L.check(boulder ~= nil, "the gym has a boulder (%s,%s)", tostring(boulder and boulder.x),
+    tostring(boulder and boulder.y))
   local push = P.talkAt(game, boulder.x, boulder.y, "the boulder")
   L.say("the boulder: %s", P.joined(push):sub(1, 200))
   L.check(game.world.strengthActive, "Strength is on")

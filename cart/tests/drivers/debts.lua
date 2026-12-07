@@ -158,7 +158,8 @@ return function(game)
   P.shot(game, "grotto-ball")
   local found = P.talkAt(game, 4, 4, "the grotto's ball")
   L.say("found: %s", P.joined(found))
-  L.check((save.inventory.POKE_BALL or 0) == balls + 1, "a Poke Ball found (%d to %d)", balls, save.inventory.POKE_BALL or 0)
+  L.check((save.inventory.POKE_BALL or 0) == balls + 1, "a Poke Ball found (%d to %d)", balls,
+    save.inventory.POKE_BALL or 0)
   L.check(Grottoes.current(st).type == Grottoes.EMPTY, "and the grotto is empty again")
 
   L.say("stand-in: another day, the roll forced to a hidden Mulch")
@@ -178,7 +179,8 @@ return function(game)
   L.U.wait(10)
   local read = P.through(game, "the grotto's hidden item", since)
   L.say("read: %s", P.joined(read))
-  L.check((save.inventory.MULCH or 0) == mulch + 1, "the hidden Mulch found (%d to %d)", mulch, save.inventory.MULCH or 0)
+  L.check((save.inventory.MULCH or 0) == mulch + 1, "the hidden Mulch found (%d to %d)", mulch,
+    save.inventory.MULCH or 0)
   Grottoes.random = random
   Battle.new = new
 
@@ -201,7 +203,8 @@ return function(game)
   L.check(PartyMenu.iconHpBand(soon) == "green", "an egg 1 cycle from hatching moves at the fast speed (%s)",
     PartyMenu.iconHpBand(soon))
   L.check(PartyMenu.iconHpBand(far) == "red", "one 30 cycles away at the slow one (%s)", PartyMenu.iconHpBand(far))
-  L.check(PartyMenu.iconFrameSteps(soon) < PartyMenu.iconFrameSteps(far), "so the close one shakes faster (%d < %d frames)",
+  L.check(PartyMenu.iconFrameSteps(soon) < PartyMenu.iconFrameSteps(far),
+    "so the close one shakes faster (%d < %d frames)",
     PartyMenu.iconFrameSteps(soon), PartyMenu.iconFrameSteps(far))
   local Palettes = require("src.world.gen2.Palettes")
   local base = Palettes.monColors(game.world.palettes or data.gen2Palettes, "PIDGEY", false)
@@ -210,7 +213,8 @@ return function(game)
     L.say("Pidgey's colours %s / %s, DVs 12: %s / %s, DVs 3: %s / %s",
       table.concat(base[2], ","), table.concat(base[3], ","), table.concat(a[2], ","), table.concat(a[3], ","),
       table.concat(b[2], ","), table.concat(b[3], ","))
-    L.check(a[2][1] ~= b[2][1] or a[2][2] ~= b[2][2] or a[3][1] ~= b[3][1], "two Pidgey with other DVs in other colours")
+    L.check(a[2][1] ~= b[2][1] or a[2][2] ~= b[2][2] or a[3][1] ~= b[3][1],
+      "two Pidgey with other DVs in other colours")
   else
     L.say("no palette table to read Pidgey's colours from (the screenshot shows them)")
   end

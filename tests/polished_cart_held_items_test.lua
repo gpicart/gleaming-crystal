@@ -334,13 +334,16 @@ do
   local plain = damage(battle, p, e, "STRENGTH")
   p.item = "CHOICE_BAND"
   local band = damage(battle, p, e, "STRENGTH")
-  check(band > plain and math.abs(band - plain * 1.5) <= 2, "Choice Band in the hit (" .. plain .. " -> " .. band .. ")")
+  check(band > plain and math.abs(band - plain * 1.5) <= 2,
+    "Choice Band in the hit (" .. plain .. " -> " .. band .. ")")
   local b2, p2, e2 = newBattle("AAA", "GRASSY")
   local fire = damage(b2, p2, e2, "EMBER")
   p2.item = "EXPERT_BELT"
   local belted = damage(b2, p2, e2, "EMBER")
-  check(belted > fire and math.abs(belted - fire * 1.2) <= 2, "Expert Belt on a super-effective hit (" .. fire .. " -> " .. belted .. ")")
-  eq(damage(b2, p2, e2, "TACKLE"), (function() p2.item = nil local d = damage(b2, p2, e2, "TACKLE") p2.item = "EXPERT_BELT" return d end)(),
+  check(belted > fire and math.abs(belted - fire * 1.2) <= 2,
+    "Expert Belt on a super-effective hit (" .. fire .. " -> " .. belted .. ")")
+  eq(damage(b2, p2, e2, "TACKLE"),
+    (function() p2.item = nil local d = damage(b2, p2, e2, "TACKLE") p2.item = "EXPERT_BELT" return d end)(),
     "and nothing on a neutral one")
 end
 do
@@ -514,7 +517,8 @@ do
   check(not try(holding(newMon("AAA"), "KINGS_ROCK"), "BBB", "TACKLE", 10), "and 10 does not")
   check(try(holding(newMon("AAA"), "RAZOR_FANG"), "BBB", "TACKLE", 9), "Razor Fang the same")
   check(not try(holding(newMon("AAA"), "KINGS_ROCK"), "BBB", "HEADBUTT", 0), "not on a move that flinches already")
-  check(not try(holding(newMon("AAA"), "KINGS_ROCK"), withAbility("SHIELD_DUST"), "TACKLE", 0), "not through Shield Dust")
+  check(not try(holding(newMon("AAA"), "KINGS_ROCK"), withAbility("SHIELD_DUST"), "TACKLE", 0),
+    "not through Shield Dust")
   check(try(newMon(withAbility("STENCH")), "BBB", "TACKLE", 9), "Stench: 10% in battle")
   check(not try(newMon(withAbility("STENCH")), "BBB", "TACKLE", 10), "and only 10%")
   check(try(holding(newMon(withAbility("SERENE_GRACE")), "KINGS_ROCK"), "BBB", "TACKLE", 19),

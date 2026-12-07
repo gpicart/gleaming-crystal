@@ -135,8 +135,8 @@ function Movie:extractTitle()
   if found and pals then
     local init = { colors = self:colors(pals.bank, pals.address, 8), texts = {} }
     for _, key in ipairs({ "Natures", "EVs", "Experience", "PerfectIVs", "NextPage", "PrevPage" }) do
-      local ok, at = pcall(self.symbol, self, "InitialOptionDescriptions.InitialOptionDesc_" .. key)
-      if ok and at then init.texts[key] = self.text:text(at.bank, at.address) end
+      local ok2, at2 = pcall(self.symbol, self, "InitialOptionDescriptions.InitialOptionDesc_" .. key)
+      if ok2 and at2 then init.texts[key] = self.text:text(at2.bank, at2.address) end
     end
     data.initOptions = init
   end

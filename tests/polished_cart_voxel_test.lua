@@ -191,7 +191,8 @@ do
   check(sheet and #sheet.stair == 2 and #sheet.face == 3, "Indigo Plateau: its faces and stairs are read")
   local grouped = false
   for _, g in ipairs(ML.groups) do if g[1] == "INDIGO_PLATEAU" then grouped = true end end
-  check(grouped and ML.maps.INDIGO_PLATEAU and ML.maps.INDIGO_PLATEAU.floor0, "Indigo Plateau: solved, lowest floor at 0")
+  check(grouped and ML.maps.INDIGO_PLATEAU and ML.maps.INDIGO_PLATEAU.floor0,
+    "Indigo Plateau: solved, lowest floor at 0")
 end
 -- Playtest (2026-11-18): beside the Centers' healing machine, the counter's
 -- left arm and the red-cross box stood as wall boxes taller than the wall.
@@ -343,7 +344,7 @@ check(spec.tilesets.GLEAMING_CAVE == nil, "no file: no entry")
 eq(rep.tilesets, 2, "two records")
 eq(rep.pins, 4, "four pins")
 local calls = {}
-local fakeApi = { register = function(self, id, sp) calls[#calls + 1] = id; return true end }
+local fakeApi = { register = function(self, id, _sp) calls[#calls + 1] = id; return true end }
 lines = {}
 check(Voxel.register(fakeApi, recs, fakeShapes, Log) == true, "registered")
 eq(calls[1], "gleaming_crystal", "under the cart's id")
@@ -406,7 +407,7 @@ eq(#drawn, 2, "drawn both times")
 -- The back picture while the mod captures the player's side.
 local BS = { PLAYER_PIC_TILE_X = 2, PLAYER_PIC_TILES = 6 }
 local seen = {}
-BS.pic = function(self, mon, back) return "pic-" .. tostring(back), false, "path" end
+BS.pic = function(self, _mon, back) return "pic-" .. tostring(back), false, "path" end
 BS.picScale = function() return 1 end
 BS.drawPic = function(self, mon, back) seen[#seen + 1] = (self:pic(mon, back)) .. "@" .. self:picScale() end
 BS.bgMode = function(self) return self.mode end
@@ -418,7 +419,7 @@ moved = 0
 check(VB.installBackPic(BS, cutV, function() return backOn end), "the back view goes in")
 local function screen(mode)
   local o = setmetatable({ mode = mode }, { __index = BS })
-  o.pic = function(self, m, isBack) return "modfront", false, "path" end -- the mod's override
+  o.pic = function(self, _m, _isBack) return "modfront", false, "path" end -- the mod's override
   o.picScale = function() return 0.5 end
   return o
 end
@@ -759,8 +760,8 @@ for _, e in ipairs(signList) do
     check(VSF.FILES[id] ~= nil, "sign " .. e.name .. ": " .. id .. " has a shape file")
   end
 end
-local spec = VH.signSpec("route_board")
-check(spec and spec.tilesets[1] == "TILESET_KANTO", "a board's spec by its name")
+local spec2 = VH.signSpec("route_board")
+check(spec2 and spec2.tilesets[1] == "TILESET_KANTO", "a board's spec by its name")
 check(VH.signSpec(true) == nil, "Polished's common board has no spec")
 local _, mailbox = VH.sign(VH.signSpec("mailbox"))
 local solid, depths = 0, {}
@@ -829,16 +830,16 @@ do
   -- looks walkable but isn't".  A block fills its box; a slender tower
   -- keeps its depth over a low base to the box's back.
   do
-    local function extent(cells)
-      local zmin, top, baseTop = math.huge, 0, 0
-      for _, c in ipairs(cells) do
+    local function extent(cells3)
+      local zmin2, top2, baseTop = math.huge, 0, 0
+      for _, c in ipairs(cells3) do
         if not c.remove then
-          zmin = math.min(zmin, c.z)
-          top = math.max(top, c.y)
+          zmin2 = math.min(zmin2, c.z)
+          top2 = math.max(top2, c.y)
           if c.z < 24 * 8 - 4 * 8 then baseTop = math.max(baseTop, c.y) end
         end
       end
-      return zmin, top, baseTop
+      return zmin2, top2, baseTop
     end
     local _, lav = VH.tower(12, 16, 4, 4, {}, nil, true)
     eq((extent(lav)), 0, "a block (Lavender's Radio Tower) fills its box to the back")
@@ -855,13 +856,13 @@ do
     end
     check(band, "between, the middle rows repeat at their own scale")
     local _, slim = VH.tower(4, 24, 1, 4, {}, true)
-    local zmin, top, baseTop = extent(slim)
-    eq(zmin, 0, "a slender tower's base reaches the back of its box")
-    eq(top, 23 * 8, "the shaft still stands its height")
+    local zmin3, top3, baseTop = extent(slim)
+    eq(zmin3, 0, "a slender tower's base reaches the back of its box")
+    eq(top3, 23 * 8, "the shaft still stands its height")
     eq(baseTop, VH.BASE - 1, "the base behind it is BASE high")
     local big = dofile("cart/runtime/voxel/big.lua")
     local kind = {}
-    for _, b in ipairs(big) do kind[b.name] = b end
+    for _, b3 in ipairs(big) do kind[b3.name] = b3 end
     check(kind["radio tower"].slim and kind["lighthouse"].slim and not kind["silph co"].slim
       and not kind["lavender radio tower"].slim, "the shafts are slim, the blocks are not")
     -- Silph Co. filling its 16 x 24 box passes one model: two parts, each
@@ -872,93 +873,94 @@ do
       for c = 1, 16 do rows[r][c] = r * 16 + c end
     end
     local first, parts = VH.model({ tiles = rows, roofRows = 7, tower = 7 }, 3, function(k) return k % 256 end)
-    check(parts and #parts >= 2 and first == parts[1], "Silph Co. is cut into parts (" .. (parts and #parts or 0) .. ")")
-    local claimed, ok = 0, true
+    check(parts and #parts >= 2 and first == parts[1],
+      "Silph Co. is cut into parts (" .. (parts and #parts or 0) .. ")")
+    local claimed, ok2 = 0, true
     for k, part in ipairs(parts or {}) do
       claimed = claimed + #part.tiles
       local texels = 16 * 8 * (#part.tiles + (part.topRows and #part.topRows or 0)) * 8
       check(#part.voxelEdits <= VH.MAX_CELLS, ("part %d fits (%d)"):format(k, #part.voxelEdits))
       for _, e in ipairs(part.voxelEdits) do
-        if e.i >= texels or e.z < -128 or e.z > 383 then ok = false end
+        if e.i >= texels or e.z < -128 or e.z > 383 then ok2 = false end
       end
       local above = part.topRows and #part.topRows or 0
       if k > 1 then check(above + #part.tiles == #parts[k - 1].topRows, "a part sits right behind the one before") end
     end
     eq(claimed, 24, "the parts claim the whole box between them")
-    check(ok, "every part's cells wear its own texels, within the API's range")
+    check(ok2, "every part's cells wear its own texels, within the API's range")
     eq(parts and parts[#parts].topRows, nil, "the back part has no rows above it")
   end
   -- gpicart (2026-11-30): the League's entrance arch stands out of its
   -- flat front, taller than the facade, open for the door, with columns.
   do
     local league
-    for _, b in ipairs(dofile("cart/runtime/voxel/big.lua")) do
-      if b.name == "indigo league" then league = b end
+    for _, b4 in ipairs(dofile("cart/runtime/voxel/big.lua")) do
+      if b4.name == "indigo league" then league = b4 end
     end
     check(league and league.porch, "the League has its porch")
     local _, lc = VH.tower(20, 10, 5, 5, {})
     local before = #lc
     VH.porch(20, 10, league.porch, lc)
     check(#lc > before and #lc <= VH.MAX_CELLS, "the arch adds to the League and it still fits (" .. #lc .. ")")
-    local p = league.porch
-    local archTop, inOpening, columnTop, front = 0, false, 0, 0
+    local p4 = league.porch
+    local archTop, inOpening, columnTop, front2 = 0, false, 0, 0
     for n = before + 1, #lc do
       local c = lc[n]
-      front = math.max(front, c.z)
+      front2 = math.max(front2, c.z)
       if c.x >= 60 and c.x <= 100 then archTop = math.max(archTop, c.y) end
-      if math.abs(c.x - p.cx) < 10 and c.y > 0 and c.y < p.innerTop - 4 and c.z > 79 then inOpening = true end
-      if c.x == p.columns[1][1] then columnTop = math.max(columnTop, c.y) end
+      if math.abs(c.x - p4.cx) < 10 and c.y > 0 and c.y < p4.innerTop - 4 and c.z > 79 then inOpening = true end
+      if c.x == p4.columns[1][1] then columnTop = math.max(columnTop, c.y) end
     end
     check(archTop > 40, "the arch rises over the 40 px facade (" .. archTop .. ")")
-    eq(front, 79 + p.out, "it stands out before the front")
+    eq(front2, 79 + p4.out, "it stands out before the front")
     check(not inOpening, "the doorway under it stays open")
-    eq(columnTop, p.columns[1][5] - 1, "the columns stand their height")
+    eq(columnTop, p4.columns[1][5] - 1, "the columns stand their height")
   end
   -- Playtest (2026-11-30): the Bell Tower and the Sprout Tower stand as
   -- pagodas: square, as tall as their drawing, eaves flaring past the
   -- storeys' walls, the door set in; the Sprout Tower's top part (drawn on
   -- Violet Outskirts) stands over its storeys, centred on the maps' seam.
   do
-    local bell, sprout, top
-    for _, b in ipairs(dofile("cart/runtime/voxel/big.lua")) do
-      if b.name == "bell tower" then bell = b end
-      if b.name == "sprout tower" then sprout = b end
-      if b.name == "sprout tower top" then top = b end
+    local bell, sprout, top4
+    for _, b5 in ipairs(dofile("cart/runtime/voxel/big.lua")) do
+      if b5.name == "bell tower" then bell = b5 end
+      if b5.name == "sprout tower" then sprout = b5 end
+      if b5.name == "sprout tower top" then top4 = b5 end
     end
-    check(bell and bell.pagoda and sprout and sprout.pagoda and top and top.pagoda, "the towers are pagodas")
-    local function measure(b)
-      local _, cells = VH.pagoda(b.box[3], b.box[4], b.pagoda)
-      local m = { n = #cells, ymax = 0, xmin = 1e9, xmax = -1e9, zmin = 1e9, zmax = -1e9, widthAt = {}, doorSet = false }
-      for _, c in ipairs(cells) do
+    check(bell and bell.pagoda and sprout and sprout.pagoda and top4 and top4.pagoda, "the towers are pagodas")
+    local function measure(b6)
+      local _, cells4 = VH.pagoda(b6.box[3], b6.box[4], b6.pagoda)
+      local m3 = { n = #cells4, ymax = 0, xmin = 1e9, xmax = -1e9, zmin = 1e9, zmax = -1e9, widthAt = {}, doorSet = false }
+      for _, c in ipairs(cells4) do
         if not c.remove then
-          m.ymax = math.max(m.ymax, c.y)
+          m3.ymax = math.max(m3.ymax, c.y)
           if c.y >= VH.BASE then
-            m.xmin, m.xmax = math.min(m.xmin, c.x), math.max(m.xmax, c.x)
-            m.zmin, m.zmax = math.min(m.zmin, c.z), math.max(m.zmax, c.z)
+            m3.xmin, m3.xmax = math.min(m3.xmin, c.x), math.max(m3.xmax, c.x)
+            m3.zmin, m3.zmax = math.min(m3.zmin, c.z), math.max(m3.zmax, c.z)
           else
-            m.baseBack = math.min(m.baseBack or 1e9, c.z)
-            m.baseTop = math.max(m.baseTop or 0, c.y)
+            m3.baseBack = math.min(m3.baseBack or 1e9, c.z)
+            m3.baseTop = math.max(m3.baseTop or 0, c.y)
           end
-          m.widthAt[c.y] = math.max(m.widthAt[c.y] or 0, c.x)
-          if c.y == 4 and c.x == 24 and c.z == b.box[4] * 8 - 1 - 1 - VH.DOOR_DEPTH + 1 then m.doorSet = true end
+          m3.widthAt[c.y] = math.max(m3.widthAt[c.y] or 0, c.x)
+          if c.y == 4 and c.x == 24 and c.z == b6.box[4] * 8 - 1 - 1 - VH.DOOR_DEPTH + 1 then m3.doorSet = true end
         end
       end
-      return m
+      return m3
     end
-    local m = measure(bell)
-    check(m.n <= VH.MAX_CELLS, "the Bell Tower fits (" .. m.n .. ")")
-    eq(m.ymax, 19 * 8 - 1, "it stands as tall as its drawing")
-    eq(m.xmax - m.xmin + 1, 64, "its eaves span the drawing's width")
-    eq(m.zmax - m.zmin + 1, 64, "and as deep: a square tower")
-    eq(m.zmax, 19 * 8 - 1, "at the front of its box")
-    check(m.widthAt[44] < m.widthAt[48], "a storey's wall stands in from the eave under it")
+    local m4 = measure(bell)
+    check(m4.n <= VH.MAX_CELLS, "the Bell Tower fits (" .. m4.n .. ")")
+    eq(m4.ymax, 19 * 8 - 1, "it stands as tall as its drawing")
+    eq(m4.xmax - m4.xmin + 1, 64, "its eaves span the drawing's width")
+    eq(m4.zmax - m4.zmin + 1, 64, "and as deep: a square tower")
+    eq(m4.zmax, 19 * 8 - 1, "at the front of its box")
+    check(m4.widthAt[44] < m4.widthAt[48], "a storey's wall stands in from the eave under it")
     -- Playtest (2026-12-02): the box's rows behind the square are a low base.
-    eq(m.baseBack, 0, "the Bell Tower's base reaches the back of its box")
-    eq(m.baseTop, VH.BASE - 1, "and stands BASE high")
-    local s, t = measure(sprout), measure(top)
+    eq(m4.baseBack, 0, "the Bell Tower's base reaches the back of its box")
+    eq(m4.baseTop, VH.BASE - 1, "and stands BASE high")
+    local s, t4 = measure(sprout), measure(top4)
     eq(s.zmin + s.zmax, -1, "the Sprout Tower's storeys are centred on Violet's top edge")
-    eq(t.zmin + t.zmax, 2 * 56 - 1, "its top on Violet Outskirts' bottom edge")
-    eq(t.ymax, 32 + 7 * 8 - 1, "the top part stands on the storeys")
+    eq(t4.zmin + t4.zmax, 2 * 56 - 1, "its top on Violet Outskirts' bottom edge")
+    eq(t4.ymax, 32 + 7 * 8 - 1, "the top part stands on the storeys")
   end
   -- Playtest (2026-11-18): the Dance Theatre's gable roof, not its front
   -- pushed back: the ridge in the middle, the eaves low at the sides, the
@@ -1004,7 +1006,7 @@ do
     -- (a building with `changed` is found twice: as drawn and as its map
     -- script redraws it)
     local wantTowers = #big
-    for _, b in ipairs(big) do if b.changed then wantTowers = wantTowers + 1 end end
+    for _, b7 in ipairs(big) do if b7.changed then wantTowers = wantTowers + 1 end end
     eq(towers, wantTowers, "every big building of the hand table is found")
     -- Playtest (2026-12-02): Route 10's Power Plant (a roof over a front
     -- of windows) was skipped because the cliffs beside it, taken as its
@@ -1169,7 +1171,8 @@ do
       local nl, nr = 0, 0
       local leftPart = VH.model(seamL, 1, function() nl = nl + 1 return nl end)
       local rightPart = VH.model(seamR, 2, function() nr = nr + 1 return nr end)
-      check(leftPart and leftPart.map == "FUCHSIA_CITY" and rightPart and rightPart.map == "ROUTE_15", "each part tied to its map")
+      check(leftPart and leftPart.map == "FUCHSIA_CITY" and rightPart and rightPart.map == "ROUTE_15",
+        "each part tied to its map")
       eq(leftPart and #leftPart.tiles[1], 4, "the leftPart part matched by its own four columns")
       local whole = select(2, VH.shape(12, #seamL.full, seamL.roofRows, seamL.doors))
       eq((leftPart and #leftPart.voxelEdits or 0) + (rightPart and #rightPart.voxelEdits or 0), #whole,
@@ -1545,7 +1548,7 @@ do
   check(setY and setY[0x7d] and not setY[Y + 0x7d], "numbered as its plain source")
   -- `topTexel`: a front's top behind its face wears one pixel.
   local ft = VP.model({ id = "t", kind = "front", depth = 4, topTexel = { 3, 0 }, tiles = { { 1 } } },
-    function(t) return t end)
+    function(t5) return t5 end)
   local topOk, faceOk = true, false
   for _, c in ipairs(ft and ft.voxelEdits or {}) do
     if c.y == 7 and c.z < 7 and c.i ~= 3 then topOk = false end
@@ -1764,7 +1767,8 @@ end
 -- moved on the canvas so its width fits, and the card told the new anchor.
 do
   local VBT = dofile("cart/runtime/compat/VoxelBattle.lua")
-  check(math.abs(VBT.frameScale(153, 92) - 56 / 92) < 1e-9, "Lugia's 153x92 frame fitted by its 92 rows, not its 153 columns")
+  check(math.abs(VBT.frameScale(153, 92) - 56 / 92) < 1e-9,
+    "Lugia's 153x92 frame fitted by its 92 rows, not its 153 columns")
   eq(VBT.frameScale(50, 56), 1, "a frame 56 tall at its own size")
   eq(VBT.frameScale(103, 50), 1, "a wide flat one too: the width never shrinks it")
   local cw, ch = VBT.sharpSize(153, 92)
@@ -1783,18 +1787,18 @@ do
   eq(VBT.frameScale(153, 92), 56 / 153, "off: the mod's fit-the-box scale")
   VBT.TRUE_SIZE, VBT.TRUE_HEIGHT = true, 56
 
-  local calls = {}
+  local calls3 = {}
   local function canvasOf(w, h)
     return { w = w, h = h, getWidth = function(c) return c.w end, getHeight = function(c) return c.h end,
       setFilter = function() end, release = function() end }
   end
   local G = { bound = nil }
-  G.newCanvas = function(w, h) calls[#calls + 1] = "new " .. w .. "x" .. h; return canvasOf(w, h) end
+  G.newCanvas = function(w, h) calls3[#calls3 + 1] = "new " .. w .. "x" .. h; return canvasOf(w, h) end
   G.setCanvas = function(c) G.bound = c end
   G.getCanvas = function() return G.bound end
-  G.origin = function() calls[#calls + 1] = "origin" end
-  G.scale = function(x, y) calls[#calls + 1] = ("scale %.4f %.4f"):format(x, y) end
-  G.translate = function(x, y) calls[#calls + 1] = ("translate %d %d"):format(x, y) end
+  G.origin = function() calls3[#calls3 + 1] = "origin" end
+  G.scale = function(x, y) calls3[#calls3 + 1] = ("scale %.4f %.4f"):format(x, y) end
+  G.translate = function(x, y) calls3[#calls3 + 1] = ("translate %d %d"):format(x, y) end
   G.push = function() end
   G.pop = function() end
   G.clear = function() end
@@ -1813,16 +1817,16 @@ do
   local Sprites = {}
   Sprites.frame = function() return size and { image = "img", width = size.width, height = size.height } end
   Sprites.withFrame = function(st, side, draw)
-    local f = Sprites.frame(st, side)
-    if not f then return draw() end
+    local f2 = Sprites.frame(st, side)
+    if not f2 then return draw() end
     local own = st.picScale
-    st.picScale = function(self, path, m, back)
-      if m == st:activeMon(side) then return math.min(1, 56 / f.width, 56 / f.height) end
-      return own and own(self, path, m, back) or 1
+    st.picScale = function(self, path, m5, back)
+      if m5 == st:activeMon(side) then return math.min(1, 56 / f2.width, 56 / f2.height) end
+      return own and own(self, path, m5, back) or 1
     end
-    local ok, r = pcall(draw)
+    local ok3, r = pcall(draw)
     st.picScale = own
-    if not ok then error(r, 0) end
+    if not ok3 then error(r, 0) end
     return r
   end
   _G.love = { graphics = G }
@@ -1831,13 +1835,14 @@ do
   local out = Sprites.withFrame(state, "enemy", capture)
   check(out == modCanvas, "drawn on the mod's own canvas")
   eq(scaleSeen, 1, "a 100x56 frame at its own size, not the mod's 0.56")
-  eq(table.concat(calls, ","), "origin,translate -44 56", "moved once, no new canvas")
+  eq(table.concat(calls3, ","), "origin,translate -44 56", "moved once, no new canvas")
   size = { width = 153, height = 92 }
-  calls = {}
+  calls3 = {}
   out = Sprites.withFrame(state, "enemy", capture)
   check(out ~= modCanvas and out.w == 263, "Lugia: the bigger canvas")
   check(math.abs(scaleSeen - 56 / 92) < 1e-9, "fitted by its height")
-  eq(table.concat(calls, ","), "new 263x237,origin,scale 1.6438 1.6458,translate -44 56", "scaled, then moved in GB pixels")
+  eq(table.concat(calls3, ","), "new 263x237,origin,scale 1.6438 1.6458,translate -44 56",
+    "scaled, then moved in GB pixels")
   eq(VBT.trueAnchor.enemy[1], 80, "the foe's anchor column") eq(VBT.trueAnchor.enemy[2], 112, "and row")
   check(state.picScale == nil, "the mod's scale is put back")
   size = nil
@@ -1869,12 +1874,12 @@ do
   eq(v[1], npc, "the rest stay")
   world.playerHidden, gone.hiddenByMovement = nil, nil
   eq(VoxelHidden.visible(world), nil, "nothing hidden: the list is used as is")
-  local seen
-  local Scene = { render = function(state) seen = #state.entities; return "canvas" end }
+  local seen2
+  local Scene = { render = function(state) seen2 = #state.entities; return "canvas" end }
   VoxelHidden.install({ require = function() return Scene end })
   world.playerMasked = true
   eq(Scene.render(world), "canvas", "render's result comes back")
-  eq(seen, 2, "render saw the list without the masked player")
+  eq(seen2, 2, "render saw the list without the masked player")
   eq(#world.entities, 3, "and world.entities is put back")
 end
 
@@ -1933,24 +1938,24 @@ do
   check(inside and nCells <= 65536, "cave mouth: voxels within the API's limits")
   check(minX <= 0 and maxX >= W - 1, "cave mouth: as wide as its grid")
   check(topY >= 40, "cave mouth: taller than the face")
-  local function solid(x, y, z) return at[(y * 512 + z) * 512 + x] == true end
-  check(not solid(23, 20, H - 1) and not solid(12, 10, H - 1), "cave mouth: the arch is open, wider than the cell")
-  check(solid(23, 40, H - 1), "cave mouth: rock over the arch")
-  check(solid(23, 0, H - 1), "cave mouth: a floor in the opening")
+  local function solid2(x, y, z) return at[(y * 512 + z) * 512 + x] == true end
+  check(not solid2(23, 20, H - 1) and not solid2(12, 10, H - 1), "cave mouth: the arch is open, wider than the cell")
+  check(solid2(23, 40, H - 1), "cave mouth: rock over the arch")
+  check(solid2(23, 0, H - 1), "cave mouth: a floor in the opening")
 
   -- The Orange Islands' mouths: the same arch over their own tiles.
   local orange = {}
   for _, prop in ipairs(props.TILESET_SHAMOUTI_ISLAND) do
     if prop.kind == "cavemouth" then orange[prop.id] = prop end
   end
-  local sm, smc = orange.shamouti_cave_mouth, orange.shamouti_cave_mouth_corner
-  check(sm ~= nil and smc ~= nil, "orange cave mouth: both grids")
-  eq(sm and sm.tiles[3][3], 0x6d, "orange cave mouth: their own mouth tiles")
+  local sm2, smc = orange.shamouti_cave_mouth, orange.shamouti_cave_mouth_corner
+  check(sm2 ~= nil and smc ~= nil, "orange cave mouth: both grids")
+  eq(sm2 and sm2.tiles[3][3], 0x6d, "orange cave mouth: their own mouth tiles")
   eq(smc and smc.tiles[4][1], 0x3b, "orange cave mouth: Shamouti Tunnel's corner")
-  check(sm and VP.model(sm, function(source) return source % 256 end) ~= nil, "orange cave mouth: builds")
+  check(sm2 and VP.model(sm2, function(source) return source % 256 end) ~= nil, "orange cave mouth: builds")
   -- Not on the islands' roofs: the rock over the mouth is a terrace there.
-  local VS = dofile("cart/runtime/compat/VoxelShapes.lua")
-  local off = VS.notOn(function() return props end)
+  local VS7 = dofile("cart/runtime/compat/VoxelShapes.lua")
+  local off = VS7.notOn(function() return props end)
   for _, id in ipairs({ "gleaming_prop_shamouti_cave_mouth", "gleaming_prop_shamouti_cave_mouth_corner" }) do
     check(off[id] and off[id].FIRE_ISLAND_ROOF and off[id].ICE_ISLAND_ROOF and off[id].LIGHTNING_ISLAND_ROOF,
       "orange cave mouth: not on the roofs (%s)", id)

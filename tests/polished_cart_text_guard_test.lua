@@ -80,7 +80,8 @@ eq(F.fit("BattleText_SafeguardFaded", "{STRBUF} Pokémon's\nSafeguard faded!{PRO
   "{USER}'s\nSAFEGUARD faded!{PROMPT}"), "{USER}'s\nSafeguard faded!{PROMPT}", "a FIT line")
 eq(F.aliasText({ "C", "P", rename = { ["{USER}"] = "{TARGET}" } }, { P = "{USER} thawed!" }, "{TARGET} thawed!"),
   "{TARGET} thawed!", "an alias with a rename")
-eq(F.aliasText({ "C", "P" }, { P = "{USER} thawed!" }, "{TARGET} thawed!"), nil, "an alias whose slots differ is refused")
+eq(F.aliasText({ "C", "P" }, { P = "{USER} thawed!" }, "{TARGET} thawed!"), nil,
+  "an alias whose slots differ is refused")
 local seen = {}
 for _, pair in ipairs(F.aliases()) do
   check(type(pair[1]) == "string" and type(pair[2]) == "string" and pair[1] ~= pair[2],

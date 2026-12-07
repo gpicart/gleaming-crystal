@@ -88,7 +88,8 @@ return function(game)
   P.goTo(game, "CERULEAN_GYM")
   P.settle(game)
   L.say("the gym: %s", short(text(m), 400))
-  L.check(ev("MET_ROCKET_GRUNT_AT_CERULEAN_GYM"), "the Rocket runs out of the gym (EVENT_MET_ROCKET_GRUNT_AT_CERULEAN_GYM)")
+  L.check(ev("MET_ROCKET_GRUNT_AT_CERULEAN_GYM"),
+    "the Rocket runs out of the gym (EVENT_MET_ROCKET_GRUNT_AT_CERULEAN_GYM)")
   P.goTo(game, "CERULEAN_CITY")
 
   -- 3. Route 24's grunt, the Cape, Bill's house.
@@ -98,7 +99,8 @@ return function(game)
   if P.npcAt(game.world, 21, 25) then P.talkAt(game, 21, 25, "the Route 24 grunt") end
   P.settle(game)
   L.say("the grunt: %s", short(text(m), 500))
-  L.check(ev("BEAT_ROCKET_GRUNTM_31") and ev("LEARNED_ABOUT_MACHINE_PART"), "the grunt beaten, the Machine Part told of")
+  L.check(ev("BEAT_ROCKET_GRUNTM_31") and ev("LEARNED_ABOUT_MACHINE_PART"),
+    "the grunt beaten, the Machine Part told of")
   P.shot(game, "route-24")
   leave("right", "ROUTE_25")
   -- The Nugget Bridge's end: Super Nerd Pat, then Kevin, who steps aside
@@ -181,7 +183,8 @@ return function(game)
   P.input = yes
   local manager = text(m)
   L.say("the manager: %s", short(manager, 600))
-  L.check(ev("RESTORED_POWER_TO_KANTO") and not has("MACHINE_PART"), "the power restored (EVENT_RESTORED_POWER_TO_KANTO)")
+  L.check(ev("RESTORED_POWER_TO_KANTO") and not has("MACHINE_PART"),
+    "the power restored (EVENT_RESTORED_POWER_TO_KANTO)")
   P.goTo(game, "ROUTE_10_NORTH")
 
   -- 5. Misty.

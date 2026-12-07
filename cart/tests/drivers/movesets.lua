@@ -193,7 +193,8 @@ return function(game)
   end
   local wildGleaming = movesOf(Mon.new(data, "VICTREEBEL", 50))
   L.say("a new level 50 Victreebel: POLISHED %s, GLEAMING %s", wildPolished, wildGleaming)
-  L.check(wildGleaming:find("POWER_WHIP", 1, true) ~= nil, "a wild or trainer Victreebel at 50 knows Power Whip under GLEAMING")
+  L.check(wildGleaming:find("POWER_WHIP", 1, true) ~= nil,
+    "a wild or trainer Victreebel at 50 knows Power Whip under GLEAMING")
 
   -- 5. The starter lists, under GLEAMING.
   local function raiseTo(species, to)

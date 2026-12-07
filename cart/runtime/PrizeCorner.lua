@@ -448,10 +448,10 @@ function PrizeCorner.patchMenu(MartMenu, Patch, ctx)
   local ensureVisible = Patch.original(MartMenu, "ensureVisible")
   Patch.wrap(MartMenu, "ensureVisible", function(self, ...)
     if not prize(self) then return ensureVisible(self, ...) end
-    local rows = PrizeView.ROWS
+    local rows2 = PrizeView.ROWS
     if self.index <= self.scroll then self.scroll = self.index - 1
-    elseif self.index > self.scroll + rows then self.scroll = self.index - rows end
-    self.scroll = math.max(0, math.min(self.scroll, math.max(0, #self.entries - rows)))
+    elseif self.index > self.scroll + rows2 then self.scroll = self.index - rows2 end
+    self.scroll = math.max(0, math.min(self.scroll, math.max(0, #self.entries - rows2)))
   end)
 
   -- Left and right: the shelf before or after (no wrap, as the bag).

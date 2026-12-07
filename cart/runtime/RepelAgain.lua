@@ -53,7 +53,7 @@ function RepelAgain.name(data, id)
   return (type(def) == "table" and def.name) or id
 end
 
-function RepelAgain.apply(mod, Log)
+function RepelAgain.apply(_mod, Log)
   local World = require("src.world.gen2.World")
 
   -- The last kind used.

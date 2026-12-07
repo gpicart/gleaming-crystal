@@ -202,7 +202,7 @@ function MonIconObjects.defFor(world, species)
     function(s) return world:breedmonSpriteDef(s) end, MonIconObjects.polished)
 end
 
-function MonIconObjects.apply(mod, Log, cache)
+function MonIconObjects.apply(_mod, Log, cache)
   local World = require("src.world.gen2.World")
   local polished = {}
   if cache then

@@ -167,7 +167,7 @@ return function(game)
     heal(game)
 
     -- 2. The tower to 5F.  The door is the coord event at (9,15).
-    m = P.mark()
+    P.mark()
     P.walkTo(game, 9, 15)
     P.settle(game)
     L.check(game.world.map.id == "RADIO_TOWER_1F", "into the Radio Tower (%s)", game.world.map.id)

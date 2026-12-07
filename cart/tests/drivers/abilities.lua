@@ -164,7 +164,8 @@ return function(game)
     b:useMove(p, e, "WILL_O_WISP")
     if e.status then break end
   end
-  L.check(e.status == "burn" and p.status == "burn", "Natu's Synchronize gives Will-O-Wisp's burn back to Sentret (%s/%s)",
+  L.check(e.status == "burn" and p.status == "burn",
+    "Natu's Synchronize gives Will-O-Wisp's burn back to Sentret (%s/%s)",
     tostring(e.status), tostring(p.status))
 
   b, p, e = battle(mon("CYNDAQUIL", 20, 1, { "TACKLE" }), mon("HOOTHOOT", 20, 1, { "PECK" }, true))

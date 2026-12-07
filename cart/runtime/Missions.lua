@@ -457,7 +457,8 @@ function Missions.apply(mod, link, Log, cache)
     mod.events:on("game.ready", touch)
   end
   require(ROOT .. "Snapshot").onStep(Missions.step)
-  if Log then Log.say("missions: three a day, a board in %d Pokemon Centers, %d berries in the rewards", added, #berries) end
+  if Log then Log.say("missions: three a day, a board in %d Pokemon Centers, %d berries in the rewards",
+    added, #berries) end
   return added
 end
 

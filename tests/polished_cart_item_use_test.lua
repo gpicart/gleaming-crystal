@@ -147,7 +147,8 @@ local good = groups.FISHGROUP_SHORE.good
 check(good[2].species == 0 and good[2].day.species == "CORSOLA" and good[2].nite.species == "STARYU",
   "a species-0 row is Corsola by day, Staryu by night")
 local function fixed(v) return function() return v end end
-eq(Fishing.pick(groups.FISHGROUP_SHORE, "old", "DAY", fixed(179)).species, "MAGIKARP", "a roll equal to the chance picks the row")
+eq(Fishing.pick(groups.FISHGROUP_SHORE, "old", "DAY", fixed(179)).species, "MAGIKARP",
+  "a roll equal to the chance picks the row")
 eq(Fishing.pick(groups.FISHGROUP_SHORE, "old", "DAY", fixed(180)).species, "KRABBY", "one over picks the next")
 eq(Fishing.pick(groups.FISHGROUP_SHORE, "good", "EVE", fixed(200)).species, "STARYU", "the evening is night")
 eq(Fishing.pick(groups.FISHGROUP_SHORE, "good", "DAY", fixed(200)).species, "CORSOLA", "the day is Corsola")

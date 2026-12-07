@@ -121,19 +121,22 @@ return function(game)
     if (enemy.dvs or {})[k] == 15 then perfect = perfect + 1 end
   end
   L.check(perfect >= 3, "ApplyLegendaryDVs: at least three perfect DVs (%d)", perfect)
-  L.check(screen.battle.battleType == 9, "the engine fights it as TRAP, no running (%s)", tostring(screen.battle.battleType))
+  L.check(screen.battle.battleType == 9, "the engine fights it as TRAP, no running (%s)",
+    tostring(screen.battle.battleType))
   local first = table.concat(opening, " ")
   L.check(first:find("Gyarados", 1, true) and not first:find("table:", 1, true),
     "the opening names the Gyarados (%s)", first:gsub("\n", " "):sub(1, 80))
   L.check(first:find("appeared", 1, true) and not first:find("wild", 1, true),
     "\"<MON> appeared!\", not \"A wild ...\" (%s)", first:gsub("\n", " "):sub(1, 80))
   local _, _, path = screen:pic(enemy, false)
-  L.check(type(path) == "string" and path:find("gyarados_red", 1, true), "its pic is the red form's (%s)", tostring(path))
+  L.check(type(path) == "string" and path:find("gyarados_red", 1, true), "its pic is the red form's (%s)",
+    tostring(path))
   local colors = screen:cachedMonColors(enemy.species, enemy.shiny)
   screen.cartVaryMon = enemy
   colors = screen:cachedMonColors(enemy.species, enemy.shiny)
   screen.cartVaryMon = nil
-  L.say("its colours: light %s, dark %s", table.concat(colors and colors[2] or {}, ","), table.concat(colors and colors[3] or {}, ","))
+  L.say("its colours: light %s, dark %s",
+    table.concat(colors and colors[2] or {}, ","), table.concat(colors and colors[3] or {}, ","))
   L.check(colors and colors[2] and colors[2][1] > colors[2][3], "its palette is red, not blue")
   L.U.still(game, L.out .. "/debts9-gyarados.png")
   screen:useItem("MASTER_BALL")
@@ -185,7 +188,8 @@ return function(game)
   local balls = save.inventory.POKE_BALL or 0
   local turn = screen.battle.turn
   screen:useItem("POKE_BALL")
-  L.check(screen.message and screen.message:find("seen", 1, true), "Ball_MonIsHiddenMessage (%s)", tostring(screen.message):gsub("\n", " "))
+  L.check(screen.message and screen.message:find("seen", 1, true), "Ball_MonIsHiddenMessage (%s)",
+    tostring(screen.message):gsub("\n", " "))
   L.check((save.inventory.POKE_BALL or 0) == balls, "the ball is not spent (%d)", save.inventory.POKE_BALL or 0)
   L.check(screen.battle.turn == turn, "and the turn is not taken")
   L.U.wait(20)
@@ -205,7 +209,8 @@ return function(game)
   local Balls = cartModule("battle%.Balls$")
   local ItemEffects = require("src.core.gen2.ItemEffects")
   local res = ItemEffects.useOnMon("GREAT_BALL", target, data)
-  L.say("the Great Ball on %s (was in %s): %s", target.species, tostring(before), tostring(res and res.text):gsub("\n", " "))
+  L.say("the Great Ball on %s (was in %s): %s", target.species, tostring(before), tostring(res and res.text):gsub("\n",
+    " "))
   L.check(res and res.used, "the Great Ball is used on the party mon")
   L.check(Balls.caughtBall(target) == "GREAT_BALL", "and the mon is in it (%s)", tostring(Balls.caughtBall(target)))
   res = ItemEffects.useOnMon("GREAT_BALL", target, data)
@@ -224,7 +229,8 @@ return function(game)
     local roll = Runtime.call("encounter.roll", function() return { species = "RATTATA", level = 5, slot = index } end,
       game.data.gen2Encounters, { mapId = "ROUTE_34", terrain = "grass", daytime = "NITE", kind = "step" })
     local wild = Mon.new(data, roll.species, roll.level, { wild = true })
-    L.check(wild and wild.form == form, "the slot's mon comes out as %s (%s)", tostring(form), tostring(wild and wild.form))
+    L.check(wild and wild.form == form, "the slot's mon comes out as %s (%s)", tostring(form),
+      tostring(wild and wild.form))
     local def = game.world.game and require("src.battle.gen2.Battle").speciesDef({ data = data }, wild)
     L.say("its types: %s", table.concat(def and def.types or {}, "/"))
   end

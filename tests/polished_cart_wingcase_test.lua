@@ -88,7 +88,8 @@ local view = { name = "Quilava", level = 30, rows = rows, index = 6, phase = "me
 local list = UI.layout(state, view)
 check(find(list, function(d) return d.tile == "X_WING" end) ~= nil, "the Wing Case's tile in the bar")
 check(find(list, function(d) return d.small == "Quilava" end) ~= nil, "the mon in the bar")
-check(find(list, function(d) return d.small == "Swift Wing: Speed +1 EV each." end) ~= nil, "the picked wing in the footer")
+check(find(list, function(d) return d.small == "Swift Wing: Speed +1 EV each." end) ~= nil,
+  "the picked wing in the footer")
 check(find(list, function(d) return d.small == "\xc3\x975" end) ~= nil, "Swift's count in the last column")
 check(find(list, function(d) return d.small == "\xc3\x970" and d.colour == require("cart.runtime.ui.MonCard").COL.grey end) ~= nil,
   "a stat with no wings in grey")

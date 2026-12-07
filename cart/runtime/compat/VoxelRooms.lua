@@ -53,7 +53,7 @@ VoxelRooms.source = source
 -- Pits and faces of `map`: tile index -> { h, kind }.  Cached per map
 -- object (the blocks a script swaps never touch them).
 local pitCache = setmetatable({}, { __mode = "k" })
-function VoxelRooms.pits(map, spec, W, H, src)
+function VoxelRooms.pits(_map, spec, W, H, src)
   local out = {}
   if spec.depth <= 0 then return out end
   for tx = 0, W - 1 do

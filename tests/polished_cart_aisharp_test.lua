@@ -313,7 +313,8 @@ do
   local ghost = mon({ types = { "GHOST" } })
   local b = switchBattle({ enemy = normal, player = ghost, enemyParty = { normal, fire } })
   local w, i = Ai.wantsSwitch(b)
-  check(w == 0x30 and i == 2, ("no attack touches the Ghost: switch to the Ember (%s, %s)"):format(tostring(w), tostring(i)))
+  check(w == 0x30 and i == 2,
+    ("no attack touches the Ghost: switch to the Ember (%s, %s)"):format(tostring(w), tostring(i)))
   eq(Ai.maybeSwitch(b, function() return 0 end), nil, "Polished's $30 row: no switch on a low byte...")
   eq(Ai.switchOrItem(b, function() return 0 end) and true, true, "...but on Hard the seam switches")
   local nb = switchBattle({ enemy = normal, player = ghost, enemyParty = { normal, fire }, difficulty = "normal" })
@@ -349,7 +350,8 @@ do
   local tb = switchBattle({ enemy = target, player = fast, enemyParty = { target, bench } })
   tb:volatile(fast).usedMoves = { "KARATE" }
   local tw, ti = Ai.wantsSwitch(tb)
-  check(tw == 0x30 and ti == 2, ("threatened and slower: out, to the Ghost (%s, %s)"):format(tostring(tw), tostring(ti)))
+  check(tw == 0x30 and ti == 2,
+    ("threatened and slower: out, to the Ghost (%s, %s)"):format(tostring(tw), tostring(ti)))
   local quick = mon({ hp = 40, speed = 30, moves = { { id = "QUICK" } } })
   local qb = switchBattle({ enemy = quick, player = mon({ hp = 15, speed = 90 }), enemyParty = { quick, bench } })
   qb:volatile(qb.player).usedMoves = { "KARATE" }
@@ -455,7 +457,8 @@ do
   cart = Ai.board({ random = view.random, context = view.context })
   eq(Ai.LAYERS.SETUP(cart, cart.byId.SWORDS_DANCE, 20), 18, "at +1: encouraged")
   Ai.state.battle = nil
-  eq((sd({ difficulty = "normal", enemy = mon({ hp = 40 }) })), 20, "Normal: Polished's roll, not the damage (byte 0: left alone)")
+  eq((sd({ difficulty = "normal", enemy = mon({ hp = 40 }) })), 20,
+    "Normal: Polished's roll, not the damage (byte 0: left alone)")
 
   -- The switch reads shown moves only: a Fighting type that would knock
   -- out with its assumed STAB does not make the enemy leave.

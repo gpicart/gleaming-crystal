@@ -24,7 +24,8 @@ eq(won.pendingSwitch, nil, "and the pending switch")
 eq(DoubleFaint.state.dropped, 1, "counted")
 
 local on = { over = false, pendingSwitch = true }
-eq(kinds(DoubleFaint.filter(on, turn())), "move,faint,choose-switch,message,faint,trainer-return", "a turn that goes on keeps it")
+eq(kinds(DoubleFaint.filter(on, turn())), "move,faint,choose-switch,message,faint,trainer-return",
+  "a turn that goes on keeps it")
 eq(on.pendingSwitch, true, "and the pending switch")
 local lost = { over = true, outcome = "lose" }
 eq(#DoubleFaint.filter(lost, turn()), 6, "a lost one too")

@@ -133,7 +133,8 @@ do
   local team = hikerTeam()
   eq(Items.team(team, env(3)), 2, "two of three get an item")
   eq(team[1].item, "EVIOLITE", "Geodude at 3 badges: Eviolite")
-  check(team[2].item ~= nil and tierOf(team[2].item) <= 3, "Onix: an item of the 3-5 tier or below (" .. tostring(team[2].item) .. ")")
+  check(team[2].item ~= nil and tierOf(team[2].item) <= 3,
+    "Onix: an item of the 3-5 tier or below (" .. tostring(team[2].item) .. ")")
   eq(team[3].item, "BLACK_BELT", "Machoke keeps its row's item")
   local again = hikerTeam()
   Items.team(again, env(3))

@@ -258,7 +258,8 @@ function L.levelMoves(game, mon)
   local ids = {}
   for _, m in ipairs(out) do ids[#ids + 1] = tostring(type(m) == "table" and m.id or m) end
   mon.moves = out
-  L.say("assist: %s L%d knows %s (its level's strongest moves)", tostring(mon.species), mon.level or 0, table.concat(ids, ","))
+  L.say("assist: %s L%d knows %s (its level's strongest moves)", tostring(mon.species), mon.level or 0,
+    table.concat(ids, ","))
 end
 
 -- After the levels an assist gave: the evolutions, then the moves, of the
@@ -344,7 +345,8 @@ function L.assistMon(game, species, level, moves, why)
   if #party >= 6 then L.putAway(game, #party, "room for the assist") end
   L.assisted[mon] = true
   party[#party + 1] = mon
-  L.say("assist: a %s L%d (%s) joins the party%s", species, level, table.concat(moves, ", "), why and (" for " .. why) or "")
+  L.say("assist: a %s L%d (%s) joins the party%s",
+    species, level, table.concat(moves, ", "), why and (" for " .. why) or "")
   return mon
 end
 

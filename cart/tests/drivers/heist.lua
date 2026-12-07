@@ -312,9 +312,9 @@ return function(game)
           -- `to` or a cell beside it, or two away (across a counter).
           local got = reach(map, { warps = { { x = x, y = y } } }, {})
           ok = got[to[2] * 1024 + to[1]]
-          for _, d in pairs(STEPS) do
+          for _, d2 in pairs(STEPS) do
             for k = 1, 2 do
-              if got[(to[2] + k * d[2]) * 1024 + to[1] + k * d[1]] then ok = true end
+              if got[(to[2] + k * d2[2]) * 1024 + to[1] + k * d2[1]] then ok = true end
             end
           end
         end
@@ -417,7 +417,8 @@ return function(game)
   L.say("stand-in: warped to %s before the grunts are beaten", ep.map)
   L.check(song() == Heist.SONG, "Team Rocket's song on 5F (%s)", tostring(song()))
   local ed = npcDef(ep.x, ep.y)
-  L.check(ed and ed.type == "OBJECTTYPE_SCRIPT" and (ed.sight or 0) == 0, "the executive sees nobody while grunts stand")
+  L.check(ed and ed.type == "OBJECTTYPE_SCRIPT" and (ed.sight or 0) == 0,
+    "the executive sees nobody while grunts stand")
   seen = nil
   local text = P.joined(P.talkAt(game, ep.x, ep.y, "the executive, first"))
   P.settle(game)
@@ -527,14 +528,14 @@ return function(game)
     -- sections 4 and 5's.
     local world = game.world
     world.checkTrainerBattle = function() return false end
-    local text = talkPerson(p, label)
+    local text3 = talkPerson(p, label)
     world.checkTrainerBattle = nil
-    return text
+    return text3
   end
   function talkPerson(p, label)
     game.world:warpToMapId(p.map, arrival(p.map, { p.x, p.y }))
     P.settle(game)
-    local text = ""
+    local text4 = ""
     -- A walker (the Power Plant's (7,2) paces left and right) can step off
     -- while the driver walks up: tried again from where it is now.
     for _ = 1, 8 do
@@ -547,12 +548,12 @@ return function(game)
         if world.map:isWalkableCell(nx, ny) and not world:npcAt(nx, ny) and W.route(world, nx, ny) then beside = true end
       end
       if beside then
-        text = P.joined(P.talkAt(game, x, y, label))
+        text4 = P.joined(P.talkAt(game, x, y, label))
       else
         -- Behind a counter (the receptionists): from two cells away.
         local FACING = { up = "down", down = "up", left = "right", right = "left" }
         for dir, d in pairs(STEPS) do
-          if text == "" then
+          if text4 == "" then
             local fx, fy = x + 2 * d[1], y + 2 * d[2]
             if world.map:isWalkableCell(fx, fy) and W.route(world, fx, fy) then
               P.walkTo(game, fx, fy)
@@ -561,30 +562,31 @@ return function(game)
               local since = game.world.lastText or false
               L.U.tap(game, "a")
               L.U.wait(10)
-              text = P.joined(P.through(game, label, since))
+              text4 = P.joined(P.through(game, label, since))
             end
           end
         end
       end
       P.settle(game)
-      if text ~= "" then break end
+      if text4 ~= "" then break end
     end
-    return text
+    return text4
   end
   local function first(t) return (t:gsub("[\n\v]", " "):sub(1, 14)) end
   local function flat(t) return (t:gsub("[\n\v]", " "):gsub(" / ", " "):gsub("%s+", " ")) end
   L.say("stand-in: warped from floor to floor to talk to the tower's people")
   L.say("stand-in: no trainer sees while the driver walks to the people")
   for i, p in ipairs(h.place.people) do
-    local text = talkTo(p, ("person %d (%s)"):format(i, p.map))
-    L.check(flat(text):find(first(p.text), 1, true) ~= nil, "%s (%d,%d): the frightened line (%s)", p.map, p.x, p.y, text:sub(1, 60))
+    local text5 = talkTo(p, ("person %d (%s)"):format(i, p.map))
+    L.check(flat(text5):find(first(p.text), 1, true) ~= nil, "%s (%d,%d): the frightened line (%s)", p.map, p.x, p.y,
+      text5:sub(1, 60))
   end
   L.check(not h.rec.done, "talking closed nothing of the heist's")
 
   -- The place's stolen Pokemon given back (PR 5): its regional form, at the
   -- party's top minus 5, perfect DVs and the hidden ability; and the
   -- executive's last word names the next place.
-  local function rescued(place, top)
+  local function rescued(place, _top)
     local r = place.rescue
     -- The party's top as the scene read it: after the battle (its EXP).
     local want = Heist.rescueLevel(save.party)
@@ -615,7 +617,8 @@ return function(game)
     end
     L.check(found ~= nil, "%s: %s (%s) rescued at L%d, perfect, hidden ability", place.map, r.species, r.form, want)
     local win = (data.gen2Text or {})[Heist.TEXT.execWin] or ""
-    L.check(win:find("Next we hit", 1, true) ~= nil, "%s: the executive names the next place (%s)", place.map, win:gsub("[\n\v]", " "):sub(1, 60))
+    L.check(win:find("Next we hit", 1, true) ~= nil, "%s: the executive names the next place (%s)", place.map,
+      win:gsub("[\n\v]", " "):sub(1, 60))
   end
 
   -- ------------------------------------------------ 5: the executive
@@ -627,7 +630,8 @@ return function(game)
   game.world:warpToMapId(ep.map, arrival(ep.map, { ep.x, ep.y - 1 }))
   P.settle(game)
   ed = npcDef(ep.x, ep.y)
-  L.check(ed and ed.type == "OBJECTTYPE_GENERICTRAINER" and ed.sight == ep.sight, "the grunts beaten: the executive sees %d", ep.sight)
+  L.check(ed and ed.type == "OBJECTTYPE_GENERICTRAINER" and ed.sight == ep.sight,
+    "the grunts beaten: the executive sees %d", ep.sight)
   P.shot(game, "executive")
   seen = nil
   local top = Heist.partyLevel(save.party)
@@ -645,7 +649,8 @@ return function(game)
   local found = eflat:find("stolen Pokemon", 1, true)
   L.check(at and found and found > at, "the stolen Pokemon found once the squad is gone")
   L.say("the executive: %s", text:sub(1, 240))
-  L.check(seen and seen.classId == exec.class, "seen and a battle with %s (%s)", exec.class, seen and tostring(seen.classId) or "none")
+  L.check(seen and seen.classId == exec.class, "seen and a battle with %s (%s)", exec.class,
+    seen and tostring(seen.classId) or "none")
   if seen then
     L.check(#seen.party == execSize, "%d Pokemon with %d badges (%d)", execSize, nBadges, #seen.party)
     L.check(seen.party[1] and seen.party[1].level == top, "at the party's top (L%d)", top)
@@ -663,12 +668,14 @@ return function(game)
   enter("RADIO_TOWER_1F")
   L.check(song() ~= Heist.SONG, "1F's own song too (%s)", tostring(song()))
   for _, p in ipairs(h.place.thanks) do
-    local text = talkTo(p, "thanks on " .. p.map)
-    L.check(flat(text):find(first(p.text), 1, true) ~= nil, "%s (%d,%d) thanks you (%s)", p.map, p.x, p.y, text:sub(1, 60))
+    local text6 = talkTo(p, "thanks on " .. p.map)
+    L.check(flat(text6):find(first(p.text), 1, true) ~= nil, "%s (%d,%d) thanks you (%s)", p.map, p.x, p.y,
+      text6:sub(1, 60))
   end
   local lucky = h.place.people[2]
   local text2 = talkTo(lucky, "the Lucky Number man, after")
-  L.check(text2 ~= "" and flat(text2):find(first(lucky.text), 1, true) == nil, "the Lucky Number man back to his own script (%s)", text2:sub(1, 60))
+  L.check(text2 ~= "" and flat(text2):find(first(lucky.text), 1, true) == nil,
+    "the Lucky Number man back to his own script (%s)", text2:sub(1, 60))
 
   -- ------------------------------------------------ 5c: the other chains
   -- PR 3 on: every other place with posts, in its own period, walked the
@@ -710,8 +717,9 @@ return function(game)
             if o.x == pp.x and o.y == pp.y and not o.cartDaily and not game.world:objectTimeVisible(o) then here = false end
           end
           if here then
-            local text = talkTo(pp, ("%s person %d"):format(place.name, i))
-            L.check(flat(text):find(first(pp.text), 1, true) ~= nil, "%s (%d,%d): the frightened line (%s)", pp.map, pp.x, pp.y, text:sub(1, 60))
+            local text7 = talkTo(pp, ("%s person %d"):format(place.name, i))
+            L.check(flat(text7):find(first(pp.text), 1, true) ~= nil, "%s (%d,%d): the frightened line (%s)", pp.map,
+              pp.x, pp.y, text7:sub(1, 60))
           else
             L.say("%s person %d at (%d,%d): not there at this hour, skipped", place.name, i, pp.x, pp.y)
           end
@@ -727,8 +735,9 @@ return function(game)
         rescued(place, etop)
         L.check(song() ~= Heist.SONG, "%s: its own song back (%s)", place.map, tostring(song()))
         for _, pp in ipairs(place.thanks or {}) do
-          local text = talkTo(pp, place.name .. " thanks")
-          L.check(flat(text):find(first(pp.text), 1, true) ~= nil, "%s (%d,%d) thanks you (%s)", pp.map, pp.x, pp.y, text:sub(1, 60))
+          local text8 = talkTo(pp, place.name .. " thanks")
+          L.check(flat(text8):find(first(pp.text), 1, true) ~= nil, "%s (%d,%d) thanks you (%s)", pp.map, pp.x, pp.y,
+            text8:sub(1, 60))
         end
       end
     end

@@ -151,7 +151,7 @@ return function(game)
     if wins == 1 then cancel = true end
     return finish(...)
   end
-  said = desk("the second challenge")
+  desk("the second challenge")
   Hall.win = finish
   s = hall()
   L.check(s.active and s.active.where == "saved" and s.active.battle == 1, "saved and ended after one win")

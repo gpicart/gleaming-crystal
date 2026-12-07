@@ -74,7 +74,7 @@ eq(S.ground[keyOf(10, 4)], ROCK, "a template's own groundTile stays")
 
 -- the wrap
 local stamped = 0
-local Buildings = { stamp = function(S2) stamped = stamped + 1 end }
+local Buildings = { stamp = function(_S2) stamped = stamped + 1 end }
 local V = { require = function(name)
   if name == "Buildings" then return Buildings end
   if name == "TileShape" then return { baseClass = baseClass } end
@@ -140,7 +140,7 @@ local V2 = { require = function(name)
   error(name)
 end }
 T.install(V2)
-local map27 = { def = { width = 3, height = 2 }, isWaterCell = function(_, cx, cy) return cy ~= 1 end }
+local map27 = { def = { width = 3, height = 2 }, isWaterCell = function(_, _cx, cy) return cy ~= 1 end }
 Structures.forMap(map27)
 eq(scene27.ground[keyOf(4, 2)], GRASS, "the built scene is dried")
 Structures.forMap(map27)
@@ -257,14 +257,14 @@ eq(T.spread(S5, baseClass), 0, "water around: not taken")
 -- wood's grass (or the rock's own palette floor); its floor is the open
 -- ground at its feet, water included, and `dry` leaves it wet.
 local function boulder()
-  local S = { shapeAt = {}, tileAt = {}, ground = {}, skip = {} }
-  for x = 9, 12 do for y = 3, 6 do S.shapeAt[keyOf(x, y)] = water; S.tileAt[keyOf(x, y)] = WATER end end
+  local S9 = { shapeAt = {}, tileAt = {}, ground = {}, skip = {} }
+  for x = 9, 12 do for y = 3, 6 do S9.shapeAt[keyOf(x, y)] = water; S9.tileAt[keyOf(x, y)] = WATER end end
   for x = 10, 11 do
-    S.shapeAt[keyOf(x, 3)] = tree; S.skip[keyOf(x, 3)] = true; S.ground[keyOf(x, 3)] = GRASS
-    for y = 4, 5 do S.shapeAt[keyOf(x, y)] = tree; S.skip[keyOf(x, y)] = true; S.ground[keyOf(x, y)] = ROCK end
+    S9.shapeAt[keyOf(x, 3)] = tree; S9.skip[keyOf(x, 3)] = true; S9.ground[keyOf(x, 3)] = GRASS
+    for y = 4, 5 do S9.shapeAt[keyOf(x, y)] = tree; S9.skip[keyOf(x, y)] = true; S9.ground[keyOf(x, y)] = ROCK end
   end
-  for y = 4, 5 do S.shapeAt[keyOf(12, y)] = cliff; S.tileAt[keyOf(12, y)] = ROCK end
-  return S
+  for y = 4, 5 do S9.shapeAt[keyOf(12, y)] = cliff; S9.tileAt[keyOf(12, y)] = ROCK end
+  return S9
 end
 local SB = boulder()
 eq(T.open(SB, 10, 4, 2, 2, baseClass), WATER, "boulder in the sea: water floor")

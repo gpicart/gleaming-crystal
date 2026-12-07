@@ -17,7 +17,6 @@
 -- page); A or B closes it.  Pure but for draw and update.
 local MODULE = ...
 local ROOT = (MODULE or "cart.runtime.ui.TrophyCase"):gsub("ui%.TrophyCase$", "")
-local SmallFont = require(ROOT .. "ui.SmallFont")
 local ExtrasBar = require(ROOT .. "ui.ExtrasBar")
 local Trophies = require(ROOT .. "Trophies")
 local Figures = require(ROOT .. "ui.TrophyFigures")

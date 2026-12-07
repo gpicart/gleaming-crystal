@@ -65,7 +65,8 @@ check(DayCare.compatibility(c, mon("DITTO", 0), mon("DITTO", 0)) == DayCare.INCO
 check(DayCare.compatibility(c, mon("MAGNEMITE", 0), mon("DITTO", 0, false, { otId = 2 })) == DayCare.MODERATELY,
   "a genderless mon with Ditto: yes")
 check(DayCare.compatibility(c, mon("MAGNEMITE", 0), mother) == DayCare.INCOMPATIBLE, "genderless without Ditto: no")
-check(DayCare.compatibility(c, mon("TOGEPI", 0, true), mon("DITTO", 0)) == DayCare.INCOMPATIBLE, "No Eggs: never, not even with Ditto")
+check(DayCare.compatibility(c, mon("TOGEPI", 0, true), mon("DITTO", 0)) == DayCare.INCOMPATIBLE,
+  "No Eggs: never, not even with Ditto")
 check(DayCare.compatibility(c, mother, mon("BULBASAUR", 15, false, { otId = 2 })) == DayCare.HIGHLY,
   "matching DVs no longer stop a pair (Crystal's rule)")
 check(DayCare.ENGINE_VALUE[DayCare.HIGHLY] == 254 and DayCare.fromEngine(51) == DayCare.SLIGHTLY, "the engine's scale")
@@ -148,7 +149,8 @@ end
 check(shinyWith(0) == true and shinyWith(1) == false, "same OT, no charm: 1 of 16")
 check(shinyWith(2, { SHINY_CHARM = true }) == true, "the Shiny Charm: 3 of 16")
 check(shinyWith(5, nil, 2) == true and shinyWith(6, nil, 2) == false, "other OTs: 6 of 16")
-check(shinyWith(7, { SHINY_CHARM = true }, 2) == true and shinyWith(8, { SHINY_CHARM = true }, 2) == false, "both: 8 of 16")
+check(shinyWith(7, { SHINY_CHARM = true }, 2) == true and shinyWith(8, { SHINY_CHARM = true }, 2) == false,
+  "both: 8 of 16")
 
 -- SHINY ODDS: the option's roll after Polished's said no (gpicart's
 -- playtest, 2026-12-03: eggs ignored it).
@@ -159,13 +161,13 @@ local function eggWithOdds(odds, polishedRolls, extraRoll)
   local r = { 0, 0x33, 0x33, 0x33, 0, 2, 4, 11, 2, 0 }
   for _, v in ipairs(polishedRolls) do r[#r + 1] = v end
   r[#r + 1] = extraRoll
-  local c = ctx(seq(r, 1))
+  local c2 = ctx(seq(r, 1))
   local seen
-  c.extraShiny = function(rand)
+  c2.extraShiny = function(rand)
     seen = true
     return Options.extraShiny(odds, rand)
   end
-  local mm = DayCare.generate(c, mon("BULBASAUR", 15, true), mon("BULBASAUR", 0, false))
+  local mm = DayCare.generate(c2, mon("BULBASAUR", 15, true), mon("BULBASAUR", 0, false))
   return mm.dvs.shiny, seen
 end
 check(eggWithOdds("always", { 1 }, 5) == true, "SHINY ODDS Always: every egg shiny")

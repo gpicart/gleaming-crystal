@@ -71,7 +71,8 @@ local function openMart(game, label)
     L.say("%s: top %s, text %s, at (%d,%d) facing %s", label, tostring(top and (top.name or top.id or top.kind)),
       tostring(game.world.lastText), p.cellX, p.cellY, tostring(p.facing))
     for _, npc in ipairs(game.world.npcs or {}) do
-      L.say("  npc %s at (%d,%d) hidden %s", tostring(npc.def and npc.def.sprite), npc.cellX, npc.cellY, tostring(npc.hidden))
+      L.say("  npc %s at (%d,%d) hidden %s",
+        tostring(npc.def and npc.def.sprite), npc.cellX, npc.cellY, tostring(npc.hidden))
     end
     for y = 4, 8 do
       local row = {}
@@ -223,7 +224,7 @@ return function(game)
   m.entries = kept
   -- The panel's ceiling (mart plan, PR 2): what the money pays for.
   m.index = 1; m:ensureVisible()
-  local kept = save.player.money
+  local kept2 = save.player.money
   save.player.money = 1000
   L.say("stand-in: 1000 money for the ceiling")
   key(game, "a", 30)
@@ -233,7 +234,7 @@ return function(game)
   L.check(m.qty == 5, "down from 1: as many as you can pay for (%d)", m.qty)
   P.shot(game, "7b-panel-ceiling")
   key(game, "b", 20)
-  save.player.money = kept
+  save.player.money = kept2
   -- Ten Balls: the Premier Ball line.
   local ballAt
   for i, e in ipairs(m.entries) do
@@ -274,7 +275,8 @@ return function(game)
     L.U.wait(10)
     local tag = pack.cartSellPrice(POTION)
     L.say("a Potion's sell tag: %s", tostring(tag))
-    L.check(tag == "\xc2\xa5" .. tostring(math.floor((m.items[POTION].price or 0) / 2)), "half its price (%s)", tostring(tag))
+    L.check(tag == "\xc2\xa5" .. tostring(math.floor((m.items[POTION].price or 0) / 2)), "half its price (%s)",
+      tostring(tag))
     P.shot(game, "7c-sell-tags")
     for i, row in ipairs(pack.rows or {}) do if row.id == POTION then pack.index = i end end
     pack:ensureVisible()
@@ -388,11 +390,11 @@ return function(game)
   if Forms and Forms.set then Forms.set(red, "GYARADOS_RED_FORM") end
   save.party = { red }
   L.say("stand-in: a red Gyarados L40, the Hall of Fame and the credits pushed on their own")
-  local entry = Core.buildParty(save, save.party)
-  L.check(entry and entry.mons[1] and entry.mons[1].form == "GYARADOS_RED_FORM", "the roster keeps the form (%s)",
-    tostring(entry and entry.mons[1] and entry.mons[1].form))
+  local entry2 = Core.buildParty(save, save.party)
+  L.check(entry2 and entry2.mons[1] and entry2.mons[1].form == "GYARADOS_RED_FORM", "the roster keeps the form (%s)",
+    tostring(entry2 and entry2.mons[1] and entry2.mons[1].form))
   local hof = Screens.push(game, "Gen2HallOfFame", {
-    save = save, mode = "induct", text = game.world.text, entry = entry,
+    save = save, mode = "induct", text = game.world.text, entry = entry2,
     onDone = function() game.stack:pop() end,
   })
   local shotHof = false

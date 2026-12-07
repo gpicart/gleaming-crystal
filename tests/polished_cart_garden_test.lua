@@ -158,23 +158,23 @@ do
   Garden.plant(s, 3, "RED_APRICORN", true, 20)
   Garden.plant(s, 4, "LUM_BERRY", false, 20)
   Garden.plant(s, 5, "ORAN_BERRY", false, 21)
-  local bag, box = { ORAN_BERRY = 0 }, { 0, 0, 0, 0, 0, 0, 0 }
-  local said = {}
-  local vm = { showRaw = function(_, t) said[#said + 1] = t end }
-  local env = {
+  local bag2, box2 = { ORAN_BERRY = 0 }, { 0, 0, 0, 0, 0, 0, 0 }
+  local said2 = {}
+  local vm2 = { showRaw = function(_, t) said2[#said2 + 1] = t end }
+  local env2 = {
     save = s, today = 21, tid = 77,
     addBerry = function(id, n)
       if id == "LUM_BERRY" then return false end
-      bag[id] = (bag[id] or 0) + n
+      bag2[id] = (bag2[id] or 0) + n
       return true
     end,
-    addApricorn = function(k, n) box[k] = box[k] + n return true end,
+    addApricorn = function(k, n) box2[k] = box2[k] + n return true end,
     count = function(item, apricorn)
-      if apricorn then return box[1] end
-      return bag[item] or 0
+      if apricorn then return box2[1] end
+      return bag2[item] or 0
     end,
     take = function(item, apricorn)
-      if apricorn then box[1] = box[1] - 1 else bag[item] = bag[item] - 1 end
+      if apricorn then box2[1] = box2[1] - 1 else bag2[item] = bag2[item] - 1 end
     end,
     itemName = function(id) return ({ ORAN_BERRY = "Oran Berry", LUM_BERRY = "Lum Berry" })[id] or id end,
     apricornName = function() return "Red Apricorn" end,
@@ -184,10 +184,10 @@ do
   local y1 = Garden.yield(Garden.plot(s, 1), 1, 77, s)
   local y2 = Garden.yield(Garden.plot(s, 2), 2, 77, s)
   local y3 = Garden.yield(Garden.plot(s, 3), 3, 77, s)
-  eq(Garden.talkGardener(vm, env), "replanted", "picked and planted again")
-  local text = table.concat(said, "|")
-  eq(bag.ORAN_BERRY, y1 + y2 - 2, "the Oran Berries in the bag, two planted again")
-  eq(box[1], y3 - 1, "the Apricorns in the box, one planted again")
+  eq(Garden.talkGardener(vm2, env2), "replanted", "picked and planted again")
+  local text = table.concat(said2, "|")
+  eq(bag2.ORAN_BERRY, y1 + y2 - 2, "the Oran Berries in the bag, two planted again")
+  eq(box2[1], y3 - 1, "the Apricorns in the box, one planted again")
   check(text:find(("%d Oran Berries\n%d Red Apricorns"):format(y1 + y2, y3), 1, true) ~= nil,
     "his line names them once each: " .. text)
   check(text:find("full", 1, true) ~= nil, "the Lum Berry stayed: said so")
@@ -197,31 +197,31 @@ do
   check(Garden.watered(s, Garden.plot(s, 1)), "and watered by his round")
   eq(Garden.plot(s, 5).day, 21, "the growing plot untouched")
   -- The same day again: nothing new is ripe (one harvest a planting).
-  said = {}
-  eq(Garden.talkGardener(vm, env), "full", "no second harvest: only the Lum Berry, which still does not fit")
-  local bag0 = bag.ORAN_BERRY
-  env.addBerry = function(id, n) bag[id] = (bag[id] or 0) + n return true end
-  env.today = 22
-  said = {}
-  env.yesNo = function() return false end
-  eq(Garden.talkGardener(vm, env), "picked", "the next day: picked, not planted")
-  check(bag.ORAN_BERRY > bag0 and Garden.plot(s, 1) == nil, "plot 1 left empty")
+  said2 = {}
+  eq(Garden.talkGardener(vm2, env2), "full", "no second harvest: only the Lum Berry, which still does not fit")
+  local bag0 = bag2.ORAN_BERRY
+  env2.addBerry = function(id, n) bag2[id] = (bag2[id] or 0) + n return true end
+  env2.today = 22
+  said2 = {}
+  env2.yesNo = function() return false end
+  eq(Garden.talkGardener(vm2, env2), "picked", "the next day: picked, not planted")
+  check(bag2.ORAN_BERRY > bag0 and Garden.plot(s, 1) == nil, "plot 1 left empty")
   -- The harvest's window (ui/HarvestList.lua): a row a kind, its icon's
   -- item, the line over it.
   Garden.plant(s, 7, "ORAN_BERRY", false, 22)
   Garden.plant(s, 8, "RED_APRICORN", true, 22)
-  env.today = 23
+  env2.today = 23
   local shown
-  env.showPicked = function(text, rows) shown = { text = text, rows = rows } end
-  said = {}
-  Garden.talkGardener(vm, env)
+  env2.showPicked = function(text2, rows) shown = { text = text2, rows = rows } end
+  said2 = {}
+  Garden.talkGardener(vm2, env2)
   check(shown ~= nil and shown.text == Garden.GARDENER_TEXT.pickedList, "the window, his line over it")
   eq(#shown.rows, 2, "a row a kind")
   eq(shown.rows[1].item .. "," .. tostring(shown.rows[1].apricorn), "ORAN_BERRY,false", "the Berry first")
   eq(shown.rows[2].n, 1, "the Apricorn's number, for its icon")
   eq(shown.rows[2].name, "Red Apricorn", "named")
-  check(not table.concat(said, "|"):find("Oran", 1, true), "no words for them besides")
-  env.showPicked = nil
+  check(not table.concat(said2, "|"):find("Oran", 1, true), "no words for them besides")
+  env2.showPicked = nil
   local HL = require("cart.runtime.ui.HarvestList")
   local one = HL.new(nil, { rows = { { name = "Oran Berry", count = 8 } } })
   local b = HL.box(one)
@@ -239,17 +239,17 @@ do
   check(HL.step(many, press("b")) and HL.step(many, press("a")), "A or B closes it")
   -- No fruit left to plant.
   Garden.plant(s, 6, "ORAN_BERRY", false, 22)
-  env.today = 23
-  env.yesNo = function() return true end
-  env.addBerry = function() return true end
-  bag.ORAN_BERRY = 0
-  said = {}
-  Garden.talkGardener(vm, env)
-  check(table.concat(said, "|"):find("no fruit", 1, true) ~= nil, "none in the bag: said so")
+  env2.today = 23
+  env2.yesNo = function() return true end
+  env2.addBerry = function() return true end
+  bag2.ORAN_BERRY = 0
+  said2 = {}
+  Garden.talkGardener(vm2, env2)
+  check(table.concat(said2, "|"):find("no fruit", 1, true) ~= nil, "none in the bag: said so")
   eq(Garden.plot(s, 6), nil, "plot 6 left empty")
   -- Nothing ripe.
-  said = {}
-  eq(Garden.talkGardener(vm, env), "none", "nothing ripe")
+  said2 = {}
+  eq(Garden.talkGardener(vm2, env2), "none", "nothing ripe")
 end
 
 local Rivals = require("cart.runtime.Rivals")

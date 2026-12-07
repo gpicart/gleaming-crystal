@@ -55,7 +55,8 @@ local caughtSet, events = {}, {}
 local rs = { roamers = { { species = nil, map = nil, hp = 0 }, { species = "ENTEI", level = 40, map = "ROUTE_38", hp = 99 }, {} } }
 local back = Beasts.respawn(rs, function(sp) return caughtSet[sp] end, function(n) return events[n] end)
 eq(#back, 1, "only the beaten Raikou comes back (Suicune was never fought)")
-eq(rs.roamers[1].species == "RAIKOU" and rs.roamers[1].level == 50 and rs.roamers[1].map == "ROUTE_42", true, "Raikou L50 on Route 42")
+eq(rs.roamers[1].species == "RAIKOU" and rs.roamers[1].level == 50 and rs.roamers[1].map == "ROUTE_42", true,
+  "Raikou L50 on Route 42")
 eq(rs.roamers[2].map, "ROUTE_38", "a roaming Entei is left where it is")
 rs.roamers[1] = {}
 caughtSet.RAIKOU = true

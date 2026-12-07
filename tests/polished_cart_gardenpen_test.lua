@@ -107,7 +107,8 @@ for i = 1, n do
   local d = Pen.draw(i, { tid = 4321 + math.floor(i / 420), odds = BASE, reached = r0, baseLevel = 20, shinyOption = 8 })
   if d.shiny then optShinies = optShinies + 1 end
 end
-check(optShinies > n / 8 * 0.85 and optShinies < n / 8 * 1.2, ("SHINY ODDS 1/8: about 1 in 8 (%d of %d)"):format(optShinies, n))
+check(optShinies > n / 8 * 0.85 and optShinies < n / 8 * 1.2,
+  ("SHINY ODDS 1/8: about 1 in 8 (%d of %d)"):format(optShinies, n))
 for i = 1, 50 do
   local a = Pen.draw(i, { tid = 5, odds = BASE, reached = r0, baseLevel = 20 })
   local b = Pen.draw(i, { tid = 5, odds = BASE, reached = r0, baseLevel = 20, shinyOption = "default" })
@@ -305,7 +306,7 @@ local function scene(save, cell, outcome, aborted)
     if op == "startbattle" then vm.battleOutcome = outcome vm.aborted = aborted end
   end, {
     save = save, perfect = 3,
-    speciesIndex = function(id) return 7 end,
+    speciesIndex = function(_id) return 7 end,
     speciesName = function(id) return id end,
     level = function(v) return v.level + 1 end,
     pendForm = function(sp, form) pended = { sp, form } end,
@@ -402,32 +403,33 @@ check(not early[1].rare and early[3].rare, "the stages are rare, the common ones
 check(not early[3].locked, "from the start: open")
 check(early[3].mons[1].seen, "Togepi seen")
 check(early[4].locked and #early[4].mons == 0, "four badges not reached: locked, nobody shown")
-local all = Pen.listRows({ progress = { johto = 8, kanto = 8, league = true, red = true, summit = true },
+local all2 = Pen.listRows({ progress = { johto = 8, kanto = 8, league = true, red = true, summit = true },
   chosen = "CYNDAQUIL", seen = seenFn })
-for _, r in ipairs(all) do check(not r.locked, r.label .. ": open at the end") end
+for _, r in ipairs(all2) do check(not r.locked, r.label .. ": open at the end") end
 local league
-for _, r in ipairs(all) do if r.key == "league" then league = r end end
+for _, r in ipairs(all2) do if r.key == "league" then league = r end end
 eq(#league.mons, 2, "the Elite Four: the two starters not chosen")
 check(league.mons[1].species ~= "CYNDAQUIL" and league.mons[2].species ~= "CYNDAQUIL", "not the chosen one")
-local red = all[#all - 1]
-check(red.hidden and red.mons[1].form == "ALOLAN_FORM" and red.mons[1].seen, "Red's: hidden, the Alolan Vulpix seen by its form")
-check(not all[#all].mons[1].seen, "the summit's Pichu: its form not seen")
+local red = all2[#all2 - 1]
+check(red.hidden and red.mons[1].form == "ALOLAN_FORM" and red.mons[1].seen,
+  "Red's: hidden, the Alolan Vulpix seen by its form")
+check(not all2[#all2].mons[1].seen, "the summit's Pichu: its form not seen")
 eq(Pen.oddsText(owned()), "Rare 10%  Shiny 1/512", "the chances' line")
 eq(Pen.oddsText(owned(), { kind = "sweet", left = 3 }), "Rare 20%  Shiny 1/512", "with the honey on the tree")
 local sn, tn = PenList.count(early)
 eq(sn, 2, "seen: Spearow and Togepi on the open rows")
 check(tn > sn, "out of the rows open")
-local row, col, off = PenList.step(1, 1, 0, all, "down")
+local row, col, off = PenList.step(1, 1, 0, all2, "down")
 eq(row, 2, "down a row")
-for _ = 1, 6 do row, col, off = PenList.step(row, col, off, all, "down") end
+for _ = 1, 6 do row, col, off = PenList.step(row, col, off, all2, "down") end
 eq(row, 8, "row 8")
 eq(off, 4, "scrolled: rows 5-8 shown")
-row, col = PenList.step(row, 9, off, all, "right")
-check(col <= #all[8].mons, "the column kept within the row")
-local out = PenList.layout({ rows = early, row = 1, col = 2, offset = 0, names = function(m) return m.species end,
+row, col = PenList.step(row, 9, off, all2, "right")
+check(col <= #all2[8].mons, "the column kept within the row")
+local out2 = PenList.layout({ rows = early, row = 1, col = 2, offset = 0, names = function(m) return m.species end,
   odds = "Rare 10%  Shiny 1/512" })
 local texts, minis, silhouettes = {}, 0, 0
-for _, d in ipairs(out) do
+for _, d in ipairs(out2) do
   if d.small then texts[#texts + 1] = d.small end
   if d.call == "mini" then minis = minis + 1; if d.silhouette then silhouettes = silhouettes + 1 end end
 end

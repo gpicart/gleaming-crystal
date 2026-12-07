@@ -148,7 +148,8 @@ return function(game)
   game.world:warpToMapId("ROUTE_30", 7, 30, "down")
   P.settle(game)
   b = battle("RATTATA", 4, { ball = "POKE_BALL", label = "a dupe on Route 30" })
-  L.check(b.verdict == "dupe" and b.ballKept, "Route 30: a Rattata is a dupe, its ball refused (%s)", tostring(b.refusal))
+  L.check(b.verdict == "dupe" and b.ballKept, "Route 30: a Rattata is a dupe, its ball refused (%s)",
+    tostring(b.refusal))
   local partyBefore = #save.party
   b = battle("CATERPIE", 4, { ball = "MASTER_BALL", label = "the next on Route 30" })
   L.check(b.verdict == "counts", "the next one counts (%s)", tostring(b.verdict))
@@ -220,7 +221,7 @@ return function(game)
     if #N.state.pending == 0 and not N.state.showing then break end
     L.U.wait(4)
   end
-  said = P.joined(P.since(m))
+  P.joined(P.since(m))
   L.check(#save.party == 1 and save.party[1].species == "PIDGEY", "the Pidgey came from the box (%s)",
     save.party[1] and save.party[1].species or "none")
   L.check(Options.get(save, "nuzlocke") == true, "the run goes on")

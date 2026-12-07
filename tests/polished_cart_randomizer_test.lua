@@ -24,7 +24,7 @@ pokemon.EGG = { baseStats = { hp = 1 } }
 
 local function permutation(map)
   local seen, n = {}, 0
-  for from, to in pairs(map) do
+  for _, to in pairs(map) do
     if seen[to] then return false end
     seen[to] = true
     n = n + 1

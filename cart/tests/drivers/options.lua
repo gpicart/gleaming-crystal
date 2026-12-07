@@ -126,7 +126,8 @@ return function(game)
   -- Off; from Normal's Off it is Bosses.
   do
     local want = Options.get(save, "difficulty") == "normal" and "bosses" or "off"
-    L.check(Options.get(save, "levelScaling") == want, "Level scaling: one step right from Difficulty's default, %s (%s)",
+    L.check(Options.get(save, "levelScaling") == want,
+      "Level scaling: one step right from Difficulty's default, %s (%s)",
       want, tostring(Options.get(save, "levelScaling")))
   end
   L.U.tap(game, "start") L.U.wait(10)

@@ -136,9 +136,9 @@ return function(mod)
   -- Mom's weekday and DST questions out (the game keeps its own clock).
   row("MomClockQuestions.apply", function()
     local data = mod.game and mod.game.data
-    local rows, lines = require(runtime .. "MomClockQuestions").apply(
+    local rows2, lines = require(runtime .. "MomClockQuestions").apply(
       data and data.gen2Scripts, data and data.gen2Text)
-    Log.say("mom's clock questions: %d rows and %d lines taken out", rows, lines)
+    Log.say("mom's clock questions: %d rows and %d lines taken out", rows2, lines)
   end)
   -- Polished's wording for the Crystal labels the engine
   -- prints that Polished names differently, and the code strings.

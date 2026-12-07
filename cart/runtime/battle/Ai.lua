@@ -421,7 +421,7 @@ local function scoreBits(bits)
 end
 Ai.matchupBits, Ai.scoreBits = matchupBits, scoreBits
 
-function Ai.matchupScore(b, enemyMon, enemyTypes, enemyMoves)
+function Ai.matchupScore(b, _enemyMon, enemyTypes, enemyMoves)
   local chart = b.data.type_chart or {}
   local function mult(moveType, types, rows)
     return EngineDamage.typeMultiplier(moveType, types, rows or chart.matchups)

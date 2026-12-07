@@ -5,7 +5,6 @@ package.path = "./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;" .. p
 local DailyWeather = require("cart.runtime.DailyWeather")
 local DayIcons = require("cart.runtime.ui.DayIcons")
 local Overcast = require("cart.runtime.Overcast")
-local Outbreaks = require("cart.runtime.Outbreaks")
 local Agenda = require("cart.runtime.ui.Agenda")
 
 local checks = require("tests.polished_harness").new()
@@ -60,7 +59,8 @@ for day = 1, 600 do
   local other = DailyWeather.draw(all, day, 778)
   for m, w in pairs(map) do if other[m] ~= w then differs = true end end
 end
-check(seen.rain > 0 and seen.sun > 0 and seen.hail > 0, ("every weather happens (%d/%d/%d)"):format(seen.rain, seen.sun, seen.hail))
+check(seen.rain > 0 and seen.sun > 0 and seen.hail > 0,
+  ("every weather happens (%d/%d/%d)"):format(seen.rain, seen.sun, seen.hail))
 check(seen.hail < seen.rain, "hail is the rarest")
 check(differs, "two trainers get different weather")
 
@@ -153,25 +153,27 @@ local kanto = DayIcons.place(list, mapLandmark, landmarks, regionOf, "kanto")
 eq(#kanto, 1, "Kanto's map shows Pewter")
 eq(kanto[1].icon, "gym", "the badge")
 local twice = DayIcons.place({ { map = "ROUTE_35", icon = "rain" }, { map = "ROUTE_35", icon = "rain" },
-  { map = "ROUTE_35", icon = "sun" }, { map = "ROUTE_35", icon = "outbreak" } }, mapLandmark, landmarks, regionOf, "johto")
+  { map = "ROUTE_35", icon = "sun" }, { map = "ROUTE_35", icon = "outbreak" } }, mapLandmark, landmarks, regionOf,
+    "johto")
 eq(#twice, 2, "one of a kind and two at most per landmark")
 eq(#DayIcons.place(list, nil, nil, regionOf, "johto"), 0, "no tables, no icons")
 -- 2026-11-27: a spot over another landmark's square is skipped (the alpha
 -- of Route 32's coast drew over Cherrygrove's dot).
 local lm2 = { [1] = { x = 92, y = 112 }, [2] = { x = 100, y = 100 }, [3] = { x = 92, y = 100 }, [4] = { x = 10, y = 10 } }
 local ml2 = { COAST = 1, TOWN = 2, BAY = 3, FAR = 4 }
-local function johto() return "johto" end
-local s2 = DayIcons.place({ { map = "COAST", icon = "alpha" } }, ml2, lm2, johto, "johto")
+local function johto2() return "johto" end
+local s2 = DayIcons.place({ { map = "COAST", icon = "alpha" } }, ml2, lm2, johto2, "johto")
 eq(s2[1].x, 96, "the crown off Cherrygrove: right of its landmark")
 eq(s2[1].y, 108, "level with it")
-local s3 = DayIcons.place({ { map = "FAR", icon = "alpha" }, { map = "FAR", icon = "rain" } }, ml2, lm2, johto, "johto")
+local s3 = DayIcons.place({ { map = "FAR", icon = "alpha" }, { map = "FAR", icon = "rain" } }, ml2, lm2, johto2,
+  "johto")
 eq(s3[1].x .. "," .. s3[1].y, "14,-4", "room around: above-right")
 eq(s3[2].x .. "," .. s3[2].y, "14,6", "the second right of the landmark")
 lm2[2].name = "Route\n29"
-eq(DayIcons.place({ { map = "COAST", icon = "alpha" } }, ml2, lm2, johto, "johto")[1].x, 96,
+eq(DayIcons.place({ { map = "COAST", icon = "alpha" } }, ml2, lm2, johto2, "johto")[1].x, 96,
   "a route's landmark is only a point on its road: no block")
 lm2[2].name = "Cherrygrove\nCity"
-eq(DayIcons.place({ { map = "COAST", icon = "alpha" } }, ml2, lm2, johto, "johto")[1].y, 108, "a town's dot blocks")
+eq(DayIcons.place({ { map = "COAST", icon = "alpha" } }, ml2, lm2, johto2, "johto")[1].y, 108, "a town's dot blocks")
 local s4 = DayIcons.place({ { map = "COAST", icon = "alpha" } }, ml2, lm2, function(i) return i == 2 and "kanto" or "johto" end, "johto")
 eq(s4[1].x .. "," .. s4[1].y, "96,98", "another region's landmark does not count")
 local r = DayIcons.place({ { map = "ROUTE_35", icon = "rain" }, { map = "ROUTE_35", icon = "rocket" } },

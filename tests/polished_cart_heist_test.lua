@@ -117,7 +117,8 @@ do
     "the hidden ability, the form kept, stats again, full HP")
   local kindsP = {}
   for _, row in ipairs(Heist.PRIZES) do kindsP[row[1]] = true end
-  check(kindsP.ABILITYPATCH and kindsP.GOLD_BOTTLE_CAP and not kindsP.AMULET_COIN, "Ability Patch and Gold Bottle Cap in the table")
+  check(kindsP.ABILITYPATCH and kindsP.GOLD_BOTTLE_CAP and not kindsP.AMULET_COIN,
+    "Ability Patch and Gold Bottle Cap in the table")
 end
 
 -- The sizes and levels.
@@ -143,7 +144,8 @@ local pokemon = {
   HOUNDOOM = { types = { "DARK", "FIRE" }, baseStats = {}, eggGroups = { "EGG_GROUND" } },
 }
 local enc = { regions = { ROUTE_29 = "johto" }, grass = { ROUTE_29 = { { species = "RATTATA" }, { species = "GEODUDE" }, { species = "PIDGEY" } } } }
-eq(table.concat(Generated.pool(enc, pokemon, { johto = true }), ","), "GEODUDE,PIDGEY,RATTATA", "no filter: the wild pool")
+eq(table.concat(Generated.pool(enc, pokemon, { johto = true }), ","), "GEODUDE,PIDGEY,RATTATA",
+  "no filter: the wild pool")
 eq(table.concat(Generated.pool(enc, pokemon, { johto = true }, { types = Heist.TYPES, extra = { "GOLBAT", "HOUNDOOM" } }), ","),
   "HOUNDOUR,ZUBAT", "the Rocket pool: only the Rocket rows' lines by their first stage, nothing from the wild")
 -- A species only a regional form evolves into counts from the form's
@@ -169,7 +171,8 @@ do
     ZUBAT = pokemon.ZUBAT, GOLBAT = pokemon.GOLBAT,
   }
   local function has(team, id) for _, m in ipairs(team) do if m.species == id then return true end end return false end
-  check(has(Generated.team({ size = 2, level = 60, pool = { "LARVITAR", "ZUBAT" }, pokemon = pk, seed = 1 }), "TYRANITAR"),
+  check(has(Generated.team({ size = 2, level = 60, pool = { "LARVITAR", "ZUBAT" }, pokemon = pk, seed = 1 }),
+    "TYRANITAR"),
     "no exclusion: Larvitar at 60 is a Tyranitar")
   local grunt = Generated.team({ size = 2, level = 60, pool = { "LARVITAR", "ZUBAT" }, pokemon = pk, seed = 1,
     exclude = Heist.GRUNT_NEVER })
@@ -247,19 +250,20 @@ do
 
   -- The objects: trainers that see; the executive a guard while grunts stand;
   -- a post on the arrival cell waits; the beaten are gone.
-  local save = { player = { id = 1 } }
-  local rec = { period = 1, beaten = {}, done = false }
-  local h = { period = 1, place = tower, map = tower.map, trainerId = 1, rec = rec, daysLeft = 3 }
+  local save2 = { player = { id = 1 } }
+  local rec2 = { period = 1, beaten = {}, done = false }
+  local h = { period = 1, place = tower, map = tower.map, trainerId = 1, rec = rec2, daysLeft = 3 }
   local today = Heist.today
   Heist.today = function() return h end
   local classes = { GRUNTM = { index = 0x43 }, GRUNTF = { index = 0x44 } }
   for _, e in ipairs(Heist.EXECUTIVES) do classes[e.class] = { index = 0x50 } end
-  local world = { game = { save = save, data = { trainers = { classes = classes },
+  local world = { game = { save = save2, data = { trainers = { classes = classes },
     audio = { songs = { [Heist.SONG] = true } } } } }
   local list = Heist.objects(world, "RADIO_TOWER_1F")
   eq(#list, 1, "1F: one grunt")
   local o = list[1]
-  check(o.x == 15 and o.y == 1 and o.type == "OBJECTTYPE_GENERICTRAINER" and o.sight == 4, "grunt 1: a trainer that sees 4")
+  check(o.x == 15 and o.y == 1 and o.type == "OBJECTTYPE_GENERICTRAINER" and o.sight == 4,
+    "grunt 1: a trainer that sees 4")
   check(o.trainer and o.trainer.class == classes[Heist.member(1, 1, 1).class].index
     and o.trainer.member == Heist.MEMBER .. 1, "grunt 1's trainer record")
   eq(o.cartHeistSlot, 1, "the slot on the object")
@@ -269,12 +273,13 @@ do
   check(ex and ex.type == "OBJECTTYPE_SCRIPT" and ex.sight == 0, "the executive a guard while grunts stand")
   -- Standing on the map when the last grunt falls: he starts seeing there.
   world.npcs = { { def = ex } }
-  rec.beaten = { true, true }
+  rec2.beaten = { true, true }
   Heist.armExecutive(world, h)
   check(ex.sight == 0 and not ex.trainer, "two grunts beaten: still a guard")
-  rec.beaten = { true, true, true }
+  rec2.beaten = { true, true, true }
   Heist.armExecutive(world, h)
-  check(ex.type == "OBJECTTYPE_GENERICTRAINER" and ex.sight == 3 and ex.trainer, "the last grunt beaten: he sees at once")
+  check(ex.type == "OBJECTTYPE_GENERICTRAINER" and ex.sight == 3 and ex.trainer,
+    "the last grunt beaten: he sees at once")
   world.npcs = nil
   ex = Heist.objects(world, "RADIO_TOWER_5F")[1]
   check(ex and ex.type == "OBJECTTYPE_GENERICTRAINER" and ex.sight == 3 and ex.movement ~= nil, "then he sees")
@@ -285,7 +290,8 @@ do
   -- there, the thanks after; the beaten grunts change nothing.
   eq(#tower.people, 18, "the tower's 18 people")
   local key, text = Heist.personLine(world, "RADIO_TOWER_1F", { x = 8, y = 6 })
-  check(key == Heist.personKey(tower, "people", 2) and text:find("Lucky Number", 1, true), "the Lucky Number man's line")
+  check(key == Heist.personKey(tower, "people", 2) and text:find("Lucky Number", 1, true),
+    "the Lucky Number man's line")
   eq(Heist.personLine(world, "RADIO_TOWER_1F", { x = 8, y = 6, trainer = {} }), nil, "a trainer keeps its script")
   eq(Heist.personLine(world, "RADIO_TOWER_2F", { x = 8, y = 6 }), nil, "only the person's own cell and floor")
   -- An A press on a walker mid-step gets the frightened line too: the
@@ -305,18 +311,18 @@ do
   eq(Heist.talkLine(world, trainer), nil, "a walking trainer keeps its script")
   eq(Heist.talkLine(world, nil), nil, "nobody there")
   h.place, h.map, world.map = tower, tower.map, nil
-  rec.done = true
+  rec2.done = true
   eq(Heist.personLine(world, "RADIO_TOWER_1F", { x = 8, y = 6 }), nil, "after: the Lucky Number back")
   key = Heist.personLine(world, "RADIO_TOWER_5F", { x = 3, y = 6 })
   eq(key, Heist.personKey(tower, "thanks", 2), "after: the Director thanks you")
-  rec.done = false
+  rec2.done = false
   local lists = {}
   for _, pl in ipairs(Heist.PLACES) do
     lists[#lists + 1] = pl.people or {}
     lists[#lists + 1] = pl.thanks or {}
   end
-  for _, list in ipairs(lists) do
-    for _, p in ipairs(list) do
+  for _, list2 in ipairs(lists) do
+    for _, p in ipairs(list2) do
       local ok = true
       for line in p.text:gmatch("[^\n\v]+") do
         local n = 0
@@ -330,9 +336,9 @@ do
   -- The music: Team Rocket's on the tower's floors while they hold it.
   eq(Heist.song(world, "RADIO_TOWER_3F"), Heist.SONG, "Rocket music on 3F")
   eq(Heist.song(world, "GOLDENROD_CITY"), nil, "not outside")
-  rec.done = true
+  rec2.done = true
   eq(Heist.song(world, "RADIO_TOWER_3F"), nil, "the tower's own song once driven out")
-  rec.done = false
+  rec2.done = false
   world.game.data.audio.songs = {}
   eq(Heist.song(world, "RADIO_TOWER_3F"), nil, "no such song: the map's own")
   Heist.today = today
@@ -391,35 +397,35 @@ do
   local active, party = Heist.active, Heist.party
   local place = { map = "M", rescue = { species = "MEOWTH", form = "GALARIAN_FORM" } }
   local function play(slot)
-    local rec = { period = 3, beaten = {}, done = false }
-    if slot == Heist.SQUAD then for i = 1, Heist.SQUAD - 1 do rec.beaten[i] = true end end
-    Heist.active = function() return true, { period = 3, trainerId = 1, place = place, rec = rec } end
+    local rec3 = { period = 3, beaten = {}, done = false }
+    if slot == Heist.SQUAD then for i = 1, Heist.SQUAD - 1 do rec3.beaten[i] = true end end
+    Heist.active = function() return true, { period = 3, trainerId = 1, place = place, rec = rec3 } end
     Heist.party = function() return { { species = "ZUBAT", level = 20 } }, { index = 1, name = "GRUNT" } end
     local log = {}
     local vm = { showRaw = function(_, text) log[#log + 1] = "say:" .. text end, lastTalked = 2 }
     local world = { sfxIdNamed = function(_, _, d) return d end }
-    local save = { party = { { level = 30 } }, player = { name = "GOLD" } }
+    local save3 = { party = { { level = 30 } }, player = { name = "GOLD" } }
     local result = Heist.scene(vm, function(op, row)
       log[#log + 1] = op .. (row.movement and (":" .. row.movement) or "")
-    end, { save = save, world = world, data = {}, itemId = function(id) return id end,
+    end, { save = save3, world = world, data = {}, itemId = function(id) return id end,
       rescue = function() return { species = "MEOWTH" }, "party" end, monName = function() return "MEOWTH" end }, slot)
     Heist.active, Heist.party = active, party
-    return result, log, rec
+    return result, log, rec3
   end
   local function index(log, entry)
     for i, e in ipairs(log) do if e == entry then return i end end
     return nil
   end
-  local result, log, rec = play(2)
+  local result, log, rec4 = play(2)
   eq(result, "beaten", "a grunt beaten")
-  check(rec.beaten[2], "the grunt's post is empty from now on")
+  check(rec4.beaten[2], "the grunt's post is empty from now on")
   local said, warp, gone = index(log, "say:" .. Heist.leaving(nil, 2)), index(log, "applymovementlasttalked:" .. DailyObjects.TELEPORT_OUT), index(log, "disappear")
   check(said and warp and gone and index(log, "reloadmapafterbattle") < said and said < warp and warp < gone,
     "a grunt: the battle, the parting line, the warp out, gone")
   check(index(log, "playsound"), "the warp's sound")
-  result, log, rec = play(Heist.SQUAD)
+  result, log, rec4 = play(Heist.SQUAD)
   eq(result, "won", "the executive beaten")
-  check(rec.done and rec.rescued == "MEOWTH", "the squad is gone, the Pokemon found")
+  check(rec4.done and rec4.rescued == "MEOWTH", "the squad is gone, the Pokemon found")
   local bp, leave = index(log, "say:" .. Heist.EXEC_BP), index(log, "say:" .. Heist.EXEC_LEAVES)
   gone = index(log, "disappear")
   local found = index(log, "say:" .. Heist.RESCUE_FOUND)

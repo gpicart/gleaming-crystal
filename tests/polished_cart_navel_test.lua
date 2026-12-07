@@ -52,7 +52,7 @@ check(Daily.apply(nil, cache, nil), "Daily applies")
 -- Crystal's, so only the shared daily list runs.
 require("src.core.gen2.EngineFlags").bind(order)
 local save = { engineFlags = { [0] = true, [2] = true, [4] = true, [9] = true } }
-Apricorns.dailyReset(save, function(name, id) return id end)
+Apricorns.dailyReset(save, function(_name, id) return id end)
 check(save.engineFlags[0], "the fly point kept")
 check(not save.engineFlags[2], "Kurt's balls cleared")
 check(not save.engineFlags[4], "Red's day cleared")

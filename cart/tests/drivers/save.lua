@@ -75,7 +75,8 @@ return function(game)
   L.U.wait(4)
   L.check(menu.phase == "saving", "A saves at once (%s)", tostring(menu.phase))
   shot(game, "3-saving")
-  L.waitFor("the saved message", function() return menu.phase == "done" and not require("src.ui.gen2.Typer").typing(menu) end,
+  L.waitFor("the saved message",
+    function() return menu.phase == "done" and not require("src.ui.gen2.Typer").typing(menu) end,
     600)
   L.check(menu.saved == true, "written")
   shot(game, "4-saved")

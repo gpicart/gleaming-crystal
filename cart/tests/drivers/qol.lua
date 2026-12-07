@@ -158,7 +158,7 @@ return function(game)
   Options.set(save, "cursorMemory", true)
 
   -- A reload: the save's store comes back.
-  pack = PackMenu.new(game, {})
+  PackMenu.new(game, {})
   game.packCursor.cursor.MEDICINE = 2
   game.packCursor.pocket = "MEDICINE"
   local SaveSerializer = require("src.core.SaveSerializer")

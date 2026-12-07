@@ -120,7 +120,8 @@ return function(game)
   P.settle(game)
   L.say("Daisy: %s", short(text(m), 500))
   L.check(flag("ENGINE_TEA_IN_BLUES_HOUSE"), "the massage given (ENGINE_TEA_IN_BLUES_HOUSE)")
-  L.check((lead.happiness or 0) > before or before >= 255, "the lead's happiness up (%d -> %d)", before, lead.happiness or 0)
+  L.check((lead.happiness or 0) > before or before >= 255, "the lead's happiness up (%d -> %d)", before,
+    lead.happiness or 0)
   game.world.clockHour = nil
   goTo("PALLET_TOWN")
 
@@ -180,7 +181,8 @@ return function(game)
   P.settle(game)
   L.say("the scientist: %s", short(text(m), 400))
   local got = save.party[#save.party]
-  L.check(#save.party == party0 + 1 and got.species == "AERODACTYL", "the Old Amber revived (%s)", tostring(got and got.species))
+  L.check(#save.party == party0 + 1 and got.species == "AERODACTYL", "the Old Amber revived (%s)",
+    tostring(got and got.species))
   save.party[#save.party] = kept
   goTo("PEWTER_CITY")
 

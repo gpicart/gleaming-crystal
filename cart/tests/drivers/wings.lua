@@ -87,7 +87,8 @@ return function(game)
   L.U.shot(game, L.out .. "/wings-7-rose.png")
   L.check(mon.statExp.hp == 252 and wings[1] == 1, "252 HP EVs and one Health Wing left (%d, %d)",
     mon.statExp.hp, wings[1])
-  L.say("max HP %d -> %d (stats.hp %s, hp %s)", hpBefore or 0, mon.maxHp or 0, tostring(mon.stats and mon.stats.hp), tostring(mon.hp))
+  L.say("max HP %d -> %d (stats.hp %s, hp %s)",
+    hpBefore or 0, mon.maxHp or 0, tostring(mon.stats and mon.stats.hp), tostring(mon.hp))
   L.U.tap(game, "a"); L.U.wait(6)
   L.check(game.stack:top() == party, "back to the party after the use")
   L.U.tap(game, "b"); L.U.wait(6)

@@ -160,8 +160,8 @@ function Celebi.apply(mod, cache, Log)
     img:setFilter("nearest", "nearest")
     image = img
     local Palettes = require("src.world.gen2.Palettes")
-    local data = world.data or (mod.game and mod.game.data)
-    local c = Palettes.monColors(data and data.gen2Palettes, Celebi.SPECIES, false) or {}
+    local data2 = world.data or (mod.game and mod.game.data)
+    local c = Palettes.monColors(data2 and data2.gen2Palettes, Celebi.SPECIES, false) or {}
     colors = { { 255, 255, 255 }, c[2] or { 255, 255, 255 }, c[3] or { 0, 0, 0 }, { 0, 0, 0 } }
     return image
   end

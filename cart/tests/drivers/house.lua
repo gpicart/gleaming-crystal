@@ -181,7 +181,7 @@ return function(game)
   L.check(not House.owned(save) and game.world:money(0) == 5000, "nothing taken")
   game.world:setMoney(0, 60000)
   L.say("stand-in: ¥60,000")
-  text = P.joined(P.across(game, a.x, a.y, "the agent"))
+  P.joined(P.across(game, a.x, a.y, "the agent"))
   P.settle(game)
   L.check(House.owned(save), "the house bought")
   L.check(game.world:money(0) == 50000, "¥10,000 paid (%d left)", game.world:money(0))
@@ -315,7 +315,7 @@ return function(game)
   L.check(bm.width == House.BASEMENT_W and bm.height == House.BASEMENT_H, "the basement: %dx%d blocks", bm.width,
     bm.height)
   local people = 0
-  for _, o in ipairs(game.world.npcs or game.world.people or {}) do people = people + 1 end
+  for _, _ in ipairs(game.world.npcs or game.world.people or {}) do people = people + 1 end
   -- The decoration's dolls (HouseBasementDecor.lua, PR #674) are people
   -- to the engine: only they stand there.
   local Decor = module("runtime.HouseBasementDecor", "DOLLS")

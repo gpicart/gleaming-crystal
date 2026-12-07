@@ -116,7 +116,7 @@ return function(game)
   L.check(money() == 190000, "¥10,000 paid (%d left)", money())
   L.check(said:find("held", 1, true) ~= nil, "she named the held items (%s)", said)
   rows, yesno = { 1 }, { true }
-  said = agent("the agent, CANDY")
+  agent("the agent, CANDY")
   L.check(Services.has(save, "candy"), "CANDY bought")
   L.check(money() == 180000, "¥10,000 paid (%d left)", money())
 

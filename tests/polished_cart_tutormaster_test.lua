@@ -37,7 +37,8 @@ eq(M.MOVES[32] and M.MOVES[32].move, "SIGNAL_BEAM", "after the ROM's 31")
 eq(M.MOVES[32] and M.MOVES[32].leader, "BUGSY", "Bugsy's badge opens Signal Beam")
 local seen = {}
 for _, row in ipairs(M.MOVES) do
-  check(romTutor[row.move] or (row.cart and cartRows[row.move]), row.move .. " is one of the ROM's tutor moves or the cart's")
+  check(romTutor[row.move] or (row.cart and cartRows[row.move]),
+    row.move .. " is one of the ROM's tutor moves or the cart's")
   check(not seen[row.move], row.move .. ": one row")
   seen[row.move] = true
   check(row.leader == M.HOF or Rematches.BADGES[row.leader] ~= nil,

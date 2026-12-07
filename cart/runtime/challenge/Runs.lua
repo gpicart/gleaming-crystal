@@ -304,9 +304,9 @@ function Runs.patch(BattleState, Battle, Storage, mod)
   -- PR 3; it wrapped BattleState.useItem before), outermost of the cart's
   -- battle links as the wrap was.
   if mod and mod.hooks then
-    mod.hooks:wrap("item.use", function(nextFn, game, self, itemId, target, pack)
+    mod.hooks:wrap("item.use", function(nextFn, game2, self, itemId, target, pack)
       if Runs.refuses(self, itemId) then return end
-      return nextFn(game, self, itemId, target, pack)
+      return nextFn(game2, self, itemId, target, pack)
     end, HookOrder.of("item.use", "Runs"))
   end
   local openParty = Patch.original(BattleState, "openParty")

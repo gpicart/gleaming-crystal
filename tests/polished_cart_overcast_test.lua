@@ -19,14 +19,16 @@ local slowpokesAway = flags({ [E.AZALEA_TOWN_SLOWPOKES] = true, [E.GOLDENROD_CIT
 check(Overcast.index("AZALEA_TOWN", slowpokesAway, SUN) == 0, "Azalea before the well: not overcast")
 local after = flags({ [E.GOLDENROD_CITY_ROCKET_TAKEOVER] = true })
 for _, day in ipairs({ SUN, TUE, THU, SAT }) do
-  check(Overcast.index("AZALEA_TOWN", after, day) == Overcast.AZALEA, "Azalea after the well, day " .. day .. ": overcast")
+  check(Overcast.index("AZALEA_TOWN", after, day) == Overcast.AZALEA,
+    "Azalea after the well, day " .. day .. ": overcast")
 end
 for _, day in ipairs({ MON, WED, FRI }) do
   check(Overcast.index("ROUTE_33", after, day) == 0, "Route 33 on day " .. day .. ": clear")
 end
 check(Overcast.index("ROUTE_33", after, TUE) == Overcast.AZALEA, "Route 33 shares Azalea's index")
 check(Overcast.index("ROUTE_32", none, TUE) == 0, "Route 32 is never overcast")
-check(Overcast.index("GOLDENROD_CITY", after, TUE) == 0, "Goldenrod: clear once the takeover flag is set (from the start)")
+check(Overcast.index("GOLDENROD_CITY", after, TUE) == 0,
+  "Goldenrod: clear once the takeover flag is set (from the start)")
 check(Overcast.index("GOLDENROD_CITY", none, TUE) == Overcast.STORMY_BEACH, "Goldenrod under the Rockets: overcast")
 check(Overcast.index("STORMY_BEACH", after, MON) == Overcast.STORMY_BEACH, "Stormy Beach: always")
 check(Overcast.index("LAKE_OF_RAGE", none, SUN) == 0, "the Lake on a Sunday once the civilians are back: clear")
@@ -61,8 +63,6 @@ check(emitted[1] and emitted[1].text == "It started\nto rain!", "with DownpourTe
 
 -- The palettes.
 local function pal4(v) return { { v, v, v }, { v, v, v }, { v, v, v }, { v, v, v } } end
-local seven = {}
-for i = 1, 7 do seven[i] = pal4(i) end
 local overcastSeven = {}
 for i = 1, 7 do overcastSeven[i] = pal4(100 + i) end
 local bg = {}
@@ -103,7 +103,8 @@ local first = sim.slots[1]
 local y0, x0 = first.y, first.x
 Weather.step(sim, 0, 0)
 Weather.step(sim, 0, 0)
-check(first.y == y0 + 10 and first.x == x0 - 6, "an even slot falls 10 and drifts 6: " .. first.y - y0 .. "," .. x0 - first.x)
+check(first.y == y0 + 10 and first.x == x0 - 6,
+  "an even slot falls 10 and drifts 6: " .. first.y - y0 .. "," .. x0 - first.x)
 local second = sim.slots[2]
 check(second, "the second slot")
 

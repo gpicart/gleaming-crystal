@@ -90,7 +90,8 @@ return function(game)
     local _, info = battle:hitOnce(attacker, defender, tackle, { calculateOnly = true })
     if info and info.critical then crits = crits + 1 end
   end
-  L.check(crits > n / 24 * 0.6 and crits < n / 24 * 1.4, "criticals at level 0 near 1/24 (%d of %d; Crystal's 17/256 would be ~%d)",
+  L.check(crits > n / 24 * 0.6 and crits < n / 24 * 1.4,
+    "criticals at level 0 near 1/24 (%d of %d; Crystal's 17/256 would be ~%d)",
     crits, n, math.floor(n * 17 / 256))
   battle.stages[battle:sideOf(defender)].evasion = 1
   local hits = 0

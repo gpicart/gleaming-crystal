@@ -85,14 +85,13 @@ return function(game)
   end
 
   -- 1. Every row in the engine.
-  local Cache = require("mods.gleaming_crystal.runtime.Evolutions")
   local rows, kept = 0, 0
-  for id, def in pairs(data.pokemon) do
+  for _, def in pairs(data.pokemon) do
     if type(def) == "table" then kept = kept + #(def.evolutions or {}) end
   end
   L.say("%d evolution rows in the engine", kept)
   local methods = {}
-  for id, def in pairs(data.pokemon) do
+  for _, def in pairs(data.pokemon) do
     for _, e in ipairs(type(def) == "table" and def.evolutions or {}) do methods[e.method] = (methods[e.method] or 0) + 1 end
   end
   local parts = {}
@@ -118,7 +117,8 @@ return function(game)
   local poli = Mon.new(data, "POLIWHIRL", 40)
   L.check(into(data, poli) == nil, "Poliwhirl does not evolve by level")
   L.check(into(data, poli, { force = true, item = "KINGS_ROCK" }) == "POLITOED", "Poliwhirl + King's Rock = Politoed")
-  L.check(into(data, poli, { force = true, item = "WATER_STONE" }) == "POLIWRATH", "Poliwhirl + Water Stone = Poliwrath")
+  L.check(into(data, poli, { force = true, item = "WATER_STONE" }) == "POLIWRATH",
+    "Poliwhirl + Water Stone = Poliwrath")
   local pichu = Mon.new(data, "PICHU", 10)
   pichu.happiness = 160
   L.check(into(data, pichu, { timeOfDay = "DAY" }) == "PIKACHU", "Pichu evolves at 160 happiness")
