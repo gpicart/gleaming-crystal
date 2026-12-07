@@ -1,0 +1,128 @@
+# Findings of tools/audit.sh that were looked at and judged harmless, one
+# per line: KIND<TAB>path<TAB>blob (full id).  Comments say why; the full
+# account is docs/dev/audit.md.  A finding not listed here fails the
+# audit, so a new one has to be looked at before it is added.
+
+# The symlinks to the local gen1recomp checkouts, committed by mistake in
+# phase 14 (#131) and removed in #133.  A symlink holds only its target path.
+CHECKOUT	.instances	160110207d4535c6061bd100bac04f273b056472
+CHECKOUT	.upstream	a422d7e115abf2dae00ad14a0dc519c83c26f0e0
+
+
+# gen1recomp's history (before the fork): LOVE's Windows DLL holds MD5's
+# table of 64 sine constants, which Crystal 1.1 also holds (its Mobile
+# Adapter code).  Not ROM data.
+ROM-BYTES	ports/uwp/third_party/love/bin/love.dll	306fc5c504b82b11c2c8f648e5d68ef23540039b
+ROM-BYTES	ports/uwp/third_party/love/bin/love.dll	8d895586095c980d9d3c013f81b11998fdd260cf
+ROM-BYTES	ports/uwp/third_party/love/bin/love.dll	aff9cd5c99c65e796823dedbe2c49ac102434668
+ROM-BYTES	ports/uwp/third_party/love/bin/love.dll	da61379df74f1ebb07e69c3ad3bf786da88935dd
+ROM-BYTES	ports/uwp/third_party/love/bin/love.dll	eec1f16fa8e1fc19f7c980e5027400317dc47379
+
+# Whole lines of Polished Crystal's text in earlier versions of our files:
+# fallbacks next to a label the cache always has, Moves.lua's battle lines
+# (now said by label), quoted lines in drivers, tests and phase reports.
+# Every one of these blobs is gone from the tree (phase 16, PR 1); the
+# history keeps them, a sentence or a few each.
+ROM-TEXT	cart/runtime/GoldenrodPeople.lua	27f41cc42bff10864e290d37b73c19d15b3ff189
+ROM-TEXT	cart/runtime/LuckyNumber.lua	f6aa74b2d30f2d4927ca7bea1889c09ad77e18bc
+ROM-TEXT	cart/runtime/Magikarp.lua	9e03a93df70a5a7513de3a256d1bc3d08db2bbec
+ROM-TEXT	cart/runtime/battle/Moves.lua	0b176ea1ecedf39d437eae18d8f46cbc740cfad3
+ROM-TEXT	cart/runtime/battle/Moves.lua	2c4cc8eea43da85cfd3966d7dddfc9ce36674b9e
+ROM-TEXT	cart/runtime/battle/Moves.lua	7256895b03e4a3e55fcdc81fcdceca768d3afda6
+ROM-TEXT	cart/runtime/battle/Moves.lua	983c592a5684302b3f450e5df8c4f46fa3b94bbb
+ROM-TEXT	cart/runtime/ui/PlayStyle.lua	01e9cabc22ce89ef2d350d079d77b2e1509535f4
+ROM-TEXT	cart/runtime/ui/PlayStyle.lua	441bda61a58788326da68d5cf7c2a578c3d32cae
+ROM-TEXT	cart/tests/drivers/blackthorn.lua	7346262763d1a247e1badfcc0602c2ffd55cf92f
+ROM-TEXT	cart/tests/drivers/bpmart.lua	11bfcdcdc3eae2d997f90acdbdcaa531112d26fd
+ROM-TEXT	docs/dev/audit.md	220bdaf0892dc648777576d0a3a64a5d519bc671
+ROM-TEXT	docs/dev/phase10.md	782ce8d55d6e960457b059f317ae592a72b119fe
+ROM-TEXT	docs/dev/phase10.md	80c512248cc5b3d988a9224cd8d47a9ae1b7df55
+ROM-TEXT	docs/dev/phase10.md	9d7884d9b68c59b1b65fbaa7107c1c599a91d2ce
+ROM-TEXT	docs/dev/phase14.md	1df2f12dd34b63a0425d675e363c1e93869d50fa
+ROM-TEXT	docs/dev/phase14.md	9f1a308057734dd852d83423efc868b6034a1991
+ROM-TEXT	docs/dev/phase14.md	bd11ade13a78a84acfcd538f7231c7f3cb677572
+ROM-TEXT	tests/polished_cart_icepath_test.lua	6a93d790865a4ecaa1b7e5f234edf14273c50583
+ROM-TEXT	tests/polished_cart_options_test.lua	1cb49ab2c6589cbd4b339b8045bde4afe8d5a93d
+ROM-TEXT	tests/polished_cart_options_test.lua	415ddd6cd7b829dfe870ca32a3d18af14a6e4fae
+ROM-TEXT	tests/polished_cart_options_test.lua	6fe85b18e7b24a38203b436318d7efb9eb0c3c8d
+ROM-TEXT	tests/polished_cart_specials_test.lua	2479cb52b546c250cae7bc06319b6bccbe743c20
+ROM-TEXT	tests/polished_cart_specials_test.lua	24a965c174a96edbfff47dca6845f3918340d591
+ROM-TEXT	tests/polished_cart_specials_test.lua	39989e22a8916f770ee70c5c504e16e0e8725ae1
+ROM-TEXT	tests/polished_cart_specials_test.lua	40bdf9726d6f1a011c14c2aaba413b6837c0bc88
+ROM-TEXT	tests/polished_cart_specials_test.lua	4417c7fbe4beaf50198ef2ca16093c6682b52c46
+ROM-TEXT	tests/polished_cart_specials_test.lua	8008ba5da429575eb5b43103a40b15febf81d39d
+ROM-TEXT	tests/polished_cart_specials_test.lua	8cec9b943dc9c1289c44d55c5c991299e755fa57
+ROM-TEXT	tests/polished_cart_specials_test.lua	991fb0518b7709bca3938b50bc557f8498d21a3e
+ROM-TEXT	tests/polished_cart_specials_test.lua	9ab9cc34ca78bf8a2e007d960f588b0bb3623f70
+ROM-TEXT	tests/polished_cart_specials_test.lua	9cc7bff7e6dd6b429d957b84088631f34ea29db7
+ROM-TEXT	tests/polished_cart_specials_test.lua	9f1c2472827f0b4f50655d2ec7f293b66676afe6
+ROM-TEXT	tests/polished_cart_specials_test.lua	a04632241a3fab934821a25b0ca0d217d3a343bf
+ROM-TEXT	tests/polished_import_test.lua	1761263a0a06bc3d059fbf66ebcef1982b0bae0e
+ROM-TEXT	tests/polished_import_test.lua	58f206df94328b26ba3aec78aa5345736a04a23a
+ROM-TEXT	tests/polished_import_test.lua	b430f80f9f75ee697260309d3ab184aef8f76d28
+ROM-TEXT	tests/polished_import_test.lua	dc90846d86841cc87c9113294ef0991b242036cd
+
+# The scenes the cart scripts itself, written by hand until phase 16's
+# PR 1b read them from the ROM (cart/runtime/RomLines.lua): the mint tea
+# lady's lines.  Gone from the tree; the history keeps them.
+ROM-TEXT	cart/runtime/GoldenrodPeople.lua	dc6ef8c38882070ea5d3e2cf48c1eb35107ff85d
+
+# Phase 37 (PR 3): found by the first full run since phase 16, with the
+# ROMs and the cache.  Code: Polished lines written by hand in phases 12 to
+# 14 (the Move Maniac, Celadon's EV and level checks, the Battle Factory's
+# desk), gone from the tree since they are read from the ROM; the history
+# keeps them, and the public repository starts from a clean commit without
+# it.  Docs: phase reports that quote those lines; the phase documents are
+# private (tools/publish_tree.sh leaves them out unless --with-phase-docs,
+# and then they must be cut first).
+ROM-TEXT	cart/runtime/Celadon.lua	d69ab37d4373dc4915fb1a04a2f4d0165e2ef147
+ROM-TEXT	cart/runtime/Relearn.lua	1d7e23f8a7f0dd556c00dce3d8fd4469d0afa9a8
+ROM-TEXT	cart/runtime/TowerChallenge.lua	1ea41d5ea9e69f54243d78d985bf13be578de49a
+ROM-TEXT	cart/runtime/TowerChallenge.lua	47ecce1132460c0cc58ffa9b445ecb923e4f82f9
+ROM-TEXT	docs/dev/phase12.md	00c6acbe1036f8fc138aeaf1057724094a7bbae9
+ROM-TEXT	docs/dev/phase12.md	305c78af0529deda399d0db5f4e16ed6988aa0f8
+ROM-TEXT	docs/dev/phase12.md	3358f97bc8cd4e4d1719671f70c2c176058e41b4
+ROM-TEXT	docs/dev/phase12.md	56ab6760d9a018410f778e40941b602a3225d8d7
+ROM-TEXT	docs/dev/phase12.md	57df9494643d0e6dae057b93d1820e131b69d8d6
+ROM-TEXT	docs/dev/phase12.md	9df9662d2f47cb83e1cbe068a3debae59e3250cd
+ROM-TEXT	docs/dev/phase12.md	d85472d99d14aea1638cdb38bb444c0a50f9f76a
+ROM-TEXT	docs/dev/phase12.md	d9d204eb331579193b6146db62fe3eda516a7b08
+ROM-TEXT	docs/dev/phase14.md	47db42e5966e0c30f077123ce3325044b7b50077
+ROM-TEXT	docs/dev/phase17.md	9a4b75e2b5ca67500d7260b6850f7ee5df3af58e
+ROM-TEXT	docs/dev/phase17.md	a3584a2ebecdec08eff180db442aaab1890ae423
+ROM-TEXT	docs/dev/phase17.md	cbfd4dcd08dbefe13b5019255462c5915dc15847
+ROM-TEXT	docs/dev/phase17.md	cd64bf57af8d35083a0f8265567b0dd5c5de80da
+ROM-TEXT	docs/dev/phase17.md	d95d7901f7e4ebf67f04994ee094a911fbafc3a1
+
+# Found by the audit on the final main before 0.9.0 (2026-11-19).  Phase reports
+# under their old path (docs/polished, now docs/dev), whose same blobs are
+# listed above under the new one; and the cart's tutor lines and four
+# tests' sample lines that quoted Polished's text, replaced by the cart's
+# own words or stand-ins in the same PR (the history keeps them).
+ROM-TEXT	cart/runtime/FreeTutors.lua	5925138871e6577741f73849af3d304492d2c612
+ROM-TEXT	cart/runtime/FreeTutors.lua	af16f5795b6366a75852f560cd66c192dbfc1661
+ROM-TEXT	cart/tests/drivers/textbox.lua	4dc6f69fc9459e999155f63b63741133048da93b
+ROM-TEXT	cart/tests/drivers/textbox.lua	9bdb40f0d9ddf13bcca322781011065a75b7a00d
+ROM-TEXT	cart/tests/drivers/textbox.lua	a181b934b5ff5f958ca1bead0b3d5e24044c7445
+ROM-TEXT	docs/dev/phase12.md	f2f34357c91c68e265027bc849c2b0e7703a994d
+ROM-TEXT	docs/polished/phase10.md	782ce8d55d6e960457b059f317ae592a72b119fe
+ROM-TEXT	docs/polished/phase10.md	80c512248cc5b3d988a9224cd8d47a9ae1b7df55
+ROM-TEXT	docs/polished/phase10.md	9d7884d9b68c59b1b65fbaa7107c1c599a91d2ce
+ROM-TEXT	docs/polished/phase12.md	00c6acbe1036f8fc138aeaf1057724094a7bbae9
+ROM-TEXT	docs/polished/phase12.md	305c78af0529deda399d0db5f4e16ed6988aa0f8
+ROM-TEXT	docs/polished/phase12.md	3358f97bc8cd4e4d1719671f70c2c176058e41b4
+ROM-TEXT	docs/polished/phase12.md	57df9494643d0e6dae057b93d1820e131b69d8d6
+ROM-TEXT	docs/polished/phase12.md	9df9662d2f47cb83e1cbe068a3debae59e3250cd
+ROM-TEXT	docs/polished/phase12.md	d85472d99d14aea1638cdb38bb444c0a50f9f76a
+ROM-TEXT	docs/polished/phase12.md	d9d204eb331579193b6146db62fe3eda516a7b08
+ROM-TEXT	docs/polished/phase14.md	1df2f12dd34b63a0425d675e363c1e93869d50fa
+ROM-TEXT	docs/polished/phase14.md	9f1a308057734dd852d83423efc868b6034a1991
+ROM-TEXT	docs/polished/phase14.md	bd11ade13a78a84acfcd538f7231c7f3cb677572
+ROM-TEXT	docs/polished/phase17.md	9a4b75e2b5ca67500d7260b6850f7ee5df3af58e
+ROM-TEXT	docs/polished/phase17.md	cbfd4dcd08dbefe13b5019255462c5915dc15847
+ROM-TEXT	docs/polished/phase17.md	cd64bf57af8d35083a0f8265567b0dd5c5de80da
+ROM-TEXT	docs/polished/phase17.md	d95d7901f7e4ebf67f04994ee094a911fbafc3a1
+ROM-TEXT	tests/polished_cart_free_tutors_test.lua	99af144797bcaabec837c40f9bda450ffcae6bd5
+ROM-TEXT	tests/polished_cart_leveltext_test.lua	89c80674b000c479e31d81920dd341699828c01e
+ROM-TEXT	tests/polished_cart_oaksaides_test.lua	7d62700054b0c8da17dc615d341fb8703ffb3e41
+ROM-TEXT	tests/polished_cart_removed_gifts_test.lua	0a0296182b3dd817f9499b141c85f045ae5cc500

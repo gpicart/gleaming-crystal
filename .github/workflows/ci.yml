@@ -1,0 +1,38 @@
+name: ci
+
+# The Polished tests, against the pinned, unmodified gen1recomp
+# (tools/upstream.sh).  ROM-free: the import test skips itself without a
+# cache, and the cart's drivers, which need both ROMs, are not run here.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Polished tests
+    runs-on: ubuntu-latest
+    steps:
+      # Pinned by commit (phase 38, the audit's B14): v4.2.2.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0  # the audit reads every ref's whole history
+      - name: Install LuaJIT and luacheck
+        run: sudo apt-get update && sudo apt-get install -y luajit lua-check
+      - name: Lint under the ceiling (tools/lint.sh, tests/golden/lint_ceiling.txt)
+        run: tools/lint.sh
+      - name: Check out gen1recomp at the pinned commit and build the cart
+        run: tools/upstream.sh
+      - name: Run the tests
+        run: scripts/test.sh
+      - name: Audit the history (no ROMs here, so the byte and text checks are skipped)
+        run: tools/audit.sh

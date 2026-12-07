@@ -1,0 +1,28 @@
+{
+  "id": "gleaming_crystal",
+  "name": "Gleaming Crystal",
+  "version": "1.0.0",
+  "github": "gpicart/gleaming-crystal",
+  "api": 2,
+  "game_version": ">=0.4.7 <0.4.9",
+  "entry": "main.lua",
+  "profile": "total_conversion",
+  "category": "CONTENT",
+  "games": ["crystal"],
+  "priority": 100,
+  "dependencies": [],
+  "optional_dependencies": ["gmarcs_gen2_voxel_mod"],
+  "conflicts": [],
+  "required_imports": [
+    {
+      "id": "polished_rom",
+      "name": "Pokemon Polished Crystal 3.2.3 ROM",
+      "description": "The retail 3.2.3 build (polishedcrystal-3.2.3.gbc)",
+      "file": "polishedcrystal-3.2.3.gbc",
+      "size": 2097152,
+      "md5": ["53d90e468c9eae4d602feacc6295a021"]
+    }
+  ],
+  "permissions": ["engine_internals"],
+  "description": "Polished Crystal 3.2.3, by Rangi42 and contributors, on gen1recomp's Crystal engine, from the player's own ROM. Not a new game: the content is Polished Crystal's. Credits: https://github.com/Rangi42/polishedcrystal/blob/v3.2.3/CREDITS.md."
+}

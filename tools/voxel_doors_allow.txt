@@ -1,0 +1,49 @@
+# Front doors on outdoor maps into a roofed map (a house, a gate, a gym) with no
+# house of voxel/HouseScan.lua over them (HouseScan.doorless, printed by
+# tools/voxel_houses.lua as DOOR) that are fine as they are.
+# tests/polished_cart_voxel_test.lua fails on any other one: the building over
+# it is left to Gmarc's fallback, boxes by collision (playtest 2026-12-03:
+# Valencia Island's houses, which no audit saw because the island's shape
+# file pinned no roof and no wall).  Sampled in 3D on 2026-12-03: Elm's house,
+# the Day-Care, Indigo's and Snowtop's Centers, the Battle Tower, the Embedded
+# Tower, the Wise Trio's room, Route 29's and Saffron's gates.
+# Format: MAP x,y<TAB>reason
+AZALEA_TOWN 2,10	a gatehouse's door: Gmarc's own model of the gate (Crystal's drawing)
+BATTLE_TOWER_OUTSIDE 8,9	Gmarc's own model of the building (Crystal's drawing)
+BATTLE_TOWER_OUTSIDE 9,9	Gmarc's own model of the building (Crystal's drawing)
+BELLCHIME_TRAIL 4,4	Gmarc's own model of the building (Crystal's drawing)
+ECRUTEAK_CITY 35,26	a gatehouse's door: Gmarc's own model of the gate (Crystal's drawing)
+ECRUTEAK_CITY 0,18	a gatehouse's door: Gmarc's own model of the gate (Crystal's drawing)
+ECRUTEAK_SHRINE_OUTSIDE 5,7	Gmarc's own model of the building (Crystal's drawing)
+GOLDENROD_CITY 23,1	a gatehouse's door: Gmarc's own model of the gate (Crystal's drawing)
+INDIGO_PLATEAU 11,5	Gmarc's own model of the building (Crystal's drawing)
+INDIGO_PLATEAU 12,5	Gmarc's own model of the building (Crystal's drawing)
+MAHOGANY_TOWN 9,1	a gatehouse's door: Gmarc's own model of the gate (Crystal's drawing)
+NEW_BARK_TOWN 10,2	Gmarc's own model of the building (Crystal's drawing)
+ROUTE_11 45,8	a gatehouse's door: Gmarc's own model of the gate (Crystal's drawing)
+ROUTE_12_SOUTH 0,42	a gatehouse's door: Gmarc's own model of the gate (Crystal's drawing)
+ROUTE_15 4,4	a gatehouse's door: Gmarc's own model of the gate (Crystal's drawing)
+ROUTE_16_NORTHEAST 22,10	a gatehouse's door: Gmarc's own model of the gate (Crystal's drawing)
+ROUTE_16_NORTHEAST 20,4	a gatehouse's door: Gmarc's own model of the gate (Crystal's drawing)
+ROUTE_18_EAST 0,6	a gatehouse's door: Gmarc's own model of the gate (Crystal's drawing)
+ROUTE_29 27,1	a gatehouse's door: Gmarc's own model of the gate (Crystal's drawing)
+ROUTE_31 4,6	a gatehouse's door: Gmarc's own model of the gate (Crystal's drawing)
+ROUTE_32 4,2	a gatehouse's door: Gmarc's own model of the gate (Crystal's drawing)
+ROUTE_34 11,14	Gmarc's own model of the building (Crystal's drawing)
+ROUTE_35_COAST_NORTH 13,22	a gatehouse's door: Gmarc's own model of the gate (Crystal's drawing)
+ROUTE_36 22,8	a gatehouse's door: Gmarc's own model of the gate (Crystal's drawing)
+ROUTE_42 0,8	a gatehouse's door: Gmarc's own model of the gate (Crystal's drawing)
+ROUTE_47 8,23	a door in a rock face, no building
+RUINS_OF_ALPH_OUTSIDE 4,23	a door in a rock face, no building
+RUINS_OF_ALPH_OUTSIDE 16,13	a door in a rock face, no building
+RUINS_OF_ALPH_OUTSIDE 4,35	a door in a rock face, no building
+RUINS_OF_ALPH_OUTSIDE 18,39	a door in a rock face, no building
+RUINS_OF_ALPH_OUTSIDE 12,19	a door in a rock face, no building
+RUINS_OF_ALPH_OUTSIDE 15,26	a gatehouse's door: Gmarc's own model of the gate (Crystal's drawing)
+RUINS_OF_ALPH_OUTSIDE 10,9	a door in a rock face, no building
+SAFFRON_CITY 0,18	a gatehouse's door: Gmarc's own model of the gate (Crystal's drawing)
+SAFFRON_CITY 39,18	a gatehouse's door: Gmarc's own model of the gate (Crystal's drawing)
+SNOWTOP_MOUNTAIN_OUTSIDE 17,33	Gmarc's own model of the building (Crystal's drawing)
+VIOLET_CITY 39,24	a gatehouse's door: Gmarc's own model of the gate (Crystal's drawing)
+VIOLET_CITY 2,8	a gatehouse's door: Gmarc's own model of the gate (Crystal's drawing)
+VIRIDIAN_FOREST 3,5	a gatehouse's door: Gmarc's own model of the gate (Crystal's drawing)

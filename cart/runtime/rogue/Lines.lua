@@ -1,0 +1,98 @@
+-- Trial Isle's lines.  gpicart's design names a few of them
+-- ("Want to sail to Trial Isle?", since 2026-12-07 a row of the Seagallop
+-- sailor's menu; "Use items from your Bag?", "Behind this
+-- door: TRAINER. Go in?", "Items can't be used here.", "Your team can't
+-- battle any more…", "The challenge is over. You reached floor N."); the
+-- rest are the cart's, at most 18 glyphs a line.  {N}, {KIND}, {DOORS},
+-- {ITEM}, {BP}, {MON} and the records' numbers are filled in when shown.
+return {
+  -- The sailors.
+  sail = "Trial Isle? Ten\nfloors of trials!\fWe'll be happy to\ntake you there\vany time.",
+  ferryAsk = "Where would you\nlike to sail?",
+  sailNo = "Come back any time\nyou like!",
+  sailBack = "Sail back to\nVermilion City?",
+  sign = "TRIAL ISLE\fTen floors of\nrandom doors.",
+  -- The lobby.
+  hello = "Welcome to the\nTrial Isle tower!\fTen floors, three\ndoors on each.\vBosses wait on\nfloors 5 and 10.\fYour Pokémon keep\ntheir HP and PP\vfrom room to room.",
+  ask = "Will you take the\nchallenge?",
+  helloNo = "Come back when\nyou're ready.",
+  noMon = "You need a Pokémon\nthat can battle.",
+  askBag = "Use items from\nyour Bag?",
+  bagYes = "Your Bag is yours\nto use, then.",
+  bagNo = "No items, then.\nDouble points!",
+  go = "Your team is\nhealed. Go on up!",
+  over = "The challenge is\nover. You reached\vfloor {N}.",
+  overBp = "You earned {BP} BP.",
+  won = "You cleared all\nten floors!\fCongratulations!",
+  nurse = "Shall I heal your\nPokémon?",
+  nurseDone = "Your Pokémon are\nfully healed!",
+  nurseNo = "Take care!",
+  records = "TRIAL ISLE RECORDS\fBest floor: {BEST}\nRuns: {RUNS}\vWins: {WINS}\nNo Bag wins: {NOBAG}\vMost BP: {MOSTBP}",
+  -- The hallway.
+  floor = "Floor {N} of 10.",
+  doors3 = "Left: {D1}\nMiddle: {D2}\vRight: {D3}",
+  doors1 = "One door: the\nBOSS!",
+  door = "Behind this door:\n{KIND}. Go in?",
+  shut = "This door won't\nopen.",
+  quit = "Quit the\nchallenge?",
+  quitKeep = "You keep the BP\nyou earned.",
+  stay = "Good luck!",
+  -- The rooms.
+  heal = "Let me heal your\nPokémon.",
+  balls = "Three Poké Balls!\nWhich one?",
+  got = "{PLAYER} got\n{ITEM}!",
+  full = "But there's no\nroom for it...",
+  candy = "{PLAYER} put the\n{ITEM}\vin the Candy Jar!",
+  boss = "The boss of this\nfloor awaits!",
+  -- Each boss's own greeting and winning line (gpicart 2026-12-07,
+  -- docs/dev/trial-isle-entrance-plan.md, decision 3), by class; `boss` and
+  -- `bossWin` stay as the fallback.  Red says nothing, as on Mt. Silver.
+  bosses = {
+    FALKNER = { "Up here, my birds\nrule the sky!", "Grounded again...\nYou fly higher." },
+    BUGSY = { "I've studied you.\nNow, the test!", "Fascinating! I'll\nwrite that down." },
+    WHITNEY = { "This tower is SO\nmuch fun! Battle!", "Waaah! Not fair!\n...Okay, fine." },
+    MORTY = { "I saw this battle\nin a vision.", "The vision ended\ndifferently..." },
+    CHUCK = { "WAHAHAH! Let my\nfists do the talk!", "Oof! What a\nworkout that was!" },
+    JASMINE = { "Um... I'll do my\nbest. Ready?", "You are strong...\nlike steel." },
+    PRYCE = { "Old ice is hard\nto break, child.", "Hm. The ice\ncracks at last." },
+    CLAIR = { "Dragons bow to no\none. Prove it!", "...Fine. You\nearned this one." },
+    BROCK = { "My rock-hard will\nwon't crumble!", "Solid work. You\nreally rock." },
+    MISTY = { "Ready to get\nsoaked? Let's go!", "Hmph! I'll win\nnext time!" },
+    LT_SURGE = { "Hey, kid! Ready\nfor a shock?", "Wow! You're\nelectric, kid!" },
+    ERIKA = { "Oh, a guest...\nShall we battle?", "My... you bloom\nso beautifully." },
+    JANINE = { "Fa-la-la! You\nwon't see me!", "Aww... Father\nwould scold me." },
+    SABRINA = { "I already know\nhow this ends.", "...I did not\nforesee that." },
+    BLAINE = { "Hah! Hope you\nbrought Burn Heal!", "I've burnt out!\nWell done!" },
+    BLUE = { "Took you long\nenough. Let's go!", "Tch. Smell ya\nlater, then." },
+    WILL = { "My psychic power\nis at its peak.", "Impossible... my\nmind was clear." },
+    KOGA = { "Fwahaha! Poison\nand illusion!", "My ninja arts\nfailed me..." },
+    BRUNO = { "Hoo hah! Brace\nyourself!", "My muscles still\nhave far to go!" },
+    KAREN = { "Strong Pokémon?\nShow me yours.", "You love your\nPokémon. I see." },
+    CHAMPION = { "This is the top.\nCome, trainer!", "You are a true\nchampion." },
+    RED = { "...", "..." },
+    YELLOW = { "Hi! Let's both do\nour best, okay?", "You and your team\nare amazing!" },
+    LEAF = { "So you climbed\nthis far. Nice.", "Not bad at all.\nRed would agree." },
+    CAP = { "I've studied your\nteam. My move.", "I had you figured\nout... again?!" },
+    LASER = { "Finally! I've been\nwaiting all day!", "Tch! Next time\nyou're mine!" },
+  },
+  bossWin = "Well fought!\nThe way is open.",
+  lost = "Your team can't\nbattle any more...",
+  bp = "{PLAYER} earned\n{BP} BP!",
+  -- The ??? rooms.
+  vendor = "A traveling\nmerchant! Want to\vtrade some BP?",
+  hard = "A seasoned trainer\nblocks the way!",
+  strong = "Something strong\nlurks here!",
+  wild = "A wild Pokémon\njumps out!",
+  trainee = "I'm a trainee! I\ncan heal one of\vyour Pokémon.",
+  traineeAsk = "Which one?",
+  traineeDone = "{MON} is\nfully healed!",
+  empty = "The room is\nempty...",
+  -- The prize.
+  prize = "Choose a Pokémon\nas your prize!",
+  prizeGot = "{PLAYER} received\n{MON}!",
+  prizeBox = "{MON} went to\nthe PC.",
+  prizeKeep = "No room! I'll keep\nit for you.",
+  prizeWait = "Your prize is\nwaiting for you!",
+  -- The bag.
+  locked = "Items can't be\nused here.",
+}

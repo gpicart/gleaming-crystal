@@ -1,0 +1,36 @@
+# Phase 33, PR 1: the cells behind phase 32's four undiagnosed walks, in the
+# ROM (tools/rom/walk_cells.py).  Coordinates are the cart's cells (the
+# ROM's wXCoord/wYCoord).  Flag 1772 hides Joey and Mikey's battle on
+# Route 30 (the cart reads it from the map's object list).
+#
+# Route 30, the west lane north: Joey's battle stands in it until the flag.
+26 1 5 27 up                # below the battle, flag clear
+expect stayed
+26 1 5 27 up +1772          # the same with the flag set (Elm's aide's balls)
+expect moved
+26 1 9 6 left               # the cut tree between the two lanes at the top
+expect stayed
+# Route 42: the middle entrance to Mt. Mortar is across the water.
+2 5 13 8 right              # the west part's shore
+expect stayed
+2 5 20 10 left              # the middle part's shore
+expect stayed
+# Mt. Mortar 1F outside: the west part ends at the wall.
+3 47 13 22 right
+expect stayed
+# Olivine Lighthouse 4F: the pocket the hole from 5F drops into.
+3 35 9 4 right
+expect stayed
+3 35 8 4 left
+expect stayed
+3 35 8 4 up                 # its way out: the stairs down to 3F
+expect warped
+# Lake of Rage: the two halves.
+2 13 26 7 left              # the north-east pocket against the west half
+expect stayed
+2 13 23 8 right
+expect stayed
+2 12 0 1 up                 # Route 43's west lane, north
+expect moved
+2 12 0 0 up                 # into the Lake of Rage's west half
+expect warped

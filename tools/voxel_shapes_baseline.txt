@@ -1,0 +1,6 @@
+# The 3D shape audit's cases not reviewed yet (docs/dev/voxel-shape-audit-plan.md,
+# PR 3).  A case on neither this list nor tools/voxel_shapes_allow.txt fails
+# `scripts/test.sh --audits`.  When a case is reviewed, move it to the allow
+# list (fine) or fix it and drop it.  One line per case: the check, a TAB,
+# the key, a TAB, its first place.
+floorlike	TILESET_ICE_PATH:03c	4 tiles on 2 maps, first ICE_PATH_1F 69,32 (new on main 3942fd6)

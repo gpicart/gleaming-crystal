@@ -1,0 +1,22 @@
+# gen1recomp at the pinned commit (tools/upstream.sh); never committed (no trailing slash, so a symlink is ignored too).
+.upstream
+# tools/drivers.sh's parallel instances (copies of .upstream/).
+.instances
+
+# ROMs and anything extracted from them; never committed.
+*.gb
+*.gbc
+data/generated/
+baseroms/
+
+# The cartridge is written on demand (cart/export_g1rcart.lua).
+*.g1rcart
+
+__pycache__/
+*.pyc
+.venv
+
+# tools/release.sh writes the Release files here.
+dist/
+# tools/voxel_mod.sh's cached Release zip of Gmarc's voxel mod (someone else's; never committed).
+.voxel-mod/

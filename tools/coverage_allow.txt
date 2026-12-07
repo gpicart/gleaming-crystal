@@ -1,0 +1,70 @@
+# Findings of tools/coverage.lua that were looked at and are not bugs, one per
+# line: section<TAB>key<TAB>reason.  A finding not listed here fails the
+# report, so a new one has to be looked at (and fixed, or listed with its
+# reason) first.  The plan: docs/dev/auto-audits-plan.md.
+
+# items
+items	CHERISH_BALL	a x1 ball: battle/Balls.lua's default row; the party's ball swap is its generic one
+
+# sprites: names the code uses for a sheet it builds at run time
+sprites	SPRITE_DAY_CARE_MON	the engine builds this def itself (World:breedmonSpriteDef), no sheet is read
+sprites	SPRITE_FLY_MON	the engine builds this def itself for the Fly animation, no sheet is read
+sprites	SPRITE_PIKACHU	the engine's Gen 2 follower, off unless a mod turns it on; the cart does not
+sprites	SPRITE_SURF	the engine's surf row; NewGame.SURF_SPRITE answers Polished's sheet per player (PR #530)
+sprites	SPRITE_PHONE_MON	the cart's Pokegear builds this def for the caller's mon
+sprites	SPRITE_CART_FRUIT	the prefix of the fruit tree defs FruitTrees.lua builds
+sprites	SPRITE_ROCK	the breakable rock's def FieldRocks.lua builds (Crystal's name, which the voxel mod keys on)
+sprites	SPRITE_CART_RECORD_PLAYER	the house's record player, a sheet and def RecordPlayerSprite.lua builds at Convert
+sprites	SPRITE_BOULDER	the Strength boulder's def FieldRocks.lua builds (Crystal's name, which the voxel mod keys on)
+
+# specials
+specials	FixPlayerEVsAndStats	the Pokecenter 2F Cable Club is closed (PR #508)
+specials	PerformLinkChecks	the Pokecenter 2F Cable Club is closed (PR #508)
+specials	Special_CheckLinkTimeout	the Pokecenter 2F Cable Club is closed (PR #508)
+
+# objects: Polished's own leftovers outside a map, which nothing draws or reaches
+objects	CINNABAR_VOLCANO_1F object 10	a smashable rock Polished writes outside the map (35, 23); no connection, never on screen
+objects	ROUTE_35 object 10	a trainer written over the north edge, which has no connection (the gate is a warp); never on screen
+objects	SNOWTOP_MOUNTAIN_OUTSIDE object 1	a placeholder object (SPRITE_MOM, PLACEHOLDER movement) parked outside the map for a scene
+items	GBC_SOUNDS	removed for now: the Radio Tower 3F gift is taken out (RemovedGifts.lua), gpicart 2026-11-18
+
+# sound: labels only code the cart never reaches plays
+sound	Music_GoldSilverOpening	Gold/Silver's intro (src/ui/gen2/GoldSilverIntro.lua); the cart runs Crystal's edition with its own title
+sound	Music_GoldSilverOpening2	Gold/Silver's intro (src/ui/gen2/GoldSilverIntro.lua); the cart runs Crystal's edition with its own title
+sound	Music_MeetEvilTrainer	Gen 1's PlayTrainerMusic in OverworldController; the Gen 2 world plays the class's encounter music itself
+sound	Music_MeetFemaleTrainer	Gen 1's PlayTrainerMusic in OverworldController; the Gen 2 world plays the class's encounter music itself
+sound	Music_MeetMaleTrainer	Gen 1's PlayTrainerMusic in OverworldController; the Gen 2 world plays the class's encounter music itself
+sound	Music_PkmnHealed	Gen 1's heal animation in OverworldController; the Gen 2 world's healAnim plays Polished's own jingle
+
+# text: Crystal's capitals in engine code the cart does not show (the screen is
+# the cart's, or the function that prints the label is replaced)
+text	src/core/gen2/Boxes.lua	box names: Storage.defaultName replaces Boxes.defaultName
+text	src/core/gen2/Clock.lua	the time set's words are capitals in Polished too (engine/rtc/timeset.asm); the weekday the Pokegear shows is the cart's
+text	src/core/gen2/ItemEffects.lua	vitamins: battle/Identity.lua's records replace VitaminEffect's line
+text	src/core/gen2/Save.lua	the default player names are NewGame.DEFAULT_NAMES (Polished's data/default_player_names.asm)
+text	src/import/RomExtractorGen2.lua	the extractor's reads: the contest stats are ui/ContestView's, the Magikarp record holder is Magikarp.DEFAULT_NAME
+text	src/script/gen2/Vm.lua	pocket names: Items.lua replaces Vm:pocketName with Polished's ItemPocketNames
+text	src/ui/gen2/BattleState.lua	the move info box is ui/Hud.lua's; <PK><MN> is the menu's glyph pair, drawn as the cart's battle menu
+text	src/ui/gen2/BoxMenu.lua	only Crystal's PC menu opens it; the cart's Bill's PC (ui/BillsPC.lua) replaces Gen2PcMenu
+text	src/ui/gen2/ContestMenu.lua	the caught mon's stats are ui/ContestView's
+text	src/ui/gen2/DecorationMenu.lua	ui/DecorView and Decorations.ROM_STRINGS draw the decoration menus
+text	src/ui/gen2/HallOfFame.lua	ui/HallView draws the Hall of Fame
+text	src/ui/gen2/MainMenu.lua	ui/TitleView draws the main menu
+text	src/ui/gen2/MartMenu.lua	ui/Mart and ui/MartView draw the marts
+text	src/ui/gen2/NamePick.lua	Polished's intro has no preset-name menu: NewGame's beats open the naming screen
+text	src/ui/gen2/NamingScreen.lua	ui/Naming draws the naming screen
+text	src/ui/gen2/OptionsMenu.lua	ui/OptionPages draws the options
+text	src/ui/gen2/PartyMenu.lua	the cart registers Gen2PartyMenu (ui/Party.lua, its own labels)
+text	src/ui/gen2/PcMenu.lua	the cart registers Gen2PcMenu (ui/BillsPC.lua)
+text	src/ui/gen2/PokedexMenu.lua	the cart registers Gen2PokedexMenu (ui/Pokedex.lua)
+text	src/ui/gen2/Pokegear.lua	ui/Pokegear draws the Pokegear
+text	src/ui/gen2/SaveMenu.lua	ui/SaveView draws the save screen
+text	src/ui/gen2/StartMenu.lua	the cart registers Gen2StartMenu (ui/PhoneMenu.lua)
+text	src/ui/gen2/SummaryMenu.lua	the cart registers Gen2SummaryMenu (ui/SummaryView.lua)
+text	src/ui/gen2/TradeAnim.lua	ui/TradeView draws the trade
+text	src/ui/gen2/TrainerCard.lua	the cart registers Gen2TrainerCard (ui/TrainerCardScreen.lua)
+text	src/ui/gen2/UnownPrinter.lua	Polished has no Unown printer: no script of its opens it
+
+# collision: what Polished draws and the cart does not (looks, not play)
+collision	$02 COLL_COAST_SAND	footprints in Shamouti's sand (RenderShamoutiCoastSand): not drawn; the sand walks as floor
+collision	$85 COLL_PUDDLE	the splash on a puddle step (SplashPuddle): not drawn; the puddle walks as floor

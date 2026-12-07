@@ -1,0 +1,38 @@
+# Lines tools/english_scan.py flags that are English: the game's glyphs
+# (é, á) named in code, tests and docs, and the ROM manifest's charmap.
+# One per line: path<TAB>text the line contains, or a path alone for a
+# whole file.  Paths are relative to the tree's root.
+tools/rom_manifest_polishedcrystal.json
+tools/english_scan.py
+tools/english_allow.txt
+cart/runtime/rivals/Laser.lua	Polished's charmap has "á"
+cart/runtime/ui/Agenda.lua	(é is one tile)
+cart/runtime/ui/Naming.lua	("é", "'d", "<PK>")
+cart/runtime/ui/Naming.lua	cells("é 'd
+docs/differences.md	no glyph for Polished's `á`
+tests/polished_cart_agenda_test.lua	"é is one tile"
+tests/polished_cart_completion_test.lua	"é counts as one glyph"
+tests/polished_cart_naming_test.lua	"é,'d,'l
+tests/polished_cart_naming_test.lua	Naming.length("é♥")
+tests/polished_cart_naming_test.lua	"delete takes the whole é"
+tests/polished_cart_naming_test.lua	addCharacter("é")
+tests/polished_cart_naming_test.lua	"Crystaé"
+tests/polished_cart_records_test.lua	gsub("é", "e")
+tests/polished_cart_rivals_test.lua	lineErrors("Pokémon é
+tests/polished_cart_rivals_test.lua	no á, the font draws it blank
+tests/polished_cart_rivals_test.lua	%d: no á"
+tests/polished_cart_summary_test.lua	enc("é")
+docs/dev/share-back.md	Polished's `á` (`$CA`)
+docs/dev/share-back.md	(`á` at `$CA`)
+cart/runtime/ui/SmallFont.lua	G["é"]
+cart/runtime/ui/SmallFont.lua	G["É"]
+cart/runtime/ui/SpeakerTab.lua	'&', 'é' and single spaces
+cart/runtime/ui/SpeakerTab.lua	UTF-8 bytes (é) only
+tests/polished_cart_phonebook_test.lua	"9", "é", "."
+tests/polished_cart_phonebook_test.lua	"é is one glyph"
+tests/polished_cart_phonebook_test.lua	"é as wide as e"
+docs/dev/rival-phone-plan.md	the engine's text draws "á" as a blank
+tests/polished_cart_tips_test.lua	"é is one glyph"
+cart/runtime/Guide.lua	Celadon's café
+cart/runtime/Guide.lua	"The café, Celadon City."
+docs/dev/hidden-events-hints-plan.md	Celadon Café

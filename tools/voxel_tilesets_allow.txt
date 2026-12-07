@@ -1,0 +1,6 @@
+# Tilesets that may stay with no 3D handling of the cart's at all
+# (cart/tests/drivers/voxelaudit.lua's voxel-tilesets.tsv): no tile of
+# Gmarc's inherited or reused, no shape file, no props, not in the levels
+# solver.  One line per tileset: its base id, a TAB, why.
+# A tileset with nothing and no line here fails the audit (playtest
+# 2026-12-02: Rock Tunnel's sheet had nothing and nobody noticed).

@@ -1,0 +1,52 @@
+# Wall-tile groups on outdoor maps that no house of voxel/HouseScan.lua takes in
+# (HouseScan.orphans, printed by tools/voxel_houses.lua as FACADE) and that are
+# fine as they are.  tests/polished_cart_voxel_test.lua fails on any other one:
+# a building front no model takes lies flat in 3D (playtest 2026-12-03: Route
+# 12's gate, the Safari Zone's gate and Oak's lab, all passed by the photo audits).
+# Format: MAP x,y wxh (tiles) <tab> why it is fine.
+BATTLE_TOWER_OUTSIDE 14,48 8x4	stands as a house in 3D (2D vs 3D shot 2026-12-03)
+CIANWOOD_CITY 32,0 28x60	sea rocks and cliffs, not a building
+GOLDENROD_CITY 44,0 8x4	Route 35 gate over the seam: Gmarc's own gate model stands there (shot 2026-12-03)
+GOLDENROD_HARBOR 0,0 20x4	sea rocks, not a building (shot 2026-12-03)
+GOLDENROD_HARBOR 0,62 66x10	sea rocks, not a building (shot 2026-12-03)
+MAHOGANY_TOWN 16,0 8x4	Route 43 gate over the seam: Gmarc's own gate model stands there (shot 2026-12-03)
+OLIVINE_CITY 0,56 36x8	sea rocks, not a building (shot 2026-12-03)
+OLIVINE_CITY 40,60 8x4	sea rocks, not a building (shot 2026-12-03)
+OLIVINE_CITY_ROUTE_35_COAST_DUAL 0,8 8x4	the seam stand-in map: sea rocks by the bridge, not a place of its own
+OLIVINE_CITY_ROUTE_35_COAST_DUAL 12,8 8x4	the seam stand-in map: sea rocks by the bridge, not a place of its own
+ROUTE_17 0,248 10x4	Cycling Road's bridge pillars and sea rocks (shot 2026-12-03)
+ROUTE_23 4,0 16x36	the badge-check walls and cliffs (indigo_plateau.lua's tall walls)
+ROUTE_23 28,0 16x36	the badge-check walls and cliffs (indigo_plateau.lua's tall walls)
+ROUTE_23 4,86 12x10	the badge-check walls and cliffs (indigo_plateau.lua's tall walls)
+ROUTE_23 32,94 12x42	the badge-check walls and cliffs (indigo_plateau.lua's tall walls)
+ROUTE_23 4,102 24x50	the badge-check walls and cliffs (indigo_plateau.lua's tall walls)
+ROUTE_23 32,142 12x10	the badge-check walls and cliffs (indigo_plateau.lua's tall walls)
+ROUTE_23 20,158 24x42	the badge-check walls and cliffs (indigo_plateau.lua's tall walls)
+ROUTE_23 4,166 8x18	the badge-check walls and cliffs (indigo_plateau.lua's tall walls)
+ROUTE_23 4,190 16x10	the badge-check walls and cliffs (indigo_plateau.lua's tall walls)
+ROUTE_23 4,206 20x10	the badge-check walls and cliffs (indigo_plateau.lua's tall walls)
+ROUTE_23 36,206 8x10	the badge-check walls and cliffs (indigo_plateau.lua's tall walls)
+ROUTE_23 8,222 16x10	the badge-check walls and cliffs (indigo_plateau.lua's tall walls)
+ROUTE_23 28,222 16x10	the badge-check walls and cliffs (indigo_plateau.lua's tall walls)
+ROUTE_23 4,238 16x10	the badge-check walls and cliffs (indigo_plateau.lua's tall walls)
+ROUTE_23 24,238 20x10	the badge-check walls and cliffs (indigo_plateau.lua's tall walls)
+ROUTE_23 4,254 28x10	the badge-check walls and cliffs (indigo_plateau.lua's tall walls)
+ROUTE_23 36,254 8x10	the badge-check walls and cliffs (indigo_plateau.lua's tall walls)
+ROUTE_29 52,0 8x4	Route 46 gate over the seam: Gmarc's johto_route_29_46_gate_south (shot 2026-12-03)
+ROUTE_34_COAST 10,24 6x32	sea rocks and cliffs, not a building (shot 2026-12-03)
+ROUTE_34_COAST 4,56 8x8	sea rocks and cliffs, not a building (shot 2026-12-03)
+ROUTE_34_COAST 2,64 6x72	sea rocks and cliffs, not a building (shot 2026-12-03)
+ROUTE_35_COAST_SOUTH 0,12 8x2	sea rocks, not a building (shot 2026-12-03)
+ROUTE_35_COAST_SOUTH 0,20 8x2	sea rocks, not a building (shot 2026-12-03)
+ROUTE_35_COAST_SOUTH 0,34 12x2	sea rocks, not a building (shot 2026-12-03)
+ROUTE_40 0,24 8x56	sea rocks, not a building
+ROUTE_41 0,0 64x2	sea rocks round the Whirl Islands, not a building
+ROUTE_41 98,0 30x16	sea rocks round the Whirl Islands, not a building
+ROUTE_41 2,12 46x40	sea rocks round the Whirl Islands, not a building
+ROUTE_41 48,16 48x40	sea rocks round the Whirl Islands, not a building
+ROUTE_41 8,56 40x40	sea rocks round the Whirl Islands, not a building
+ROUTE_41 48,64 48x40	sea rocks round the Whirl Islands, not a building
+ROUTE_41 112,74 16x6	sea rocks round the Whirl Islands, not a building
+ROUTE_41 0,76 108x32	sea rocks round the Whirl Islands, not a building
+STORMY_BEACH 2,0 10x36	sea rocks and cliffs, not a building
+STORMY_BEACH 12,38 56x6	sea rocks and cliffs, not a building

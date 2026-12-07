@@ -1,0 +1,6 @@
+# The free checks' known harmless findings (cart/tests/drivers/checks.lua,
+# lib.lua L.freeChecks).  One row per finding:
+#   <check> TAB <driver or *> TAB <Lua pattern> TAB # <why it is harmless>
+# check: errors, roundtrip or sanity.  The pattern is matched against the
+# finding's line (for errors, the printed line).
+errors	*	mod mystery_dungeon_follower failed: required asset pack unavailable	# a third-party mod in gen1recomp's checkout whose asset pack the test identity never imported; not the cart

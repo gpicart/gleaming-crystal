@@ -1,0 +1,70 @@
+# Drivers whose transcript differs between two runs of the same tree with
+# the same seed (two fresh seed-1 batteries at efd17a0, 2026-11-16).
+# LuaJIT seeds its string hash per process, so `pairs` order and the
+# rolls drawn in it differ, and some draws depend on frame timing.
+# tools/transcript_diff.sh reports them and judges them by pass or fail.
+agenda 16 lines
+alpha 26 lines
+anystarter 1 lines
+azalea 33 lines
+blackthorn 2 lines
+celebi 2 lines
+cerulean 25 lines
+challenger 70 lines
+challenges 2 lines
+cianwood 35 lines
+cinnabar 62 lines
+cup 30 lines
+debts10 9 lines
+debts9 6 lines
+dexnav 10 lines
+fieldabilities 6 lines
+finale 4 lines
+fuchsia 26 lines
+garden 19 lines
+gift 29 lines
+goldenrod 10 lines
+hall 2 lines
+heist 59 lines
+hideout 7 lines
+house 4 lines
+housedaycare 6 lines
+housedecor 2 lines
+inver 12 lines
+items 4 lines
+jasmine 12 lines
+lavender 1 lines
+lot 18 lines
+mahogany 14 lines
+market 14 lines
+missions 14 lines
+music 14 lines
+newgame 16 lines
+news 4 lines
+olivine 23 lines
+outbreak 30 lines
+pokegear 4 lines
+qol 4 lines
+radio 6 lines
+radiotower 13 lines
+rematch 34 lines
+route29 8 lines
+rules 4 lines
+shamouti 154 lines
+silver 24 lines
+texts 2 lines
+vermilion 19 lines
+violet 27 lines
+visitors 8 lines
+wanderer 44 lines
+weather 24 lines
+# Found later (phase 38, PR 5's battery and reruns of the original tree,
+# resuming from the same saves): these repeat in some runs and not in others.
+icepath a trainer's sight on Route 44 and the wild encounters
+navel credits frames and a walking path
+orangegyms the lead's level after the fights
+pallet the wild encounters on the way
+randomizer the driver's own pairs walk over the scripts
+scaling which boss row the driver picks
+talk two lines swap places
+tower the tower's trainer teams
