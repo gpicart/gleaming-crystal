@@ -26,8 +26,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           fetch-depth: 0  # the audit reads every ref's whole history
-      - name: Install LuaJIT and luacheck
-        run: sudo apt-get update && sudo apt-get install -y luajit lua-check
+      - name: Install LuaJIT, luacheck and Pillow (the 3D shape audit reads PNGs)
+        run: sudo apt-get update && sudo apt-get install -y luajit lua-check python3-pil
       - name: Lint under the ceiling (tools/lint.sh, tests/golden/lint_ceiling.txt)
         run: tools/lint.sh
       - name: Check out gen1recomp at the pinned commit and build the cart
