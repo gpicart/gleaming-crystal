@@ -2,7 +2,7 @@
 
 The mod's version is the one in `cart/manifest.json`, which the launcher reads and the cartridge pins. It follows [semantic versioning](https://semver.org/): a fix is a patch, new content or a new option is a minor version, and a change that older saves cannot load is a major one.
 
-## 1.0.0 (2026-11-19)
+## 1.0.0 (2026-12-07)
 
 The first release: all of Polished Crystal 3.2.3, with my extras, on gen1recomp v0.4.7.
 
