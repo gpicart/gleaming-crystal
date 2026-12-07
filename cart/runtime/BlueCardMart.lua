@@ -39,7 +39,7 @@ BlueCardMart.PRIZES = {
 
 BlueCardMart.LINES = {
   intro = { "_BuenaAskWhichPrizeText",
-    "You can cash in\nyour saved points\ffor a lovely prize\nof your choice!\fWhich prize would\nyou like?" },
+    "Your saved points\nbuy a prize of\fyour choice here!\fWhich prize would\nyou like?" },
   finalPrice = { "_BuenaIsThatRightText", "{STRBUF}?\nIs that right?" },
   thanks = { "_BuenaHereYouGoText", "Here you go!" },
   noMoney = { "_BuenaNotEnoughPointsText", "You don't have\nenough points." },

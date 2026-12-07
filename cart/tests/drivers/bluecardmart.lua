@@ -46,7 +46,7 @@ return function(game)
   L.check(m.martType == BlueCardMart.TYPE, "MARTTYPE_BLUECARD (%s)", tostring(m.martType))
   local function line(box) return box and table.concat((box.pages or {})[box.page] or {}, " ") or "" end
   L.say("intro: %s", line(m.message))
-  L.check(line(m.message):find("cash in", 1, true) ~= nil, "Buena's intro (_BuenaAskWhichPrizeText)")
+  L.check(line(m.message):find("saved points", 1, true) ~= nil, "Buena's intro (_BuenaAskWhichPrizeText)")
   for _ = 1, 300 do
     if m.phase == "buy" and not m.message then break end
     if m.message then L.U.tap(game, "a") end

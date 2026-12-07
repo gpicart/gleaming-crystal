@@ -126,3 +126,18 @@ ROM-TEXT	tests/polished_cart_free_tutors_test.lua	99af144797bcaabec837c40f9bda45
 ROM-TEXT	tests/polished_cart_leveltext_test.lua	89c80674b000c479e31d81920dd341699828c01e
 ROM-TEXT	tests/polished_cart_oaksaides_test.lua	7d62700054b0c8da17dc615d341fb8703ffb3e41
 ROM-TEXT	tests/polished_cart_removed_gifts_test.lua	0a0296182b3dd817f9499b141c85f045ae5cc500
+
+# Whole or part lines of Polished's text in the files of the first public
+# commit (390aef0, 2026-12-07): ROM lines quoted in comments, plans and test
+# fixtures, and replacement lines that opened with the ROM's own sentence.
+# Reworded or replaced by stand-ins the same day; the history keeps them.
+ROM-TEXT	cart/runtime/BlueCardMart.lua	bd965a4cadbe8475137bee3287128b1ce98dc84a
+ROM-TEXT	cart/runtime/MomClockQuestions.lua	8580967377ae3c3dc16ae8e2c9e6e00c6af0b8d2
+ROM-TEXT	cart/runtime/NoCableClub.lua	a1391a2fc5d54a97d46d29f62ea587aba4c43017
+ROM-TEXT	cart/runtime/NpcHints.lua	3efbf8c0db0478eadf631d0e55bea8bd3dd53add
+ROM-TEXT	cart/runtime/OlivineGymTrainers.lua	659cd52cdb87d459a2d197338c1584b05857f357
+ROM-TEXT	docs/dev/prize-corner-plan.md	81c4da00923e8bba83e980db42924fc78a95c005
+ROM-TEXT	docs/dev/prize-corner-plan.md	ca24c34f4f476727d6a63bb63348ff6c9a629439
+ROM-TEXT	docs/dev/super-fly-plan.md	3063851c48c85028d637b1672b2397578270f07f
+ROM-TEXT	tests/polished_cart_gameclock_test.lua	1928cff49cc3de64567c6e5bba10a0768b6c3869
+ROM-TEXT	tests/polished_cart_no_cable_club_test.lua	753f1ba2f18943c1a94bd74a8d7ddab9a4e22376

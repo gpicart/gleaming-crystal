@@ -37,7 +37,7 @@ OlivineGymTrainers.TRAINERS = {
     key = "connie", class = "LASS", sprite = "SPRITE_LASS", name = "CONNIE",
     party = { { level = 30, species = "PINECO" }, { level = 31, species = "MAGNEMITE" },
       { level = 32, species = "FORRETRESS" } },
-    seen = "Giggle… I know\nhow capable you\vare from the\vLighthouse.\fBut can you get\npast me?",
+    seen = "Giggle… I saw\nwhat you did at\vthe Lighthouse.\fBut can you get\npast me?",
     win = "You really are\nsomething!",
     after = "Now show that to\nJasmine! Good\vluck!",
   },

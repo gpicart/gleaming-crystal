@@ -189,12 +189,12 @@ local scripts = {
   },
   ["2a:40f8"] = { { op = "writetext", text = "2a:42d6" }, { op = "yesorno" } },
 }
+-- Stand-ins in the ROM's shape (the patterns' words, not its sentences).
 local texts = {
-  ["2a:426f"] = "Pok\195\169mon Gear, or\njust Pok\195\169gear.\fIt's essential if\nyou want to be a\ngood trainer."
-    .. "\fOh, the day of the\nweek isn't set.\fYou mustn't forget\nthat!{DONE}",
-  ["2a:42bf"] = "Is it Daylight\nSaving Time now?{DONE}",
-  ["2a:42d6"] = "Come home to\nadjust your clock\ffor Daylight\nSaving Time.\fBy the way, do you\nknow how to use"
-    .. "\fyour new Running\nShoes?{DONE}",
+  ["2a:426f"] = "The Pokegear line,\nfirst stand-in."
+    .. "\fOh, the day of the\nweek: stand-in.{DONE}",
+  ["2a:42bf"] = "A Daylight Saving\nTime stand-in?{DONE}",
+  ["2a:42d6"] = "Stand-in clock\fDaylight\nSaving Time.\fBy the way, a\nshoes stand-in?{DONE}",
 }
 local rows, lines = Mom.apply(scripts, texts)
 eq(rows, 7, "the weekday special to the jump: seven rows out")
@@ -202,11 +202,9 @@ local main = scripts["2a:40c7"]
 eq(main[#main].op, "sjumpfwd", "the jump to the Running Shoes stays")
 eq(main[#main - 1].op, "promptbutton", "right after the Pokegear's lines")
 eq(#main, 13, "the gift, the flags, the number and the scene stay")
-eq(texts["2a:426f"],
-  "Pok\195\169mon Gear, or\njust Pok\195\169gear.\fIt's essential if\nyou want to be a\ngood trainer.{DONE}",
-  "no weekday sentence")
-eq(texts["2a:42d6"], "By the way, do you\nknow how to use\fyour new Running\nShoes?{DONE}", "the shoes question alone")
-eq(texts["2a:42bf"], "Is it Daylight\nSaving Time now?{DONE}", "the unreached DST question untouched")
+eq(texts["2a:426f"], "The Pokegear line,\nfirst stand-in.{DONE}", "no weekday sentence")
+eq(texts["2a:42d6"], "By the way, a\nshoes stand-in?{DONE}", "the shoes question alone")
+eq(texts["2a:42bf"], "A Daylight Saving\nTime stand-in?{DONE}", "the unreached DST question untouched")
 eq(lines, 2, "two lines changed")
 rows, lines = Mom.apply(scripts, texts)
 check(rows == 0 and lines == 0, "a second run changes nothing")

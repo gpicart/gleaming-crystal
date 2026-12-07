@@ -87,8 +87,8 @@ end
 -- \n the second line, \11 a scroll (the ROM's `cont`), \12 a new box (`para`).
 NoCableClub.TEXTS = {
   -- Cherrygrove's Center, the teacher before the Mystery Egg reaches Elm
-  -- (CherrygrovePokeCenter1FTeacherScript's own text): "The Communication
-  -- Center upstairs was just built. But they're still finishing it up."
+  -- (CherrygrovePokeCenter1FTeacherScript's own text): the ROM's line says
+  -- the Communication Center upstairs is new and not finished.
   {
     key = "2b:40be",
     was = "The Communication\nCenter upstairs",
@@ -96,7 +96,7 @@ NoCableClub.TEXTS = {
       .. "\12It's called the\nPokéCom Center.{DONE}",
   },
   -- The same teacher afterwards (CherrygrovePokeCenter1FTeacherScript.Text2):
-  -- "... was just built. I traded Pokémon there already!"
+  -- the ROM's line says she already traded there.
   {
     key = "2b:40f3",
     was = "The Communication\nCenter upstairs",
@@ -104,9 +104,8 @@ NoCableClub.TEXTS = {
       .. "\12I traded Pokémon\nthere already!{DONE}",
   },
   -- Goldenrod's PokeCom Center, the boy with a Game Boy
-  -- (GoldenrodPokecenter1FGameboyKidText): "The Colosseum upstairs is for
-  -- link battles. Battle records are posted on the wall, so I can't afford
-  -- to lose."
+  -- (GoldenrodPokecenter1FGameboyKidText): the ROM's line sends him to the
+  -- Colosseum upstairs for link battles, with records on the wall.
   {
     key = "27:4dd9",
     was = "The Colosseum\nupstairs",

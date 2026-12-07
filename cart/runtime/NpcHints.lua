@@ -18,7 +18,7 @@ NpcHints.ROWS = {
   {
     key = "4d:7c9c",
     was = "I like to relax",
-    text = "I like to relax\nhere by the forest\11and watch the\11Pokémon play."
+    text = "I like to relax\nhere. The forest's\11Pokémon are fun\11to watch."
       .. "\12Some Pikachu in\nthere are special."
       .. "\12Some can Fly, and\nI've even seen one\11that Surfs on the\11forest's pond!"
       .. "\12I'll heal your\nPokémon any time!"
@@ -30,7 +30,7 @@ NpcHints.ROWS = {
   {
     key = "36:51da",
     was = "Yellow: Give that",
-    text = "Yellow: Give that\nLight Ball to a\12Pikachu to raise\nits power."
+    text = "Yellow: Give that\nLight Ball to a\12Pikachu. It makes\nit much stronger!"
       .. "\12I'll be training\nat Saffron's\11Fighting Dojo."
       .. "\12Come battle me\nagain there!{DONE}",
   },
@@ -41,7 +41,7 @@ NpcHints.ROWS = {
   {
     key = "5e:5545",
     was = "You may use that",
-    text = "You may use that\nto help ease the\12souls of any\nrestless Pokémon."
+    text = "You may use that\nto find Pokémon\12whose souls are\nnot at rest."
       .. "\12A spirit is said\nto linger at the\11cemetery north of\11Violet City."
       .. "\12Look in the\ncaretaker's house.{DONE}",
   },

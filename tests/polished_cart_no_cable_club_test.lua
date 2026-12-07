@@ -76,13 +76,12 @@ for _, row in ipairs(NoCableClub.TEXTS) do
   end
 end
 
--- As the ROM (Polished 3.2.3) has them.
+-- Stand-ins in the ROM's shape: each opens as the ROM's line does.
 local text = {
-  ["2b:40be"] = "The Communication\nCenter upstairs\11was just built.\12But they're still\nfinishing it up.{DONE}",
-  ["2b:40f3"] = "The Communication\nCenter upstairs\11was just built.\12I traded Pokémon\nthere already!{DONE}",
-  ["27:4dd9"] = "The Colosseum\nupstairs is for\11link battles."
-    .. "\12Battle records are\nposted on the\12wall, so I can't\nafford to lose.{DONE}",
-  ["2b:4122"] = "It's great. I can\nstore any number\12of Pokémon, and\nit's all free.{DONE}",
+  ["2b:40be"] = "The Communication\nCenter upstairs\11stand-in one.{DONE}",
+  ["2b:40f3"] = "The Communication\nCenter upstairs\11stand-in two.{DONE}",
+  ["27:4dd9"] = "The Colosseum\nupstairs\11stand-in.{DONE}",
+  ["2b:4122"] = "It's great. A\nstand-in.{DONE}",
 }
 eq(NoCableClub.patchTexts(text), 3, "three lines changed")
 check(text["2b:40be"]:find("Goldenrod", 1, true) ~= nil, "the teacher sends the player to Goldenrod")

@@ -12,12 +12,9 @@
 -- loops, ending in an `sjumpfwd` to the Running Shoes part.  The stretch
 -- from the special to that jump goes, so the jump follows the Pokegear's
 -- lines directly; the two blocks the loops jumped to stay in the table,
--- unreached.  Two lines lose their clock sentence:
---   "…a good trainer.  Oh, the day of the week isn't set.  You mustn't
---    forget that!"                         -> "…a good trainer."
---   "Come home to adjust your clock for Daylight Saving Time.  By the way,
---    do you know how to use your new Running Shoes?"
---                                          -> "By the way, do you know…"
+-- unreached.  Two lines lose their clock sentence: the Pokegear's line
+-- ends before its "Oh, the day of the week" reminder, and the shoes line
+-- starts at its "By the way," after the Daylight Saving Time sentence.
 --
 -- Found by the special and the words, not by address.  Running it twice
 -- changes nothing.

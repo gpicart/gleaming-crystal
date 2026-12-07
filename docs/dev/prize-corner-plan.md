@@ -92,5 +92,5 @@ Drivers run on my PC as usual; no full battery.
 - **PR 1.** A Pokémon picked closes the screen for the give (the "Here you go!", the nickname question or the box line run in the script, as the ROM's), and the screen opens again on the Pokémon with the cursor where it was.
 - **PR 2.** Celadon's Metronome is `METRONOME_I` in the items (the move has the plain name).
 - **PR 2.** An item asks how many on the shop's quantity panel, in coins ("500 coins each", "After 3500 coins"), then the vendor's question with the count before the name ("3 Rare Candy. Is that right?"; Celadon's "a" is dropped before a count). Its card has how many are in the bag at the top right, in blue.
-- **PR 2.** The vendors' hello is left as the ROM's ("We exchange your coins for fabulous prizes!"): it does not list the shelves, and it already covers the items.
+- **PR 2.** The vendors' hello is left as the ROM's (a line about trading coins for prizes): it does not list the shelves, and it already covers the items.
 - **PR 2.** The level rule as planned makes the three Pokémon of a corner come at the same level once the badges pass the ROM's levels (Celadon's three at 36 with eight badges); the prices still differ by the species.
