@@ -141,3 +141,4 @@ ROM-TEXT	docs/dev/prize-corner-plan.md	ca24c34f4f476727d6a63bb63348ff6c9a629439
 ROM-TEXT	docs/dev/super-fly-plan.md	3063851c48c85028d637b1672b2397578270f07f
 ROM-TEXT	tests/polished_cart_gameclock_test.lua	1928cff49cc3de64567c6e5bba10a0768b6c3869
 ROM-TEXT	tests/polished_cart_no_cable_club_test.lua	753f1ba2f18943c1a94bd74a8d7ddab9a4e22376
+ROM-TEXT	cart/runtime/NpcHints.lua	540baa62e2d43c4a3380c7123db42b8a452f11e2

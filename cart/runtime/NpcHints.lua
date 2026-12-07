@@ -52,7 +52,7 @@ NpcHints.ROWS = {
   {
     key = "29:681f",
     was = "The Storm Badge",
-    text = "The Storm Badge\nlets your Pokémon\12Fly to any city\nor town you've\11already been to."
+    text = "With the Storm\nBadge, you can\12Fly back to every\ntown you have\11visited."
       .. "\12To Fly, use it\nfrom your party,\11or press A on a\11town in the\11Pokégear's map."
       .. "\12Here, take this\ntoo!{DONE}",
   },
@@ -64,10 +64,8 @@ NpcHints.ROWS = {
   {
     key = "1f:7bac",
     was = "Hey! Champ in",
-    text = "Hey! Champ in\nmaking!"
-      .. "\12Are you playing\nthe slots too?"
-      .. "\12I'm trying to get\nenough coins for a\11prize Pokémon."
-      .. "\12But I don't have\nenough coins yet…"
+    text = "Hey there, Champ\nin making!"
+      .. "\12Me? I'm saving up\ncoins for a prize\11Pokémon. Still a\11long way to go…"
       .. "\12Odd thing, though.\nAt night, three\11trainers slip\11behind that poster\11in the back.{DONE}",
   },
 }
