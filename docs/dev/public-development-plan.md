@@ -112,3 +112,11 @@ them. PR 2 is the cut and waits for the two fixes in flight and for the
 owner's settings. PR 3 follows. If something goes wrong after the cut the
 private repository is still there, whole; going back is pointing the project
 at it again.
+
+## Changes made while coding
+
+- **PR 2, the last sync, was one pull request, not one per change.** The
+  three changes written after 1.0.1 touched the same lines of the CHANGELOG
+  and the same version number in `Convert.lua`, so they came together.
+- **PR 2, `ci.yml`**: the comment about the private repository was already
+  gone (the tree published as 1.0.0 had its triggers on).

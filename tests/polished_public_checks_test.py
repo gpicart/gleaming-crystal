@@ -176,5 +176,17 @@ code, out = run(repo, "identity_check.sh", "no-such-ref")
 check("identity_check: an unknown range is an error, not a pass", code == 2, out)
 shutil.rmtree(repo)
 
+# ------------------------------------------------- docs/dev's index
+# docs/dev/README.md is kept by hand since tools/publish_tree.sh retired
+# (docs/dev/public-development-plan.md, PR 2): every plan has its line.
+dev = os.path.join(ROOT, "docs", "dev")
+index = open(os.path.join(dev, "README.md"), encoding="utf-8").read()
+missing = sorted(f for f in os.listdir(dev)
+                 if f.endswith("-plan.md") and "(" + f + ")" not in index)
+check("docs/dev/README.md lists every plan", not missing, "\n".join(missing))
+check("tools/publish_tree.sh is retired",
+      not os.path.exists(os.path.join(ROOT, "tools", "publish_tree.sh")))
+
+
 print(f"public checks: {len(FAILED)} failure(s)")
 sys.exit(1 if FAILED else 0)

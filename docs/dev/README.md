@@ -6,6 +6,9 @@ still name them ("phase 29, PR 5", "docs/dev/phase29-plan.md") as a record
 of where each piece came from. What each phase added is in the
 [CHANGELOG](../../CHANGELOG.md).
 
+This index is kept by hand: a plan added to this folder gets its line
+below (`tests/polished_public_checks_test.py` fails on one that is missing).
+
 The notes kept here are the ones a reader of the code needs:
 
 - [cart-seams.md](cart-seams.md): every place the cart reaches past

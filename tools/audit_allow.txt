@@ -73,8 +73,8 @@ ROM-TEXT	cart/runtime/GoldenrodPeople.lua	dc6ef8c38882070ea5d3e2cf48c1eb35107ff8
 # desk), gone from the tree since they are read from the ROM; the history
 # keeps them, and the public repository starts from a clean commit without
 # it.  Docs: phase reports that quote those lines; the phase documents are
-# private (tools/publish_tree.sh leaves them out unless --with-phase-docs,
-# and then they must be cut first).
+# private (they stayed in the old private repository when development moved
+# here: docs/dev/public-development-plan.md).
 ROM-TEXT	cart/runtime/Celadon.lua	d69ab37d4373dc4915fb1a04a2f4d0165e2ef147
 ROM-TEXT	cart/runtime/Relearn.lua	1d7e23f8a7f0dd556c00dce3d8fd4469d0afa9a8
 ROM-TEXT	cart/runtime/TowerChallenge.lua	1ea41d5ea9e69f54243d78d985bf13be578de49a
