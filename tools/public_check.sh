@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The checks tools/publish_tree.sh made on the public tree, run on this
+# The checks the old tools/publish_tree.sh (retired) made on the public tree, run on this
 # repository itself, on every pull request (docs/dev/public-development-plan.md,
 # PR 1).  Development happens here now, so the tree is checked where it is
 # written and cannot drift between two releases.
