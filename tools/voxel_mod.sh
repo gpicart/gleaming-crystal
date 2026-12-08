@@ -13,7 +13,7 @@
 # reads them for the cartridge's pin, and tests/polished_cart_g1rcart_test.lua
 # checks the two agree (and that compat/Voxel.lua's TESTED says the same).
 # Moving to a newer Voxel Mod is: change the four values, run the voxel
-# drivers, release (docs/dev/publishing.md).
+# drivers, release (docs/dev/releasing.md).
 #
 # The zip is cached in .voxel-mod/ (ignored by git) and checked against
 # VOXEL_SHA256 before anything is unpacked; .voxel-mod/mod/ holds it unpacked
