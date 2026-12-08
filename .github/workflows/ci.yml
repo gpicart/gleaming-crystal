@@ -34,5 +34,7 @@ jobs:
         run: tools/upstream.sh
       - name: Run the tests
         run: scripts/test.sh
+      - name: The tree as a public repository (English, no nickname, no ROM data, no file over 1 MiB, release.sh builds)
+        run: tools/public_check.sh
       - name: Audit the history (no ROMs here, so the byte and text checks are skipped)
         run: tools/audit.sh

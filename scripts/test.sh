@@ -78,6 +78,7 @@ run() {
 
 run "RGBDS constants interpreter" python3 tests/polished_asm_test.py
 run "3D shape audit: round drawings on cubes, floor drawn as walls (ROM-free)" python3 tests/polished_voxel_shapes_test.py
+run "Public checks: the tree and the history (tools/public_check.sh, tools/identity_check.sh)" python3 tests/polished_public_checks_test.py
 run "ROM manifest shape" "$LUA" tests/polished_manifest_test.lua
 run "Text decoder and LZ" "$LUA" tests/polished_text_test.lua
 run "Extractor plumbing" "$LUA" tests/polished_extractor_test.lua
