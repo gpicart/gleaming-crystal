@@ -28,7 +28,7 @@
 # the zip's sha256, and the launcher can download and check it.
 #
 # Nothing is tagged, uploaded or published: that is done by hand
-# (docs/dev/publishing.md).  It needs .upstream/ at the pinned
+# (docs/dev/releasing.md).  It needs .upstream/ at the pinned
 # commit (tools/upstream.sh), luajit and python3.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -184,5 +184,5 @@ if [ -n "$DEVZIP" ]; then echo "  $DEVZIP (dev: with the debug menu; not for the
 echo "  $OUT/$ID.g1rcart"
 if [ -n "$BUNDLE" ]; then
   echo "  $BUNDLE"
-  echo "  $OUT/index-listing/ (the mod index's entries; sent by hand, docs/dev/publishing.md)"
+  echo "  $OUT/index-listing/ (the mod index's entries; sent by hand, docs/dev/releasing.md)"
 fi

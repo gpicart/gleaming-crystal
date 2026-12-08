@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The public tree is in English (gpicart, 2026-11-16; docs/dev/publishing.md).
+"""The public tree is in English (gpicart, 2026-11-16; docs/dev/releasing.md).
 
     tools/english_scan.py [--allow FILE] <dir or file>...
 

@@ -281,6 +281,7 @@ The license covers only this project's own code, tests, tools and documents. It 
 - `src/polished/`: the extractor. It reads the player's Polished ROM into the mod's cache on first boot.
 - `tools/`: the ROM manifest and its generator, `upstream.sh` (checks out the pinned gen1recomp in `.upstream/`), `cart_run.sh` and `drivers.sh` (run the drivers on it), and `audit.sh`.
 - `tests/`: the Polished tests. Run them with `scripts/test.sh`, after `tools/upstream.sh`.
+- [CONTRIBUTING.md](CONTRIBUTING.md): the rules a pull request follows and the checks to run before one.
 - `docs/dev/`: the project's engineering notes, indexed in [its README](docs/dev/README.md), among them [cart-seams.md](docs/dev/cart-seams.md), which lists every place the cart reaches past the mod API.
 
 gen1recomp itself is not in this repository. The cart is pinned to its release v0.4.7 (commit `b4bb287`), and `tools/upstream.sh` checks out that commit unchanged. Newer releases are accepted too, with no upper bound; v0.4.8, v0.4.9 and v0.4.10 are tested.

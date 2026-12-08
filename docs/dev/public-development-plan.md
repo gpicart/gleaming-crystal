@@ -120,3 +120,5 @@ at it again.
   and the same version number in `Convert.lua`, so they came together.
 - **PR 2, `ci.yml`**: the comment about the private repository was already
   gone (the tree published as 1.0.0 had its triggers on).
+- **PR 3, the README**: one line under "For developers" pointing at
+  `CONTRIBUTING.md`; nothing else was needed.

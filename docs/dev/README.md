@@ -17,6 +17,7 @@ The notes kept here are the ones a reader of the code needs:
   Crystal's code and what it would ask of gen1recomp.
 - [audit.md](audit.md): the check that the repository holds no launcher, no
   ROM data and no Polished text.
+- [releasing.md](releasing.md): how a version goes from `main` to a Release.
 - [economy.md](economy.md): every price and prize of the mod's extras.
 
 ## The features' plans

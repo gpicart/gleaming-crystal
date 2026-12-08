@@ -16,7 +16,7 @@ values: for the mod, `version`, `api`, `game_version`, `profile` and
 `permissions` from `cart/manifest.json`; for the cart, `summary`, `version`,
 `base`, `seal`, `shell`, `mods` (with the zip's sha256) and `load_order` from
 the cart, and `game_version` from its `engine`. The pull request to the index
-is sent by hand (`docs/dev/publishing.md`).
+is sent by hand (`docs/dev/releasing.md`).
 
 ## Why the cart entry has a downloadURL
 
