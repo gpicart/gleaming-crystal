@@ -49,6 +49,27 @@ return {
     "......####......",
     ".......##.......",
   } },
+  -- Johto's mailboxes (Mr. Pokemon's on Route 30, playtest 2026-12-08): a
+  -- box on a post, as Pallet's.  Gmarc's signboard model wearing the
+  -- mailbox's pixels stood as a hollow gray frame.
+  { name = "johto_mailbox", tilesets = { "TILESET_JOHTO_TRADITIONAL" }, tiles = { 0x12a, 0x12a, 0x13a, 0x13b }, depth = 6, mask = {
+    "......####......",
+    "....########....",
+    "...##########...",
+    "...##########...",
+    "..############..",
+    "..############..",
+    "..############..",
+    "..############..",
+    "..############..",
+    "..############..",
+    "..############..",
+    "..############..",
+    "..############..",
+    "......####......",
+    "......####......",
+    "......####......",
+  } },
   -- The Safari Zone's board on two legs.
   { name = "safari_board", tilesets = { "TILESET_SAFARI_ZONE" }, tiles = { 0x15, 0x16, 0x25, 0x26 }, depth = 2, mask = {
     "..############..",

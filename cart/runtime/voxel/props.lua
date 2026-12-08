@@ -172,10 +172,12 @@ end
 -- Playtest (2026-11-30, Route 26's house): the potted palm of Kanto's
 -- homes, its pot from `pot` ($4c: pot $4c $4d / $5c $5d).  2026-12-01: a
 -- palm with fronds (VoxelProps.palm), as the hotels'; it was a striped ball.
-local function KANTO_PALM(id, pot)
+local function PALM(id, tiles)
   return { id = id, kind = "palm", z = 22, pot = 11, potRadius = 5, stem = 20, radius = 8,
-    art = { 7.5, 7.5, 6 }, stemTexel = { 7, 18 },
-    tiles = { { 0x116, 0x117 }, { 0x126, 0x127 }, { pot, pot + 1 }, { pot + 0x10, pot + 0x11 } } }
+    art = { 7.5, 7.5, 6 }, stemTexel = { 7, 18 }, tiles = tiles }
+end
+local function KANTO_PALM(id, pot)
+  return PALM(id, { { 0x116, 0x117 }, { 0x126, 0x127 }, { pot, pot + 1 }, { pot + 0x10, pot + 0x11 } })
 end
 -- Playtest (2026-12-01): the potted tree of Kanto's gates and of the
 -- museum's tileset (Celadon University): the same drawing, two cells tall,
@@ -413,6 +415,52 @@ local VALENCIA = {
 
 return {
   TILESET_LAB = {
+    -- Playtest (2026-12-08): Elm's healing machine ($42-$45 / $52 $53 ~$53
+    -- $54 / $46 $00 $00 ~$46 / $55 $56 ~$56 $57) took Gmarc's model of
+    -- Crystal's machine: an arch whose lower half lay flat on the floor,
+    -- and the balls never came up on it (compat/VoxelHeal.lua).  Face-on
+    -- by its drawing's parts: the housing on top, set back and taller than
+    -- the wall behind it, the two pillars coming forward to the front, the
+    -- dark mouth with its light at the back, and the low tray at the
+    -- bottom where the balls are laid.
+    { id = "lab_heal_machine", kind = "front",
+      parts = {
+        { 0, 0, 31, 10, depth = 12, back = 20, top = { 0, 1 } },
+        { 0, 11, 6, 31, depth = 30, top = { 11, 11 } },
+        { 25, 11, 31, 31, depth = 30, top = { 11, 11 } },
+        { 7, 11, 24, 23, depth = 4, back = 20 },
+        { 7, 24, 24, 31, depth = 22, top = { 24, 24 } },
+      },
+      tiles = {
+        { 0x42, 0x43, 0x44, 0x45 },
+        { 0x52, 0x53, M + 0x53, 0x54 },
+        { 0x46, 0x00, 0x00, M + 0x46 },
+        { 0x55, 0x56, M + 0x56, 0x57 },
+      } },
+    -- Playtest (2026-12-08): the bookcases along the back wall ($05 ~$05
+    -- over $03 $04 twice over $13 ~$13) took Gmarc's lab bookcase, which
+    -- stands in its drawing's top row: the wall's own row, so the wall
+    -- stopped where they began (gpicart: "the shelves eat the wall").  Each
+    -- stands in the cell in front of the wall, taller than it, and the
+    -- wall's row behind it is a stretch of wall as high as the rest
+    -- (the same as Celadon Mansion's bookshelves).
+    { id = "lab_bookcase", kind = "cabinet", depth = 12, back = 2, height = 24, backFill = { 0, 1, 16 },
+      tiles = { { 0x05, M + 0x05 }, { 0x03, 0x04 }, { 0x03, 0x04 }, { 0x13, M + 0x13 } } },
+    -- The same bookcase on its plinth ($35 $36 at the bottom: Oak's lab,
+    -- Earl's academy).
+    { id = "lab_bookcase_plinth", kind = "cabinet", depth = 12, back = 2, height = 24, backFill = { 0, 1, 16 },
+      tiles = { { 0x05, M + 0x05 }, { 0x03, 0x04 }, { 0x03, 0x04 }, { 0x35, 0x36 } } },
+    -- Playtest (2026-12-08): Oak's green table (the starters' table in
+    -- his lab, $07 $2c.. ~$07 / $47 $114.. ~$47 / $17 $3c.. ~$17) had no
+    -- model: each tile stood as a box of its own height, steps over a top
+    -- that is flat (gpicart: "it should be flat").  A table: the top flat
+    -- over the cells the game blocks, its front drawn on the walkable row.
+    { id = "oak_table", kind = "desk", standRows = 0, topRows = 2, frontRows = 1, height = 8, frontOut = true,
+      tiles = {
+        { 0x07, 0x2c, 0x2c, 0x2c, 0x2c, M + 0x07 },
+        { 0x47, 0x114, 0x114, 0x114, 0x114, M + 0x47 },
+        { 0x17, 0x3c, 0x3c, 0x3c, 0x3c, M + 0x17 },
+      } },
     -- Elm's desk: the monitor ($64/$65) stands on the floor row behind
     -- it, the top ($60-$73) runs over that row too, the front is $100-$103.
     { id = "elm_desk", kind = "desk", standRows = 1, topRows = 2, frontRows = 1, height = 8, standDepth = 4,
@@ -458,6 +506,46 @@ return {
   },
   TILESET_JOHTO_HOUSE = {
     RADIO_CUPBOARD,
+    -- Playtest (2026-12-08, Mr. Pokemon's house): the sideboard against the
+    -- back wall ($43 $44 ~$43 / $53 $54 $55 over glass doors $49-$5b or
+    -- drawers $46 $47 ~$46 / $56 $57 ~$56; 20 homes, the Day-Care, Bill's)
+    -- stood as a column of boxes rising over the wall, the Kanto homes'
+    -- sideboard before #868.  The same box: its top seen from above, its
+    -- front the rest.
+    { id = "house_sideboard_glass", kind = "cabinet", topRows = 2, backFill = { 0, 0 },
+      tiles = { { 0x43, 0x44, M + 0x43 }, { 0x53, 0x54, 0x55 }, { 0x49, 0x4a, 0x4b }, { 0x59, 0x5a, 0x5b } } },
+    { id = "house_sideboard_drawers", kind = "cabinet", topRows = 2, backFill = { 0, 0 },
+      tiles = { { 0x43, 0x44, M + 0x43 }, { 0x53, 0x54, 0x55 }, { 0x46, 0x47, M + 0x46 }, { 0x56, 0x57, M + 0x56 } } },
+    -- The same playtest: the potted palm of Johto's homes ($130-$133 over
+    -- the pot $4c $4d / $5c $5d; 24 homes) stood as two boxes of leaves
+    -- side by side: a palm with fronds, as the Kanto homes' one.
+    PALM("house_palm", { { 0x130, 0x131 }, { 0x132, 0x133 }, { 0x4c, 0x4d }, { 0x5c, 0x5d } }),
+    -- The same playtest: the PC beside the sideboard ($48 / $58, a gray
+    -- tower seen from above) stood as a plain box as wide as its cell: the
+    -- tower as drawn, its top (rows 0-7) seen from above, its front the
+    -- rest, at the front of the cell.
+    { id = "house_tower_pc", kind = "front",
+      parts = { { 1, 8, 6, 15, depth = 8, back = 2, top = { 0, 7 } } },
+      tiles = { { 0x48 }, { 0x58 } } },
+    -- The same playtest: Mr. Pokemon's radio and TV on their counter
+    -- ($118-$11b / $128-$12b over the legs $139 $13a $13a $13b) stood as
+    -- wall boxes, their top row run on over his table as a rim: face-on,
+    -- the radio and the TV on a shelf at the back of a low cabinet.
+    { id = "house_radio_counter", kind = "front",
+      parts = { { 0, 0, 31, 14, depth = 6, back = 6 }, { 0, 15, 31, 23, depth = 12, top = { 15, 16 } } },
+      tiles = { { 0x118, 0x119, 0x11a, 0x11b }, { 0x128, 0x129, 0x12a, 0x12b }, { 0x139, 0x13a, 0x13a, 0x13b } } },
+    -- The same playtest: the homes' table ($20 $21 $21 ~$20 / $30 $02 $02
+    -- ~$30 / $40 $41 $41 ~$40 / $50 $51 $51 $52; Mr. Pokemon's, Lyra's,
+    -- nine more) as Gmarc's medium table wore a raised rim along its back:
+    -- its top lies flat, its front edge (rows 24-26) under it, on four legs.
+    { id = "house_table", kind = "table", topRows = 24, rimRows = 3, chamfer = { 1, 1 }, height = 12,
+      drop = 3, legs = { 2, 2, 3 },
+      tiles = {
+        { 0x20, 0x21, 0x21, M + 0x20 },
+        { 0x30, 0x02, 0x02, M + 0x30 },
+        { 0x40, 0x41, 0x41, M + 0x40 },
+        { 0x50, 0x51, 0x51, 0x52 },
+      } },
     -- Playtest (2026-12-03, Valencia Island's houses): the stools round
     -- the dining tables (the round cushion $6a / $7a, mirrored on the
     -- right; the green one on the rug, $12c $12d / $13c $13d) stood as
@@ -1755,7 +1843,7 @@ return {
     -- the plate showed three times.  The same wall, the plate once.
     { id = "mansion_name_plate", kind = "flatwall",
       tiles = { { 0x03, 0x03, 0x03, 0x05 }, { 0x13, 0x13, 0x14, 0x15 } } },
-    { id = "mansion_bookshelf_tall", kind = "cabinet", depth = 24, height = 32, backFill = { 0, 0, 16 },
+    { id = "mansion_bookshelf_tall", kind = "cabinet", depth = 24, height = 32, backFill = { 0, 1, 16 },
       tiles = { { 0x36, 0x38 }, { 0x20, M + 0x20 }, { 0x30, M + 0x30 }, { 0x32, 0x33 } } },
     { id = "mansion_bookshelf_low", kind = "cabinet", depth = 24, height = 24,
       tiles = { { 0x36, 0x38 }, { 0x22, 0x23 }, { 0x32, 0x33 } } },

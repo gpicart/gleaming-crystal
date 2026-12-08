@@ -116,7 +116,12 @@ local Convert = {}
 --      entrance on BATTLE_TOWER_OUTSIDE).
 -- v65: the Ecruteak Shrine stands as a temple (voxel/big.lua gable on
 --      ECRUTEAK_SHRINE_OUTSIDE; HouseScan's roof runs stop at big boxes).
-Convert.VERSION = 65
+-- v66: Johto's mailboxes a box on a post (voxel/signs.lua johto_mailbox),
+--      the Johto homes' sideboards and potted palm (TILESET_JOHTO_HOUSE).
+-- v67: the labs' healing machine ($42-$57, lab_heal_machine) and back
+--      bookcases (lab_bookcase, _plinth) and Oak's table (oak_table) as
+--      the cart's own props.
+Convert.VERSION = 67
 Convert.MARKER = "cart-convert.complete"
 
 function Convert.markerText(cache)

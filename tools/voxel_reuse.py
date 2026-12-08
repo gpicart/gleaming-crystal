@@ -231,9 +231,9 @@ EXTRA_TREES = {
     # their tops)
     "TILESET_JOHTO_TRADITIONAL": GROTTO_TREES + [
         ("TILESET_JOHTO", "johto_small_tree", "_cut", {0x1e: 0x1e, 0x1f: 0x1f, 0x3e: 0x2e, 0x3f: 0x2f}),
-        # The mailboxes ($12a $12a / $13a $13b) stood as gray boxes: his
-        # signboard's plate on its post, with the mailbox's pixels.
-        ("TILESET_JOHTO", "johto_sign", "_mailbox", {0x4e: 0x12a, 0x4f: MIRRORED + 0x12a, 0x5e: 0x13a, 0x5f: 0x13b}),
+        # The mailboxes ($12a $12a / $13a $13b): voxel/signs.lua's
+        # johto_mailbox since 2026-12-08 (his signboard wearing their pixels
+        # stood as a hollow gray frame).
         # The Route 29/46 gate (Route 29's half, his model of the whole
         # gate with Route 46's rows over it): it stood as a flat-roofed box.
         ("TILESET_JOHTO", "johto_route_29_46_gate_south", "_polished", GATE_29_46),

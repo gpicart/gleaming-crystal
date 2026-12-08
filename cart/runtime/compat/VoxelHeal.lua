@@ -43,6 +43,14 @@ VoxelHeal.GRIDS = {
     { 0x40, 0x41, M + 0x41, M + 0x40 },
     { 0x50, 0x51, M + 0x51, M + 0x50 },
   },
+  -- Playtest (2026-12-08): Elm's machine (the cart's own model,
+  -- voxel/props.lua lab_heal_machine), its tray in VoxelHeal.TRAYS.
+  TILESET_LAB = {
+    { 0x42, 0x43, 0x44, 0x45 },
+    { 0x52, 0x53, M + 0x53, 0x54 },
+    { 0x46, 0x00, 0x00, M + 0x46 },
+    { 0x55, 0x56, M + 0x56, 0x57 },
+  },
   TILESET_BATTLE_FACTORY = {
     { 0x10, 0x11, 0x12, M + 0x10 },
     { 0x20, 0x21, M + 0x21, M + 0x20 },
@@ -55,6 +63,11 @@ VoxelHeal.GRIDS = {
 VoxelHeal.ROWS = { 10, 18, 26 }
 VoxelHeal.COLUMNS = { 9, 22 }
 VoxelHeal.HEIGHT = 10
+-- A machine that is not his: its own tray, by tileset.  Elm's: the low
+-- tray in the machine's mouth, between its pillars, 8 voxels up.
+VoxelHeal.TRAYS = {
+  TILESET_LAB = { rows = { 15, 22, 29 }, columns = { 11, 21 }, height = 8 },
+}
 
 -- A map tile as source tile (+ M when X-flipped), from its record.
 local function sourceAt(map, record, tx, ty)
@@ -85,9 +98,10 @@ function VoxelHeal.slots(map)
       end
       if hit then
         local slots = {}
-        for _, z in ipairs(VoxelHeal.ROWS) do
-          for _, sx in ipairs(VoxelHeal.COLUMNS) do
-            slots[#slots + 1] = { x = x * 8 + sx + 0.5, y = VoxelHeal.HEIGHT, z = y * 8 + z + 0.5 }
+        local tray = VoxelHeal.TRAYS[record.base or record.cartId] or {}
+        for _, z in ipairs(tray.rows or VoxelHeal.ROWS) do
+          for _, sx in ipairs(tray.columns or VoxelHeal.COLUMNS) do
+            slots[#slots + 1] = { x = x * 8 + sx + 0.5, y = tray.height or VoxelHeal.HEIGHT, z = y * 8 + z + 0.5 }
           end
         end
         return slots
