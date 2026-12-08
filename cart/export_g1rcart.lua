@@ -20,8 +20,13 @@
 -- Voxel Mod's pin is always `github`: his Release is public.
 --
 -- --cart-json also writes the same cart as cartkit's cart.json (the engine's
--- tools/cartkit.py), the one file of the Lua-free cart bundle the mod index's
--- cart listing points at (docs/dev/index-listing/, tools/release.sh).
+-- tools/cartkit.py), which with the label art beside it is the Lua-free cart
+-- bundle the mod index's cart listing points at (docs/dev/index-listing/,
+-- tools/release.sh).
+--
+-- The label is cart/label.png (tools/cart_label.py draws it): the launcher
+-- shows it on the cartridge.  The .g1rcart carries the PNG itself, as base64;
+-- cart.json only names it, and the bundle holds the file.
 package.path = "./?.lua;./?/init.lua;" .. package.path
 love = love or require("tests.love_stub")
 
@@ -46,6 +51,7 @@ local here = arg[0]:match("^(.*)[/\\]") or "."
 
 local CartManifest = require("src.carts.CartManifest")
 local Json = require("src.link.Json")
+local Base64 = require("src.core.Base64")
 
 local f = assert(io.open(here .. "/manifest.json", "rb"))
 local mod = assert(Json.decode(f:read("*a")))
@@ -66,6 +72,12 @@ local voxel = {
   sha256 = shellValue("VOXEL_SHA256"):lower(),
 }
 
+-- The label art: its name in the cart, and the PNG's bytes for the .g1rcart.
+local LABEL = "label.png"
+f = assert(io.open(here .. "/" .. LABEL, "rb"))
+local labelBytes = f:read("*a")
+f:close()
+
 local cart = {
   id = "gleaming_crystal",
   title = "Gleaming Crystal",
@@ -73,6 +85,10 @@ local cart = {
   author = "gpicart",
   summary = "Polished Crystal 3.2.3 on the Crystal engine, from your own ROM, in 3D with Gmarc's Voxel Mod",
   shell = "#5b3f8c",
+  -- Glitter in the shell and a holographic sweep over the label, as the
+  -- launcher's own Crystal cartridge has.
+  finish = "sparkle+holo",
+  label = LABEL,
   base = "crystal",
   -- The engine versions the mod runs on (its own game_version).
   engine = mod.game_version,
@@ -91,10 +107,14 @@ local cart = {
   load_order = { voxel.id, mod.id },
 }
 local parsed = assert(CartManifest.parse(cart))
+parsed.labelArt = assert(CartManifest.parseLabelArt({
+  name = LABEL, encoding = "base64", bytes = #labelBytes, data = Base64.encode(labelBytes),
+}))
 if github then assert(CartManifest.publishable(parsed)) end
 local text = CartManifest.encode(parsed)
 local back = assert(CartManifest.decode(text))
 assert(CartManifest.hash(back) == CartManifest.hash(parsed), "the cart does not round-trip")
+assert(CartManifest.labelArtBytes(back) == labelBytes, "the label art does not round-trip")
 
 local w = assert(io.open(out, "wb"))
 w:write(text)
@@ -111,7 +131,7 @@ if cartJson then
   local function field(key, value, last)
     lines[#lines + 1] = ("  %s: %s%s"):format(q(key), value, last and "" or ",")
   end
-  for _, key in ipairs({ "id", "title", "version", "author", "repo", "summary", "shell", "base", "engine", "seal" }) do
+  for _, key in ipairs({ "id", "title", "version", "author", "repo", "summary", "shell", "finish", "label", "base", "engine", "seal" }) do
     if parsed[key] ~= nil then field(key, q(parsed[key])) end
   end
   local pins = {}

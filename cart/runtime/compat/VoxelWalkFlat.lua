@@ -42,6 +42,20 @@ VoxelWalkFlat.MAPS = {
   COLOSSEUM = { gleaming_tall_wall = true },
 }
 
+-- Playtest (2026-12-08): in Elm's lab the player stood on the starter
+-- table, a step above the floor, on the cell in front of it.  The table's
+-- front row ($25 $26 $26 $27) is drawn over that walkable cell, so his
+-- model (lab_worktable) covers it, and a model's cells hold up whoever
+-- stands on them (Structures.authoredSupportAt).  On the maps listed, a
+-- walkable cell under a model lies at the floor's height (no model there
+-- is meant to be walked onto, as Trial Isle's cushions are).
+-- Oak's and Ivy's labs draw the same tables.
+VoxelWalkFlat.MODEL_MAPS = {
+  ELMS_LAB = true,
+  IVYS_LAB = true,
+  OAKS_LAB = true,
+}
+
 -- The flat floor a walkable cell gets when the tileset has no ground class.
 VoxelWalkFlat.FLAT = { class = "ground", base = "ground", h = 0, art = "flat", flat = true, authored = true }
 
@@ -59,10 +73,30 @@ function VoxelWalkFlat.shape(map, shapes, s, tx, ty)
   return shapes and shapes.classes and shapes.classes.ground or VoxelWalkFlat.FLAT
 end
 
--- Wraps the mod's TileShape.at (V: the mod's exported lib).
+-- What Structures.authoredSupportAt answers for tile tx, ty of `map`,
+-- given `got` (the mod's answer).
+function VoxelWalkFlat.support(map, got, tx, ty)
+  if got == nil or type(map) ~= "table" or not VoxelWalkFlat.MODEL_MAPS[map.id] then return got end
+  if type(map.isWalkableCell) ~= "function" or not map:isWalkableCell(math.floor(tx / 2), math.floor(ty / 2)) then
+    return got
+  end
+  return nil
+end
+
+-- Wraps the mod's TileShape.at and Structures.authoredSupportAt (V: the
+-- mod's exported lib).
 function VoxelWalkFlat.install(V)
   local ok, TileShape = pcall(V.require, "TileShape")
   if not (ok and type(TileShape) == "table" and type(TileShape.at) == "function") then return false end
+  local okS, Structures = pcall(V.require, "Structures")
+  if okS and type(Structures) == "table" and type(Structures.authoredSupportAt) == "function"
+      and not Structures.cartWalkFlatWrapped then
+    local supportAt = Structures.authoredSupportAt
+    Structures.authoredSupportAt = function(map, tx, ty)
+      return VoxelWalkFlat.support(map, supportAt(map, tx, ty), tx, ty)
+    end
+    Structures.cartWalkFlatWrapped = true
+  end
   if TileShape.cartWalkFlatWrapped then return true end
   local at = TileShape.at
   TileShape.at = function(map, shapes, tile, tx, ty)

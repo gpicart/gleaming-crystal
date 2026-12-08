@@ -50,5 +50,22 @@ do
   eq(TileShape.at(m, shapes, 1, 2, 2), ROOF, "through the wrap: raised where blocked")
 end
 
+-- Playtest (2026-12-08): Elm's lab's starter table, its front row drawn
+-- over the walkable cell in front of it; the model there held the player
+-- up a step (Structures.authoredSupportAt).
+do
+  local m = map("ELMS_LAB")
+  eq(VoxelWalkFlat.support(m, 7, 4, 2), nil, "a model on a walkable cell holds nobody up")
+  eq(VoxelWalkFlat.support(m, 7, 2, 2), 7, "on a blocked cell it does")
+  eq(VoxelWalkFlat.support(m, nil, 4, 2), nil, "no model stays none")
+  eq(VoxelWalkFlat.support(map("BATTLE_TOWER_1F"), 8, 4, 2), 8, "another map keeps its supports (cushions)")
+  local TileShape = { at = function() return GROUND end }
+  local Structures = { authoredSupportAt = function() return 7 end }
+  local V = { require = function(name) return name == "Structures" and Structures or TileShape end }
+  eq(VoxelWalkFlat.install(V), true, "installed with the structures")
+  eq(Structures.authoredSupportAt(m, 4, 2), nil, "through the wrap: the floor where walkable")
+  eq(Structures.authoredSupportAt(m, 2, 2), 7, "through the wrap: the model where blocked")
+end
+
 print(("%d/%d passed"):format(passed, total))
 if passed ~= total then os.exit(1) end

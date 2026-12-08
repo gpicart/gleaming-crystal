@@ -11,6 +11,7 @@ Nothing from Polished Crystal is in this folder. The player supplies the ROM; th
 - `debug/`: the debug menu, in a dev build only (`build.sh --dev`; [docs/dev/debug-menu.md](../docs/dev/debug-menu.md)). Nothing under `runtime/` names it; `main.lua`'s last row loads it when it is there.
 - `build.sh`: assembles the mod (with `--dev`, the debug menu too), adding an as-is copy of `src/polished/` (the extractor) and the ROM manifest as a Lua table.
 - `export_g1rcart.lua`: writes the launcher's cartridge, sealed+, pinning Gmarc's Voxel Mod (the Release `tools/voxel_mod.sh` names, loaded first, on) and the installed mod (`cd .upstream && luajit ../cart/export_g1rcart.lua gleaming_crystal.g1rcart`; `tools/release.sh --github` writes the published one). `tests/polished_cart_g1rcart_test.lua` checks it.
+- `label.png`: the cartridge's label art, 500x441, which `export_g1rcart.lua` puts in the cartridge and `tools/release.sh` in the cart bundle. `tools/cart_label.py` draws it (my own art, nothing from the ROM); it is not part of the mod's zip.
 - `tests/drivers/`: frame drivers run by `tools/cart_run.sh` (listed below).
 - `runtime/`: the cart's code, one module per row below. Each module's header comment says which phase and PR brought it and which ROM code it follows.
 

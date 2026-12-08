@@ -39,6 +39,7 @@ for the cart bundle, as Wild Green does; that is my call when it happens.
 On 2026-12-01, against the index's `main`: both entries, as `tools/release.sh`
 wrote them, pass `node scripts/validate.mjs`, `check-duplicates.mjs` and
 `check-blocklist.mjs`. Not checked: `check-links.mjs` and the nightly release
-job, which need the public repository and its Release. No thumbnail yet (it
-is optional; a `.png` or `.jpg` up to 2 MB, which doubles as the cart's label
-preview).
+job, which need the public repository and its Release. No thumbnail in the
+entry yet (it is optional; a `.png` or `.jpg` up to 2 MB, which doubles as the
+cart's label preview): `cart/label.png`, the label the cartridge and the
+bundle carry, is the picture to send as it.

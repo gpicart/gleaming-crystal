@@ -63,6 +63,23 @@ for _, base in ipairs({ "TILESET_POKECOM_CENTER", "TILESET_BATTLE_TOWER_INSIDE",
   eq(found and found[1].x, 3 * 8 + 9 + 0.5, base .. ": first slot x")
   eq(found and found[1].z, 1 * 8 + 10 + 0.5, base .. ": first slot z")
 end
+-- Playtest (2026-12-08): Elm's machine, the cart's own model with its own
+-- tray (VoxelHeal.TRAYS), in the labs' sheet.
+do
+  local found = VoxelHeal.slots(mapWith("TILESET_LAB", 0, 2))
+  local tray = VoxelHeal.TRAYS.TILESET_LAB
+  eq(found and #found, 6, "Elm's lab: six slots")
+  eq(found and found[1].x, tray.columns[1] + 0.5, "Elm's lab: first slot x on the tray")
+  eq(found and found[1].z, 2 * 8 + tray.rows[1] + 0.5, "Elm's lab: first slot z")
+  eq(found and found[1].y, tray.height, "Elm's lab: on the tray, not his height")
+  local machine
+  for _, p in ipairs(props.TILESET_LAB) do if p.id == "lab_heal_machine" then machine = p end end
+  local same = machine ~= nil
+  for r, row in ipairs(VoxelHeal.GRIDS.TILESET_LAB) do
+    for c, t in ipairs(row) do same = same and machine.tiles[r][c] == t end
+  end
+  eq(same, true, "Elm's lab: the slots look for the drawing the prop models")
+end
 eq(VoxelHeal.slots(mapWith("TILESET_BATTLE_TOWER_INSIDE", 3, 1, "TILESET_POKECENTER")), nil,
   "another sheet's tiles: no machine")
 

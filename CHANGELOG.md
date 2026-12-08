@@ -2,6 +2,12 @@
 
 The mod's version is the one in `cart/manifest.json`, which the launcher reads and the cartridge pins. It follows [semantic versioning](https://semver.org/): a fix is a patch, new content or a new option is a minor version, and a change that older saves cannot load is a major one.
 
+## Unreleased
+
+- **Mr. Pokemon's mailbox and the Johto homes' furniture in 3D**: Johto's mailboxes (Mr. Pokemon's on Route 30) stood as a hollow gray frame; now a box on a post, as Pallet's. In the homes, the sideboard against the back wall (20 homes, the Day-Care and Bill's among them) no longer rises as a column of boxes over the wall, the potted palm (24 homes) is a palm with fronds instead of two boxes of leaves, and the gray tower PC stands as drawn. In Mr. Pokemon's house the radio and TV sit on a shelf at the back of their cabinet, whose top no longer ran on over his table as a rim.
+- **The cartridge has a label**: `gleaming_crystal.g1rcart` now shows its own label art in the launcher (three crystals over a night sky and the title, drawn for this cartridge), with glitter in the shell and a holographic sweep over the label.
+- **Elm's lab in 3D**: the healing machine stands as a machine, its pillars and its tray in front, and the six Poke Balls come up on the tray while it heals (they never showed in 3D). The bookcases along the back wall stand in front of it, the wall going on behind them, instead of standing in the wall's place. And the player no longer stands a step up, on the table, in front of the starters' table. The same in Ivy's and Oak's labs and Earl's academy, which draw the same furniture, and Oak's green table is flat instead of a row of steps.
+
 ## 1.0.1 (2026-12-08)
 
 - **Runs on gen1recomp v0.4.9, v0.4.10 and newer**: the launcher's updates refused 1.0.0, whose engine range stopped at v0.4.8. The range now has no upper bound (`>=0.4.7`). v0.4.9 and v0.4.10 are tested; a newer engine loads with a line in the log that says it was not tested. See [install.md](docs/install.md#1-gen1recomp-v047-or-newer).
