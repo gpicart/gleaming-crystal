@@ -147,7 +147,7 @@ do
   local f = assert(io.open("cart/manifest.json"))
   local manifest = f:read("*a")
   f:close()
-  check(manifest:find('"version": "1.0.1"', 1, true) ~= nil, "the manifest's version is the one shown")
+  check(manifest:find('"version": "1.0.2"', 1, true) ~= nil, "the manifest's version is the one shown")
 end
 
 print(("polished cart title view: %d/%d checks passed"):format(checks.passed, checks.total))

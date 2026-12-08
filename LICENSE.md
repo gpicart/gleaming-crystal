@@ -1,6 +1,6 @@
 # License
 
-Copyright (C) 2026 Guillermo Picart (Gleaming Crystal)
+Copyright (C) 2026 gpicart (Gleaming Crystal)
 Copyright (C) 2026 BOIS CLUB GAMES, LLC (gen1recomp, which Gleaming Crystal is
 based on)
 
