@@ -37,7 +37,8 @@ eq(TrainerBag.fit("FULL_HEAL", "POTION"), "FULL_HEAL", "Full Heal stays")
 local DATA = { pokemon = { SCIZOR = { evolutions = {} }, SCYTHER = { evolutions = { { into = "SCIZOR" } } } } }
 local function battle(party, items, o)
   o = o or {}
-  return { enemyParty = party, data = DATA, trainer = { items = items, prebuilt = o.prebuilt, classId = o.class },
+  return { enemyParty = party, data = DATA, trainer = { items = items, prebuilt = o.prebuilt, classId = o.class,
+    memberId = o.member },
     wild = o.wild, inBattleTowerBattle = o.tower }
 end
 
@@ -124,6 +125,28 @@ do
   eq(TrainerBag.apply(n, { hard = false, boss = true }), 0, "Lyra on Normal: nothing")
   local y = battle({ { level = 22 } }, {}, { class = "YOUNGSTER" })
   eq(TrainerBag.apply(y, { hard = true, boss = false }), 0, "a Youngster on Hard: nothing")
+end
+
+-- The lab's day battles (gpicart's playtest, 2026-12-08): Lyra's in Elm's
+-- lab (any of her three) and Silver's in Cherrygrove carry no bag on any
+-- DIFFICULTY; Lyra's next battle gets her Hard potion as before.
+do
+  for _, id in ipairs({ "LYRA1_1", "LYRA1_2", "LYRA1_3" }) do
+    local b = battle({ { level = 5, item = "BERRY" } }, {}, { class = "LYRA1", member = id })
+    TrainerBag.apply(b, { hard = true, boss = true })
+    eq(#b.trainer.items, 0, id .. " on Hard: no potion")
+  end
+  local r = battle({ { level = 5 } }, { "POTION" }, { class = "RIVAL0", member = "RIVAL01" })
+  eq(TrainerBag.apply(r, { hard = true, boss = false }), 1, "Silver in Cherrygrove: the bag emptied")
+  eq(#r.trainer.items, 0, "no items")
+  local nb = battle({ { level = 5 } }, nil, { class = "RIVAL0", member = "RIVAL02" })
+  TrainerBag.apply(nb, { hard = false, boss = false })
+  eq(type(nb.trainer.items) == "table" and #nb.trainer.items, 0, "an empty table, not nil")
+  local l4 = battle({ { level = 18 } }, {}, { class = "LYRA1", member = "LYRA1_4" })
+  TrainerBag.apply(l4, { hard = true, boss = true })
+  eq(l4.trainer.items[1], "POTION", "Lyra on Route 34: her Hard potion")
+  local rivals = TrainerBag.empty({ classId = "RIVAL0" }) and not TrainerBag.empty({ classId = "RIVAL1" })
+  eq(rivals and not TrainerBag.empty(nil), true, "TrainerBag.empty")
 end
 
 -- Wild, prebuilt and Battle Tower battles: untouched.

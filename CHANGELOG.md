@@ -2,6 +2,11 @@
 
 The mod's version is the one in `cart/manifest.json`, which the launcher reads and the cartridge pins. It follows [semantic versioning](https://semver.org/): a fix is a patch, new content or a new option is a minor version, and a change that older saves cannot load is a major one.
 
+## 1.0.1 (2026-12-08)
+
+- **Runs on gen1recomp v0.4.9, v0.4.10 and newer**: the launcher's updates refused 1.0.0, whose engine range stopped at v0.4.8. The range now has no upper bound (`>=0.4.7`). v0.4.9 and v0.4.10 are tested; a newer engine loads with a line in the log that says it was not tested. See [install.md](docs/install.md#1-gen1recomp-v047-or-newer).
+- **Lyra's and Silver's first battles keep their levels**: LEVEL SCALING left only one of Lyra's three teams in Elm's lab unraised (the one with Chikorita), and on All it raised Silver's battle in Cherrygrove as an ordinary trainer's. Both battles now keep Polished's levels on every LEVEL SCALING row, and DIFFICULTY no longer gives Lyra's starter EVs there: both fight with none, as in Polished. Neither uses items from the bag either (Hard and Ultra gave Lyra a potion there).
+
 ## 1.0.0 (2026-12-07)
 
 The first release: all of Polished Crystal 3.2.3, with my extras, on gen1recomp v0.4.7.

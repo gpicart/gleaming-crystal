@@ -23,8 +23,8 @@ labels: bug
 
 **Versions**
 
-- Gleaming Crystal: <!-- the mod's version: the launcher's mod list shows it, or "version" in mods/gleaming_crystal/manifest.json, e.g. 1.0.0 -->
-- gen1recomp: <!-- the release, e.g. v0.4.7 (the mod needs v0.4.7 or v0.4.8) -->
+- Gleaming Crystal: <!-- the mod's version: the launcher's mod list shows it, or "version" in mods/gleaming_crystal/manifest.json, e.g. 1.0.1 -->
+- gen1recomp: <!-- the release, e.g. v0.4.7 (the mod needs v0.4.7 or newer) -->
 - System: <!-- Windows, macOS, Linux, handheld... -->
 
 **Other mods installed**

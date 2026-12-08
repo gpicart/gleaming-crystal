@@ -19,7 +19,7 @@ Want other mods beside it? Install the Gleaming Crystal mod alone instead.
 
 ## Before you start
 
-You need gen1recomp v0.4.7 or v0.4.8, Pokemon Crystal 1.1 imported by the launcher, and the Polished Crystal 3.2.3 ROM (the regular `polishedcrystal-3.2.3.gbc`), which the game asks for on its first boot. The full steps are in [docs/install.md](https://github.com/gpicart/gleaming-crystal/blob/main/docs/install.md).
+You need gen1recomp v0.4.7 or newer, Pokemon Crystal 1.1 imported by the launcher, and the Polished Crystal 3.2.3 ROM (the regular `polishedcrystal-3.2.3.gbc`), which the game asks for on its first boot. The full steps are in [docs/install.md](https://github.com/gpicart/gleaming-crystal/blob/main/docs/install.md).
 
 ## Credits
 

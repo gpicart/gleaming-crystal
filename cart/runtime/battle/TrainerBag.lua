@@ -15,6 +15,9 @@
 --     Full Heal, the X items, Dire Hit and Guard Spec stay.
 --   * On Hard and Ultra a boss with an empty bag (Lyra, Prof. Elm) carries
 --     one potion of its tier (AiSharp's full bag makes it two).
+--   * The lab's day battles carry no bag at all, on every DIFFICULTY:
+--     Lyra's in Elm's lab and Silver's in Cherrygrove (TrainerBag.EMPTY,
+--     gpicart's playtest, 2026-12-08).
 --   * An Oran Berry becomes a Sitrus Berry from level 30.
 --   * An Eviolite on a Pokemon that no longer evolves (LEVEL SCALING
 --     evolved it, or the row put it there) becomes Leftovers from three
@@ -59,6 +62,16 @@ TrainerBag.LEFTOVERS_FROM = 3
 -- The classes whose bag is their own row, whatever the level.
 TrainerBag.KEEP = { WILL = true, KOGA = true, BRUNO = true, KAREN = true, CHAMPION = true, RED = true,
   LEAF = true, BLUE = true }
+
+local function classOfAny(trainer) return trainer.classId or trainer.class end
+
+-- The battles with no bag: a class whole, or one party by its id.
+TrainerBag.EMPTY = { classes = { RIVAL0 = true }, members = { LYRA1_1 = true, LYRA1_2 = true, LYRA1_3 = true } }
+
+function TrainerBag.empty(trainer)
+  if type(trainer) ~= "table" then return false end
+  return TrainerBag.EMPTY.classes[classOfAny(trainer)] == true or TrainerBag.EMPTY.members[trainer.memberId] == true
+end
 
 TrainerBag.state = { stats = { bags = 0, potions = 0, berries = 0, eviolites = 0, given = 0 } }
 
@@ -149,6 +162,25 @@ function TrainerBag.held(data, mon, badges)
   return true
 end
 
+-- Every Pokemon's held item (TrainerBag.held): answers how many changed.
+local function heldPass(data, party, badges)
+  local n = 0
+  for _, mon in ipairs(party) do
+    if type(mon) == "table" and TrainerBag.held(data, mon, badges) then n = n + 1 end
+  end
+  return n
+end
+
+-- A battle with no bag (TrainerBag.empty): the bag emptied, answers how
+-- many items went; nil for any other battle.
+local function emptyBag(trainer, st)
+  if not TrainerBag.empty(trainer) then return nil end
+  local n = type(trainer.items) == "table" and #trainer.items or 0
+  if n > 0 then st.emptied = (st.emptied or 0) + 1 end
+  trainer.items = {}
+  return n
+end
+
 -- The pass on a battle core.  `env` (optional): hard (Hard or Ultra),
 -- boss (a boss battle), badges.  Answers how many items changed.
 function TrainerBag.apply(b, env)
@@ -159,9 +191,10 @@ function TrainerBag.apply(b, env)
   if type(party) ~= "table" then return 0 end
   env = env or {}
   local st = TrainerBag.state.stats
-  local changed = 0
   local tier = TrainerBag.tierFor(topLevel(party))
-  if not TrainerBag.KEEP[classOf(trainer)] then
+  local emptied = emptyBag(trainer, st)
+  local changed = emptied or 0
+  if not emptied and not TrainerBag.KEEP[classOf(trainer)] then
     if type(trainer.items) ~= "table" then trainer.items = {} end
     for i, id in ipairs(trainer.items) do
       local fitted = TrainerBag.fit(id, tier)
@@ -180,10 +213,7 @@ function TrainerBag.apply(b, env)
       st.given = st.given + 1
     end
   end
-  local badges = tonumber(env.badges) or 0
-  for _, mon in ipairs(party) do
-    if type(mon) == "table" and TrainerBag.held(b.data, mon, badges) then changed = changed + 1 end
-  end
+  changed = changed + heldPass(b.data, party, tonumber(env.badges) or 0)
   if changed > 0 then st.bags = st.bags + 1 end
   return changed
 end

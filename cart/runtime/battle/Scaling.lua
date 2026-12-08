@@ -11,7 +11,8 @@
 -- fainted mons counted; with fewer than three, the mean of those there are.
 --
 -- DIFFICULTY (bosses only: classes 4 to 31, RIVAL0 left out, rematches
--- included; Lyra's first battle keeps its levels, Scaling.NO_RAISE):
+-- included; Lyra's and Silver's first battles keep their levels and
+-- Lyra's has no EVs, Scaling.NO_RAISE and NO_TOUGHEN):
 --   Normal  the ROM's rows.
 --   Ultra   252 EVs in each of the six stats and every DV 15.
 --   Hard    a share of Ultra by badges: a third at the first gym (no badge
@@ -110,21 +111,37 @@ Scaling.MAX_DV = 15
 -- (Scaling.BOSS_CLASSES).
 Scaling.BOSS_FIRST, Scaling.BOSS_LAST, Scaling.RIVAL0 = 4, 31, 27
 -- Playtest (2026-11-16, gpicart): the two battles of the lab's day, before the
--- player can have a second Pokemon, keep their levels: the rival's
--- (RIVAL0, not a boss at all) and Lyra's first (LYRA1_1, still a boss for
--- DIFFICULTY).
-Scaling.NO_RAISE = { LYRA1_1 = true }
+-- player can have a second Pokemon, keep their levels on every LEVEL
+-- SCALING row: Lyra's first in Elm's lab (LYRA1_1 to LYRA1_3, one per
+-- starter she takes; no DIFFICULTY either, Scaling.NO_TOUGHEN) and Silver's in
+-- Cherrygrove (the whole RIVAL0 class, one row per starter, not a boss, so
+-- LEVEL SCALING All raised it as an ordinary trainer).  gpicart's playtest
+-- of 2026-12-08: only LYRA1_1 was listed, and RIVAL0 was raised on All.
+Scaling.NO_RAISE = { LYRA1_1 = true, LYRA1_2 = true, LYRA1_3 = true }
+Scaling.NO_RAISE_CLASSES = { RIVAL0 = true }
 -- Cap's and Laser's first battles (the can-lose ones): their EVs are what a
 -- player has by then (Rivals: battle `evs`), so DIFFICULTY does not raise
 -- them (gpicart's playtest, 2026-11-16).  Their DVs are the class's 15.
-Scaling.NO_TOUGHEN = { CAP_1 = true, LASER_1 = true }
+-- Lyra's first battle too: no EVs, as Polished's row and Silver's in
+-- Cherrygrove (gpicart's playtest, 2026-12-08); her DVs are the class's.
+Scaling.NO_TOUGHEN = { CAP_1 = true, LASER_1 = true, LYRA1_1 = true, LYRA1_2 = true, LYRA1_3 = true }
 Scaling.STATS = { "hp", "attack", "defense", "speed", "specialAttack", "specialDefense" }
 
 local floor = math.floor
 
 function Scaling.noRaise(entry)
-  local trainer = type(entry) == "table" and entry.trainer
-  return type(trainer) == "table" and Scaling.NO_RAISE[trainer.id] == true
+  if type(entry) ~= "table" then return false end
+  local trainer, class = entry.trainer, entry.class
+  if type(trainer) == "table" and Scaling.NO_RAISE[trainer.id] then return true end
+  if type(class) == "table" then
+    if Scaling.NO_RAISE_CLASSES[class.id] then return true end
+    if tonumber(class.index) == Scaling.RIVAL0 then return true end
+  elseif type(class) == "string" then
+    return Scaling.NO_RAISE_CLASSES[class] == true
+  elseif tonumber(class) == Scaling.RIVAL0 then
+    return true
+  end
+  return false
 end
 
 function Scaling.noToughen(entry)

@@ -1,14 +1,15 @@
 -- The engine the cart was written for, checked at the top of cart/main.lua
 -- (the audit's A1).
 --
--- The cart patches gen1recomp's internals, so it runs on the one engine it
--- was tested on.  A release build reports a bare version ("0.4.7") and the
--- engine's own gate refuses a mod whose manifest `game_version` it does not
--- satisfy; a run from source reports "0.0.0-dev+<commit>" and skips that
--- gate.  This check covers both: a release outside the range, or a source
--- run at another commit, stops the load with a sentence that names the
--- engine found and the one the cart needs.  A source run with no commit
--- (a source tree without .git) cannot be told apart and only warns.
+-- The cart patches gen1recomp's internals.  A release build reports a bare
+-- version ("0.4.7") and the engine's own gate refuses a mod whose manifest
+-- `game_version` it does not satisfy; a run from source reports
+-- "0.0.0-dev+<commit>" and skips that gate.  The range has no upper bound
+-- (1.0.1): a release older than RELEASE stops the load with a sentence that
+-- names the engine found and the one the cart needs; a newer release than
+-- the ones it was tested on (RELEASE and ALSO) loads, with a log line that
+-- says so.  A source run at a commit that is not one of those cannot be
+-- placed before or after them, so it loads with the same kind of line.
 --
 -- GLEAMING_ANY_ENGINE=1 turns the stop into a warning, for trying the cart
 -- on another engine (tools/cart_run.sh sets it with CART_UPSTREAM).
@@ -17,18 +18,21 @@
 -- and RELEASE, and the manifest's game_version, in the same PR
 -- (tests/polished_cart_engine_check_test.lua checks they agree).
 --
--- ALSO lists later releases the cart accepts without being tested on them,
--- each because its diff from RELEASE leaves the game's code alone: v0.4.8
--- only adds the launcher's --rom option and recomplauncher.json (main.lua's
--- launch request, LaunchOptions, RomImporter), none of which the cart
--- touches.  The drivers and tools/upstream.sh stay on COMMIT.
+-- ALSO lists later releases the cart was checked on: v0.4.8 only adds the
+-- launcher's --rom option and recomplauncher.json; v0.4.9 changes none of
+-- the engine symbols the cart patches (tools/upstream_diff.sh), and the
+-- unit suites and drivers pass on it; v0.4.10 differs from v0.4.9, for
+-- Gen 2, only in the wording of one RomText error.  The drivers and tools/upstream.sh
+-- stay on COMMIT.
 local EngineCheck = {}
 
 EngineCheck.RELEASE = "0.4.7"
-EngineCheck.RANGE = ">=0.4.7 <0.4.9"
+EngineCheck.RANGE = ">=0.4.7"
 EngineCheck.COMMIT = "b4bb2876c2579dc1f659584d251406cc7e8fb2f4"
 EngineCheck.ALSO = {
   { release = "0.4.8", commit = "e98a043faab958fc48b8e13294ac8af6263c015c" },
+  { release = "0.4.9", commit = "cd7e10b6fe0432a897120dd899f80d2f0225cac3" },
+  { release = "0.4.10", commit = "f857204bd27537436f973b6affb2d573d4d7dc3c" },
 }
 
 -- The engine's version string, as its Version module reports it.
@@ -38,13 +42,17 @@ function EngineCheck.engine()
   return tostring(Version.engine)
 end
 
-local function needs()
-  local also = {}
+local function testedOn()
+  local names = { ("v%s (commit %s)"):format(EngineCheck.RELEASE, EngineCheck.COMMIT:sub(1, 12)) }
   for _, other in ipairs(EngineCheck.ALSO) do
-    also[#also + 1] = (" or v%s (commit %s)"):format(other.release, other.commit:sub(1, 12))
+    names[#names + 1] = ("v%s (commit %s)"):format(other.release, other.commit:sub(1, 12))
   end
-  return ("Gleaming Crystal needs gen1recomp v%s (commit %s)%s")
-    :format(EngineCheck.RELEASE, EngineCheck.COMMIT:sub(1, 12), table.concat(also))
+  return table.concat(names, ", ")
+end
+
+local function needs()
+  return ("Gleaming Crystal needs gen1recomp v%s or newer (tested on %s)")
+    :format(EngineCheck.RELEASE, testedOn())
 end
 
 local function sameCommit(full, short)
@@ -56,6 +64,10 @@ local function inRange(engine)
   if ok and type(Semver) == "table" and Semver.satisfies then
     return Semver.satisfies(engine, EngineCheck.RANGE) == true
   end
+  return true
+end
+
+local function tested(engine)
   if engine == EngineCheck.RELEASE then return true end
   for _, other in ipairs(EngineCheck.ALSO) do
     if engine == other.release then return true end
@@ -63,15 +75,20 @@ local function inRange(engine)
   return false
 end
 
--- "ok", "unknown" or "wrong", and a sentence for the last two.
+-- "ok", "untested", "unknown" or "wrong", and a sentence for the last three.
+-- Only "wrong" stops the load.
 function EngineCheck.verdict(engine)
   if type(engine) ~= "string" or engine == "" then
     return "unknown", needs() .. "; the engine's version could not be read, so it was not checked."
   end
   if not engine:find("%-dev") then
-    if inRange(engine) then return "ok" end
-    return "wrong", needs() .. "; this is gen1recomp v" .. engine .. ". Install v" .. EngineCheck.RELEASE
-      .. " (docs/install.md)."
+    if not inRange(engine) then
+      return "wrong", needs() .. "; this is gen1recomp v" .. engine .. ". Install v" .. EngineCheck.RELEASE
+        .. " or newer (docs/install.md)."
+    end
+    if tested(engine) then return "ok" end
+    return "untested", "Gleaming Crystal was tested on gen1recomp " .. testedOn() .. "; this is v" .. engine
+      .. ", newer, so it loads untested."
   end
   local commit = engine:match("%+(%x+)$")
   if not commit or #commit < 7 then
@@ -82,8 +99,9 @@ function EngineCheck.verdict(engine)
   for _, other in ipairs(EngineCheck.ALSO) do
     if sameCommit(other.commit, commit) then return "ok" end
   end
-  return "wrong", needs() .. "; this is gen1recomp from source at commit " .. commit
-    .. ". Check out v" .. EngineCheck.RELEASE .. " (docs/install.md)."
+  return "untested", "Gleaming Crystal was tested on gen1recomp " .. testedOn()
+    .. "; this is gen1recomp from source at commit " .. commit
+    .. ", which it was not tested on, so it loads untested."
 end
 
 -- Runs the check: stops the load on "wrong" (unless anyEngine), and

@@ -55,9 +55,12 @@ return function(game)
   local engine = EngineCheck.engine()
   local verdict = EngineCheck.verdict(engine)
   L.check(verdict == "ok", "the engine (%s) is the pin: %s", tostring(engine), tostring(verdict))
-  local okE, errE = pcall(EngineCheck.run, "0.0.0-dev+0123456789ab")
-  L.check(not okE and tostring(errE):find("0123456789ab", 1, true) ~= nil, "another engine is refused: %s",
+  local okE, errE = pcall(EngineCheck.run, "0.4.6")
+  L.check(not okE and tostring(errE):find("v0.4.6", 1, true) ~= nil, "an older engine is refused: %s",
     tostring(errE))
+  local okN, whyN = pcall(EngineCheck.run, "0.0.0-dev+0123456789ab")
+  L.check(okN and tostring(whyN):find("0123456789ab", 1, true) ~= nil, "another commit loads untested: %s",
+    tostring(whyN))
   -- A failed load undoes its patches: the rollback is there for main.lua's
   -- row loop (it is not run here, the cart is loaded).
   L.check(type(Patch.rollback) == "function", "Patch.rollback is there")

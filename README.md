@@ -208,7 +208,7 @@ Get the [latest Release](https://github.com/gpicart/gleaming-crystal/releases/la
 
 Either way, you need:
 
-1. gen1recomp v0.4.7 or v0.4.8;
+1. gen1recomp v0.4.7 or newer;
 2. the cartridge given to the launcher, or the zip unzipped into gen1recomp's `mods/` folder;
 3. Pokemon Crystal 1.1, imported by gen1recomp;
 4. the Polished Crystal 3.2.3 ROM, given to the mod.
@@ -283,7 +283,7 @@ The license covers only this project's own code, tests, tools and documents. It 
 - `tests/`: the Polished tests. Run them with `scripts/test.sh`, after `tools/upstream.sh`.
 - `docs/dev/`: the project's engineering notes, indexed in [its README](docs/dev/README.md), among them [cart-seams.md](docs/dev/cart-seams.md), which lists every place the cart reaches past the mod API.
 
-gen1recomp itself is not in this repository. The cart is pinned to its release v0.4.7 (commit `b4bb287`), and `tools/upstream.sh` checks out that commit unchanged. v0.4.8 is accepted too: it only changed the launcher.
+gen1recomp itself is not in this repository. The cart is pinned to its release v0.4.7 (commit `b4bb287`), and `tools/upstream.sh` checks out that commit unchanged. Newer releases are accepted too, with no upper bound; v0.4.8, v0.4.9 and v0.4.10 are tested.
 
 ### What this repository does not include
 

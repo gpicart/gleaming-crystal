@@ -2,9 +2,9 @@
 
 Gleaming Crystal is a mod for gen1recomp. This repository holds no game: you need gen1recomp, a Pokemon Crystal 1.1 ROM, and a Polished Crystal 3.2.3 ROM. Both ROMs are yours to supply.
 
-## 1. gen1recomp v0.4.7 or v0.4.8
+## 1. gen1recomp v0.4.7 or newer
 
-The mod runs on gen1recomp's release v0.4.7 (commit `b4bb2876c2579dc1f659584d251406cc7e8fb2f4`), unchanged, which is the one it is tested on. It also accepts v0.4.8 (commit `e98a043faab958fc48b8e13294ac8af6263c015c`), which differs only in the launcher. It runs on no other version: it changes the engine's code from the inside, so a newer engine needs a new release of the mod. On another release the launcher refuses the mod ("needs game version >=0.4.7 <0.4.9"); run from source at another commit, the mod stops at load with a sentence that names the commits. If gen1recomp offers you a build for your system on its v0.4.7 or v0.4.8 release, that is the easiest way; otherwise run it from source.
+The mod runs on gen1recomp's release v0.4.7 (commit `b4bb2876c2579dc1f659584d251406cc7e8fb2f4`) or any newer one. It is tested on v0.4.7, v0.4.8 (commit `e98a043faab958fc48b8e13294ac8af6263c015c`) v0.4.9 (commit `cd7e10b6fe0432a897120dd899f80d2f0225cac3`) and v0.4.10 (commit `f857204bd27537436f973b6affb2d573d4d7dc3c`). It changes the engine's code from the inside, so a release newer than those may break something: it still loads, and the log says that engine was not tested. An older release is refused, by the launcher ("needs game version >=0.4.7") or, run from source, by the mod at load. The launcher's own build for your system is the easiest way; otherwise run it from source.
 
 To run gen1recomp from source you need [LÖVE 11.x](https://love2d.org/):
 

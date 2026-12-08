@@ -320,18 +320,47 @@ eq(t[1].statExp.attack, 252, "Ultra on the boss")
 eq(t[2].cartScaledEvolved, "CHARMANDER", "an evolved mon is marked")
 eq(t[1].cartRaisedFrom, 9, "a raised mon keeps its ROM level (TrainerBag.lua)")
 
--- Playtest (2026-11-16): Lyra's first battle keeps its levels (and still
--- gets DIFFICULTY); Lyra's second is raised.
+-- Playtest (2026-11-16, 2026-12-08): Lyra's first battle (Elm's lab, one
+-- row per starter: LYRA1_1 to LYRA1_3) and Silver's first (Cherrygrove,
+-- RIVAL0) keep their levels on every LEVEL SCALING row and have no EVs on
+-- any DIFFICULTY.  Lyra's second (Route 34, LYRA1_4) is raised and toughened.
 do
-  local lyra1 = { class = { index = 30 }, trainer = { id = "LYRA1_1", party = { { species = "CHARMANDER" } } } }
-  local lyra2 = { class = { index = 30 }, trainer = { id = "LYRA1_2", party = { { species = "CHARMANDER" } } } }
+  local function trainer(classId, index, id)
+    return { class = { id = classId, index = index }, trainer = { id = id, party = { { species = "CHARMANDER" } } } }
+  end
+  local function lyra(id) return trainer("LYRA1", 30, id) end
+  local lyra1, lyra2 = lyra("LYRA1_1"), lyra("LYRA1_4")
+  for _, difficulty in ipairs({ "normal", "hard", "ultra" }) do
+    for _, mode in ipairs({ "bosses", "all" }) do
+      env.settings = { difficulty = difficulty, levelScaling = mode }
+      for _, id in ipairs({ "LYRA1_1", "LYRA1_2", "LYRA1_3" }) do
+        local l = team({ 5 })
+        local what = id .. " (" .. difficulty .. ", " .. mode .. ")"
+        eq(Scaling.trainerParty(lyra(id), l, env), 0, what .. ": no raise")
+        eq(l[1].level, 5, id .. ": her Pokemon stays at 5")
+        eq(l[1].statExp.attack, 0, what .. ": no EVs")
+      end
+      for member = 1, 3 do
+        local r = team({ 5 })
+        local what = "Silver's Cherrygrove battle " .. member .. " (" .. difficulty .. ", " .. mode .. ")"
+        eq(Scaling.trainerParty(trainer("RIVAL0", 27, "RIVAL0" .. member), r, env), 0, what .. ": no raise")
+        eq(r[1].level, 5, "his Pokemon stays at 5")
+        eq(r[1].statExp.attack, 0, what .. ": no EVs")
+      end
+    end
+  end
   env.settings = { difficulty = "ultra", levelScaling = "bosses" }
   local l1 = team({ 5 })
   eq(Scaling.trainerParty(lyra1, l1, env), 0, "Lyra's first battle: no raise")
-  eq(l1[1].level, 5, "her Pokemon stays at 5")
-  eq(l1[1].statExp.attack, 252, "DIFFICULTY still on her")
-  eq(Scaling.trainerParty(lyra2, team({ 5 }), env) > 0, true, "Lyra's second battle is raised")
+  local l2 = team({ 5 })
+  eq(Scaling.trainerParty(lyra2, l2, env) > 0, true, "Lyra's second battle is raised")
+  eq(l2[1].statExp.attack, 252, "and toughened by DIFFICULTY")
+  env.settings = { difficulty = "hard", levelScaling = "all" }
+  local silver2 = Scaling.trainerParty(trainer("RIVAL1", 28, "RIVAL1_1"), team({ 5 }), env)
+  eq(silver2 > 0, true, "Silver's second battle is raised")
   eq(Scaling.noRaise(lyra1) and not Scaling.noRaise(lyra2) and not Scaling.noRaise(nil), true, "noRaise")
+  local byClass = Scaling.noRaise({ class = 27 }) and Scaling.noRaise({ class = "RIVAL0" })
+  eq(byClass and not Scaling.noRaise({ class = 28 }), true, "noRaise by RIVAL0's class")
   local cap1 = { class = { index = 300, boss = true }, trainer = { id = "CAP_1", party = { { species = "CHARMANDER" } } } }
   local c1 = team({ 5 })
   Scaling.trainerParty(cap1, c1, env)

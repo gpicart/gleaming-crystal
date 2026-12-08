@@ -1,10 +1,10 @@
 {
   "id": "gleaming_crystal",
   "name": "Gleaming Crystal",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "github": "gpicart/gleaming-crystal",
   "api": 2,
-  "game_version": ">=0.4.7 <0.4.9",
+  "game_version": ">=0.4.7",
   "entry": "main.lua",
   "profile": "total_conversion",
   "category": "CONTENT",
