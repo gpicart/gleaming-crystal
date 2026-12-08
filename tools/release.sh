@@ -62,7 +62,10 @@ STAMP="$(git log -1 --format=%ct HEAD)"
 
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
-git archive --format=tar HEAD cart src tools LICENSE.md | tar -x -C "$WORK"
+# core.autocrlf off for this one command: on Windows a clone usually has it
+# on, and git archive then writes CRLF text files, which changes the zip's
+# content (found at 1.0.2: main.lua 1533 bytes longer).
+git -c core.autocrlf=false archive --format=tar HEAD cart src tools LICENSE.md | tar -x -C "$WORK"
 # The zip of a built mod folder: sorted entries, the commit's time, fixed
 # permissions.  $1 the mods dir, $2 the zip.
 zip_mod() {
