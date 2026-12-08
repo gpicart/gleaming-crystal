@@ -98,6 +98,7 @@ coding:
 - [Plan: trainers answer the player's set-up (Hard and Ultra)](setup-punish-plan.md)
 - [Plan: MOVESETS GLEAMING, the starters' moves fit their stats](starter-movesets-plan.md)
 - [Plan: Super Fly, flying between Johto, Kanto and the Orange Islands](super-fly-plan.md)
+- [Plan: development moves to this repository](public-development-plan.md)
 - [Plan: effectiveness on a party member's moves when switching](switch-effectiveness-plan.md)
 - [Plan: the text box as a card, with the speaker's name on a tab](text-box-plan.md)
 - [Plan: Polished's tile animations](tile-anims-plan.md)
