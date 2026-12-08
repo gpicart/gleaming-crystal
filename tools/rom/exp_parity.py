@@ -14,7 +14,8 @@
 #
 # It prints a Lua table, one row per case: the inputs the cart's
 # Experience.amount takes and the ROM's numbers (tests/fixtures/exp_parity_rom.lua).  The ROM and the .sym stay outside the
-# repository; the rows are what goes in.
+# repository, and so does the table: it is a local file, ignored by git
+# (docs/dev/audit.md).
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "mgba"))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

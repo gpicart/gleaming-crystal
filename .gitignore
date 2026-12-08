@@ -20,3 +20,9 @@ __pycache__/
 dist/
 # tools/voxel_mod.sh's cached Release zip of Gmarc's voxel mod (someone else's; never committed).
 .voxel-mod/
+
+# The two fixtures read from the player's ROM by emulation: local files,
+# written by tools/rom/boss_parties.py and tools/rom/exp_parity.py
+# (docs/dev/audit.md); their tests skip without them.
+tests/fixtures/boss_parties_rom.lua
+tests/fixtures/exp_parity_rom.lua

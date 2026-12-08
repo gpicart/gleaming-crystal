@@ -36,3 +36,4 @@ tests/polished_cart_tips_test.lua	"é is one glyph"
 cart/runtime/Guide.lua	Celadon's café
 cart/runtime/Guide.lua	"The café, Celadon City."
 docs/dev/hidden-events-hints-plan.md	Celadon Café
+tests/polished_public_checks_test.py	Esto es una prueba del juego

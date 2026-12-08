@@ -1,0 +1,43 @@
+name: identity
+
+# No private name or address in a commit or a pull request
+# (tools/identity_check.sh; docs/dev/public-development-plan.md, PR 1).
+# A workflow of its own, so that editing a pull request's text runs only
+# this check: in ci.yml an edit would cancel the tests running on the branch.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+  workflow_dispatch:
+
+concurrency:
+  group: identity-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  identity:
+    name: Identity
+    runs-on: ubuntu-latest
+    steps:
+      # Pinned by commit, as ci.yml's: v4.2.2.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      # The pull request's own commits and its text. The text goes in by the
+      # environment, never into the script itself.
+      - name: The pull request's commits, title and body
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: tools/identity_check.sh "$BASE..$HEAD"
+      - name: Every commit of the history
+        if: github.event_name != 'pull_request'
+        run: tools/identity_check.sh
