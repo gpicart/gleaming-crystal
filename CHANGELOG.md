@@ -2,7 +2,7 @@
 
 The mod's version is the one in `cart/manifest.json`, which the launcher reads and the cartridge pins. It follows [semantic versioning](https://semver.org/): a fix is a patch, new content or a new option is a minor version, and a change that older saves cannot load is a major one.
 
-## Unreleased
+## 1.0.2 (2026-12-08)
 
 - **Mr. Pokemon's mailbox and the Johto homes' furniture in 3D**: Johto's mailboxes (Mr. Pokemon's on Route 30) stood as a hollow gray frame; now a box on a post, as Pallet's. In the homes, the sideboard against the back wall (20 homes, the Day-Care and Bill's among them) no longer rises as a column of boxes over the wall, the potted palm (24 homes) is a palm with fronds instead of two boxes of leaves, and the gray tower PC stands as drawn. In Mr. Pokemon's house the radio and TV sit on a shelf at the back of their cabinet, whose top no longer ran on over his table as a rim.
 - **The cartridge has a label**: `gleaming_crystal.g1rcart` now shows its own label art in the launcher (three crystals over a night sky and the title, drawn for this cartridge), with glitter in the shell and a holographic sweep over the label.
