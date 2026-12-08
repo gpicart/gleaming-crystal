@@ -188,5 +188,25 @@ check("tools/publish_tree.sh is retired",
       not os.path.exists(os.path.join(ROOT, "tools", "publish_tree.sh")))
 
 
+# ------------------------------------------------- release.sh and CRLF
+# A Windows clone has core.autocrlf on; the Release zip must hold the
+# committed bytes all the same (1.0.2).  Needs .upstream and luajit, as
+# tools/release.sh does; skipped without them.
+if os.path.isdir(os.path.join(ROOT, ".upstream")) and shutil.which(os.environ.get("LUA", "luajit")):
+    import zipfile
+    out = tempfile.mkdtemp()
+    env = dict(os.environ, GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.autocrlf", GIT_CONFIG_VALUE_0="true")
+    p = subprocess.run([os.path.join(ROOT, "tools", "release.sh"), out], cwd=ROOT, env=env,
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    zips = [f for f in os.listdir(out) if f.endswith(".zip")]
+    check("release.sh builds with core.autocrlf on", p.returncode == 0 and len(zips) == 1, p.stdout[-600:])
+    if zips:
+        z = zipfile.ZipFile(os.path.join(out, zips[0]))
+        crlf = [n for n in z.namelist() if n.endswith((".lua", ".md", ".json")) and b"\r\n" in z.read(n)]
+        check("release.sh: no CRLF in the zip with core.autocrlf on", not crlf, "\n".join(crlf[:10]))
+    shutil.rmtree(out)
+else:
+    print("skip release.sh and CRLF (no .upstream or no luajit)")
+
 print(f"public checks: {len(FAILED)} failure(s)")
 sys.exit(1 if FAILED else 0)

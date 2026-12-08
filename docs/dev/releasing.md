@@ -4,8 +4,8 @@ How a version of Gleaming Crystal goes from `main` to a Release. The game is
 developed in this repository (`public-development-plan.md`), so a release is
 a tag on `main` and the files `tools/release.sh` builds from it.
 
-No script tags, uploads or publishes: those steps are done by hand, by the
-owner.
+No script tags, uploads or publishes. The Release is prepared as a draft,
+with its files and its notes, and the owner publishes it.
 
 ## Before the tag
 
@@ -29,7 +29,10 @@ owner.
 
        tools/release.sh --github gpicart/gleaming-crystal dist/
 
-   It builds from `HEAD`, never from the working tree, and writes
+   The five files of a Release come from one build: the cartridge and the
+   index entry pin the zip's sha256, and the zip's bytes are not the same on
+   Linux and on Windows (its contents are). It builds from `HEAD`, never
+   from the working tree, and writes
    `gleaming_crystal-<version>.zip`, its `.sha256`,
    `gleaming_crystal.g1rcart`, `cart-gleaming_crystal.zip` and
    `dist/index-listing/`. The zip has no debug menu (`--dev` adds it, for
@@ -37,7 +40,9 @@ owner.
 
 ## The Release
 
-6. Tag `v<version>` on that commit and create the Release with five files:
+6. Create the Release as a **draft** that targets that commit, with the tag
+   `v<version>` (GitHub creates the tag when the draft is published), the
+   notes (the CHANGELOG's section) and five files:
    - `gleaming_crystal-<version>.zip`
    - `gleaming_crystal-<version>.zip.sha256`
    - `gleaming_crystal.g1rcart`
@@ -48,7 +53,7 @@ owner.
 7. Do not mark it as a pre-release, even for a beta: the README and
    `docs/install.md` link `/releases/latest/...`, and GitHub's "latest"
    skips pre-releases.
-8. Logged out, open the README's Release link and the before/after
+8. The owner publishes the draft. Then, logged out, open the README's Release link and the before/after
    picture's link.
 
 ## After
