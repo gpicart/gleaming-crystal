@@ -11,7 +11,10 @@
 --    two badges AI_Types, so a Thunder Wave into a paralyzed foe and a
 --    Mud-Slap into Gastly's Levitate are never picked.
 -- 2. The engine's own layers for contrast: with the cart's records taken
---    away, the Mud-Slap comes back (the engine cannot see Levitate).
+--    away (its AI_Basic and AI_Types, and the layers it adds, CLAUSE among
+--    them), the Mud-Slap comes back (the engine cannot see Levitate).  With
+--    only AI_Basic and AI_Types swapped, CLAUSE's sure-failure rule still
+--    keeps it out.
 -- 3. A Whitney-class trainer's Miltank (Rollout, Attract, Stomp, Milk Drink)
 --    against a Quilava, choice by choice: Milk Drink never at full HP,
 --    Attract on the first turn.
@@ -88,15 +91,41 @@ return function(game)
   -- 2. The engine's layers: the registry's records swapped back for a run.
   -- AI_Basic too: since the battle AI audit (PR 1) the cart's dismisses an
   -- attack the player is immune to from no badges, so with only AI_Types
-  -- swapped the Mud-Slap stayed out.
+  -- swapped the Mud-Slap stayed out.  And the layers the cart adds under
+  -- new ids (CLAUSE: a move that fails for sure goes below every move that
+  -- may work, PR #842) are taken out too: with them in, the Mud-Slap still
+  -- stays out, which is the point of CLAUSE.
   local merged = data.gen2AiClasses
-  local mine = merged and merged.TYPES
-  local myBasic = merged and merged.BASIC
-  if merged then merged.TYPES, merged.BASIC = EngineAi.LAYERS.TYPES, EngineAi.LAYERS.BASIC end
+  local saved = {}
+  local function swap(extrasToo)
+    if not merged then return end
+    saved.TYPES, saved.BASIC = merged.TYPES, merged.BASIC
+    merged.TYPES, merged.BASIC = EngineAi.LAYERS.TYPES, EngineAi.LAYERS.BASIC
+    saved.extras = {}
+    if extrasToo then
+      for id, record in pairs(merged) do
+        if not EngineAi.LAYERS[id] and type(record) == "table" and record.score then saved.extras[id] = record end
+      end
+      for id in pairs(saved.extras) do merged[id] = nil end
+    end
+  end
+  local function restore()
+    if not merged then return end
+    merged.TYPES, merged.BASIC = saved.TYPES, saved.BASIC
+    for id, record in pairs(saved.extras or {}) do merged[id] = record end
+  end
+  swap(false)
   b = trainerBattle(gastly, { mon("CYNDAQUIL", 20, { "MUD_SLAP", "EMBER" }) }, 0, 2)
   counts = sample(b, 60)
-  if merged then merged.TYPES, merged.BASIC = mine, myBasic end
-  L.say("the engine's AI_Types instead: %s", show(counts))
+  restore()
+  L.say("the engine's AI_Basic and AI_Types, the cart's CLAUSE kept: %s", show(counts))
+  L.check(levitating ~= "LEVITATE" or (counts.MUD_SLAP or 0) == 0,
+    "CLAUSE alone keeps the Mud-Slap out of a Levitate Gastly (a sure failure)")
+  swap(true)
+  b = trainerBattle(gastly, { mon("CYNDAQUIL", 20, { "MUD_SLAP", "EMBER" }) }, 0, 2)
+  counts = sample(b, 60)
+  restore()
+  L.say("the engine's AI_Types instead, none of the cart's layers: %s", show(counts))
   L.check(levitating ~= "LEVITATE" or (counts.MUD_SLAP or 0) > 0,
     "the engine's own AI_Types picks the Mud-Slap (it cannot see Levitate)")
 
