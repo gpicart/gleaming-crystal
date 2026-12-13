@@ -62,6 +62,9 @@ Audit.FILL = {
     ["Only %s-type\nPokémon. Mo"] = { s = { 8 } },           -- a type
     ["Your %s run\nis complete!"] = { s = { 8 } },            -- a challenge's name
   },
+  ["cart/runtime/DayCareBox.lua"] = {
+    ["%s was\nsent to %s."] = { s = { 10, 8 } },              -- a Pokemon, a box's name
+  },
   ["cart/runtime/HouseVisitors.lua"] = {
     ["Visitor: %s"] = { s = { 8 } },                           -- a visitor's name (PROF.ELM)
   },

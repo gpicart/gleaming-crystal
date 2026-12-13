@@ -104,7 +104,7 @@ function DayCareBox.sentLine(data, name, boxName)
     return TextBox.strip(RomText(data, "_MonSentToPCText", nil, { STRBUF = "\1" }))
   end)
   if not (ok and type(line) == "string" and line:find("\1", 1, true)) then
-    line = "\1 was\nsent to \1."
+    return ("%s was\nsent to %s."):format(name, boxName)
   end
   local i = 0
   return (line:gsub("\1", function()
