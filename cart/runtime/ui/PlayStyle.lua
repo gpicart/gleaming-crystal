@@ -44,7 +44,7 @@ PlayStyle.SHORT = {
 
 -- The cart's rows' descriptions (Polished's have the ROM's).
 PlayStyle.CART_TEXT = {
-  difficulty = "Normal: Polished's\ntrainers.\fHard: sharper\nteams, items and\vAI; bosses with\vmore EVs and DVs.\fUltra: Hard, and\nbosses 2 levels\vover you, maxed;\vevery trainer\vwith 3 or more.{PROMPT}",
+  difficulty = "Normal: Polished's\ntrainers.\fHard: sharper\nteams, items and\vAI. Bosses with\vmore EVs and DVs.\fUltra: Hard, and\nbosses 2 levels\vover you, maxed.\vEvery trainer\vwith 3 or more.{PROMPT}",
   expShare = "Who gets EXP.\fHeld: the Exp.\nShare item.\fGen 6: the whole\nteam, the rest at\vhalf.\fReduced: the rest\nat a quarter.{PROMPT}",
   expRate = "How much EXP.\nmons get.\f100% is Polished's\nrate.{PROMPT}",
   levelScaling = "Trainers' levels\nmatch your team's.\fHard and Ultra\nstart on All.{PROMPT}",

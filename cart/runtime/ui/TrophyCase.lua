@@ -169,9 +169,9 @@ function TrophyCase:update(_dt)
   for _, key in ipairs({ "up", "down", "left", "right" }) do
     if input:wasPressed(key) then
       local page, index = Trophies.step(self.page, self.index, key, #self.states)
+      -- The cursor moves in silence, as in the game's other grids.
       if page ~= self.page or index ~= self.index then
         self.page, self.index = page, index
-        self:playSfx("Sfx_Select")
       end
       return
     end

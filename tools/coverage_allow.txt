@@ -16,6 +16,7 @@ sprites	SPRITE_CART_FRUIT	the prefix of the fruit tree defs FruitTrees.lua build
 sprites	SPRITE_ROCK	the breakable rock's def FieldRocks.lua builds (Crystal's name, which the voxel mod keys on)
 sprites	SPRITE_CART_RECORD_PLAYER	the house's record player, a sheet and def RecordPlayerSprite.lua builds at Convert
 sprites	SPRITE_BOULDER	the Strength boulder's def FieldRocks.lua builds (Crystal's name, which the voxel mod keys on)
+sprites	SPRITE_CART_MOVE_TUTOR	the move tutors' gown, a sheet and def TutorSprite.lua builds at Convert
 
 # specials
 specials	FixPlayerEVsAndStats	the Pokecenter 2F Cable Club is closed (PR #508)
@@ -26,7 +27,6 @@ specials	Special_CheckLinkTimeout	the Pokecenter 2F Cable Club is closed (PR #50
 objects	CINNABAR_VOLCANO_1F object 10	a smashable rock Polished writes outside the map (35, 23); no connection, never on screen
 objects	ROUTE_35 object 10	a trainer written over the north edge, which has no connection (the gate is a warp); never on screen
 objects	SNOWTOP_MOUNTAIN_OUTSIDE object 1	a placeholder object (SPRITE_MOM, PLACEHOLDER movement) parked outside the map for a scene
-items	GBC_SOUNDS	removed for now: the Radio Tower 3F gift is taken out (RemovedGifts.lua), gpicart 2026-11-18
 
 # sound: labels only code the cart never reaches plays
 sound	Music_GoldSilverOpening	Gold/Silver's intro (src/ui/gen2/GoldSilverIntro.lua); the cart runs Crystal's edition with its own title

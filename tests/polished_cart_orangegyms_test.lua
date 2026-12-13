@@ -285,7 +285,8 @@ if f then
       end
     end
   end
-  local function legal(sp, form, move, level)
+  -- Legal under Polished's lists (MOVESETS POLISHED) ...
+  local function romLegal(sp, form, move, level)
     local rec = form and P[sp].forms and P[sp].forms[form] or P[sp]
     local function inRec(d)
       for _, m in ipairs(d.levelMoves or {}) do if m.move == move and m.level <= level then return true end end
@@ -302,6 +303,16 @@ if f then
       s = pre(s)
     end
     return false
+  end
+  -- ... or under the cart's (MOVESETS GLEAMING, the default: its level-up
+  -- lists and its TM, tutor and egg lists, a regional form its own), as the
+  -- bosses' sets are checked (tools/boss_legal.lua).  Drake's Weavile has
+  -- Low Kick from the cart's egg list.
+  local MV = dofile(root .. "/data/generated/moves.lua")
+  require("cart.runtime.NewMoves").extend(MV)
+  local Legal = require("tools.boss_legal").new(P, MV)
+  local function legal(sp, form, move, level)
+    return romLegal(sp, form, move, level) or Legal.how(sp, move, level, form) ~= nil
   end
   for _, g in ipairs(OrangeGyms.all()) do
     local all = { g.leader }
@@ -328,6 +339,9 @@ if f then
   for k, v in pairs(M) do maps2[k] = v end
   local tilesets2 = {}
   for k, v in pairs(T) do tilesets2[k] = OrangeGyms.deepcopy(v) end
+  -- The cart's own blocks (Shamouti Gym's walkway and statues) go in as
+  -- Convert puts them in.
+  require("cart.runtime.Tilesets").addBlocks(tilesets2)
   OrangeGyms.state.objects = nil
   maps2.VALENCIA_ISLAND = OrangeGyms.deepcopy(M.VALENCIA_ISLAND)
   maps2.SHAMOUTI_ISLAND = OrangeGyms.deepcopy(M.SHAMOUTI_ISLAND)

@@ -33,6 +33,9 @@ local function load(name)
   return dofile(cacheDir .. "/data/generated/" .. name .. ".lua")
 end
 local pokemon, moves, trainers, chart = load("pokemon"), load("moves"), load("trainers"), load("type_chart")
+-- The moves the cart adds (Draco Meteor, Liquidation...) are moves of the
+-- game: cart/main.lua puts them in the cache's table before a battle.
+require("cart.runtime.NewMoves").extend(moves)
 local data = { pokemon = pokemon, moves = moves, type_chart = chart }
 local function moveDef(id) return moves[id] end
 
