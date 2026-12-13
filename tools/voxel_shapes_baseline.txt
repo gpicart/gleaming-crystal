@@ -3,4 +3,5 @@
 # `scripts/test.sh --audits`.  When a case is reviewed, move it to the allow
 # list (fine) or fix it and drop it.  One line per case: the check, a TAB,
 # the key, a TAB, its first place.
-floorlike	TILESET_ICE_PATH:03c	4 tiles on 2 maps, first ICE_PATH_1F 69,32 (new on main 3942fd6)
+floorlike	TILESET_MART:121	1 tiles on 1 maps, first GOLDENROD_DEPT_STORE_ROOF 1,0 (new on main 0b6e979)
+round	TILESET_MART:126,127,12a,12b	1 tiles on 1 maps, first GOLDENROD_DEPT_STORE_ROOF 6,0 (new on main 0b6e979)
