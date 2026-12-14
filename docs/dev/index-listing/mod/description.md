@@ -16,7 +16,7 @@ You need gen1recomp v0.4.7 or newer, Pokemon Crystal 1.1 imported by the launche
 
 ## Compatibility
 
-- Engine `>=0.4.7`, tested on v0.4.7 to v0.4.10. The mod changes the engine from the inside, so a newer engine may break it: it still loads, and says so in the log.
+- Engine `>=0.4.7`, tested on v0.4.7 to v0.4.12. The mod changes the engine from the inside, so a newer engine may break it: it still loads, and says so in the log.
 - Profile `total_conversion`, with `engine_internals`.
 - Tested beside **Gmarc's Gen 2 Voxel Mod** v1.0.19 (3D). Most other mods expect plain Crystal's maps and species and may not work: start a new save to try one.
 - Without the cart, the mod shares plain Crystal's save folder.
