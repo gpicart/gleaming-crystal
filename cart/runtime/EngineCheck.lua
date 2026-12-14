@@ -22,7 +22,9 @@
 -- launcher's --rom option and recomplauncher.json; v0.4.9 changes none of
 -- the engine symbols the cart patches (tools/upstream_diff.sh), and the
 -- unit suites and drivers pass on it; v0.4.10 differs from v0.4.9, for
--- Gen 2, only in the wording of one RomText error.  The drivers and tools/upstream.sh
+-- Gen 2, only in the wording of one RomText error; v0.4.11 and v0.4.12
+-- change none of the patched symbols either (Gen 3, speed, the void fade
+-- shared with Gen 1).  The drivers and tools/upstream.sh
 -- stay on COMMIT.
 local EngineCheck = {}
 
@@ -33,6 +35,8 @@ EngineCheck.ALSO = {
   { release = "0.4.8", commit = "e98a043faab958fc48b8e13294ac8af6263c015c" },
   { release = "0.4.9", commit = "cd7e10b6fe0432a897120dd899f80d2f0225cac3" },
   { release = "0.4.10", commit = "f857204bd27537436f973b6affb2d573d4d7dc3c" },
+  { release = "0.4.11", commit = "ec09fe9093d70b550b88447e01f3412d584be0c0" },
+  { release = "0.4.12", commit = "da3c4414e27c54733e702f6b453fec96b0e31661" },
 }
 
 -- The engine's version string, as its Version module reports it.
