@@ -4,6 +4,7 @@ The mod's version is the one in `cart/manifest.json`, which the launcher reads a
 
 ## Unreleased
 
+- **Tested on gen1recomp v0.4.13 to v0.4.20**: none of them breaks the engine code the mod patches, and the tests pass on v0.4.20, so the log no longer says they were not tested.
 - **Tested on gen1recomp v0.4.11 and v0.4.12**: neither changes the engine code the mod patches, and the tests pass on both, so the log no longer says they were not tested.
 - **DIFFICULTY's description reads right**: two semicolons in the row's text (OPTIONS and the play style screen) are not in the game's font; the sentences now end with a full stop.
 
