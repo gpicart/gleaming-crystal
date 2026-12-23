@@ -284,7 +284,7 @@ The license covers only this project's own code, tests, tools and documents. It 
 - [CONTRIBUTING.md](CONTRIBUTING.md): the rules a pull request follows and the checks to run before one.
 - `docs/dev/`: the project's engineering notes, indexed in [its README](docs/dev/README.md), among them [cart-seams.md](docs/dev/cart-seams.md), which lists every place the cart reaches past the mod API.
 
-gen1recomp itself is not in this repository. The cart is pinned to its release v0.4.7 (commit `b4bb287`), and `tools/upstream.sh` checks out that commit unchanged. Newer releases are accepted too, with no upper bound; v0.4.8 to v0.4.12 are tested.
+gen1recomp itself is not in this repository. The cart is pinned to its release v0.4.7 (commit `b4bb287`), and `tools/upstream.sh` checks out that commit unchanged. Newer releases are accepted too, with no upper bound; v0.4.8 to v0.4.20 are tested.
 
 ### What this repository does not include
 

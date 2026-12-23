@@ -24,8 +24,12 @@
 -- unit suites and drivers pass on it; v0.4.10 differs from v0.4.9, for
 -- Gen 2, only in the wording of one RomText error; v0.4.11 and v0.4.12
 -- change none of the patched symbols either (Gen 3, speed, the void fade
--- shared with Gen 1).  The drivers and tools/upstream.sh
--- stay on COMMIT.
+-- shared with Gen 1).  v0.4.13 to v0.4.20 change two of them, both
+-- harmless to the cart: MapNameSign.draw (Crystal's sign in a TTF font;
+-- the cart draws its own banner) and Sound.playCry (Yellow's partner
+-- cry; only the pokedex driver wraps it); the rest is Gen 3, Yellow,
+-- Switch/iOS, mod threads and fenced draw hooks.  The drivers and
+-- tools/upstream.sh stay on COMMIT.
 local EngineCheck = {}
 
 EngineCheck.RELEASE = "0.4.7"
@@ -37,6 +41,14 @@ EngineCheck.ALSO = {
   { release = "0.4.10", commit = "f857204bd27537436f973b6affb2d573d4d7dc3c" },
   { release = "0.4.11", commit = "ec09fe9093d70b550b88447e01f3412d584be0c0" },
   { release = "0.4.12", commit = "da3c4414e27c54733e702f6b453fec96b0e31661" },
+  { release = "0.4.13", commit = "200f264b97dbb3e372338fbeeff7e5ea0d8c9421" },
+  { release = "0.4.14", commit = "3fd8dd3f202745debeb082b59a31d3f7bd75dbc8" },
+  { release = "0.4.15", commit = "9d2873dc7ba0e5faeb017b4cf85712bef0c6c004" },
+  { release = "0.4.16", commit = "cbe45b15cb7d66fbed7e5c2c0bfd1bfc7fd9027a" },
+  { release = "0.4.17", commit = "bea669c39b62fff0c3f8163c3885200d9225b548" },
+  { release = "0.4.18", commit = "ef5998e416fdba9b3c2dd0e881c074df22596ca7" },
+  { release = "0.4.19", commit = "a8123881f51123e182965594268b7735914b4c48" },
+  { release = "0.4.20", commit = "ed201a9c35ca04aea5cc5cbd255173ede3058e1c" },
 }
 
 -- The engine's version string, as its Version module reports it.
