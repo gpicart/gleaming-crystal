@@ -14,11 +14,12 @@ local check, eq = S.check, S.eq
 love = require("tests.love_stub")
 
 local Json = require("src.link.Json")
+local CacheFormat = require("src.polished.CacheFormat")
 local Extractor = require("src.polished.Extractor")
 local Opcodes = require("src.polished.Opcodes")
 local Image = require("tests.polished_rom_image")
 
-local file = assert(io.open("tools/rom_manifest_polishedcrystal.json", "r"))
+local file = assert(io.open("tools/rom_manifest_polishedcrystal_3_3_0.json", "r"))
 local manifest = assert(Json.decode(file:read("*a")))
 file:close()
 local consts, symbols = manifest.constants, manifest.symbols
@@ -58,7 +59,7 @@ rom:put(FREE, 0x5002 + town.width * town.height, { 0xff })
 
 local SCRIPT, COMMAND_TEXT, TRAINER, MON_TEXT = 0x6000, 0x6400, 0x6500, 0x6600
 local function object(sprite, kind, sight, pointer, flag)
-  return { sprite, 4, 4, 0, 0, 0, 0xff, kind, sight, word(pointer), word(flag or 0xffff) }
+  return { sprite, 4, 4, 0, 0, 0, 0xf0 + kind, sight, word(pointer), word(flag or 0xffff) }
 end
 local events = rom:put(FREE, 0x5100, {
   0, 0, 0, 0,                                   -- no scenes, callbacks, warps, coord events
@@ -74,7 +75,7 @@ check(events < 0x6000, "the planted header fits")
 -- The object script.  `iftruefwd` skips the inline text and the jumpstd.
 local thisText = text(A, B)
 local skipped = 1 + #thisText + 2
-local NICK, OT, FARSCRIPT, MOVES = 0x6300, 0x6310, 0x5000, 0x6320
+local NICK, OT, FARSCRIPT, MOVES, SWAPS = 0x6300, 0x6310, 0x5000, 0x6320, 0x6330
 local afterJump = rom:put(FREE, SCRIPT, {
   op.checkevent, word(42),
   op.iftruefwd, skipped,
@@ -94,11 +95,24 @@ rom:put(FREE, afterJump, {
   op.giveegg, 152, 0x41,
   op.playmusic, 12,
   op.readvar, 10,
+  op.digmod, 5, town.group, town.map,
+  op.toggleevent, word(43),
+  op.nooryes,
+  op.usepaletteswap, word(SWAPS),
   op["end"],
 })
 rom:put(FREE, NICK, { A, B, h.terminator })
 rom:put(FREE, OT, { B, h.terminator })
-rom:put(FREE, MOVES, { 0x01, 0x02, 0x47, 0x09 })
+-- step, step, teleport_from, step_dig $48, remove_object
+rom:put(FREE, MOVES, { 0x01, 0x02, 0x49, 0x4c, 0x48, 0x48, 0x09 })
+-- `paletteswap` rows: x range, y range, palette, outside, inside
+local tilesetPals = symbols.TilesetBGPalette
+rom:put(FREE, SWAPS, {
+  0, 255, 12, 20, 2, 6, 1, 3, 2,                -- a tileset palette, a roof
+  4, 9, 0, 255, 3, word(0), word(0x7f00),       -- nothing, a list
+  0xff,
+})
+rom:put(tilesetPals[1], 0x7f00, { word(0x7fff) })
 rom:put(FAR, FARSCRIPT, { op["end"] })
 rom:put(FREE, COMMAND_TEXT, text(A))
 rom:put(FREE, TRAINER, { word(0x0500), 3, 1, word(0x6700), word(0x6710), text(B) })
@@ -130,8 +144,14 @@ local extractor = Extractor.new(rom:build(), manifest, nil, manifest.romSha1, {
   png = function(img, path) written[path] = img end,
   bin = function(path, bytes) written[path] = bytes end,
 })
-local ok, err = xpcall(extractor.run, debug.traceback, extractor)
-check(ok, "the planted ROM runs to the end: " .. tostring(err))
+-- The stages this suite is about, in the import's order.
+local results = {}
+for _, stageKey in ipairs({ "constants", "maps", "stdScripts", "scripts", "initialEvents" }) do
+  local stage = CacheFormat.stage(stageKey)
+  local ok, result = xpcall(extractor[stage.method], debug.traceback, extractor, results)
+  check(ok, stageKey .. " runs on the planted ROM: " .. tostring(result))
+  results[stageKey] = ok and result or nil
+end
 
 local scripts = written["data/generated/scripts.lua"] or {}
 local texts = written["data/generated/text.lua"] or {}
@@ -171,7 +191,7 @@ eq(branch[3] and #branch[3].args, 1, "is one byte wide")
 eq(branch[4] and branch[4].species, 25, "cry with a species is two bytes")
 eq(branch[5] and branch[5].object, 2, "applymovement object")
 local moves = (scripts.movements or {})[branch[5] and branch[5].movement or ""] or {}
-eq(#moves, 3, "a movement ends at step_end")
+eq(table.concat(moves, ","), "1,2,76,79,72,73", "a movement keeps Crystal's numbers, and remove_object ends it")
 -- Crystal's field names, which upstream's Gen 2 VM reads before the raw bytes
 local gift = branch[6] or {}
 eq(gift.trainer, 0, "a plain gift names its trainer byte")
@@ -197,10 +217,27 @@ eq(egg.level, 1, "an egg has no level byte: EGG_LEVEL")
 eq(branch[11] and branch[11].id, 12, "playmusic: id")
 eq(branch[12] and branch[12].var, 10, "readvar: var")
 eq(branch[4] and branch[4].id, 25, "cry: id is the species")
-eq(branch[13] and branch[13].op, "end", "end")
+local dig = branch[13] or {}
+eq(dig.warp, 5, "digmod: the warp")
+eq(dig.mapName, "NEW_BARK_TOWN", "and the map it is in")
+eq(branch[14] and branch[14].event, 43, "toggleevent names its event")
+eq(branch[15] and branch[15].op, "nooryes", "nooryes has no operands")
+local swaps = branch[16] and branch[16].swaps or {}
+eq(#swaps, 2, "usepaletteswap: rows up to -1")
+local swap = swaps[1] or {}
+eq(swap.y and swap.y[2], 20, "their ranges")
+eq(swap.palette, 2, "the palette they change")
+eq(swap.outside and swap.outside.bg, 6, "to a tileset palette outside")
+eq(swap.inside and swap.inside.roof, 3, "to a map group's roof inside")
+eq(swaps[2] and swaps[2].outside, nil, "a null side changes nothing")
+local list = swaps[2] and swaps[2].inside and swaps[2].inside.palettes or {}
+eq(#list, 8, "a list is four times of day, plain and overcast")
+eq(list[1] and list[1][1] and list[1][1][1], 255, "in RGB")
+eq(branch[17] and branch[17].op, "end", "end")
 
 local objects = map.objects
 eq(objects[1] and objects[1].scriptKey, key(FREE, SCRIPT), "a script object runs its script")
+eq(objects[1] and objects[1].timeOfDay, 0xff, "the time nibble's $f is every time of day")
 local command = objects[2] and objects[2].command or {}
 eq(command.op, "jumptextfaceplayer", "a command object's sight byte is the command")
 eq(texts[command.text or ""], "A{DONE}", "its pointer is the operand")

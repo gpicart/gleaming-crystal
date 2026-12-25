@@ -83,7 +83,9 @@ function Extractor.new(romData, manifest, progress, romSha1, writer)
     huffman = h,
     charmap = manifest.charmap,
     textCommands = manifest.textCommands,
-    tree = self.symbols.TextCompressionHuffmanTree,
+    contexts = self.symbols.HuffmanContexts,
+    trees = self.symbols.HuffmanTrees,
+    pairs = self.symbols.HuffmanPairs,
     ngrams = self.symbols.NgramStrings,
   })
   return self

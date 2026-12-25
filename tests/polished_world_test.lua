@@ -20,6 +20,9 @@ local file = assert(io.open("tools/rom_manifest_polishedcrystal.json", "r"))
 local manifest = assert(Json.decode(file:read("*a")))
 file:close()
 local consts = manifest.constants
+-- Object events are v3.3.0's already; the rest of this suite still reads
+-- v3.2.3's manifest (docs/dev/polished-3-3-0-plan.md, PR 3).
+consts.world.objectEventSize = 12
 local symbols = manifest.symbols
 
 -- ------- building the image
@@ -90,10 +93,10 @@ local header = {
   2,
   -- object_event 3, 2, SPRITE_RIVAL, movement 2, radius 1/2, PAL_NPC 1,
   -- every time, OBJECTTYPE_SCRIPT, sight 0, script, event flag
-  spriteRival, 2 + 4, 3 + 4, 2, 0x12, 1, 0xff, 0, 0, word(0x419a), word(1670),
+  spriteRival, 2 + 4, 3 + 4, 2, 0x12, 1, 0xf0, 0, word(0x419a), word(1670),
   -- a pokemon_event: species 300 (low byte 44, ninth bit in the sight
   -- byte's bit 5), form 2, no flag
-  monIcon, 5 + 4, 7 + 4, 2, 44, 0, 0x03, 4, 0x20 + 2, word(0x4600), word(0xffff),
+  monIcon, 5 + 4, 7 + 4, 2, 44, 0, 0x34, 0x20 + 2, word(0x4600), word(0xffff),
 }
 put(FREE, events, header)
 put(FREE, conditional, { word(0x0123) })

@@ -1,7 +1,7 @@
 -- Polished Crystal text decoding and LZ (phase 1, PR 2).
--- ROM-free: the Huffman tree, the n-gram table, the texts and the LZ streams
--- are tiny synthetic ones written for this test; the node ranges, text
--- commands and charmap come from tools/rom_manifest_polishedcrystal.json.
+-- ROM-free: the Huffman tables, the n-gram table, the texts and the LZ streams
+-- are tiny synthetic ones written for this test; the token ranges, text
+-- commands and charmap come from tools/rom_manifest_polishedcrystal_3_3_0.json.
 --   luajit tests/polished_text_test.lua
 package.path = "./?.lua;./?/init.lua;" .. package.path
 
@@ -14,7 +14,7 @@ local Json = require("src.link.Json")
 local HuffmanText = require("src.polished.HuffmanText")
 local Lz = require("src.polished.Lz")
 
-local file = assert(io.open("tools/rom_manifest_polishedcrystal.json", "r"))
+local file = assert(io.open("tools/rom_manifest_polishedcrystal_3_3_0.json", "r"))
 local m = assert(Json.decode(file:read("*a")))
 file:close()
 local h = m.huffman
@@ -28,22 +28,21 @@ local function byte(bank, address)
   return rom[bank * 0x10000 + address] or 0
 end
 
--- ------- the tree
--- Leaves are nodes >= firstLeafNode; a leaf >= firstShiftedLeafNode stands
--- for a low character (here the terminator "@").
---   root 0: 0 -> node 1, 1 -> 'A'
---   node 1: 0 -> 'B',    1 -> node 2
---   node 2: 0 -> '@',    1 -> ' '
--- Codes: A = 1, B = 00, @ = 010, space = 011.
-local A, B, SPACE = 0x80, 0x81, 0x7f
-local AT_LEAF = h.terminator + (h.firstShiftedLeafNode - h.firstShiftedLeafChar)
-check(AT_LEAF >= h.firstShiftedLeafNode, "the terminator's leaf is a shifted leaf")
-local TREE_BANK, TREE = 0, 0x3d00
-local function node(n, zero, one) poke(TREE_BANK, TREE + n * 2, { zero, one }) end
-eq(h.rootNode, 0, "the root is node 0")
-node(0, 1, A)
-node(1, B, 2)
-node(2, AT_LEAF, SPACE)
+-- ------- the Huffman tables
+-- Two canonical trees: a (count, displacement) pair per code length, then
+-- the tokens.  A displacement counts from its own address to the end of its
+-- length's tokens.
+--   after an A:       escape = 0, space = 10, @ = 11
+--   after the rest:   A = 0, B = 10, @ = 110, pair 0 ("BA") = 111
+local A, B, SPACE = 0x80, 0x81, h.firstRegularChar
+local AT = h.terminator + h.tokenShift
+check(AT >= h.firstShiftedToken and AT <= h.lastShiftedToken, "the terminator's token is a shifted one")
+local HUFF, CONTEXTS, TREES, PAIRS = 1, 0x4800, 0x4a00, 0x4b00
+poke(HUFF, CONTEXTS + A, { 2 })              -- the second pointer; the rest use the first
+poke(HUFF, TREES, { 0x04, 0x4a, 0x0e, 0x4a })
+poke(HUFF, TREES + 4, { 1, 6, 1, 5, 2, 5, A, B, AT, 0 })
+poke(HUFF, TREES + 14, { 1, 4, 2, 4, h.escape, SPACE, AT })
+poke(HUFF, PAIRS, { B, A })
 
 -- ------- n-grams: one string, "BA", at a `dr` offset
 local NG_BANK, NG = 1, 0x4000
@@ -52,20 +51,26 @@ poke(NG_BANK, NG + 4, { B, A, h.terminator })
 
 local text = HuffmanText.new({
   byte = byte, huffman = h, charmap = m.charmap, textCommands = m.textCommands,
-  tree = { TREE_BANK, TREE }, ngrams = { NG_BANK, NG },
+  contexts = { HUFF, CONTEXTS }, trees = { HUFF, TREES }, pairs = { HUFF, PAIRS },
+  ngrams = { NG_BANK, NG },
 })
 
--- ------- 1. tree walk
-eq(text:leafChar(A), A, "a plain leaf is its own character")
-eq(text:leafChar(AT_LEAF), h.terminator, "a shifted leaf maps back down")
+-- ------- 1. tokens
+eq(table.concat({ text.tokens:characters(0) }, ","), B .. "," .. A, "a low token is a pair of characters")
+eq(text.tokens:characters(A), A, "a plain token is its own character")
+eq(text.tokens:characters(AT), h.terminator, "a shifted token maps back down")
 
 -- ------- 2. a compressed string
--- "AB A@" = 1 00 011 1 010 -> 10001110 10(000000) = $8e $80
+-- pair "BA" = 111; after the A, escape and $81 = 0 10000001; after the B,
+-- A = 0; after the A, @ = 11: 11101000 0001011(0) = $e8 $16
 local T_BANK = 2
-poke(T_BANK, 0x4000, { h.ctxt, 0x8e, 0x80 })
+poke(T_BANK, 0x4000, { h.ctxt, 0xe8, 0x16, A })
 local s, after = text:string(T_BANK, 0x4000)
-eq(s, "AB A", "a <CTXT> run decodes through the tree")
+eq(s, "BABA", "each character picks the next one's tree")
 eq(after, 0x4003, "and plain bytes resume at the next whole byte")
+-- A = 0, then the space = 10 and, after it, @ = 110
+poke(T_BANK, 0x4010, { h.ctxt, 0x58 })
+eq((text:string(T_BANK, 0x4010)), "A ", "a run starts as if after a space")
 
 -- ------- 3. plain strings, n-grams and the WRAM names
 poke(T_BANK, 0x4100, { A, h.ngramsStart, B, h.terminator })
@@ -86,11 +91,11 @@ poke(T_BANK, 0x4200, {
   A, h.terminator,                 -- "A", back to the commands
   cmd["<RAM>"], 0x34, 0x12,        -- text_ram $1234
   cmd["<START>"], LINE, B,          -- text: "\nB"
-  h.ctxt, 0x8e, 0x80,              -- "AB A@" compressed: ends the string
+  h.ctxt, 0xe8, 0x16,              -- "BABA@" compressed: ends the string
   h.done,
 })
 local buffers = {}
-eq(text:text(T_BANK, 0x4200, buffers), "A{STRBUF}\nBAB A{DONE}",
+eq(text:text(T_BANK, 0x4200, buffers), "A{STRBUF}\nBBABA{DONE}",
   "strings and commands interleave")
 eq(buffers[1], 0x1234, "text_ram's address is reported")
 
@@ -98,11 +103,17 @@ eq(buffers[1], 0x1234, "text_ram's address is reported")
 poke(3, 0x5000, { B, B, h.terminator, h.terminator })
 poke(T_BANK, 0x4300, {
   A, h.terminator,
-  cmd["<FAR>"], 0x00, 0x50, 3,
+  cmd["<FAR>"], 0x50, 0x00, 3,      -- high byte first
   cmd["<NUM>"], 0, 0, 0,
   h.prompt,
 })
 eq(text:text(T_BANK, 0x4300), "ABB{NUM}{PROMPT}", "text_far comes back to its caller")
+
+-- text_farend sets the address's top bit: the text ends with the far one.
+poke(T_BANK, 0x4380, { cmd["<FAR>"], 0xd0, 0x00, 3, A, h.done })
+local far, farAfter = text:text(T_BANK, 0x4380)
+eq(far, "BB", "text_farend does not come back")
+eq(farAfter, 0x4384, "and the bytes after the pointer are the next thing")
 
 -- <ASM> stops: the rest is code.
 poke(T_BANK, 0x4400, { A, h.terminator, cmd["<ASM>"], 0xc9 })
@@ -116,7 +127,7 @@ check(ok, "a run of zero bits ends instead of looping")
 -- A string that runs off the end of its bank stops there.
 poke(T_BANK, 0x7ffe, { A, B })
 eq((text:string(T_BANK, 0x7ffe)), "AB", "a string stops at the end of its bank")
-poke(T_BANK, 0x7ffd, { cmd["<FAR>"], 0x00, 0x50 })
+poke(T_BANK, 0x7ffd, { cmd["<FAR>"], 0x50, 0x00 })
 eq(text:text(T_BANK, 0x7ffd), "", "a pointer cut by the bank's end is not followed")
 
 -- ------- 5. Polished's LZ
