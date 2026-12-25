@@ -155,16 +155,13 @@ function Region.surfSong(region)
   return "Music_Surf"
 end
 
--- PokeCenterSpecialCase on the seven BG palettes (1-based slots: PAL_BG_RED
--- is 2, PAL_BG_WATER 4, PAL_BG_BROWN 6, PAL_BG_ROOF 7).  A new table; the
--- palettes themselves are shared.
-function Region.pokeCenterSeven(seven, region, snowtop)
-  if region == "orange" or type(seven) ~= "table" then return seven end
-  local from = region == "kanto" and 4 or (snowtop and 6 or 2)
-  local out = {}
-  for i = 1, 7 do out[i] = seven[i] end
-  out[7] = seven[from]
-  return out
+-- PokeCenterSpecialCase: the BG slot whose colours the floor takes (1-based:
+-- PAL_BG_RED is 2, PAL_BG_WATER 4, PAL_BG_BROWN 6), nil on the islands, which
+-- keep the palettes' own.
+function Region.pokeCenterFloor(region, snowtop)
+  if region == "orange" then return nil end
+  if region == "kanto" then return 4 end
+  return snowtop and 6 or 2
 end
 
 -- The Pokecom Center counts as a Pokemon Center for the spawn point.
@@ -181,22 +178,12 @@ function Region.apply(_mod, cache, MapPalettes, Log)
   Region.init(constants.landmarkOrder)
 
   -- The Pokemon Center's floor.
-  if MapPalettes and MapPalettes.specialRule then
-    local bgSet = Patch.original(MapPalettes, "bgSet")
-    Patch.wrap(MapPalettes, "bgSet", function(pal, mapDef, daytime, ...)
-      local rule = MapPalettes.specialRule(pal, mapDef or {}, daytime)
-      if rule and rule.routine == "PokeCenterSpecialCase" and pal.pokeCenter then
-        local landmark = mapDef and mapDef.landmark
-        local seven = pal.pokeCenter
-        pal.pokeCenter = Region.pokeCenterSeven(seven, Region.of(landmark),
-          Region.SNOWTOP ~= nil and tonumber(landmark) == Region.SNOWTOP)
-        local ok, set = pcall(bgSet, pal, mapDef, daytime, ...)
-        pal.pokeCenter = seven
-        if not ok then error(set, 0) end
-        return set
-      end
-      return bgSet(pal, mapDef, daytime, ...)
-    end)
+  if MapPalettes then
+    MapPalettes.pokeCenterFloor = function(mapDef)
+      local landmark = mapDef and mapDef.landmark
+      return Region.pokeCenterFloor(Region.of(landmark),
+        Region.SNOWTOP ~= nil and tonumber(landmark) == Region.SNOWTOP)
+    end
   end
 
   local World = require("src.world.gen2.World")

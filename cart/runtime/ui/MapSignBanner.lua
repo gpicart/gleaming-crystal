@@ -103,11 +103,15 @@ function MapSignBanner.nameOffset(length)
   return math.floor(math.max(0, MapSignBanner.NAME_TILES - length) / 2)
 end
 
--- The menu_gfx label of a sign's frame (Signs is one INCBIN per sign, eight
--- 2bpp tiles each).
-function MapSignBanner.frameLabel(index)
-  if index <= 1 then return "Signs" end
-  return ("Signs+%d"):format((index - 1) * 8 * 16)
+-- The menu_gfx label of a sign's frame, by signOrder's name (Signs is a
+-- pointer table, data/maps/map_name_signs.asm; eight 2bpp tiles each).
+MapSignBanner.FRAMES = {
+  SIGN_WOOD = "WoodSignGFX", SIGN_CITY = "CitySignGFX", SIGN_FOREST = "ForestSignGFX",
+  SIGN_CAVE = "CaveSignGFX", SIGN_ROUTE = "RouteSignGFX", SIGN_WATER = "WaterSignGFX",
+  SIGN_BUILDING = "BuildingSignGFX",
+}
+function MapSignBanner.frameLabel(sign)
+  return MapSignBanner.FRAMES[sign] or MapSignBanner.FRAMES.SIGN_WOOD
 end
 
 -- The banner's timer: init, cancel and the frame clock.
@@ -276,15 +280,11 @@ function MapSignBanner.apply(_mod, cache, Log)
   local font = load("font") or {}
   local pals = font.signPals or {}
   local graphics = (load("menu_gfx") or {}).graphics or {}
-  local constants = load("constants") or {}
-  local order = constants.signOrder or {}
-  if not next(pals) or not graphics.Signs then
+  local order = (load("constants") or {}).signOrder or {}
+  if not next(pals) or not graphics.WoodSignGFX then
     if Log then Log.say("map sign: Crystal's board (no sign palettes in the cache)") end
     return false
   end
-  local indexOf = {}
-  for i, name in ipairs(order) do indexOf[name] = i end
-
   local MapNameSign = require("src.world.gen2.MapNameSign")
   local Font = require("src.render.Font")
   local GbcPalette = require("src.render.GbcPalette")
@@ -292,7 +292,7 @@ function MapSignBanner.apply(_mod, cache, Log)
 
   local images, quads = {}, {}
   local function frameImage(sign)
-    local label = MapSignBanner.frameLabel(indexOf[sign] or 1)
+    local label = MapSignBanner.frameLabel(sign)
     if images[label] ~= nil then return images[label] or nil, quads[label] end
     images[label] = false
     local record = graphics[label]

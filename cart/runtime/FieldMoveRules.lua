@@ -147,8 +147,9 @@ FieldMoveRules.AUTO = {
 -- WhirlpoolBlockPointers: Polished's tileset -> { [block] = replacement }.
 FieldMoveRules.WHIRLPOOL_BLOCKS = {
   TILESET_JOHTO_TRADITIONAL = { [0x07] = 0x07 },
-  TILESET_JOHTO_OVERCAST = { [0x07] = 0x07 },
-  TILESET_JOHTO_MODERN = { [0x83] = 0x83 },
+  TILESET_JOHTO_COAST = { [0x07] = 0x07 },
+  TILESET_JOHTO_OUTLANDS = { [0x07] = 0x07 },
+  TILESET_JOHTO_SACRED = { [0x07] = 0x07 },
 }
 
 -- CheckOverworldTileArrays over WhirlpoolBlockPointers.  The cart's tileset

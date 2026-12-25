@@ -38,8 +38,8 @@ local rgb = Util.rgb
 local WHITE, BLACK = rgb(31, 31, 31), rgb(0, 0, 0)
 
 -- GetStatusConditionIndex.
-Summary.STATUS_INDEX = { psn = 1, par = 2, slp = 3, brn = 4, frz = 5, toxic = 7 }
-Summary.STATUS_KEY = { [0] = "OK", "PSN", "PAR", "SLP", "BRN", "FRZ", "FNT", "TOX" }
+Summary.STATUS_INDEX = { psn = 1, par = 2, slp = 3, brn = 4, frz = 5, toxic = 6 }
+Summary.STATUS_KEY = { [0] = "OK", "PSN", "PAR", "SLP", "BRN", "FRZ", "TOX", "FNT" }
 local STATUS_CLASS = {
   psn = "psn", poison = "psn", brn = "brn", burn = "brn", frz = "frz", freeze = "frz",
   par = "par", paralysis = "par", paralyze = "par", slp = "slp", sleep = "slp",
@@ -49,7 +49,7 @@ Summary.EVOLVE_MARK = "↑"
 function Summary.statusIndex(status)
   if not status then return 0 end
   local key = tostring(status):lower()
-  if key == "toxic" or key == "tox" then return 7 end
+  if key == "toxic" or key == "tox" then return Summary.STATUS_INDEX.toxic end
   return Summary.STATUS_INDEX[STATUS_CLASS[key] or ""] or 0
 end
 

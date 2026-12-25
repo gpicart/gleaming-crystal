@@ -1,7 +1,7 @@
 -- Polished's tile animations on the converted tilesets
 -- (docs/dev/tile-anims-plan.md): cart/runtime/TileAnims.lua and the
--- extractor's program decode.  ROM-free: the programs are Polished 3.2.3's
--- (engine/tilesets/tileset_anims.asm) written out by hand.
+-- extractor's program decode.  ROM-free: programs in the shape of Polished
+-- 3.3.0's (data/tileset_anims.asm), written out by hand.
 --   luajit tests/polished_cart_tile_anims_test.lua
 package.path = "./?.lua;./?/init.lua;" .. package.path
 
@@ -10,102 +10,78 @@ local check, eq = S.check, S.eq
 
 local TileAnims = dofile("cart/runtime/TileAnims.lua")
 
-local BUF = 0xce1d -- wTileAnimBuffer: not a vTiles2 tile
-local function r(func, tile) return { func = func, tile = tile, arg = tile and (0x9000 + tile * 16) or BUF } end
-local function nothing() return { func = "DoNothing", arg = 0 } end
-
--- ------- TilesetJohto1Anim
-
-local johto = { rows = {
-  r("AnimateWaterTile", 0x14), r("AnimateRainPuddleTile", 0x1c), r("AnimateRainWaterTile", 0x1d), nothing(),
-  { func = "AnimateFlowerTile", arg = 0 },
-  { func = "AnimateWhirlpoolTile", arg = 0x4ea8 }, { func = "AnimateWhirlpoolTile", arg = 0x4eac },
-  { func = "AnimateWhirlpoolTile", arg = 0x4eb0 }, { func = "AnimateWhirlpoolTile", arg = 0x4eb4 },
-  r("AnimateRainPuddleTile", 0x1c), r("AnimateRainWaterTile", 0x1d), { func = "StandingTileFrame8", arg = 0 },
-  r("WriteTileToBuffer", 0x35), nothing(), { func = "ScrollTileDown", arg = BUF }, nothing(),
-  { func = "ScrollTileDown", arg = BUF }, nothing(), { func = "ScrollTileDown", arg = BUF }, nothing(),
-  r("ReadTileFromBuffer", 0x35), { func = "DoneTileAnimation", arg = 0 },
-} }
-
-eq(TileAnims.period(johto), 22, "Johto: a pass is the program's 22 rows")
-local s = TileAnims.scrolls(johto)
-check(s[0x35] and s[0x35].v == 3 and s[0x35].h == 0, "Johto: the waterfall $35 scrolls down 3 px a pass")
-check(next(s, next(s)) == nil, "Johto: the waterfall is the only buffer scroll")
-
--- Tile $35 drawn as two converted ids (two palettes), tile $14 as one.
-local sources = { 0x00, 0x35, 0x14, 0x135, 0x35 }
-local ids = TileAnims.idsOf(sources, 0x35)
-eq(#ids, 2, "both converted ids of $35, not bank 1's $35")
-eq(ids[1], 1, "first id of $35")
-eq(ids[2], 4, "second id of $35")
-
-local anim = TileAnims.convert(johto, sources)
-eq(anim.period, 22, "the engine's period")
-eq(#anim.frames, 2, "one row per converted id")
-for _, f in ipairs(anim.frames) do
-  eq(f.func, "WriteTileFromAnimBuffer", "Crystal's buffer row, read by the engine and the voxel mod")
-  eq(f.scroll.v, 3, "the row's scroll")
+-- A row as the extractor leaves it: the function, the first tile it writes
+-- and one strip for each tile, `count` frames long.
+local function copies(func, tile, tiles, count, strip)
+  local writes = {}
+  for i = 0, tiles - 1 do
+    writes[i + 1] = { dest = tile + i, strip = strip .. i .. ".png", count = count }
+  end
+  return { func = func, tile = tile, arg = 0, writes = writes }
 end
-eq(TileAnims.convert(johto, { 0x00, 0x14 }), nil, "no anim when no converted id draws a scrolled tile")
+local function step(func, tile) return { func = func, tile = tile, arg = 0 } end
+local function program(...)
+  local rows = { ... }
+  rows[#rows + 1] = step("DoneTileAnimation")
+  return { rows = rows }
+end
+local function sequence(frames, tile) return table.concat(frames[tile].sequence, ",") end
 
--- ------- TilesetTunnelAnim: $26 swings, $30 and $31 only copy
+-- ------- the timer's routines: a program of the outdoor kind
 
-local tunnel = { rows = {
-  r("WriteTileToBuffer", 0x26), nothing(), { func = "ScrollTileRightLeft", arg = BUF }, nothing(),
-  r("ReadTileFromBuffer", 0x26), nothing(), { func = "AnimateLCDTile", arg = 0 },
-  r("WriteTileToBuffer", 0x30), { func = "FlickeringCaveEntrancePalette", arg = 0 }, r("ReadTileFromBuffer", 0x30),
-  r("WriteTileToBuffer", 0x31), r("ReadTileFromBuffer", 0x31), { func = "DoneTileAnimation", arg = 0 },
-} }
-s = TileAnims.scrolls(tunnel)
-check(s[0x26] and s[0x26].h == 1 and s[0x26].v == 0, "Tunnel: $26 swings side to side")
-check(s[0x30] == nil and s[0x31] == nil, "Tunnel: a run that moves nothing is left out")
+local johto = program(copies("AnimateWaterTile", 0x14, 1, 4, "water"), copies("AnimateRainTiles", 0x1c, 2, 8, "rain"),
+  copies("AnimateFlowerTile", 0x03, 1, 2, "flower"), copies("AnimateWhirlpoolTiles", 0x31, 4, 4, "whirl"),
+  copies("AnimateWaterfallTiles", 0x35, 2, 4, "fall"), {}, step("StandingTileFrame8"))
+eq(TileAnims.period(johto), 8, "a pass is the program's rows, a frame each")
+local frames = TileAnims.frames(johto)
+eq(sequence(frames, 0x14), "1,1,2,2,3,3,4,4", "water: a frame every two passes")
+eq(sequence(frames, 0x1c), "1,2,3,4,5,6,7,8", "rain: a frame a pass")
+eq(sequence(frames, 0x1d), "1,2,3,4,5,6,7,8", "on both its tiles")
+eq(frames[0x1d].strip, "rain1.png", "each with a strip of its own")
+eq(sequence(frames, 0x03), "1,1,2,2,1,1,2,2", "flower: two frames, every two passes")
+eq(sequence(frames, 0x34), "1,1,2,2,3,3,4,4", "whirlpool: four frames")
+eq(sequence(frames, 0x35), "1,2,3,4,1,2,3,4", "waterfall: copied, a frame a pass")
+eq(frames[0x37], nil, "and only the tiles a row writes")
 
--- ------- TilesetCaveAnim: the direct scrolls inside a buffer run do not count
+-- The two halves of the lava share their frames, two apart.
+frames = TileAnims.frames(program(copies("AnimateLavaBubbleTile2", 0x3c, 1, 4, "lava"),
+  copies("AnimateLavaBubbleTile1", 0x3d, 1, 4, "lava"), step("StandingTileFrame8")))
+eq(sequence(frames, 0x3c), "1,1,2,2,3,3,4,4", "lava")
+eq(sequence(frames, 0x3d), "3,3,4,4,1,1,2,2", "AnimateLavaBubbleTile1: two frames ahead")
 
-local cave = { rows = {
-  r("WriteTileToBuffer", 0x26), { func = "ScrollTileDown", arg = BUF }, { func = "ScrollTileDown", arg = BUF },
-  r("ScrollTileUp", 0x4e), r("ScrollTileDown", 0x4f), r("ScrollTileLeft", 0x5e), r("ScrollTileRight", 0x5f),
-  { func = "ScrollTileDown", arg = BUF }, r("ReadTileFromBuffer", 0x26), { func = "DoneTileAnimation", arg = 0 },
-} }
-s = TileAnims.scrolls(cave)
-eq(s[0x26] and s[0x26].v, 3, "Cave: the waterfall $26 scrolls 3 px; the VRAM tiles' own scrolls are not the buffer's")
+-- A timer that moves twice a pass runs twice as fast.
+frames = TileAnims.frames(program(copies("AnimateWaterTile", 0x14, 1, 4, "water"),
+  step("StandingTileFrame8"), step("StandingTileFrame8")))
+eq(sequence(frames, 0x14), "1,2,3,4,1,2,3,4", "two ticks a pass")
+
+-- Sprout Tower: eight frames of four passes each, so the engine's clock
+-- ticks once every four.
+local tower = program(copies("AnimateTowerPillarTiles1", 0x2d, 4, 5, "pillar"), step("StandingTileFrame"))
+eq(TileAnims.period(tower), 3 * 4, "tower: a tick stands for four passes")
+eq(sequence(TileAnims.frames(tower), 0x2d), "1,2,3,4,5,4,3,2", "tower: the pillar sways and comes back")
+eq(TileAnims.FRAME.AnimateFountainTile(6), 5, "fountain: its fifth frame at 6")
+
+-- ------- the VBlank's routines: they move within a pass
+
+local plant = program({}, copies("AnimateTurbineTiles", 0x40, 4, 2, "turbine"), {},
+  {}, copies("AnimateTurbineTiles", 0x40, 4, 2, "turbine"), {}, {})
+frames = TileAnims.frames(plant)
+eq(frames[0x40].fast, true, "the turbines read the VBlank counter")
+eq(sequence(frames, 0x40), "1,2,2,2,1,1,1,1", "so their eight rows are one pass")
 
 -- ------- no program
 
-eq(TileAnims.convert(nil, sources), nil, "a tileset without a program")
-eq(TileAnims.convert({ rows = { { func = "DoneTileAnimation", arg = 0 } } }, sources), nil, "an indoor program")
+eq(TileAnims.convert(nil, {}), nil, "a tileset without a program")
+eq(TileAnims.convert(program({}), nil), nil, "a program that moves nothing")
+eq(TileAnims.layers(program({}), { 0x00 }), nil, "has no layers")
 
--- ------- PR 2: the copied tiles
+-- ------- the converted ids
 
--- The extractor's resolution on Johto's rows (dest, strip, count).
-local function copy(row, dest, strip, count) row.dest, row.strip, row.count = dest, strip, count; return row end
-local W, R, F, WH = "water.png", "rain.png", "flower.png", "whirl.png"
-copy(johto.rows[1], 0x14, W, 4)
-copy(johto.rows[2], 0x1c, R, 8); copy(johto.rows[10], 0x1c, R, 8)
-copy(johto.rows[5], 0x03, F, 2)
-copy(johto.rows[6], 0x31, WH, 4)
-local frames = TileAnims.frames(johto)
-eq(table.concat(frames[0x14].sequence, ","), "1,1,2,2,3,3,4,4", "Johto water: a frame every two passes")
-eq(table.concat(frames[0x1c].sequence, ","), "1,2,3,4,5,6,7,8", "rain puddle: a frame a pass")
-eq(table.concat(frames[0x03].sequence, ","), "1,1,2,2,1,1,2,2", "flower: two frames, every two passes")
-eq(table.concat(frames[0x31].sequence, ","), "1,2,3,4,1,2,3,4", "whirlpool: four frames")
-eq(frames[0x35], nil, "the waterfall is a scroll, not a copy")
-
--- Cave: the timer moves twice a pass (StandingTileFrame8 and ScrollTileRightLeft).
-local caveLava = { rows = {
-  copy({ func = "LavaBubbleAnim4", arg = 0 }, 0x3c, "lava.png", 4), nothing(),
-  copy({ func = "LavaBubbleAnim3", arg = 0 }, 0x3d, "lava.png", 4),
-  { func = "StandingTileFrame8", arg = 0 }, { func = "ScrollTileRightLeft", arg = BUF },
-  { func = "DoneTileAnimation", arg = 0 },
-} }
-frames = TileAnims.frames(caveLava)
-eq(table.concat(frames[0x3c].sequence, ","), "1,2,3,4,1,2,3,4", "Cave lava: twice as fast")
-eq(table.concat(frames[0x3d].sequence, ","), "3,4,1,2,3,4,1,2", "LavaBubbleAnim3: two frames ahead")
-
--- Tower pillars and the fountain keep their own orders.
-eq(TileAnims.FRAME.AnimateTowerPillarTile(4), 5, "tower: the fifth frame at the middle")
-eq(TileAnims.FRAME.AnimateTowerPillarTile(5), 4, "tower: and back")
-eq(TileAnims.FRAME.AnimateFountain(6), 5, "fountain: FountainTile5 at 6")
+-- Tile $35 drawn as two converted ids (two palettes), tile $14 as one.
+local ids = TileAnims.idsOf({ 0x00, 0x35, 0x14, 0x135, 0x35 }, 0x35)
+eq(#ids, 2, "both converted ids of $35, not bank 1's $35")
+eq(ids[1], 1, "first id of $35")
+eq(ids[2], 4, "second id of $35")
 
 -- The layers: one per converted id, keyed by pixels, flips apart.
 local attrs = { {}, {}, { xFlip = true }, {}, {} }
@@ -115,14 +91,9 @@ check(layers[1].key ~= layers[2].key, "a flipped id gets its own strip")
 local p1 = TileAnims.sheetPath("assets/generated/cart/tilesets/", layers[1].key)
 check(p1:match("^assets/generated/cart/tilesets/anim/%x+%.png$") ~= nil, "the strip's path: " .. p1)
 eq(p1, TileAnims.sheetPath("assets/generated/cart/tilesets/", layers[1].key), "the same key, the same path")
-
--- The engine's anim of a tileset with only copied tiles still runs the clock.
-local portLike = { rows = { copy(r("AnimateWaterTile", 0x14), 0x14, W, 4), { func = "StandingTileFrame8", arg = 0 },
-  { func = "DoneTileAnimation", arg = 0 } } }
-local onlyCopies = TileAnims.layers(portLike, { 0x14 }, { {} })
-local a = TileAnims.convert(portLike, { 0x14 }, onlyCopies)
-eq(a and a.period, 3, "a clock for the copied tiles")
-eq(a and #a.frames, 0, "no engine rows")
+local anim = TileAnims.convert(johto, layers)
+eq(anim and anim.period, 8, "the engine's clock runs for the cart's layers")
+eq(anim and #anim.frames, 0, "with no rows of the engine's own")
 
 -- The strip: row p is pass p's frame, flipped.
 local function img(w)
@@ -145,22 +116,17 @@ eq(merged[2] and merged[2].sheet, "s.png", "the cart's strip")
 eq(merged[2] and merged[2].frames, 8, "eight rows")
 eq(TileAnimLayers.layers(base, {}), base, "a tileset without cart layers is untouched")
 
--- ------- PR 3: steady scrolls, gates, the border
+-- ------- steady scrolls, gates, the border
 
--- Kanto's currents: two pixels a pass, each its own way; the buffer's own
--- scroll is not one of them.
-local kanto = { rows = {
-  r("WriteTileToBuffer", 0x40), { func = "ScrollTileDown", arg = BUF }, r("ReadTileFromBuffer", 0x40),
-  r("ScrollTileUp", 0x10), r("ScrollTileDown", 0x11), r("ScrollTileLeft", 0x12), r("ScrollTileRight", 0x13),
-  r("ScrollTileUp", 0x10), r("ScrollTileDown", 0x11), r("ScrollTileLeft", 0x12), r("ScrollTileRight", 0x13),
-  { func = "StandingTileFrame8", arg = 0 }, { func = "DoneTileAnimation", arg = 0 },
-} }
+-- Indigo Plateau's currents: four tiles in a row, one each way, two pixels a
+-- pass.
+local kanto = program(step("ScrollFourTilesUpDownLeftRight", 0x10), {},
+  step("ScrollFourTilesUpDownLeftRight", 0x10), step("StandingTileFrame8"))
 local steady = TileAnims.steady(kanto)
 eq(steady[0x10] and steady[0x10].dy, -2, "$10 up 2 px a pass")
 eq(steady[0x11] and steady[0x11].dy, 2, "$11 down")
 eq(steady[0x12] and steady[0x12].dx, -2, "$12 left")
 eq(steady[0x13] and steady[0x13].dx, 2, "$13 right")
-eq(steady[0x40], nil, "the waterfall stays a buffer scroll")
 local kLayers = TileAnims.layers(kanto, { 0x10, 0x13 }, { {}, {} }, "kanto.png")
 eq(kLayers and #kLayers, 2, "a layer per current id")
 check(kLayers[1].key:find("kanto.png#0", 1, true) ~= nil, "a current's strip is its record's own tile")
@@ -176,13 +142,8 @@ eq(cur:getPixel(6, 3 * 8), 1, "row 4: six")
 eq(cur:getPixel(0, 4 * 8), 1, "row 5: round the tile")
 
 -- The gated ones: a ninth row while the gate is shut.
-local forest = { rows = {
-  copy({ func = "ForestTreeLeftAnimation", arg = 0 }, 0x50, "tree.png", 2),
-  copy({ func = "ForestTreeLeftAnimation2", arg = 0 }, 0x50, "tree.png", 2),
-  { func = "StandingTileFrame8", arg = 0 }, { func = "DoneTileAnimation", arg = 0 },
-} }
-frames = TileAnims.frames(forest)
-eq(table.concat(frames[0x50].sequence, ","), "2,1,2,1,2,1,2,1", "the trees: the later row's frame a pass")
+frames = TileAnims.frames(program(copies("AnimateForestTreeTiles", 0x50, 4, 2, "tree"), step("StandingTileFrame8")))
+eq(sequence(frames, 0x50), "1,2,1,2,1,2,1,2", "the trees: a frame a pass")
 eq(frames[0x50].gate, "restless", "behind the restless forest")
 eq(TileAnims.rows(frames[0x50]), 9, "eight rows and the idle one")
 local tree = img(8, 16)
@@ -190,12 +151,10 @@ tree:setPixel(3, 8, 0.25, 0, 0, 1) -- frame 2's marker
 local still = img(16, 8)
 still:setPixel(11, 0, 0.75, 0, 0, 1) -- the record's own tile at x 8
 local tStrip = TileAnims.buildStrip(frames[0x50], {}, tree, img, { image = still, x = 8, y = 0 })
-eq(tStrip:getPixel(3, 0), 0.25, "row 1: frame 2")
+eq(tStrip:getPixel(3, 8), 0.25, "row 2: frame 2")
 eq(tStrip:getPixel(3, 8 * 8), 0.75, "row 9: the tileset's own tile")
-local spin = { rows = { copy({ func = "SpinnerAnimation", arg = 0 }, 0x50, "spin.png", 2),
-  { func = "StandingTileFrame8", arg = 0 }, { func = "DoneTileAnimation", arg = 0 } } }
-frames = TileAnims.frames(spin)
-eq(table.concat(frames[0x50].sequence, ","), "1,1,2,2,1,1,2,2", "the spinner: every two passes")
+frames = TileAnims.frames(program(copies("AnimateSpinnerTile", 0x50, 1, 2, "spin"), step("StandingTileFrame8")))
+eq(sequence(frames, 0x50), "1,1,2,2,1,1,2,2", "the spinner: every two passes")
 eq(frames[0x50].idle, 1, "its first frame while still")
 
 local gated = { tile = 4, sheet = "t.png", frames = 9, gate = "restless" }
@@ -208,6 +167,12 @@ eq(TileAnimLayers.row(restless, merged2[4], 3), 3, "a restless one: the engine's
 eq(TileAnimLayers.row({ cartSpinning = { "up" } }, { kind = TileAnimLayers.KIND, gate = "spinning", frames = 9 }, 5), 5,
   "spinning")
 eq(TileAnimLayers.row({}, { kind = TileAnimLayers.KIND, gate = "spinning", frames = 9 }, 5), 9, "still")
+local lamp = { kind = TileAnimLayers.KIND, gate = "night", frames = 9 }
+eq(TileAnimLayers.row({ daytime = "DAY" }, lamp, 5), 9, "the park's lamps: off by day")
+eq(TileAnimLayers.row({ daytime = "EVE" }, lamp, 5), 5, "lit from the evening")
+local turning = { animClock = 6, map = { def = { tileset = "T" } }, tilesets = { T = { anim = { period = 12 } } } }
+eq(TileAnimLayers.row(turning, { kind = TileAnimLayers.KIND, fast = true, frames = 8 }, 1), 5,
+  "a fast layer: the row of the frame the pass is at")
 eq(TileAnimLayers.row(calm, { kind = "water" }, 2), 2, "the engine's own layers are left alone")
 
 -- The border: the cart layers its block draws.
@@ -230,23 +195,41 @@ eq(TileAnimLayers.borderToken(restless, { { tile = 5 } }, 3), 3, "no gated layer
 
 love = require("tests.love_stub")
 local World = require("src.polished.World")
-local BANK = 0x3f
-local syms = { DoneTileAnimation = { BANK, 0x4404 }, ScrollTileDown = { BANK, 0x4467 },
-  WriteTileToBuffer = { BANK, 0x4af3 }, ReadTileFromBuffer = { BANK, 0x4aff } }
-local words = { { 0x9350, 0x4af3 }, { BUF, 0x4467 }, { 0, 0x000f }, { 0x9350, 0x4aff }, { 0, 0x4404 } }
-local fake = { symbols = syms, rom = { word = function(_, bank, at)
-  assert(bank == BANK)
-  local i = math.floor((at - 0x4018) / 4) + 1
-  local w = words[i]
-  return w and w[(at - 0x4018) % 4 == 0 and 1 or 2] or 0
-end } }
-local program = World.readTilesetAnim(fake, BANK, 0x4018)
-eq(program and #program.rows, 5, "decoded up to DoneTileAnimation")
-eq(program.rows[1].func, "WriteTileToBuffer", "row 1's function by address")
-eq(program.rows[1].tile, 0x35, "row 1's vTiles2 tile")
-eq(program.rows[2].tile, nil, "the buffer is no tile")
-eq(program.rows[3].func, nil, "an address outside the list has no name")
-eq(TileAnims.scrolls(program)[0x35].v, 1, "the decoded run")
-eq(World.readTilesetAnim(fake, BANK, 0), nil, "no program at a zero pointer")
+local BANK, PROGRAM, WATER = 0x3f, 0x4018, 0x4500
+local ROWS = { { 0x9140, 0x4100 }, { 0x8901, 0x4200 }, { 0, 0x000f }, { 0, 0x4000 } }
+local fake = setmetatable({
+  symbols = { DoneTileAnimation = { BANK, 0x4000 }, AnimateWaterTile = { BANK, 0x4100 },
+    AnimateDoubleStarTile = { BANK, 0x4200 }, ["AnimateWaterTile.WaterTileFrames"] = { BANK, WATER } },
+  rom = {
+    word = function(_, _, at)
+      local row = ROWS[math.floor((at - PROGRAM) / 4) + 1]
+      return row and row[(at - PROGRAM) % 4 == 0 and 1 or 2] or 0
+    end,
+    bytes = function(_, _, at, n)
+      local out = {}
+      for i = 1, n do out[i] = at - WATER end
+      return out
+    end,
+  },
+}, { __index = World })
+local saved = {}
+function fake.write2bpp(_, bytes, w, h, path) saved[path] = { bytes = bytes, w = w, h = h } end
+local sheet = {}
+for i = 1, 512 * 16 do sheet[i] = math.floor((i - 1) / 16) % 256 end
+local decoded = fake:readTilesetAnim(PROGRAM, { strips = {}, sheet = sheet, tileset = "test" })
+eq(decoded and #decoded.rows, 4, "decoded up to DoneTileAnimation")
+local first, second = decoded.rows[1], decoded.rows[2]
+eq(first.func, "AnimateWaterTile", "row 1's function by address")
+eq(first.tile, 0x14, "a vTiles2 address is a tile of bank 0")
+eq(#first.writes, 1, "it writes one tile")
+eq(first.writes[1].count, 4, "of four frames")
+local water = saved["tilesets/anim/polished_3f_4500_0.png"]
+eq(water and water.h, 32, "from the ROM, a strip four frames tall")
+eq(water and water.bytes[17], 16, "one frame after another")
+eq(second.tile, 0x190, "a vTiles1 address with the low bit is one of bank 1's ids past $80")
+eq(second.writes[1].strip, "assets/generated/tilesets/anim/test_14d_0.png", "frames kept in the tileset itself")
+eq(saved["tilesets/anim/test_14d_0.png"].bytes[17], 0x4e, "are its own still tiles")
+eq(decoded.rows[3].func, nil, "an address outside the list has no name")
+eq(fake:readTilesetAnim(0), nil, "no program at a zero pointer")
 
 S.finish()

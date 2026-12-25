@@ -138,20 +138,16 @@ end
 local polished = {
   fishGroups = { FISHGROUP_SHORE = { chance = 165, itemChance = 178, index = 0,
     old = { { chance = 179, species = "MAGIKARP", level = 10 }, { chance = 255, species = "KRABBY", level = 10 } },
-    good = { { chance = 89, species = "MAGIKARP", level = 20 }, { chance = 255, level = 20 } },
+    good = { { chance = 89, species = "MAGIKARP", level = 20 }, { chance = 255, species = "CORSOLA", level = 20 } },
     super = {} } },
-  timeFish = { day = "CORSOLA", night = "STARYU" },
 }
 local groups = Fishing.groups(polished)
-local good = groups.FISHGROUP_SHORE.good
-check(good[2].species == 0 and good[2].day.species == "CORSOLA" and good[2].nite.species == "STARYU",
-  "a species-0 row is Corsola by day, Staryu by night")
+eq(groups.FISHGROUP_SHORE.good[2].species, "CORSOLA", "each row's own species")
 local function fixed(v) return function() return v end end
 eq(Fishing.pick(groups.FISHGROUP_SHORE, "old", "DAY", fixed(179)).species, "MAGIKARP",
   "a roll equal to the chance picks the row")
 eq(Fishing.pick(groups.FISHGROUP_SHORE, "old", "DAY", fixed(180)).species, "KRABBY", "one over picks the next")
-eq(Fishing.pick(groups.FISHGROUP_SHORE, "good", "EVE", fixed(200)).species, "STARYU", "the evening is night")
-eq(Fishing.pick(groups.FISHGROUP_SHORE, "good", "DAY", fixed(200)).species, "CORSOLA", "the day is Corsola")
+eq(Fishing.pick(groups.FISHGROUP_SHORE, "good", "EVE", fixed(200)).species, "CORSOLA", "at any hour")
 local fishItems = { old = "PEARL", good = "BIG_PEARL", super = "BOTTLE_CAP" }
 local group = polished.fishGroups.FISHGROUP_SHORE
 eq(Fishing.hookedItem(group, "old", fishItems, fixed(0)), "PEARL", "a miss under the item chance hooks a Pearl")

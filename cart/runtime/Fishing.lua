@@ -3,16 +3,14 @@
 -- The engine fishes through World:rollFishing: the map's `fishGroup` (a field
 -- of the map record), the group's bite chance, then the rod's list of the
 -- group, rolled by the `encounter.fishing` hook.  Polished's groups are in the
--- cache (encounters.lua: fishGroups, fishMaps, timeFish, fishItems, read from
+-- cache (encounters.lua: fishGroups, fishMaps, fishItems, read from
 -- data/wild/fish.asm and FishMonMaps), and differ from Crystal's three ways:
 --
 --   * the map's group is not in the map header but in FishMonMaps, so the
 --     cart writes each map's `fishGroup` into the engine's map records
 --     (game.data.gen2Maps, the cart's own maps since phase 2);
 --   * a row is picked when the roll is at most its chance (`cp [hl]` then
---     `jr z` and `jr c`), one more than the engine's "less than"; and a row
---     with species 0 is Corsola in the morning and day, Staryu in the evening
---     and night (.TimeEncounter);
+--     `jr z` and `jr c`), one more than the engine's "less than";
 --   * when the bite misses, the same roll under the group's second chance
 --     hooks an item instead: a Pearl on the Old Rod, a Big Pearl on the Good
 --     Rod, a Bottle Cap on the Super Rod one time in ten (.Fish, FishItems,
@@ -29,23 +27,15 @@ local Fishing = {}
 
 Fishing.RODS = { OLD_ROD = "old", GOOD_ROD = "good", SUPER_ROD = "super" }
 
--- The registry's rows: Polished's chances as they are, the species-0 row as
--- the engine's day/nite slots.
+-- The registry's rows: Polished's chances as they are.
 function Fishing.groups(polished)
   local out = {}
-  local time = polished.timeFish or {}
   for id, group in pairs(polished.fishGroups or {}) do
     local row = { id = id, index = group.index, chance = group.chance or 0 }
     for _, rod in ipairs({ "old", "good", "super" }) do
       local list = {}
       for _, slot in ipairs(group[rod] or {}) do
-        if slot.species then
-          list[#list + 1] = { chance = slot.chance, level = slot.level, species = slot.species }
-        else
-          list[#list + 1] = { chance = slot.chance, level = slot.level, species = 0,
-            day = { species = time.day or "CORSOLA", level = slot.level },
-            nite = { species = time.night or "STARYU", level = slot.level } }
-        end
+        list[#list + 1] = { chance = slot.chance, level = slot.level, species = slot.species }
       end
       row[rod] = list
     end
@@ -54,7 +44,8 @@ function Fishing.groups(polished)
   return out
 end
 
--- Polished's period as .TimeEncounter reads it: EVE and NITE are night.
+-- Which half of a row with the engine's day and nite slots (species 0; none
+-- of Polished 3.3.0's groups has one) the period takes: EVE and NITE are night.
 function Fishing.isNight(tod)
   return tod == "NITE" or tod == "EVE" or tod == "DARK"
 end

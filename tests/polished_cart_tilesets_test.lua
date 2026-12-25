@@ -255,14 +255,20 @@ local polished = {
   roofs = { [24] = { mornDay = { { 1, 1, 1 }, { 2, 2, 2 } }, nite = { { 3, 3, 3 }, { 4, 4, 4 } },
     eve = { { 5, 5, 5 }, { 6, 6, 6 } } } },
   roofEnvironments = { "TOWN", "ROUTE", "ISOLATED" },
-  roofSkipTileset = "TILESET_SNOWTOP",
+  roofSkipTilesets = { TILESET_SNOWTOP = true },
   special = {
-    { selector = "darkness", type = "single", source = "s" },
-    { selector = "map", group = 3, map = 9, type = "single", source = "s" },
-    { selector = "tileset", tileset = "TILESET_POKECENTER", type = "routine", routine = "PokeCenterSpecialCase" },
+    { selector = "darkness", type = "single", first = 1, count = 7, source = "s" },
+    { selector = "map", group = 3, map = 9, type = "single", first = 1, count = 7, source = "s" },
+    { selector = "map", group = 3, map = 10, type = "single", first = 5, count = 1, copyOf = 3 },
+    { selector = "tileset", tileset = "TILESET_POKECENTER", type = "routine", first = 4, count = 4,
+      routine = "PokeCenterSpecialCase" },
+    { selector = "tileset", tileset = "TILESET_HIDDEN_GROTTO", type = "routine", first = 1, count = 7,
+      routine = "HiddenGrottoSpecialCase" },
   },
   specialSources = { s = seven },
-  pokeCenter = seven,
+  pokeCenter = { pal(104), pal(105), pal(106), pal(107) },
+  hiddenGrotto = { day = seven, nite = seven },
+  hiddenGrottoCopies = { YELLOW_FOREST = 4 },
   objects = { DAY = { pal(200), pal(201) }, EVE = { pal(210), pal(211) } },
   singleObjects = { pal(250) },
 }
@@ -288,14 +294,34 @@ local special = MapPalettes.bgSet(polished, { environment = "INDOOR", group = 3,
 eq(special[1][1][1], 101, "a map rule wins over the environment")
 eq(special[8][1][1], 8, "and slot 8 is still text")
 local center = MapPalettes.bgSet(polished, { environment = "INDOOR", tileset = "TILESET_POKECENTER" }, "DAY")
-eq(center[2][1][1], 102, "the Pokemon Center routine loads its seven")
+eq(center[3][1][1], 35, "the Pokemon Center keeps the environment's first three")
+eq(center[4][1][1], 104, "and loads its own four from the water's slot")
+eq(center[7][1][1], 107, "up to the floor's")
+MapPalettes.pokeCenterFloor = function() return 5 end
+center = MapPalettes.bgSet(polished, { environment = "INDOOR", tileset = "TILESET_POKECENTER" }, "DAY")
+eq(center[7][1][1], 105, "which takes another slot's colours by region")
+MapPalettes.pokeCenterFloor = function() return nil end
+local copied = MapPalettes.bgSet(polished, { environment = "INDOOR", group = 3, map = 10 }, "DAY")
+eq(copied[5][1][1], 35, "a rule may copy another slot of the map")
+eq(copied[4][1][1], 36, "and touches only its own")
+MapPalettes.grottoEntrance = function() return "YELLOW_FOREST" end
+local grotto = MapPalettes.bgSet(polished, { environment = "DUNGEON", tileset = "TILESET_HIDDEN_GROTTO" }, "DAY")
+eq(grotto[MapPalettes.GREEN_SLOT][1][1], 104, "a grotto's leaves are those of the map outside")
+eq(grotto[7][2][2] .. "," .. grotto[7][1][1], "1,107", "and so are the roof slot's last three colours")
+MapPalettes.grottoEntrance = function() return nil end
 eq(MapPalettes.specialRule(polished, town), nil, "the town matches no rule (darkness is not checked yet)")
 
 local objs = MapPalettes.objectSet(polished, "EVE")
-eq(#objs, 11, "two time-of-day OBJ palettes, the single one and the eight COPY_BG")
+eq(#objs, 13, "two time-of-day OBJ palettes, the single one, the eight COPY_BG, WHITE and GRASS")
+eq(objs[13][2], polished.currentBg[3][1], "GRASS is the green one with its lightest colour twice")
+eq(objs[13][4], polished.currentBg[3][3], "and without its darkest")
+local icon = objs[MapPalettes.monPaletteId(0, 1) + 1]
+eq(icon[3], objs[1][3], "a Pokemon icon's palette: its dark colour")
+eq(icon[2], objs[2][3], "and its light one from the other's")
 eq(objs[1][1][1], 210, "evening's own")
 eq(objs[3][1][1], 250, "singles after them")
 eq(objs[3 + 3], polished.currentBg[3], "COPY_BG_GREEN is the last map's green BG palette")
+MapPalettes.bgSet(polished, { environment = "INDOOR", tileset = "TILESET_POKECENTER" }, "DAY")
 local before = MapPalettes.objectSet(polished, "EVE")
 MapPalettes.bgSet(polished, { environment = "INDOOR", tileset = "TILESET_POKECENTER" }, "DAY")
 check(MapPalettes.objectSet(polished, "EVE") == before, "the same colours again keep the same set")

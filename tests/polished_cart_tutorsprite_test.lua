@@ -70,7 +70,7 @@ check(def.walker and def.frames == 6, "a walking person, as the sage")
 eq(def.palette, "PAL_OW_PURPLE", "purple")
 eq(sprites.SPRITE_SAGE.palette, "PAL_OW_BLUE", "the sage keeps his")
 local o = maps.A.objects
-check(o[1].sprite == T.NAME and o[1].palette == "PAL_OW_PURPLE" and o[1].paletteId == 4,
+check(o[1].sprite == T.NAME and o[1].palette == "PAL_OW_PURPLE" and o[1].paletteId == 3,
   "the tutor: the sprite, purple")
 eq(o[2].sprite, "SPRITE_COSPLAYER", "the Move Maniac keeps his")
 eq(o[3].sprite, "SPRITE_LASS", "anybody else keeps theirs")
@@ -105,7 +105,7 @@ if root then
   for id, map in pairs(realMaps) do
     for _, obj in ipairs(type(map) == "table" and map.objects or {}) do
       if obj.sprite == T.NAME then
-        got[("%s %d,%d"):format(id, obj.x, obj.y)] = obj.palette == "PAL_OW_PURPLE" and obj.paletteId == 4
+        got[("%s %d,%d"):format(id, obj.x, obj.y)] = obj.palette == "PAL_OW_PURPLE" and obj.paletteId == 3
       end
       if id == "MOVE_MANIACS_HOUSE" and T.taughtMove(realScripts, obj.scriptKey) == 0 then maniac = obj end
     end

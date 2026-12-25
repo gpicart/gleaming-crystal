@@ -36,7 +36,7 @@ eq(g2.titleData.crystal, true, "Crystal's title stays")
 -- symbol's bytes as they are, an LZ stream on Polished's ROM.
 local Movie = dofile("src/polished/Movie.lua")
 local tiles = {}
-for i = 1, 29 * 16 do tiles[i] = i % 256 end
+for i = 1, 30 * 16 do tiles[i] = i % 256 end
 local written
 local fake = setmetatable({
   movieView = function() return { copyrightTiles = function() return tiles end } end,
@@ -45,7 +45,7 @@ local fake = setmetatable({
 }, { __index = Movie })
 eq(Movie.rewriteCopyright(fake), true, "the copyright is rewritten")
 eq(written and written.raw, tiles, "from the decompressed tiles")
-eq(written and written.w, 232, "29 tiles wide")
+eq(written and written.w, 240, "30 tiles wide")
 eq(written and written.path, "title/copyright.png", "into the title's copyright")
 local short = setmetatable({
   movieView = function() return { copyrightTiles = function() return { 1, 2, 3 } end } end,
@@ -65,7 +65,7 @@ local function gleaming()
     return img
   end
   local img = fakeImage()
-  -- A stand-in for Rangi42's strip: ink on row 137, one edge pixel.
+  -- A stand-in for Rangi42's strip: ink on line 137, one edge pixel.
   for x = 24, 60 do img:setPixel(x, 137, 1, 1, 1, 1) end
   img:setPixel(23, 137, 0.35, 0.35, 0.6, 1)
   eq(TitleCredit.edit(img), true, "the credit is drawn")
@@ -108,15 +108,15 @@ local function gleaming()
     imageData = function() local i = fakeImage() i:setPixel(30, 137, 1, 1, 1, 1) return i end,
   }
   local t = { engine = "polished", layout = "crystal_title", screen = "c/s.png", screenGray = "c/g.png",
-    suicuneY = 96, entrance = { hideBelow = 136 } }
+    suicuneY = 80, entrance = { hideBelow = 136 } }
   eq(TitleCredit.apply(t, fakeAssets, "1.0.0"), true, "the title takes the credit")
   eq(t.screen, "gleaming/title/screen.png", "the colour screen is the edited one")
   eq(t.screenGray, "gleaming/title/screenGray.png", "and the grey one")
   eq(t.entrance.hideBelow, 128, "the band starts a row higher")
-  eq(t.suicuneY, 88, "Suicune runs a row higher")
+  eq(t.suicuneY, 72, "Suicune runs a row higher")
   eq(select(4, composed[t.screen]():getPixel(30, 129)), 1, "the composed screen is edited")
   TitleCredit.apply(t, fakeAssets)
-  eq(t.suicuneY, 88, "applying twice moves nothing twice")
+  eq(t.suicuneY, 72, "applying twice moves nothing twice")
   eq(TitleCredit.apply({ layout = "gold_title" }, fakeAssets), false, "another title is left alone")
 
   -- The wordmark: GLEAMING where POLISHED was.
@@ -125,16 +125,16 @@ local function gleaming()
   eq(TitleCredit.WORD_RIGHT - #art[1] + 1 >= TitleCredit.WORD_CLEAR[1], true, "it starts inside the cleared span")
   eq(#art[8], #art[2], "the wordmark's rows are even")
   local logo = fakeImage()
-  for x = 41, 84 do for y = 72, 79 do logo:setPixel(x, y, 1, 0.03, 0.42, 1) end end
-  for x = 42, 70 do logo:setPixel(x, 74, 1, 1, 1, 1) end
+  for x = 41, 84 do for y = 64, 71 do logo:setPixel(x, y, 1, 0.03, 0.42, 1) end end
+  for x = 42, 70 do logo:setPixel(x, 66, 1, 1, 1, 1) end
   eq(TitleCredit.drawWordmark(logo, true), true, "the wordmark is drawn")
   local strokes = TitleCredit.strokes()
   local p1 = strokes[#strokes]
   local r, gr, b = logo:getPixel(p1[1], p1[2])
   eq(r == 1 and gr < 1 and b < 0.5, true, "the bottom strokes are gold on the colour screen")
   local grey = fakeImage()
-  for x = 41, 84 do for y = 72, 79 do grey:setPixel(x, y, 0.3, 0.3, 0.3, 1) end end
-  for x = 42, 70 do grey:setPixel(x, 74, 0.6, 0.6, 0.6, 1) end
+  for x = 41, 84 do for y = 64, 71 do grey:setPixel(x, y, 0.3, 0.3, 0.3, 1) end end
+  for x = 42, 70 do grey:setPixel(x, 66, 0.6, 0.6, 0.6, 1) end
   TitleCredit.drawWordmark(grey, false)
   eq(select(1, grey:getPixel(p1[1], p1[2])), 0.6, "the grey screen keeps its own stroke colour")
   eq(TitleCredit.drawWordmark(fakeImage(), true), false, "no logo, no wordmark")

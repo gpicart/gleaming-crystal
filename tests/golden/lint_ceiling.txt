@@ -1,5 +1,4 @@
 # luacheck warnings by code: the ceiling tools/lint.sh holds (only down).
-# W561 went up to 132 while CI was off (1.0.0, 2026-12-07); splitting those functions is a PR of its own after the release.
 W111 16
 W113 2
 W121 1
@@ -15,7 +14,7 @@ W422 2
 W431 5
 W512 1
 W542 3
-W561 132
+W561 131
 W581 4
 W611 1
-W631 676
+W631 604

@@ -45,8 +45,8 @@ Hud.EXP_CELLS = 7      -- PlaceExpBar: ld c, 7
 Hud.EXP_PIXELS = 56    -- CalcExpBar: 7 tiles * 8 px
 
 -- GetStatusConditionIndex (engine/pokemon/mon_stats.asm).
-Hud.STATUS_INDEX = { poison = 1, paralyze = 2, sleep = 3, burn = 4, freeze = 5, toxic = 7 }
-Hud.STATUS_KEY = { [0] = "OK", "PSN", "PAR", "SLP", "BRN", "FRZ", "FNT", "TOX" }
+Hud.STATUS_INDEX = { poison = 1, paralyze = 2, sleep = 3, burn = 4, freeze = 5, toxic = 6 }
+Hud.STATUS_KEY = { [0] = "OK", "PSN", "PAR", "SLP", "BRN", "FRZ", "TOX", "FNT" }
 
 -- LoadWeatherIconSprite: the graphic and its object palette.
 Hud.WEATHER = {

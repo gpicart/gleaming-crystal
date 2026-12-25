@@ -62,7 +62,8 @@ end
 
 -- What the PR 7 stages need to get through a blank ROM: an empty Polished
 -- LZ stream (the end byte alone) at every compressed graphic of the
--- catalogue and at the intro's tilemaps, which CrystalMovie decompresses.
+-- catalogue, at the intro's tilemaps, which CrystalMovie decompresses, and
+-- at the title's Suicune, which TitleScreen does.
 -- Plant it before the test's own data, so a test that writes near one of
 -- these labels wins.
 function Image:plantBlankGraphics(manifest)
@@ -75,7 +76,9 @@ function Image:plantBlankGraphics(manifest)
     if entry.lz then plant(entry.label, entry.offset) end
   end
   for label in pairs(symbols) do
-    if label:match("^IntroTilemap%d+$") then plant(label) end
+    if label:match("^IntroTilemap%d+$") or label:match("^TitleSuicuneUnownsGFX%d$") then
+      plant(label)
+    end
   end
 end
 
