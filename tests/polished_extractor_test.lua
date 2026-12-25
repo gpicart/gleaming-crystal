@@ -43,6 +43,11 @@ local Image = require("tests.polished_rom_image")
 local image = Image.new()
 image:plantBlankGraphics(manifest)
 image:plantFontStage(manifest.symbols)
+-- The first row of FontNormal's male sign, female sign and the star.
+local fontAt, starAt = manifest.symbols.FontNormal, manifest.symbols.ShinyIconGFX
+image:put(fontAt[1], fontAt[2] + 0x3e * 8, { 0x3c })
+image:put(fontAt[1], fontAt[2] + 0x3f * 8, { 0x18 })
+image:put(starAt[1], starAt[2], { 0x81, 0x42 })
 local rom = image:build()
 
 local written = {}
@@ -85,5 +90,15 @@ eq(type(names.pokemon), "table", "names carries the species names")
 local font = written["data/generated/font.lua"] or {}
 eq(font.mainBase, 0x80, "fonts load at 'A'")
 eq(#(font.fonts or {}), 8, "eight fonts")
+
+-- _LoadFontsBattleExtra puts three tiles of its own before BattleExtrasGFX,
+-- so the bars start where the charmap says ($62).
+local extras = extractor:battleExtraBytes()
+eq(#extras, 32 * 16, "the battle extras fill 32 tiles")
+eq(extras[1] .. " " .. extras[2], "0 60", "the male sign is dark")
+eq(extras[17] .. " " .. extras[18], "24 0", "the female sign is light")
+eq(extras[33] .. " " .. extras[34], "129 66", "the shiny star comes as it is")
+local record = (written["data/generated/menu_gfx.lua"] or {}).graphics.BattleExtrasGFX
+eq(record.tiles, 32, "the battle's sheet has the same 32 tiles")
 
 S.finish()

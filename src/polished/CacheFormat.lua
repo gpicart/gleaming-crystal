@@ -91,7 +91,9 @@ local CacheFormat = {}
 --     keep what they write (tilesets.lua `writes`), grass has one rate and
 --     fishing no time-of-day row (encounters.lua), and a trainer's palette
 --     goes by class (trainers.lua).
-CacheFormat.VERSION = 41
+-- v42 (Polished 3.3.0 plan, PR 3): the battle extras' sheets start with the
+--     gender signs and the star the game draws before them.
+CacheFormat.VERSION = 42
 CacheFormat.MARKER_FORMAT = "rom-cache-v" .. CacheFormat.VERSION .. "-polished:"
 
 -- { key, label shown in the progress bar, extractor method, files }
