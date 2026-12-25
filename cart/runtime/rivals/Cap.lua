@@ -74,8 +74,8 @@ Cap.battles = {
   },
   {
     -- Up the path north of the trigger row, so he walks down to the player.
-    map = "ROUTE_36", at = { 35, 5 }, facing = "down",
-    triggers = { { 36, 9 }, { 37, 9 }, { 38, 9 } }, leave = { 34, 2 },
+    map = "ROUTE_36", at = { 17, 5 }, facing = "down",
+    triggers = { { 18, 9 }, { 19, 9 }, { 20, 9 } }, leave = { 16, 2 },
     when = { event = 742 }, lapse = { event = 743 },
     items = { "SUPER_POTION" },
     party = {
@@ -133,7 +133,7 @@ Cap.battles = {
   },
   {
     map = "ROUTE_26", at = { 9, 7 }, facing = "down",
-    triggers = { { 12, 10 }, { 13, 10 } }, leave = { 7, 6 },
+    triggers = { { 12, 10 }, { 13, 10 } }, leave = { 8, 6 },
     when = { event = 747 }, lapse = { event = 73 },
     items = { "HYPER_POTION" },
     party = {
@@ -149,8 +149,8 @@ Cap.battles = {
     },
   },
   {
-    map = "VERMILION_CITY", at = { 21, 29 }, facing = "left",
-    triggers = { { 18, 30 }, { 19, 30 } }, leave = { 26, 28 },
+    map = "VERMILION_CITY", at = { 21, 25 }, facing = "left",
+    triggers = { { 18, 26 }, { 19, 26 } }, leave = { 26, 24 },
     when = { event = 73 },
     items = { "FULL_RESTORE" },
     party = {

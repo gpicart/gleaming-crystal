@@ -391,4 +391,18 @@ do
   eq(table.concat(gym.collision[0x54 + 1], ","), "7,0,7,0", "the block's collision")
 end
 
+-- The cart's ids start past the ROM's last block, so a new Polished version
+-- can add blocks without running into them: the ids between are padded.
+do
+  local yard = { blocks = {}, attributes = {}, collision = {} }
+  for i = 1, 0xfe do yard.blocks[i] = { i }; yard.attributes[i] = { 0 }; yard.collision[i] = { 0, 0, 0, 0 } end
+  local saved = Tilesets.EXTRA_BLOCKS
+  Tilesets.EXTRA_BLOCKS = { TILESET_JOHTO_TRADITIONAL = Tilesets.FENCE_CORNERS }
+  eq(Tilesets.addBlocks({ TILESET_JOHTO_TRADITIONAL = yard }), 2, "the two fence corners added")
+  Tilesets.EXTRA_BLOCKS = saved
+  eq(#yard.blocks, Tilesets.FENCE_CORNERS[2].id + 1, "their ids kept, the ids before them filled")
+  eq(yard.blocks[0xfe][1], 0xfe, "the ROM's last block kept")
+  eq(yard.blocks[0xfe + 1], yard.blocks[1], "a filler is the first block")
+end
+
 S.finish()

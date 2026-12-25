@@ -189,7 +189,7 @@ return function(game)
     "neither visits while they wait at the summit (%s)", pool)
 
   -- ------------------------------------------------ 3: the summit, lost
-  into(F.MAP, 9, 10, "up", "the summit")
+  into(F.MAP, 7, 10, "up", "the summit")
   L.check(present(F.SUMMIT) == 2, "both at the summit (%d)", present(F.SUMMIT))
   local week = F.agendaRows(game)
   L.check(week[1] and week[1].detail == F.TEXT.agenda and week[1].map == F.MAP, "the AGENDA's row: %s",
@@ -246,7 +246,7 @@ return function(game)
   L.check(present(F.SUMMIT) == 0, "both gone (%d)", present(F.SUMMIT))
   L.check(F.secondOf(rec) ~= second, "the other one second next time (%s)", tostring(F.secondOf(rec)))
   P.shot(game, "summit-won")
-  into(F.MAP, 9, 10, "up", "the summit")
+  into(F.MAP, 7, 10, "up", "the summit")
   L.check(present(F.SUMMIT) == 0, "not there again before the week")
 
   -- ------------------------------------------------ 5: Lavender
@@ -267,7 +267,7 @@ return function(game)
   -- ------------------------------------------------ 6: the rematch, YES
   rec.lastWin = (day - 7) % F.WRAP
   L.say("stand-in: the last win a week ago")
-  into(F.MAP, 9, 10, "up", "the summit")
+  into(F.MAP, 7, 10, "up", "the summit")
   L.check(present(F.SUMMIT) == 2, "a week on: both at the summit again")
   bp = tonumber(save.cartBattlePoints) or 0
   P.input = function() if game.world.choicebox then return "a" end end
@@ -291,20 +291,20 @@ return function(game)
   L.say("stand-in: the last win a week ago, again")
   game.world:warpToMapId("LAVENDER_TOWN", 10, 17, "up"); P.settle(game)
   -- (2026-12-07) Off the stairs the two are out of sight: nothing yet.
-  game.world:warpToMapId(F.MAP, 9, 29, "up"); P.settle(game)
+  game.world:warpToMapId(F.MAP, 7, 29, "up"); P.settle(game)
   L.check(present(F.SUMMIT) == 2, "both at the summit")
   local lastBefore = F.state.last
-  P.walkTo(game, 9, 27); P.settle(game)
+  P.walkTo(game, 7, 27); P.settle(game)
   L.check(F.state.last == lastBefore and not StepEvents.fired("summit"),
     "two steps off the stairs: the summit waits (%s)", tostring(F.state.last))
   P.shot(game, "summit-stairs")
-  P.walkTo(game, 9, 10); P.settle(game)
+  P.walkTo(game, 7, 10); P.settle(game)
   L.check(F.state.last == lastBefore and not StepEvents.fired("summit"),
     "below the stairs' top: the summit still waits (%s)", tostring(F.state.last))
   bp = tonumber(save.cartBattlePoints) or 0
   P.input = function() if game.world.choicebox then return "a" end end
   m = P.mark()
-  P.walkTo(game, 9, 9)
+  P.walkTo(game, 7, 9)
   P.through(game, "the summit, once they are in sight")
   P.settle(game)
   P.input = nil

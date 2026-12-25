@@ -173,16 +173,16 @@ return function(game)
   events({ 740, 742, 743 }, true)
   for _, b in ipairs({ "ZEPHYR", "HIVE", "PLAIN", "FOG" }) do game.save.player.badges[b] = true end
   game.save.party = strong(data, 40)
-  game.world:warpToMapId("ROUTE_36", 44, 9, "left"); P.settle(game)
+  game.world:warpToMapId("ROUTE_36", 26, 9, "left"); P.settle(game)
   L.check(not present(2), "Morty beaten before meeting him: Route 36's battle has lapsed")
   events({ 743 }, false)
   -- EVENT_ROUTE_36_SUDOWOODO: the tree watered and beaten, out of the way.
   events({ 1738 }, true)
   game.world:warpToMapId("ROUTE_31_VIOLET_GATE", 8, 4, "left"); P.settle(game)
-  game.world:warpToMapId("ROUTE_36", 44, 9, "left"); P.settle(game)
+  game.world:warpToMapId("ROUTE_36", 26, 9, "left"); P.settle(game)
   L.check(present(2), "Whitney beaten, Morty not: Cap west of the Sudowoodo")
   heal(game)
-  text = scene(2, { 38, 9 }, "Cap on Route 36")
+  text = scene(2, { 20, 9 }, "Cap on Route 36")
   L.say("route 36: %s", text:sub(1, 300))
   L.check(text:find("Took", 1, true) and text:find("drawing board", 1, true), "his lines (%s)", text:sub(1, 120))
   L.check(Rivals.won(game.save, cap, 2) and not present(2), "battle 2 won, Cap gone")
@@ -190,10 +190,10 @@ return function(game)
 
   -- 3 to 6.
   local moments = {
-    { n = 3, map = "OLIVINE_LIGHTHOUSE_6F", from = { 16, 6 }, cell = { 10, 9 }, events = {}, level = 50 },
+    { n = 3, map = "OLIVINE_LIGHTHOUSE_6F", from = { 16, 6 }, cell = { 10, 8 }, events = {}, level = 50 },
     { n = 4, map = "MAHOGANY_TOWN", from = { 10, 8 }, cell = { 16, 8 }, events = { 38, 744, 745, 746 }, level = 60 },
     { n = 5, map = "ROUTE_26", from = { 13, 14 }, cell = { 13, 10 }, events = { 747 }, level = 70 },
-    { n = 6, map = "VERMILION_CITY", from = { 19, 33 }, cell = { 19, 30 }, events = { 73 }, level = 100 },
+    { n = 6, map = "VERMILION_CITY", from = { 19, 29 }, cell = { 19, 26 }, events = { 73 }, level = 100 },
   }
   for _, mo in ipairs(moments) do
     events(mo.events, true)

@@ -84,10 +84,10 @@ eq(Rivals.owed(cap, envWith({ [740] = true, [742] = true, [743] = true }, { cap2
   "a later battle fought: nothing earlier owed")
 
 local story = { [740] = true, [742] = true, [743] = true, [38] = true, [746] = true, [747] = true, [73] = true }
-local r, n = Rivals.triggerAt("VERMILION_CITY", 18, 30,
+local r, n = Rivals.triggerAt("VERMILION_CITY", 18, 26,
   envWith(story, { cap1 = true, cap2 = true, cap3 = true, cap4 = true, cap5 = true }))
 ok(r == cap and n == 6, "Vermilion's dock cell triggers battle 6")
-r = Rivals.triggerAt("VERMILION_CITY", 18, 30, envWith({}, {}))
+r = Rivals.triggerAt("VERMILION_CITY", 18, 26, envWith({}, {}))
 eq(r, nil, "but not before the Elite Four")
 r, n = Rivals.triggerAt("ROUTE_31_VIOLET_GATE", 4, 5, envWith({}, {}))
 eq(n, 1, "the gate's corridor triggers battle 1")

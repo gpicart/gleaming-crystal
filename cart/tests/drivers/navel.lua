@@ -278,9 +278,9 @@ return function(game)
 
   -- 3. The next day.
   L.check(flag("ENGINE_RED_IN_MOUNT_SILVER"), "Red still gone today (ENGINE_RED_IN_MOUNT_SILVER)")
-  game.world:warpToMapId("SILVER_CAVE_ROOM_3", 9, 28, "up"); P.settle(game)
+  game.world:warpToMapId("SILVER_CAVE_ROOM_3", 7, 28, "up"); P.settle(game)
   L.say("stand-in: warped into Mt. Silver's last room")
-  L.check(P.npcAt(game.world, 10, 6) == nil, "no Red the same day")
+  L.check(P.npcAt(game.world, 8, 6) == nil, "no Red the same day")
   save.dailyReset = save.dailyReset or {}
   save.dailyReset.day = (save.dailyReset.day or 0) - 1
   save.dailyReset.remaining = 1
@@ -289,8 +289,8 @@ return function(game)
   L.check(not flag("ENGINE_RED_IN_MOUNT_SILVER"), "the daily reset clears ENGINE_RED_IN_MOUNT_SILVER")
   L.check(not flag("ENGINE_FOUGHT_PSYCHIC_INVER"), "and ENGINE_FOUGHT_PSYCHIC_INVER")
   for _, name in ipairs(FLY) do L.check(flag(name), "and keeps %s", name) end
-  game.world:warpToMapId("SILVER_CAVE_ROOM_3", 9, 28, "up"); P.settle(game)
-  L.check(P.npcAt(game.world, 10, 6) ~= nil, "Red stands in Mt. Silver again")
+  game.world:warpToMapId("SILVER_CAVE_ROOM_3", 7, 28, "up"); P.settle(game)
+  L.check(P.npcAt(game.world, 8, 6) ~= nil, "Red stands in Mt. Silver again")
   P.shot(game, "red-back")
   game.world:warpToMapId("NAVEL_ROCK_ROOF", 9, 15, "up"); P.settle(game)
   L.say("stand-in: warped onto Navel Rock's roof")

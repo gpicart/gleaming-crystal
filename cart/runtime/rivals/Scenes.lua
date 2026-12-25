@@ -145,7 +145,7 @@ Scenes.places = {
       { who = "laser", at = { 29, 24 }, facing = "left", leave = { { 17, 32 }, { 16, 32 } } },
     },
     triggers = { { 16, 33 }, { 17, 33 }, { 38, 18 }, { 38, 19 }, { 1, 18 }, { 1, 19 },
-      { 18, 3 }, { 19, 3 }, { 8, 5 }, { 9, 5 } },
+      { 18, 3 }, { 19, 3 }, { 6, 5 }, { 7, 5 } },
     anywhere = true,
     when = { all = { { won = "cap" }, { won = "laser" } } }, lapse = { cart = "redClimbed" },
     notice = 5,

@@ -157,16 +157,19 @@ return function(game)
   game.world.mapScenes.NEW_BARK_TOWN = 2
   L.say("stand-in: Lyra's last battle fought (Dragon Pulse given, New Bark's scene 2)")
   local team = {}
-  for _ = 1, 6 do
-    local m = Mon.new(data, "TYRANITAR", 50)
+  local fighters = {
+    { "TYRANITAR", { "CRUNCH", "EARTHQUAKE", "STONE_EDGE", "FIRE_PUNCH" } },
+    { "SCIZOR", { "BULLET_PUNCH", "X_SCISSOR", "U_TURN", "AERIAL_ACE" } },
+  }
+  for i = 1, 6 do
+    local species, moves = unpack(fighters[(i - 1) % #fighters + 1])
+    local m = Mon.new(data, species, 50)
     m.moves = {}
-    for _, id in ipairs({ "CRUNCH", "EARTHQUAKE", "STONE_EDGE", "FIRE_PUNCH" }) do
-      m.moves[#m.moves + 1] = { id = id, pp = 30, maxPp = 30 }
-    end
+    for _, id in ipairs(moves) do m.moves[#m.moves + 1] = { id = id, pp = 30, maxPp = 30 } end
     team[#team + 1] = m
   end
   save.party = team
-  L.say("stand-in: six level 50 Tyranitar with Crunch, Earthquake, Stone Edge, Fire Punch")
+  L.say("stand-in: six at level 50, three Tyranitar and three Scizor")
   visitor("lyra")
   L.check(here(), "Lyra beside the table")
   local P_input = P.input
@@ -252,7 +255,7 @@ return function(game)
   L.say("stand-in: Red not beaten")
   save.party = team
   for _, mon in ipairs(team) do mon.hp = mon.maxHp or mon.stats.hp end
-  L.say("stand-in: the six Tyranitar back")
+  L.say("stand-in: the six back")
   local money0, bp0 = game.world:money(0), tonumber(save.cartBattlePoints) or 0
   local deco0 = V.state.prize
   visitor("falkner")
