@@ -61,7 +61,7 @@ return function(game)
     cyndaquil.experience or 0, pikachu.experience or 0)
 
   -- 1. The candy man.
-  world:warpToMapId("WAREHOUSE_ENTRANCE", 3, 11, "right"); P.settle(game)
+  world:warpToMapId("GOLDENROD_UNDERGROUND", 3, 11, "right"); P.settle(game)
   L.say("stand-in: warped to the warehouse entrance")
   local jarShot = false
   P.input = function()

@@ -294,7 +294,7 @@ return {
   ["1b:7133"] = "Petrel",  -- ExecutiveM4AfterText
   -- TIN_TOWER_1F
   ["2c:7467"] = "Eusine",  -- TinTowerEusineHoOhText
-  -- UNDERGROUND_PATH_SWITCH_ROOM_ENTRANCES
+  -- GOLDENROD_UNDERGROUND_SWITCH_ROOM
   ["1c:49aa"] = "{RIVAL}",  -- UndergroundRivalBeforeText
   ["1c:4a5f"] = "{RIVAL}",  -- UndergroundRivalAfterText
   -- VERMILION_GYM

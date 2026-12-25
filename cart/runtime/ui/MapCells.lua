@@ -98,7 +98,7 @@ MapCells.OVERRIDES = {
     -- Saffron's east and Vermilion's east: Routes 8 and 11; Diglett's
     -- Cave's east mouth before the Underground Path.
     { 13, 4, "ROUTE_8" }, { 13, 6, "ROUTE_11" },
-    { 13, 5, "DIGLETTS_CAVE", "UNDERGROUND" },
+    { 13, 5, "DIGLETTS_CAVE", "UNDERGROUND_PATH" },
     -- Route 12 south of Lavender.
     { 16, 5, "ROUTE_12" },
     -- The Safari Zone's trees; Route 19 south of Fuchsia.

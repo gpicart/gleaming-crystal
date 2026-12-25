@@ -59,23 +59,24 @@ Objects.CRYSTAL_MOVEMENT = {
 -- draws and moves closest.  None is on the New Bark maps; they are here so
 -- no object anywhere is left with a name for a movement.
 --
--- SPRITE_BALL_CUT_FRUIT is three standing frames: the ball (down), the cut
--- tree (up) and the fruit (left).  Polished picks the frame with its own
--- facings (FACING_CUT_TREE is the up frame's tiles; the fruit trees draw
--- one fruit tile of the left frame), so the cut tree stands up; STILL
--- would draw the ball.  Fruit trees get a sheet of their own
--- (FruitTrees.lua), so their row only has to be fixed.
+-- SPRITE_BALL_CUT_TREE is standing frames: the ball (down) and the cut tree
+-- (up).  STILL would draw the ball, so the cut tree stands up.  Fruit trees
+-- get a sheet of their own (FruitTrees.lua) and the rows that draw through a
+-- facing of their own a def of cells (FacingCells.lua): theirs here only
+-- have to be fixed.  POKEMON is Crystal's bouncing icon (OBJECT_ACTION_BOUNCE).
 Objects.NEAREST = {
   CUTTABLE_TREE = "STANDING_UP",
   SNORLAX = "BIGDOLLSYM",
-  BIG_GYARADOS = "BIGDOLLSYM",
+  BIG_GYARADOS = "STILL",
+  BIG_HO_OH = "STILL",
+  BIG_LUGIA = "STILL",
   SWIM_AROUND = "SWIM_WANDER",
   SWIM_UP_DOWN = "SWIM_WANDER",
   SWIM_LEFT_RIGHT = "SWIM_WANDER",
   FRUIT = "STILL",
-  STANDING_DOWN_FLIP = "STANDING_DOWN",
-  STANDING_UP_FLIP = "STANDING_UP",
-  POKECOM_NEWS = "STILL",
+  STANDING_DOWN_FLIP = "STILL",
+  STANDING_UP_FLIP = "STILL",
+  POKECOM_NEWS = "STANDING_LEFT",
   MUSEUM_DRILL_DOWN = "STILL",
   MUSEUM_DRILL_UP = "STILL",
   ARCH_TREE_LEFT = "STILL",
@@ -86,17 +87,23 @@ Objects.NEAREST = {
   TINY_WINDOWS = "STILL",
   PLACEHOLDER_UP = "STANDING_UP",
   MICROPHONE = "STANDING_LEFT",
+  ADMIN_MEOWTH = "POKEMON",
+  RATTATA_BACK = "POKEMON",
+  AQUARIUM_TOP = "POKEMON",
+  AQUARIUM_BOTTOM = "POKEMON",
+  SPINARAK_CART = "STANDING_DOWN",
+  PAGODA_LEFT = "STANDING_DOWN",
+  PAGODA_RIGHT = "STANDING_UP",
+  RADIO_DISH = "STANDING_DOWN",
+  LILYPAD = "STANDING_DOWN",
 }
 
--- SPRITEMOVEDATA_MICROPHONE (Piers' microphone in WAREHOUSE_ENTRANCE, on
--- SPRITE_PIDGEOTTO_SIDE) draws through FACING_MICROPHONE
--- (data/sprites/facings.asm): the third frame's tiles $08-$0b, unflipped,
--- 4 px lower, and the row carries FIXED_FACING so jumptextfaceplayer never
--- turns it.  STANDING_LEFT draws those tiles; the turn and the offset are
--- put back on the object in patchMicrophone.  STILL drew the down frame,
--- which is the Pidgeotto.
-Objects.MICROPHONE_Y_OFFSET = 4
-
+-- SPRITEMOVEDATA_MICROPHONE (Piers' microphone in GOLDENROD_UNDERGROUND, on
+-- SPRITE_PIDGEOTTO_SIDE) draws the third frame's tiles $08-$0b, unflipped,
+-- and the row carries FIXED_FACING so jumptextfaceplayer never turns it.
+-- STANDING_LEFT draws those tiles; patchMicrophone keeps it from turning.
+-- (Its 4 px drop: FacingCells.DROP.)  STILL drew the down frame, which is
+-- the Pidgeotto.
 function Objects.isMicrophone(objDef)
   local m = type(objDef) == "table" and objDef.polishedMovement
   return m == "MICROPHONE" or m == "SPRITEMOVEDATA_MICROPHONE"
@@ -182,7 +189,7 @@ function Objects.apply(maps, scripts)
 end
 
 -- The patch: NPC.new gives a microphone object its fixed left facing and
--- FACING_MICROPHONE's 4 px drop (see Objects.NEAREST above).
+-- The microphone faces left for good (see above).
 function Objects.patchMicrophone(NPC)
   local new = Patch.original(NPC, "new")
   Patch.wrap(NPC, "new", function(mapId, objDef, ...)
@@ -190,9 +197,43 @@ function Objects.patchMicrophone(NPC)
     if npc and Objects.isMicrophone(objDef) then
       npc.facing = "left"
       npc.fixedFacing = true
-      npc.spriteYOffset = Objects.MICROPHONE_Y_OFFSET
     end
     return npc
+  end)
+end
+
+-- LOW_PRIORITY (data/sprites/map_objects.asm): the object is drawn under
+-- everybody, whichever row it is on.  The player rides a Spinarak cart,
+-- stands on the Yellow Forest's lily pads and walks under the arches' trees.
+Objects.UNDERFOOT = {
+  SPRITEMOVEDATA_SPINARAK_CART = true, SPRITEMOVEDATA_LILYPAD = true,
+  SPRITEMOVEDATA_ARCH_TREE_LEFT = true, SPRITEMOVEDATA_ARCH_TREE_RIGHT = true,
+}
+-- The engine draws people by their pixel row (World's drawOrder), so such an
+-- object is lifted this far for the sort and drawn as much lower.
+Objects.UNDERFOOT_LIFT = 17
+
+local function lift(npcs, by)
+  for _, npc in ipairs(npcs or {}) do
+    local movement = npc.def and npc.def.polishedMovement
+    if Objects.UNDERFOOT[movement] then
+      npc.py = npc.py - by
+      npc.spriteYOffset = (npc.spriteYOffset or 0) + by
+    end
+  end
+end
+
+function Objects.patchUnderfoot(World)
+  local draw = Patch.original(World, "drawPeople")
+  Patch.wrap(World, "drawPeople", function(self, ...)
+    -- The engine calls itself back at the screen's own scale.
+    if self.cartLifted then return draw(self, ...) end
+    self.cartLifted = true
+    lift(self.npcs, Objects.UNDERFOOT_LIFT)
+    local ok, err = pcall(draw, self, ...)
+    lift(self.npcs, -Objects.UNDERFOOT_LIFT)
+    self.cartLifted = nil
+    if not ok then error(err, 0) end
   end)
 end
 

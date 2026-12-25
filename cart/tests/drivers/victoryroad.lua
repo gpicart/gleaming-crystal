@@ -145,9 +145,10 @@ return function(game)
   P.shot(game, "gate")
 
   -- 3. Route 23 and the Victory Road.
-  P.goTo(game, "ROUTE_23")
+  P.goTo(game, "ROUTE_23_SOUTH")
   local guards = P.mark()
   -- Route 23's south half is water (the swimmers): by Surf to below 1F's mouth.
+  P.leave(game, "up", "ROUTE_23_NORTH")
   L.check(P.voyage(game, 6, 32, heal), "up Route 23 to the Victory Road (%d,%d)", game.world.player.cellX,
     game.world.player.cellY)
   local badges = P.joined(P.since(guards)):gsub("[%s/]", "")
@@ -197,14 +198,14 @@ return function(game)
   L.check(game.world.map.id == "VICTORY_ROAD_2F",
     "a held step onto the carpet meets the rival, not Route 23 (%s)", game.world.map.id)
   P.settle(game)
-  P.goTo(game, "ROUTE_23")
+  P.goTo(game, "ROUTE_23_NORTH")
   P.settle(game)
   heal(game)
   local rival = P.joined(P.since(m))
   L.say("the Victory Road: %s", rival:gsub("\n", " "):sub(1, 900))
   L.check(rival:find("Hold it.", 1, true) ~= nil, "the rival stops the player by the mouth")
   L.check(rival:find("haven't given up", 1, true) ~= nil, "and loses: \"...I haven't given up...\"")
-  L.check(game.world.map.id == "ROUTE_23", "out at Route 23's north end (%s)", game.world.map.id)
+  L.check(game.world.map.id == "ROUTE_23_NORTH", "out at Route 23's north end (%s)", game.world.map.id)
 
   -- 4. The Indigo Plateau.
   P.leave(game, "up", "INDIGO_PLATEAU")

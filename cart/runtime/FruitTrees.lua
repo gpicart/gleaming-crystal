@@ -1,21 +1,21 @@
 -- Polished's fruit trees as the engine draws them (gpicart's PC test).
 --
 -- A fruit tree in Polished is a tree block on the map and an object on it
--- (`fruittree_event`: SPRITE_BALL_CUT_FRUIT, SPRITEMOVEDATA_FRUIT, the
--- tree's id - 1 in the radius byte) that draws only the fruit.  Its
--- movement function picks the facing every frame (SetFacingFruit,
+-- (`fruittree_event`: SPRITE_BLANK_FRUIT, SPRITEMOVEDATA_FRUIT, the tree's
+-- id - 1 in the radius byte) that draws only the fruit.  Its movement
+-- function picks the facing every frame (SetFacingFruit,
 -- engine/overworld/map_object_action.asm): FACING_PICKED_FRUIT when the
 -- tree's flag in wFruitTreeFlags is set, else FACING_APRICORN for trees
 -- before FIRST_BERRY_TREE and FACING_BERRY after.  Each facing is one tile
--- of the sheet's third frame at its own offset (data/sprites/facings.asm):
+-- of the sheet's second frame at its own offset (data/sprites/facings.asm):
 --
---   FACING_APRICORN      tile $09 at x 4, y 0
---   FACING_BERRY         tile $08 at x 3, y 10
---   FACING_PICKED_FRUIT  tile $0b, which is blank: the bare tree
+--   FACING_APRICORN      tile $05 at x 4, y 0
+--   FACING_BERRY         tile $04 at x 3, y 10
+--   FACING_PICKED_FRUIT  tile $07, which is blank: the bare tree
 --
 -- The engine draws an object as one 16x16 frame per facing and has no
 -- per-tree state in the sprite.  So the cart bakes one sheet per facing
--- (Convert, from the cache's ball_cut_fruit.png), gives each fruit object
+-- (Convert, from the cache's blank_fruit.png), gives each fruit object
 -- the sheet for its kind on STILL (fixed facing), and swaps in the bare
 -- sheet when the tree is picked: on spawn (World.pooledNpc) and right after
 -- `fruittree` picks it (ScriptLink calls FruitTrees.refresh).  A patch of
@@ -25,21 +25,22 @@ local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/
 local FruitTrees = {}
 
 FruitTrees.FIRST_BERRY_TREE = 8 -- constants/script_constants.asm
-FruitTrees.SOURCE = "ball_cut_fruit.png"
-FruitTrees.SPRITE = "SPRITE_BALL_CUT_FRUIT"
+FruitTrees.SOURCE = "blank_fruit.png"
+FruitTrees.SPRITE = "SPRITE_BLANK_FRUIT"
+FruitTrees.TREE_SPRITE = "SPRITE_BALL_CUT_TREE" -- its second frame is the tree Cut fells
 FruitTrees.KINDS = {
-  APRICORN = { tile = 0x09, x = 4, y = 0 },
-  BERRY = { tile = 0x08, x = 3, y = 10 },
+  APRICORN = { tile = 0x05, x = 4, y = 0 },
+  BERRY = { tile = 0x04, x = 3, y = 10 },
   PICKED = {},
   -- The house's garden (Garden.lua): its plots have no tree
-  -- block under them, so their sheets carry the tree: the sheet's second
-  -- frame (the small tree Cut fells), bare while it grows, with the fruit
+  -- block under them, so their sheets carry the tree: the cut
+  -- tree's sheet's second frame, bare while it grows, with the fruit
   -- on it when ripe.
-  GROWING = { base = 1 },
+  GROWING = { base = 1, garden = true },
   -- Two fruits, one on each side of the crown, each ringed in the
   -- sheet's lightest shade so it reads against the leaves.
-  GARDEN_APRICORN = { base = 1, tile = 0x09, at = { { 1, 3 }, { 9, 1 } } },
-  GARDEN_BERRY = { base = 1, tile = 0x08, at = { { 1, 3 }, { 9, 1 } } },
+  GARDEN_APRICORN = { base = 1, garden = true, tile = 0x05, at = { { 1, 3 }, { 9, 1 } } },
+  GARDEN_BERRY = { base = 1, garden = true, tile = 0x04, at = { { 1, 3 }, { 9, 1 } } },
   -- An empty plot (gpicart 2026-11-23: "the soils to plant are not seen
   -- when there is nothing"): a mound of soft soil, drawn in the sheet's
   -- own shades (FruitTrees.SOIL) and worn in the brown OW palette, so it
@@ -76,8 +77,9 @@ function FruitTrees.tileOrigin(n)
 end
 
 -- One baked sheet: 16 x 48, white (the sheets carry no alpha; white is
--- colour 0), the kind's tile in every frame, clipped to the frame.
-function FruitTrees.bake(source, kind, newImageData)
+-- colour 0), the kind's tile in every frame, clipped to the frame.  `tree`
+-- is the cut tree's sheet, which the garden's kinds and the soil read.
+function FruitTrees.bake(source, kind, newImageData, tree)
   local spec = FruitTrees.KINDS[kind]
   local out = newImageData(16, 16 * FruitTrees.FRAMES)
   out:mapPixel(function() return 1, 1, 1, 1 end)
@@ -85,13 +87,13 @@ function FruitTrees.bake(source, kind, newImageData)
     for frame = 0, FruitTrees.FRAMES - 1 do
       for y = 0, 15 do
         for x = 0, 15 do
-          out:setPixel(x, frame * 16 + y, source:getPixel(x, spec.base * 16 + y))
+          out:setPixel(x, frame * 16 + y, tree:getPixel(x, spec.base * 16 + y))
         end
       end
     end
   end
   if spec.soil then
-    FruitTrees.drawSoil(source, out)
+    FruitTrees.drawSoil(tree, out)
   elseif spec.tile and spec.at then
     FruitTrees.overlay(source, out, spec)
   elseif spec.tile then
@@ -194,19 +196,21 @@ function FruitTrees.convert(cache)
   local image = def and def.image
   if type(image) ~= "string" then return 0 end
   local source = love.image.newImageData(cache:assetPath(image))
+  local tree = love.image.newImageData(cache:assetPath(sprites[FruitTrees.TREE_SPRITE].image))
   local dir = image:match("^(.*/)") or ""
   for _, kind in ipairs(FruitTrees.ORDER) do
-    local baked = FruitTrees.bake(source, kind, love.image.newImageData)
+    local baked = FruitTrees.bake(source, kind, love.image.newImageData, tree)
     cache:write(dir .. FruitTrees.file(kind), baked:encode("png"):getString())
   end
   return #FruitTrees.ORDER
 end
 
--- The sprite defs (copies of SPRITE_BALL_CUT_FRUIT on the baked sheets)
+-- The sprite defs (copies of SPRITE_BLANK_FRUIT on the baked sheets)
 -- and the fruit objects.  Returns the number of trees.
 function FruitTrees.apply(sprites, maps)
   local base = sprites and sprites[FruitTrees.SPRITE]
   if not (base and type(base.image) == "string") then return 0 end
+  local treeDef = sprites[FruitTrees.TREE_SPRITE]
   for _, kind in ipairs(FruitTrees.ORDER) do
     local def = {}
     for k, v in pairs(base) do def[k] = v end
@@ -214,6 +218,7 @@ function FruitTrees.apply(sprites, maps)
     def.image = base.image:gsub(FruitTrees.SOURCE:gsub("%p", "%%%0") .. "$", FruitTrees.file(kind))
     local spec = FruitTrees.KINDS[kind]
     if spec.palette then def.palette, def.paletteId = spec.palette, spec.paletteId end
+    if spec.garden and treeDef then def.palette, def.paletteId = treeDef.palette, treeDef.paletteId end
     sprites[def.id] = def
   end
   local trees = 0

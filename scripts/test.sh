@@ -97,6 +97,8 @@ run "Cart: older cache formats removed (phase 38)" "$LUA" tests/polished_cart_ca
 run "Cart: map events" "$LUA" tests/polished_cart_world_test.lua
 run "Cart: phase 25, PR 1 (the decorations: Polished's whole table, Mom's lists, the bedroom's flags)" "$LUA" tests/polished_cart_decorations_test.lua
 run "Cart: objects, script link, initial events and audio" "$LUA" tests/polished_cart_scripts_test.lua
+run "Cart: objects that are not one 16x16 frame (Polished 3.3.0)" "$LUA" tests/polished_cart_facing_cells_test.lua
+run "Cart: the map tiles over people, and the copied palettes" "$LUA" tests/polished_cart_bg_priority_test.lua
 run "Cart: wild Pokemon and the physical/special split" "$LUA" tests/polished_cart_wild_test.lua
 run "Cart: items, bag, marts and map items" "$LUA" tests/polished_cart_items_test.lua
 run "Cart: Prof. Oak's Route 38 aide gives a Soothe Bell, no Linking Cord sold or won" "$LUA" tests/polished_cart_oaksaides_test.lua

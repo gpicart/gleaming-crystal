@@ -83,19 +83,19 @@ Heist.PLACES = {
       { map = "SLOWPOKE_WELL_B1F", x = 9, y = 6, facing = "right", sight = 2 },
       { map = "SLOWPOKE_WELL_B1F", x = 5, y = 4, facing = "down", sight = 1 },
     } },
-  { map = "UNDERGROUND_PATH_SWITCH_ROOM_ENTRANCES", name = "Underground",
+  { map = "GOLDENROD_UNDERGROUND_SWITCH_ROOM", name = "Underground",
     -- The Pokemon they stole here (given back when the executive falls)
     -- and the squad's lines in this place.
     rescue = { species = "SNEASEL", form = "HISUIAN_FORM" },
     greetings = { "This tunnel's a\ntoll road now.\vPay up, kid!", "Nobody shops down\nhere without our\vsay-so!", "Lost, kid? The\nwarehouse is ours!" },
     execGreeting = "Our old warehouse\nis open again.\vKeep out, kid!",
-    -- The corridor from the Warehouse Entrance's stairs: a grunt in each of
+    -- The corridor from the Goldenrod Underground's stairs: a grunt in each of
     -- its three narrows (two cells tall), the executive at its west end.
     posts = {
-      { map = "UNDERGROUND_PATH_SWITCH_ROOM_ENTRANCES", x = 19, y = 4, facing = "down", sight = 1 },
-      { map = "UNDERGROUND_PATH_SWITCH_ROOM_ENTRANCES", x = 13, y = 4, facing = "down", sight = 1 },
-      { map = "UNDERGROUND_PATH_SWITCH_ROOM_ENTRANCES", x = 7, y = 4, facing = "down", sight = 1 },
-      { map = "UNDERGROUND_PATH_SWITCH_ROOM_ENTRANCES", x = 2, y = 4, facing = "right", sight = 3 },
+      { map = "GOLDENROD_UNDERGROUND_SWITCH_ROOM", x = 19, y = 4, facing = "down", sight = 1 },
+      { map = "GOLDENROD_UNDERGROUND_SWITCH_ROOM", x = 13, y = 4, facing = "down", sight = 1 },
+      { map = "GOLDENROD_UNDERGROUND_SWITCH_ROOM", x = 7, y = 4, facing = "down", sight = 1 },
+      { map = "GOLDENROD_UNDERGROUND_SWITCH_ROOM", x = 2, y = 4, facing = "right", sight = 3 },
     } },
   { map = "TEAM_ROCKET_BASE_B1F", name = "Rocket Hideout", event = 40,
     -- The Pokemon they stole here (given back when the executive falls)

@@ -159,9 +159,9 @@ local maps = { ROUTE_32 = {}, X = {} }
 eq(Fishing.placeOnMaps(maps, { ROUTE_32 = "FISHGROUP_QWILFISH", NOT_A_MAP = "FISHGROUP_POND" }), 1, "groups onto maps")
 eq(maps.ROUTE_32.fishGroup, "FISHGROUP_QWILFISH", "the map's group")
 
--- The Basement Key: facing the Warehouse Entrance's door, the door's script.
+-- The Basement Key: facing the Goldenrod Underground's door, the door's script.
 local door = { x = 16, y = 6, scriptKey = "1c:51da" }
-local warehouse = { map = { id = "WAREHOUSE_ENTRANCE", def = { bgEvents = { door } } },
+local warehouse = { map = { id = "GOLDENROD_UNDERGROUND", def = { bgEvents = { door } } },
   player = { cellX = 16, cellY = 7, facing = "up" } }
 eq(ItemUse.basementDoorScript(warehouse), "1c:51da", "facing the door, the door's script")
 warehouse.player.facing = "left"

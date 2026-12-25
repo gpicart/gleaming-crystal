@@ -37,7 +37,7 @@ TmPlaces.GIVE_OP = "cart_tm_place_give"
 -- Polished's TM balls are OBJECTTYPE_ITEMBALL with PLAYEREVENT_TMHMBALL
 -- (10) in the sight byte and a quantity of 0 (Items.placeOnMaps).
 TmPlaces.BALL_SIGHT = 10
-TmPlaces.BALL_SPRITE = "SPRITE_BALL_CUT_FRUIT"
+TmPlaces.BALL_SPRITE = "SPRITE_BALL_CUT_TREE"
 -- constants/event_flags.asm: EVENT_CLEARED_RADIO_TOWER (Heist.lua,
 -- Announce.lua), and the flag that hides the Radio Tower's civilians
 -- while Team Rocket holds it (RadioTower1F's people).

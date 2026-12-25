@@ -143,9 +143,9 @@ return function(game)
   local keptLater = {}
   for i, ev in ipairs(later) do keptLater[i] = world.events:get(ev) and true or false; world.events:set(ev, true) end
   local Visited = cartModule(game, "Visited")
-  local keptSeen = save[Visited.KEY] and save[Visited.KEY].WAREHOUSE_ENTRANCE
+  local keptSeen = save[Visited.KEY] and save[Visited.KEY].GOLDENROD_UNDERGROUND
   save[Visited.KEY] = save[Visited.KEY] or {}
-  save[Visited.KEY].WAREHOUSE_ENTRANCE = true
+  save[Visited.KEY].GOLDENROD_UNDERGROUND = true
   save.inventory = save.inventory or {}
   local keptTicket = save.inventory.S_S_TICKET
   save.inventory.S_S_TICKET = 1
@@ -157,7 +157,7 @@ return function(game)
     and has(r, "^Rival: ") and has(r, "^Ship: "), "Friday: Frieda, Lapras, the barber, the rival, the ship")
   still("1e-friday")
   for i, ev in ipairs(later) do world.events:set(ev, keptLater[i]) end
-  save[Visited.KEY].WAREHOUSE_ENTRANCE = keptSeen
+  save[Visited.KEY].GOLDENROD_UNDERGROUND = keptSeen
   save.inventory.S_S_TICKET = keptTicket
   for _ = 1, 8 do L.U.tap(game, "right"); L.U.wait(6) end
   L.check(gear.agendaPage == 3 and gear.agendaDay == 0, "right walks to Sunday and stays")

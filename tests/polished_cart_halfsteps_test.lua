@@ -85,5 +85,16 @@ leader:scriptStep("up")
 world:followStep(leader, 4, 10)
 eq(follower.targetY, 10, "a plain follow takes the cell the leader left")
 
+-- The cart is drawn under the rider: sorted higher, drawn where it was.
+local Objects = require("cart.runtime.Objects")
+local pad = { px = 0, py = 160, spriteYOffset = 0, def = { polishedMovement = "SPRITEMOVEDATA_SPINARAK_CART" } }
+local person = { px = 0, py = 160, spriteYOffset = 0, def = { polishedMovement = "SPRITEMOVEDATA_STANDING_DOWN" } }
+local seen
+local Stage = { drawPeople = function() seen = { pad.py, pad.py + pad.spriteYOffset, person.py } end }
+Objects.patchUnderfoot(Stage)
+Stage.drawPeople({ npcs = { pad, person } })
+check(seen[1] < seen[3] and seen[2] == 160, "the cart sorts under and stays in place")
+check(pad.py == 160 and pad.spriteYOffset == 0, "and is put back after the drawing")
+
 print(("polished_cart_halfsteps_test: %d/%d"):format(checks.passed, checks.total))
 if checks.passed ~= checks.total then os.exit(1) end

@@ -23,7 +23,6 @@ Floors.LABELS = {
   CELADON_DEPT_STORE_3F = "TMs and games",
   CELADON_DEPT_STORE_4F = "Stones, gifts",
   CELADON_DEPT_STORE_5F = "Vitamins, X items",
-  CELADON_DEPT_STORE_6F = "Vending machines",
 }
 
 -- The label of a floor's map, or nil.

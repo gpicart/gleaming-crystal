@@ -21,7 +21,7 @@ local function world(coll, opts)
     coordFired = 0, warped = 0,
     map = {
       cellCollision = function() return coll end,
-      warpAt = function() return { def = { map = "ROUTE_23" } } end,
+      warpAt = function() return { def = { map = "ROUTE_23_NORTH" } } end,
     },
   }
   function w:tryCoordScript()

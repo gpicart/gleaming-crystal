@@ -49,9 +49,9 @@ local function maps(list) local out = {} for _, p in ipairs(list) do out[#out + 
 local none = function() return false end
 local all = function() return true end
 eq(maps(Heist.eligible({ kanto = false, event = none })),
-  "UNDERGROUND_PATH_SWITCH_ROOM_ENTRANCES,RADIO_TOWER_1F,UNION_CAVE_1F", "no story event: three Johto places")
+  "GOLDENROD_UNDERGROUND_SWITCH_ROOM,RADIO_TOWER_1F,UNION_CAVE_1F", "no story event: three Johto places")
 eq(maps(Heist.eligible({ kanto = false, event = all })),
-  "SLOWPOKE_WELL_B1F,UNDERGROUND_PATH_SWITCH_ROOM_ENTRANCES,TEAM_ROCKET_BASE_B1F,RADIO_TOWER_1F,UNION_CAVE_1F",
+  "SLOWPOKE_WELL_B1F,GOLDENROD_UNDERGROUND_SWITCH_ROOM,TEAM_ROCKET_BASE_B1F,RADIO_TOWER_1F,UNION_CAVE_1F",
   "Johto: five places")
 eq(#Heist.eligible({ kanto = true, event = all }), 8, "after the Hall of Fame: eight")
 eq(#Heist.eligible({ kanto = true, event = function(n) return n ~= 318 end }), 7, "the Power Plant waits for the power")
@@ -214,7 +214,8 @@ end
 -- chained (no free cells left), each post seeing, on the place's own map,
 -- with people where they live.
 do
-  local want = { UNDERGROUND_PATH_SWITCH_ROOM_ENTRANCES = 0, TEAM_ROCKET_BASE_B1F = 0, POWER_PLANT = 7, CELADON_GAME_CORNER = 8,
+  local want = { GOLDENROD_UNDERGROUND_SWITCH_ROOM = 0, TEAM_ROCKET_BASE_B1F = 0, POWER_PLANT = 7,
+    CELADON_GAME_CORNER = 8,
     SLOWPOKE_WELL_B1F = 0, UNION_CAVE_1F = 0, MOUNT_MOON_1F = 0 }
   for _, p in ipairs(Heist.PLACES) do
     check(p.posts ~= nil and #p.posts == Heist.SQUAD and p.cells == nil, p.map .. ": four posts, no free cells")
