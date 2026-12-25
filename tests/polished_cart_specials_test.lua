@@ -194,7 +194,7 @@ do
   Specials.chooseItemWith(mvm, function() n = n + 1; return picks[n] end)
   check(mvm.scriptVar == 1 and n == 3, "ChooseItem: a TM and a key item refused, then the Rare Bone")
   check(#shown == 2 and shown[1] == "That item can't be\nselected.", "ItemCantBeSelectedText for each refusal")
-  check(mvm.mem[0xd109] == 240 and mvm.curItem == 240, "the item in wCurItem for readmem")
+  check(Specials.state.chosenItem == picks[3], "the chosen item is kept for the specials after it")
   Specials.HANDLERS.GetFossilManiacPrice(mvm)
   check(mvm.scriptVar == 1 and mvm.cartNum == 5000, "the fossil maniac pays 5000 for a Rare Bone")
   Specials.HANDLERS.GetGourmetManiacPrice(mvm)

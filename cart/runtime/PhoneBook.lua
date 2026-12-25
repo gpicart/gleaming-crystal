@@ -15,6 +15,7 @@
 --   PhoneBook.step(...)          the list's cursor and scroll
 --   PhoneBook.compact(list)      the numbers held, in order, no holes
 --   PhoneBook.size(contacts)     the book's length: every contact's slot
+local Addresses = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "Addresses")
 local PhoneBook = {}
 
 -- The rows in view on the card.
@@ -131,11 +132,11 @@ function PhoneBook.compact(list)
 end
 
 -- The phone trainers' fight counts (wJackFightCount..wErinFightCount):
--- Polished's rematch scripts keep each in one WRAM byte, from $da3e in this
--- order, through readmem / loadmem, so the VM keeps it in save.scriptMem by
--- that address.  The count says which of the trainer's teams was fought
+-- Polished's rematch scripts keep each in one WRAM byte, in this order,
+-- through readmem / loadmem, so the VM keeps it in save.scriptMem by that
+-- address.  The count says which of the trainer's teams was fought
 -- last (PR 2's page).
-PhoneBook.FIGHT_COUNT_BASE = 0xda3e
+PhoneBook.FIGHT_COUNT_BASE = Addresses.ram.wJackFightCount
 PhoneBook.FIGHT_COUNT_ORDER = { "JACK", "BEVERLY", "HUEY", "GAVEN", "BETH", "JOSE", "REENA", "JOEY",
   "WADE", "RALPH", "LIZ", "ANTHONY", "TODD", "GINA", "IRWIN", "ARNIE", "ALAN", "DANA", "CHAD", "DEREK",
   "TULLY", "BRENT", "TIFFANY", "VANCE", "WILTON", "KENJI", "PARRY", "ERIN" }

@@ -1,5 +1,5 @@
 -- Phase 10, PR 3: Clair's gym, the Dragon's Den and the Shrine.  The
--- gym's 2F stone table read from its MAPCALLBACK_STONETABLE (ScriptLink.lua,
+-- gym's 2F stone table read from its MAPCALLBACK_CMDQUEUE (ScriptLink.lua,
 -- PR 2's reader, on the gym's three rows), and `givepoke`'s special move
 -- (Script_givepoke's wCurPlayerMove: the Shrine's Dratini and Extreme Speed),
 -- which the engine's givepoke has no operand for.
@@ -23,7 +23,7 @@ local world = {
     { warp = 4, object = 3, scriptKey = "BlackthornGym2FBoulders_Disappear6" },
   } }, { op = "endcallback" } } },
   mapCallbackScript = function(_, kind)
-    if kind == "MAPCALLBACK_STONETABLE" then return "BlackthornGym2FBoulders" end
+    if kind == "MAPCALLBACK_CMDQUEUE" then return "BlackthornGym2FBoulders" end
   end,
 }
 local entry = ScriptLink.stoneTableEntry(world, 2)

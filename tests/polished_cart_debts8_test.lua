@@ -7,6 +7,7 @@ package.path = "./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;" .. p
 local Banner = dofile("cart/runtime/ui/MapSignBanner.lua")
 local TmPocket = dofile("cart/runtime/TmPocket.lua")
 local MenuStrings = dofile("cart/runtime/MenuStrings.lua")
+local Addresses = require("cart.runtime.Addresses")
 local ItemIcon = dofile("cart/runtime/ui/ItemIcon.lua")
 
 local passed, total = 0, 0
@@ -80,7 +81,7 @@ eq(rows[3].showCount, true, "an item row keeps its count")
 -- The Park Ball's icon.
 local scripts = { gate = {
   { op = "writetext", text = "ReceivedParkBalls" },
-  { op = "callasm", args = { 0x04, 0x93, 0x4d } },
+  { op = "callasm", args = Addresses.operands(Addresses.routines.ShowParkBallIcon) },
   { op = "playsound" },
 } }
 eq(ItemIcon.foldSpecials(scripts), 1, "callasm ShowParkBallIcon is folded")

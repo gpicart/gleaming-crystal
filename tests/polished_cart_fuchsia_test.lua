@@ -5,6 +5,7 @@ package.path = "./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;" .. p
 
 local Specials = require("cart.runtime.Specials")
 local ScriptLink = require("cart.runtime.ScriptLink")
+local Addresses = require("cart.runtime.Addresses")
 local VariableSprites = require("cart.runtime.VariableSprites")
 
 local checks = require("tests.polished_harness").new()
@@ -37,8 +38,9 @@ lucky(vm)
 eq(vm.scriptVar, 1, "\"Lucky\": Lucky Island")
 
 -- Route 19's rocks: AskRockSmashScript's two routines are answered.
-eq(ScriptLink.ASM[0x034fee], "HasRockSmash", "callasm HasRockSmash (03:4fee)")
-eq(ScriptLink.ASM[0x034d88], "PrepareOverworldMove", "callasm PrepareOverworldMove (03:4d88)")
+eq(ScriptLink.ASM[Addresses.routines.HasRockSmash], "HasRockSmash", "callasm HasRockSmash")
+eq(ScriptLink.ASM[Addresses.routines.PrepareOverworldMove], "PrepareOverworldMove",
+  "callasm PrepareOverworldMove")
 
 -- Polished's sprite numbers count from SPRITE_NONE = 0.
 local order = { "SPRITE_NONE" }

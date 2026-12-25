@@ -5,6 +5,7 @@ package.path = "./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;" .. p
 
 local CutTreeAnim = require("cart.runtime.CutTreeAnim")
 local ScriptLink = require("cart.runtime.ScriptLink")
+local Addresses = require("cart.runtime.Addresses")
 
 local checks = require("tests.polished_harness").new()
 local check, eq = checks.check, checks.eq
@@ -18,8 +19,8 @@ eq(CutTreeAnim.offset(18), 4, "frame 18: 4 px")
 eq(CutTreeAnim.offset(19), 8, "frame 19: 8 px")
 eq(CutTreeAnim.FRAMES, 34, "2 frames, then Cut_WaitAnimSFX's 32")
 
--- CutDownTree by Polished's address (polishedcrystal-3.2.3.sym 03:48a2).
-eq(ScriptLink.ASM[0x0348a2], "CutDownTree", "callasm CutDownTree is the cart's")
+-- CutDownTree by Polished's address.
+eq(ScriptLink.ASM[Addresses.routines.CutDownTree], "CutDownTree", "callasm CutDownTree is the cart's")
 
 -- The NPC the pool keeps for the object.
 local npc = { px = 160, py = 432 }

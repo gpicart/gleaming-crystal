@@ -17,14 +17,14 @@
 --     disliked - liked (0: a neutral nature).
 --   * SpecialSeenMon (engine/events/specials.asm): marks the species
 --     `setmonval` left as seen (Eusine shows the beasts not caught yet).
+local Addresses = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "Addresses")
 local MODULE = ...
 local ROOT = (MODULE or ""):gsub("Celadon$", "")
 
 local Celadon = {}
 
--- polishedcrystal-3.2.3.sym, 01:d1f0..d1f2.
-Celadon.MINT_TEA_LIKED = 0xd1f1
-Celadon.MINT_TEA_DISLIKED = 0xd1f2
+Celadon.MINT_TEA_LIKED = Addresses.ram.wMintTeaLikedFlavor
+Celadon.MINT_TEA_DISLIKED = Addresses.ram.wMintTeaDislikedFlavor
 
 Celadon.HYPER_LEVEL_REQ = 50 -- HYPER_LEVEL_REQ
 Celadon.MODERN_MAX_EV = 252 -- MODERN_MAX_EV

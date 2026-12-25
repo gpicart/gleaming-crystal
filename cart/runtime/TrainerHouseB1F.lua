@@ -19,12 +19,13 @@
 -- the cart turns it off (no Mystery Gift trainer in Polished).
 local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or "cart/runtime")
   :gsub("^%./", ""):gsub("[/\\]", ".") .. ".Patch")
+local Addresses = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "Addresses")
 local TrainerHouseB1F = {}
 
--- polishedcrystal-3.2.3.sym.
-TrainerHouseB1F.PICK = 0x277e0c
-TrainerHouseB1F.NAME = 0x277e9a
-TrainerHouseB1F.LOAD = 0x277eaa
+local ROUTINES = Addresses.routines
+TrainerHouseB1F.PICK = ROUTINES["TrainerHouseB1FCallback.PickDailyTrainerHouseOpponent"]
+TrainerHouseB1F.NAME = ROUTINES["TrainerHouseReceptionistScript.GetOpponentName"]
+TrainerHouseB1F.LOAD = ROUTINES["TrainerHouseReceptionistScript.LoadOpponentTrainer"]
 
 -- OPP_CAL .. OPP_MADOKA: class and id (constants/trainer_constants.asm),
 -- the class's sprite (data/trainers/sprites.asm), and the check that makes

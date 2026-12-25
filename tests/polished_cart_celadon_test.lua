@@ -69,7 +69,8 @@ v = vm({ scriptVar = 243, specials = { world = { game = { save = save } } } })
 Specials.HANDLERS.SpecialSeenMon(v)
 check(save.pokedex.seen.RAIKOU, "SpecialSeenMon marks the species seen")
 
-check(require("cart.runtime.ScriptLink").ASM[0x034397] == "Diploma", "callasm Diploma (03:4397) is answered")
+check(require("cart.runtime.ScriptLink").ASM[require("cart.runtime.Addresses").routines.Diploma] == "Diploma",
+  "callasm Diploma is answered")
 
 print(("polished_cart_celadon_test: %d/%d"):format(checks.passed, checks.total))
 if checks.passed ~= checks.total then os.exit(1) end

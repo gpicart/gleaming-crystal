@@ -41,14 +41,15 @@ local GameClock = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtim
 local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or "cart/runtime")
   :gsub("^%./", ""):gsub("[/\\]", ".") .. ".Patch")
 local HookOrder = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "HookOrder")
+local Addresses = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "Addresses")
 local MODULE = ...
 local Forms = require((MODULE or "cart.runtime.Grottoes"):match("^(.-)[^%.]+$") .. "Forms")
 local Grottoes = {}
 
--- polishedcrystal-3.2.3.sym: the two routines the std script calls.
+-- The two routines the std script calls.
 Grottoes.ASM = {
-  [0x2f4c28] = "StoreCurHiddenGrotto", -- _HiddenGrottoInitScript.StoreCurHiddenGrotto
-  [0x2f4c2e] = "BackupMap",            -- _HiddenGrottoBackupMap
+  [Addresses.routines["_HiddenGrottoInitScript.StoreCurHiddenGrotto"]] = "StoreCurHiddenGrotto",
+  [Addresses.routines._HiddenGrottoBackupMap] = "BackupMap",
 }
 Grottoes.UNDEFINED, Grottoes.POKEMON, Grottoes.ITEM, Grottoes.HIDDEN_ITEM, Grottoes.EMPTY = 0, 1, 2, 3, 4
 Grottoes.SPECIALS = { "InitializeHiddenGrotto", "GetHiddenGrottoContents", "EmptiedHiddenGrotto" }
@@ -228,8 +229,7 @@ function Grottoes.apply(mod, cache, Log)
   mod.hooks:wrap("script.command", function(nextFn, ctx, op, args, cmd)
     local vm = ctx and ctx.vm
     if op == "callasm" and vm then
-      local a = args or (cmd and cmd.args) or {}
-      local name = Grottoes.ASM[((a[1] or 0) * 0x10000) + (a[2] or 0) + (a[3] or 0) * 0x100]
+      local name = Grottoes.ASM[Addresses.far(args or (cmd and cmd.args))]
       if name == "StoreCurHiddenGrotto" then
         local st = Grottoes.state(save())
         if st then st.current = vm.scriptVar end

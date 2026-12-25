@@ -44,6 +44,7 @@
 local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or "cart/runtime")
   :gsub("^%./", ""):gsub("[/\\]", ".") .. ".Patch")
 local HookOrder = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "HookOrder")
+local Addresses = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "Addresses")
 local MODULE = ...
 local BugContest = {}
 
@@ -92,7 +93,7 @@ end
 
 -- BugContestJudging's prize for a placing (0 is none) at a period of day.
 BugContest.FIRST_PLACE = { MORN = "SHINY_STONE", DAY = "SUN_STONE", EVE = "DUSK_STONE", NITE = "MOON_STONE" }
-BugContest.ADDRESS_PRIZE = 0xdc73 -- wBugContestOfficerPrize (polishedcrystal-3.2.3.sym)
+BugContest.ADDRESS_PRIZE = Addresses.ram.wBugContestOfficerPrize
 function BugContest.prize(place, period)
   if place == 1 then return BugContest.FIRST_PLACE[period] or BugContest.FIRST_PLACE.DAY end
   if place == 2 then return "EVERSTONE" end
@@ -159,7 +160,7 @@ function BugContest.apply(mod, cache, Log)
     mod.hooks:wrap("script.command", function(nextFn, ctx, op, args, cmd)
       local vm = ctx and ctx.vm
       if op == "readmem" and vm and cmd and cmd.args
-          and (cmd.args[1] or 0) + (cmd.args[2] or 0) * 256 == BugContest.ADDRESS_PRIZE then
+          and Addresses.word(cmd) == BugContest.ADDRESS_PRIZE then
         local state = Engine.state(mod.game and mod.game.save)
         local id = state and state.cartPrize
         local def = id and items[id]

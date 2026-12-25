@@ -31,6 +31,9 @@ local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/
   :gsub("^%./", ""):gsub("[/\\]", ".") .. ".Patch")
 local HookOrder = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "HookOrder")
 local GiftBox = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "GiftBox")
+local Addresses = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "Addresses")
+local NewCommands = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "NewCommands")
+local EngineMemory = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "EngineMemory")
 local ScriptLink = {}
 local cutTreeAnim = ((...) or "cart.runtime."):match("^(.-runtime%.)") .. "CutTreeAnim"
 local TEACHABLES = ((...) or "cart.runtime."):match("^(.-runtime%.)") .. "Teachables"
@@ -128,6 +131,7 @@ ScriptLink.STEPS = {
   [0x62] = STEP, [0x63] = STEP + 1, [0x64] = STEP + 2, [0x65] = STEP + 3, -- stairs_step
   [0x66] = SLEEP_1,                                                     -- exeggutor_shake
   [0x67] = STEP + 3,                                                    -- paired_step_right
+  [0x6a] = STEP + 2, [0x6b] = STEP + 3, -- half_step_left and _right; down and up are HalfSteps.lua's
 }
 -- step_sleep ($46) and step_shake ($55) take a parameter byte, which is
 -- not a step and is not translated.
@@ -179,36 +183,12 @@ function ScriptLink.sfxId(polishedId, polishedOrder, order)
   end
 end
 
--- Polished's routines a `callasm` reaches that the cart answers, by
--- bank * $10000 + address (polishedcrystal-3.2.3.sym).  The engine's
--- callasm is a no-op that leaves wScriptVar alone, so without these a
--- script's test after the call reads a stale value.
-ScriptLink.ASM = {
-  [0x0351fc] = "HasCutAvailable", -- AskCutTreeScript, the cut trees
-  [0x1c69b6] = "Kurt1.CheckHaveAnyApricorns", -- KurtsHouse.asm
-  [0x234080] = "FadeInPalettes", -- Route36NationalParkGate.asm, after the judging's fade to black
-  -- The S.S. Aqua's captain's cabin and Lt. Surge's gym.
-  [0x23407c] = "FadeInPalettes_EnableDynNoApply", -- FastShipCabins_SE_SSE_CaptainsCabin.asm
-  [0x3e78bd] = "DisableDynPalUpdates", -- the same scene
-  [0x000afe] = "SetBlackObjectPals", -- the same scene
-  [0x1074d6] = "SampleVermilionGymTrashCans", -- VermilionGym.asm
-  [0x107541] = "CheckVermilionGymTrashCan", -- VermilionGym.asm
-  -- The game designer's diploma (CeladonMansion3F.asm).
-  [0x034397] = "Diploma",
-  -- Route 19's rocks (AskRockSmashScript, RockSmashScript).
-  [0x034fee] = "HasRockSmash",
-  [0x034d88] = "PrepareOverworldMove",
-  -- Script_CutTree and AutoCutTreeScript: the tree splits (CutTreeAnim.lua).
-  [0x0348a2] = "CutDownTree",
-  -- RockSmashScript's mon (engine/events/treemons.asm).
-  [0x2e4441] = "RockMonEncounter",
-  -- And its item when no mon came out (the same file).
-  [0x2e43e0] = "RockItemEncounter",
-  -- The Great Tree of Cherrygrove Bay (CherrygroveBay.asm): which lures the
-  -- bag holds, and the menu that picks one (engine/events/lures.asm).
-  [0x784000] = "CheckForLures",
-  [0x78402f] = "SetUpLureMenu",
-}
+-- Polished's routines a `callasm` reaches that the cart answers, address ->
+-- label (Addresses.lua).  The engine's callasm is a no-op that leaves
+-- wScriptVar alone, so without these a script's test after the call reads a
+-- stale value.
+ScriptLink.ASM = {}
+for label, address in pairs(Addresses.routines) do ScriptLink.ASM[address] = label end
 
 -- CheckForLures' bits in hScriptVar, and SetUpLureMenu's answers: the lure's
 -- row here (1 Harsh, Moltres; 2 Potent, Articuno; 3 Malign, Zapdos), or 0
@@ -255,10 +235,10 @@ function ScriptLink.rockItem(roll)
   return nil
 end
 
--- wTempWildMonSpecies in polishedcrystal-3.2.3.sym (01:d234): RockSmashScript
--- reads RockMonEncounter's mon back from there with `readmem`.  The engine
--- answers that read at Crystal's address (01:d22e), so the cart moves it.
-ScriptLink.TEMP_WILD_MON_SPECIES = 0xd234
+-- RockSmashScript reads RockMonEncounter's mon back with `readmem`.  The
+-- engine answers that read at Crystal's address (01:d22e), so the cart moves
+-- it to Polished's.
+ScriptLink.TEMP_WILD_MON_SPECIES = Addresses.ram.wTempWildMonSpecies
 
 -- HasCutAvailable (engine/events/overworld.asm): a party mon (not an egg)
 -- knows Cut, or the HM is in the bag and one can learn it (Polished's
@@ -373,10 +353,10 @@ function ScriptLink.addSpecialMove(mon, id, pp)
   return slot
 end
 
--- The engine's queue entry for a map whose MAPCALLBACK_STONETABLE runs
+-- The engine's queue entry for a map whose MAPCALLBACK_CMDQUEUE runs
 -- `usestonetable` (World:extractedCmdQueue's shape), or nil.
 function ScriptLink.stoneTableEntry(world, kind)
-  local key = world.mapCallbackScript and world:mapCallbackScript("MAPCALLBACK_STONETABLE")
+  local key = world.mapCallbackScript and world:mapCallbackScript("MAPCALLBACK_CMDQUEUE")
   for _, cmd in ipairs(key and world.scripts and world.scripts[key] or {}) do
     if cmd.op == "usestonetable" then
       local rows = ScriptLink.stoneRows(cmd)
@@ -582,18 +562,6 @@ function ScriptLink.ownNumbers(K)
       return next(ctx, op, rowArgs, copyRow(cmd, { op = op, item = pending, args = rowArgs }))
     end
     if n == ITEM_FROM_MEM and GIVES[op] then return next(ctx, op, args, cmd) end
-    -- An item maniac's `readmem wCurItem` / `takeitem ITEM_FROM_MEM`: the
-    -- item Special_ChooseItem left (Specials.lua, ItemManiacs.lua).
-    if n == ITEM_FROM_MEM and op == "takeitem" then
-      local state = env.specials and env.specials.state
-      local chosen = state and state.chosenItem
-      local index = chosen and indexOf(chosen.id)
-      if index then
-        state.chosenItem = nil
-        local rowArgs = { index, (cmd.args or {})[2] or 1 }
-        return next(ctx, op, rowArgs, copyRow(cmd, { item = index, args = rowArgs }))
-      end
-    end
     return itemRow(next, ctx, op, cmd, "item", n)
   end
   for _, op in ipairs({ "giveitem", "verbosegiveitem", "verbosegiveitemvar", "takeitem",
@@ -1322,8 +1290,7 @@ function ScriptLink.ownSpecies(K)
       if env.bridges then env.bridges.run(env.world and env.world(), ctx.vm, cmd.bridge) end
       return nil
     end
-    local a = args or cmd.args or {}
-    local at = ((a[1] or 0) * 0x10000) + (a[2] or 0) + (a[3] or 0) * 0x100
+    local at = Addresses.far(args or cmd.args)
     -- The Trainer House's three routines (TrainerHouseB1F.lua).
     local house = env.trainerHouse and env.trainerHouse.handlers
     if house and house[at] then
@@ -1395,6 +1362,7 @@ function ScriptLink.new(env)
   ScriptLink.ownCommands(K)
   ScriptLink.ownCommands2(K)
   ScriptLink.ownSpecies(K)
+  NewCommands.install(K)
 
   link.OWN = OWN
 
@@ -1428,11 +1396,17 @@ function ScriptLink.apply(mod, cache, daytime, Log, Items)
   local game = mod.game
   local data = game and game.data
   local seen = {}
+  local function period()
+    local world = game and game.world
+    return daytime(world and world.hour and world:hour() or nil)
+  end
+  local prevWarp
+  mod.events:on("player.warped", function(ev)
+    prevWarp = NewCommands.warpNumber(game and game.world and game.world.maps, ev)
+  end)
   local link = ScriptLink.new({
-    period = function()
-      local world = game and game.world
-      return daytime(world and world.hour and world:hour() or nil)
-    end,
+    period = period,
+    prevWarp = function() return prevWarp end,
     world = function() return game and game.world end,
     names = cache:data("names"),
     romText = cache:data("rom_text"),
@@ -1478,10 +1452,10 @@ function ScriptLink.apply(mod, cache, daytime, Log, Items)
   -- MAPCALLBACK_CMDQUEUE: World:writeCmdQueue reads the callback's
   -- `writecmdqueue` (World:extractedCmdQueue), else falls back to its own
   -- hand-ported tables (CmdQueue.STONE_TABLES, the Ice Path's B1F and
-  -- Blackthorn's gym).  Polished's callback is MAPCALLBACK_STONETABLE with
-  -- `usestonetable`, so the engine found none and used its fallback, whose
-  -- scripts clear Crystal's event numbers (other flags in Polished's
-  -- numbering): the B2F twins of the Ice Path's boulders never appeared.
+  -- Blackthorn's gym).  Polished's callback runs `usestonetable`, so the
+  -- engine found none and used its fallback, whose scripts clear Crystal's
+  -- event numbers (other flags in Polished's numbering): the B2F twins of
+  -- the Ice Path's boulders never appeared.
   -- The cart reads `usestonetable` the way the engine reads `writecmdqueue`.
   do
     local World = require("src.world.gen2.World")
@@ -1493,9 +1467,11 @@ function ScriptLink.apply(mod, cache, daytime, Log, Items)
       return ScriptLink.stoneTableEntry(self, CmdQueue.STONETABLE)
     end)
     Patch.replace(World, "tempWildMonSpeciesAddress", function() return ScriptLink.TEMP_WILD_MON_SPECIES end)
+    EngineMemory.install(World, period)
   end
   local scripts = data and data.gen2Scripts
   local lists, bytes = ScriptLink.translateMovements(scripts and scripts.movements)
+  NewCommands.translate(scripts)
   mod.hooks:wrap("script.command", link.call, HookOrder.of("script.command", "ScriptLink"))
   return link, lists, bytes
 end

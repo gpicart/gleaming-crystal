@@ -12,6 +12,7 @@ local check, eq = S.check, S.eq
 
 local Objects = dofile("cart/runtime/Objects.lua")
 local ScriptLink = dofile("cart/runtime/ScriptLink.lua")
+local Addresses = require("cart.runtime.Addresses")
 local InitialEvents = dofile("cart/runtime/InitialEvents.lua")
 local Audio = require("cart.runtime.Audio")
 
@@ -488,11 +489,12 @@ local cutLink = ScriptLink.new({ period = function() return "DAY" end, note = fu
   world = function() return { game = { save = cutSave } } end, polishedPokemon = dex, hasBadge = hive })
 reset()
 vm.scriptVar = 0
-cutLink.call(next, ctx, "callasm", { 3, 0xfc, 0x51 }, { op = "callasm", args = { 3, 0xfc, 0x51 } })
+local hasCut = Addresses.operands(Addresses.routines.HasCutAvailable)
+cutLink.call(next, ctx, "callasm", hasCut, { op = "callasm", args = hasCut })
 eq(vm.scriptVar, 1, "HasCutAvailable without Cut: 1, the tree says it can be cut")
 eq(#ran, 0, "and the engine's no-op does not run")
 cutSave.hive, cutSave.party[1].moves = true, { "CUT" }
-cutLink.call(next, ctx, "callasm", { 3, 0xfc, 0x51 }, { op = "callasm", args = { 3, 0xfc, 0x51 } })
+cutLink.call(next, ctx, "callasm", hasCut, { op = "callasm", args = hasCut })
 eq(vm.scriptVar, 0, "with Cut and the badge: 0")
 reset()
 cutLink.call(next, ctx, "callasm", { 3, 0x63, 0x4f }, { op = "callasm", args = { 3, 0x63, 0x4f } })
@@ -550,15 +552,15 @@ do
   eq(ScriptLink.rockItem(205), "BRICK_PIECE", "205: Brick Piece's last")
   eq(ScriptLink.rockItem(206), nil, "206: nothing")
   eq(ScriptLink.rockItem(255), nil, "255: nothing")
-  eq(ScriptLink.ASM[0x2e43e0], "RockItemEncounter", "the callasm is answered")
+  eq(ScriptLink.ASM[Addresses.routines.RockItemEncounter], "RockItemEncounter", "the callasm is answered")
 end
 
 -- The Great Tree's lures (playtest 2026-12-07): CheckForLures' bits and
 -- SetUpLureMenu's rows, whose answers the script's ifequal ladder reads
 -- (1 Moltres, 2 Articuno, 3 Zapdos).
 do
-  eq(ScriptLink.ASM[0x784000], "CheckForLures", "CheckForLures is answered")
-  eq(ScriptLink.ASM[0x78402f], "SetUpLureMenu", "SetUpLureMenu is answered")
+  eq(ScriptLink.ASM[Addresses.routines.CheckForLures], "CheckForLures", "CheckForLures is answered")
+  eq(ScriptLink.ASM[Addresses.routines.SetUpLureMenu], "SetUpLureMenu", "SetUpLureMenu is answered")
   local function bag(list2)
     local set = {}
     for _, id in ipairs(list2) do set[id] = true end
