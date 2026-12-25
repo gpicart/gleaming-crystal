@@ -46,8 +46,8 @@ local Garden = {}
 Garden.OP = "cart_garden"
 Garden.SCRIPT = "cart:garden:"
 Garden.TAG = "garden"
--- The plots, berry trees in the yard's tilled field (Tilesets.lua's $fd,
--- $fe), the way a Harvest Moon field is laid (gpicart, 2026-11-18/19):
+-- The plots, berry trees in the yard's tilled field (Tilesets.lua's $100,
+-- $101), the way a Harvest Moon field is laid (gpicart, 2026-11-18/19):
 -- the field's top and bottom rows, six trees each, a free cell between
 -- two trees so they stand evenly apart, with two tilled rows between the
 -- rows to walk in.  Every tree is picked from any side.  The first eight

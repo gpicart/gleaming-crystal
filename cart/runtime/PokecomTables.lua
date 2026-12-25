@@ -41,18 +41,18 @@ PokecomTables.MACHINE_SPECIAL = "JudgeMachine"
 -- right wall).  A rug under the tables and palms against the wall: the
 -- blocks below.
 PokecomTables.BLOCK_X = 11
--- $58-$5e are the cart's (Tilesets.EXTRA_BLOCKS): the big palms against the
--- wall ($58/$5a their leaves at the wall's foot, $59/$5b their pots), and
--- one wide rug under the tables ($5c left, $5d middle, $5e right).  Block
+-- $100-$106 are the cart's (Tilesets.EXTRA_BLOCKS): the big palms against the
+-- wall ($100/$102 their leaves at the wall's foot, $101/$103 their pots), and
+-- one wide rug under the tables ($104 left, $105 middle, $106 right).  Block
 -- column 12 keeps the plain foot: the hidden Rare Candy is at (24, 3).
 -- (gpicart, 2026-11-18.)
 PokecomTables.BLOCKS = {
   { 0x1c, 0x1c, 0x1c, 0x1c, 0x1c },
-  { 0x58, 0x0d, 0x58, 0x0d, 0x5a },
-  { 0x59, 0x01, 0x59, 0x01, 0x5b },
+  { 0x100, 0x0d, 0x100, 0x0d, 0x102 },
+  { 0x101, 0x01, 0x101, 0x01, 0x103 },
   { 0x19, 0x07, 0x19, 0x07, 0x19 },
   { 0x1a, 0x18, 0x1a, 0x18, 0x1a },
-  { 0x01, 0x5c, 0x5d, 0x5e, 0x01 },
+  { 0x01, 0x104, 0x105, 0x106, 0x01 },
   { 0x01, 0x01, 0x01, 0x01, 0x01 },
 }
 -- The bottom wall's two small palm blocks ($15, which gpicart found looked

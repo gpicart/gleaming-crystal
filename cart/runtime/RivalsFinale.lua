@@ -48,10 +48,10 @@ local Finale = {}
 
 Finale.KEY = "gleamingFinale"
 Finale.MAP = "SILVER_CAVE_ROOM_3"
--- Red stands at (10, 6); the way in comes up column 9 to row 8.
+-- Red stands at (8, 6); the way in comes up column 7 to row 8.
 Finale.SUMMIT = {
-  cap = { 7, 7, "right" },
-  laser = { 12, 7, "left" },
+  cap = { 6, 7, "right" },
+  laser = { 9, 7, "left" },
 }
 -- How near the player must be (columns, rows) to either of the two before
 -- the summit starts (Finale.stepStart).
@@ -467,7 +467,7 @@ function Finale.stepStart(world)
   -- the summit started on the stairs' first step, the two twenty rows north
   -- and out of sight).  Finale.SIGHT, not the screen's four rows: the 3D
   -- camera at its closest shows them only at its top edge from four rows
-  -- off, so the way up column 9 starts it from the top of the stairs.
+  -- off, so the way up column 7 starts it from the top of the stairs.
   local player = world.player
   local me = player and { player.cellX, player.cellY }
   if not me then return false end

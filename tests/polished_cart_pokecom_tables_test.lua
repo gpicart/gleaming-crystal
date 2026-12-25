@@ -40,8 +40,8 @@ local COLL = {
   [0x25] = { W, F, W, F }, [0x26] = { F, F, F, F }, [0x27] = { W, W, W, W },
   [0x29] = { W, W, F, F },
   -- The cart's (Tilesets.EXTRA_BLOCKS): the wall's foot over the palms, the rug.
-  [0x58] = { W, W, W, W }, [0x59] = { W, W, F, F }, [0x5a] = { W, W, W, W }, [0x5b] = { W, W, F, F },
-  [0x5c] = { F, F, F, F }, [0x5d] = { F, F, F, F }, [0x5e] = { F, F, F, F },
+  [0x100] = { W, W, W, W }, [0x101] = { W, W, F, F }, [0x102] = { W, W, W, W }, [0x103] = { W, W, F, F },
+  [0x104] = { F, F, F, F }, [0x105] = { F, F, F, F }, [0x106] = { F, F, F, F },
   [0x2a] = { F, W, F, F }, [0x2b] = { W, W, F, F },
 }
 
@@ -97,11 +97,11 @@ eq(PokecomTables.install(maps, scripts, text, {}), 0, "a second install adds nob
 local function block(bx, by) return def.blocks[by * 16 + bx + 1] end
 local want = {
   { 0x1c, 0x1c, 0x1c, 0x1c, 0x1c, 0x1c },
-  { 0x0d, 0x58, 0x0d, 0x58, 0x0d, 0x5a },
-  { 0x01, 0x59, 0x01, 0x59, 0x01, 0x5b },
+  { 0x0d, 0x100, 0x0d, 0x100, 0x0d, 0x102 },
+  { 0x01, 0x101, 0x01, 0x101, 0x01, 0x103 },
   { 0x01, 0x19, 0x07, 0x19, 0x07, 0x19 },
   { 0x01, 0x1a, 0x18, 0x1a, 0x18, 0x1a },
-  { 0x01, 0x01, 0x5c, 0x5d, 0x5e, 0x01 },
+  { 0x01, 0x01, 0x104, 0x105, 0x106, 0x01 },
   { 0x01, 0x01, 0x01, 0x01, 0x01, 0x01 },
 }
 local same = true
@@ -251,19 +251,19 @@ end
 ts.collision[0x01 + 1] = { 0, 0, 0, 0 }
 eq(Tilesets.addBlocks({ TILESET_POKECOM_CENTER = ts }), 7, "seven blocks added")
 eq(Tilesets.addBlocks({ TILESET_POKECOM_CENTER = ts }), 0, "once")
-local leaves, pots = ts.blocks[0x58 + 1], ts.blocks[0x59 + 1]
+local leaves, pots = ts.blocks[0x100 + 1], ts.blocks[0x101 + 1]
 eq(leaves[1], 0x0d * 16 + 1, "the palms: the wall's foot on top")
 eq(leaves[9], 0x14 * 16 + 1, "over the big palm's leaves")
-eq(ts.attributes[0x58 + 1][16], 0x14 * 16 + 1008, "with their attributes")
-eq(table.concat(ts.collision[0x58 + 1], ","),
+eq(ts.attributes[0x100 + 1][16], 0x14 * 16 + 1008, "with their attributes")
+eq(table.concat(ts.collision[0x100 + 1], ","),
   table.concat({ 0x0d * 4 + 1, 0x0d * 4 + 2, 0x14 * 4 + 1, 0x14 * 4 + 2 }, ","),
   "and their collision")
 eq(pots[1], 0x14 * 16 + 9, "then the pots")
 eq(pots[9], 0x01 * 16 + 9, "over plain floor")
-eq(table.concat(ts.collision[0x59 + 1], ","), table.concat({ 0x14 * 4 + 3, 0x14 * 4 + 4, 0, 0 }, ","),
+eq(table.concat(ts.collision[0x101 + 1], ","), table.concat({ 0x14 * 4 + 3, 0x14 * 4 + 4, 0, 0 }, ","),
   "the pots are walls, the floor under them floor")
-eq(ts.blocks[0x5a + 1][9], 0x16 * 16 + 1, "the right end is the other big palm")
-local left, mid, right = ts.blocks[0x5c + 1], ts.blocks[0x5d + 1], ts.blocks[0x5e + 1]
+eq(ts.blocks[0x102 + 1][9], 0x16 * 16 + 1, "the right end is the other big palm")
+local left, mid, right = ts.blocks[0x104 + 1], ts.blocks[0x105 + 1], ts.blocks[0x106 + 1]
 eq(left[1], 0x02 * 16 + 9, "the rug's left: the mat's corner")
 eq(left[2], 0x02 * 16 + 10, "then its middle")
 eq(mid[1], 0x02 * 16 + 10, "the middle: the mat's middle all across")
@@ -275,7 +275,7 @@ check(left[5] >= Tilesets.COMPOSED_BASE and left[9] >= Tilesets.COMPOSED_BASE, "
 check(left[5] ~= left[9], "its upper and lower rows differ")
 eq(mid[6], mid[5], "the middle's field is one tile repeated")
 check(left[5] ~= mid[5], "the corner's field has the border")
-eq(ts.attributes[0x5e + 1][8], 0x02 * 16 + 1016 - 8,
+eq(ts.attributes[0x106 + 1][8], 0x02 * 16 + 1016 - 8,
   "the right end's field takes the corner's attributes, bank bit off")
 local rows = ts.composed[left[5]]
 eq(rows[1][1], 0x02 * 16 + 13, "the field starts with the bottom tile's rows")
@@ -285,7 +285,7 @@ local lower = ts.composed[left[9]]
 eq(lower[8][1], 0x02 * 16 + 9, "the lower row ends with the top tile's checks")
 eq(lower[8][2], 7, "its last row")
 eq(Tilesets.plan(ts).composed, ts.composed, "the plan carries the composed tiles")
-for b = 0x5c, 0x5e do
+for b = 0x104, 0x106 do
   eq(table.concat(ts.collision[b + 1], ","), "0,0,0,0", ("rug block $%02x walked as floor"):format(b))
 end
 

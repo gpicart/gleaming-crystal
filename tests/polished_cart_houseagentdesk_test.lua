@@ -46,7 +46,7 @@ eq(def.blocks[0x63 + 1][1], 0x10 * 16 + 9, "$63: the bar is the service counter'
 eq(def.blocks[0x63 + 1][3], 0x04 * 16 + 3, "$63: plain floor in the advisor's cell")
 eq(def.blocks[0x63 + 1][11], 0x04 * 16 + 11, "$63: plain floor in the agent's cell")
 eq(def.blocks[0x64 + 1][1], 0x2e * 16 + 9, "$64: the bottom corner is the service counter's")
-eq(def.blocks[0x64 + 1][3], 0x0e * 16 + 1, "$64: the bottom arm's end is the service counter's")
+eq(def.blocks[0x64 + 1][3], 0x2e * 16 + 11, "$64: the bottom arm goes on as the service counter's")
 -- The drawn arm: the corner's dark and grey edge on top, the counter's
 -- bottom edge under it, the right tile closed by the end's edge; the
 -- counter's palette (its base tile's) and its 3D class.

@@ -205,7 +205,7 @@ return function(game)
   events:set(EV.BEAT_RED, false)
   events:set(EV.GOT_MYSTICTICKET_FROM_RED, false)
   game.world.clockHour = 14
-  game.world:warpToMapId("SILVER_CAVE_ROOM_3", 9, 28, "up"); P.settle(game)
+  game.world:warpToMapId("SILVER_CAVE_ROOM_3", 7, 28, "up"); P.settle(game)
   L.say("stand-in: Red not beaten, warped into Mt. Silver's last room")
   said = talkTo("SPRITE_RED", "Red")
   L.say("Red: %s", short(said))

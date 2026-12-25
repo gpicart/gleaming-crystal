@@ -125,7 +125,9 @@ local Convert = {}
 --      row and in both VRAM banks, and `fast` layers.
 -- v69: the fruit trees and the field's rocks on Polished 3.3.0's sheets
 --      (FruitTrees.lua, FieldRocks.lua).
-Convert.VERSION = 69
+-- v70: the cart's blocks of TILESET_JOHTO_TRADITIONAL and
+--      TILESET_POKECOM_CENTER from $100 on, past Polished 3.3.0's.
+Convert.VERSION = 70
 Convert.MARKER = "cart-convert.complete"
 
 function Convert.markerText(cache)

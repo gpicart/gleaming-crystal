@@ -100,9 +100,9 @@ for _, r in ipairs(closing) do check(not r[1]:find(":", 1, true), "a closing lin
 -- The cells: two actors on distinct cells, Red's and the way's free.
 check(Finale.SUMMIT.cap[1] ~= Finale.SUMMIT.laser[1], "two cells at the summit")
 for _, c in pairs(Finale.SUMMIT) do
-  check(not (c[1] == 10 and c[2] == 6), "nobody on Red's cell")
-  check(not (c[1] == 9 and c[2] >= 7 and c[2] <= 9), "nobody on the way in")
-  check(not (c[1] == 10 and c[2] == 7), "nobody in front of Red")
+  check(not (c[1] == 8 and c[2] == 6), "nobody on Red's cell")
+  check(not (c[1] == 7 and c[2] >= 7 and c[2] <= 9), "nobody on the way in")
+  check(not (c[1] == 8 and c[2] == 7), "nobody in front of Red")
 end
 eq(Finale.ROOM.cap[1] .. "," .. Finale.ROOM.cap[2], "8,4", "Cap on the visitor's cell")
 local HouseDecor = require("cart.runtime.HouseDecor")
@@ -173,8 +173,9 @@ if f then
   check(def ~= nil, "Red's room is " .. Finale.MAP)
   local red
   for _, o in ipairs(def and def.objects or {}) do if o.sprite == "SPRITE_RED" then red = o end end
-  check(red and red.x == 10 and red.y == 6, "Red on (10, 6)")
+  check(red and red.x == 8 and red.y == 6, "Red on (8, 6)")
   local function walk(x, y)
+    if x < 0 or y < 0 or x >= def.width * 2 or y >= def.height * 2 then return false end
     local okW, w = pcall(Map.defIsWalkableCell, def, ts, x, y)
     return okW and w and not (red and red.x == x and red.y == y)
   end
@@ -186,7 +187,7 @@ if f then
   local seen, queue, found = { [warp.x .. "," .. warp.y] = true }, { { warp.x, warp.y } }, false
   while #queue > 0 do
     local c = table.remove(queue, 1)
-    if c[1] == 10 and c[2] == 7 then found = true end
+    if c[1] == 8 and c[2] == 7 then found = true end
     for _, d in pairs(Rivals.DELTA) do
       local x, y = c[1] + d[1], c[2] + d[2]
       local k = x .. "," .. y

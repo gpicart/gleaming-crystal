@@ -458,8 +458,8 @@ Tilesets.IMAGE_DIR = "assets/generated/cart/tilesets/"
 -- { id, tiles, coll }: `tiles` lists the 16 positions, left to right and
 -- top to bottom, as { block, index } (the tile and its attributes at that
 -- index, 1-16, of that ROM block); `coll` the 4 quadrants as { block,
--- quadrant }, "floor" (block $01's) or a collision code.  Ids are 0-based and follow the
--- ROM's last block in order.
+-- quadrant }, "floor" (block $01's) or a collision code.  Ids are 0-based,
+-- past the ROM's last block and in order (padBlocks fills the ids between).
 local function rows(...)
   local out = {}
   for _, row in ipairs({ ... }) do
@@ -512,13 +512,13 @@ local function rug(left, right)
 end
 Tilesets.COMPOSED_BASE = 0x1000
 
--- The yard's tilled field's sixteen tiles (block $fd, and the right half
--- of its west edge, $fe): see EXTRA_BLOCKS.
+-- The yard's tilled field's sixteen tiles (block $100, and the right half
+-- of its west edge, $101): see EXTRA_BLOCKS.
 Tilesets.EXTRA_BLOCKS_FIELD = (function()
-  local top = composed({ 0x06, 1 }, { { 0x01, 1, 0 }, { 0x7e, 1, 1 }, { 0x7e, 1, 2 }, { 0x01, 1, 3 },
-    { 0x7e, 1, 4 }, { 0x7e, 1, 5 }, { 0x01, 1, 6 }, { 0x7e, 1, 7 } })
-  local bottom = composed({ 0x06, 1 }, { { 0x7e, 1, 0 }, { 0x01, 1, 1 }, { 0x7e, 1, 2 }, { 0x7e, 1, 3 },
-    { 0x01, 1, 4 }, { 0x7e, 1, 5 }, { 0x7e, 1, 6 }, { 0x01, 1, 7 } })
+  local top = composed({ 0x06, 1 }, { { 0x01, 1, 0 }, { 0x8f, 2, 1 }, { 0x8f, 2, 2 }, { 0x01, 1, 3 },
+    { 0x8f, 2, 4 }, { 0x8f, 2, 5 }, { 0x01, 1, 6 }, { 0x8f, 2, 7 } })
+  local bottom = composed({ 0x06, 1 }, { { 0x8f, 2, 0 }, { 0x01, 1, 1 }, { 0x8f, 2, 2 }, { 0x8f, 2, 3 },
+    { 0x01, 1, 4 }, { 0x8f, 2, 5 }, { 0x8f, 2, 6 }, { 0x01, 1, 7 } })
   return { top, top, top, top, bottom, bottom, bottom, bottom,
     top, top, top, top, bottom, bottom, bottom, bottom }
 end)()
@@ -569,20 +569,20 @@ function Tilesets.quadBlock(id, quads, coll)
 end
 
 -- The garden pen's fence in the house's yard (garden-pen-plan.md,
--- GardenPen.lua), from $ff on (the tileset's ids run to the yard's $fe):
--- the fence's own quadrants ($44 the west side, $48 its south corner, $49
--- the south side, $46 / $4a the east side and corner), the gate a cell of
--- ground ($01's) in the west side, the rest grass ($02's).
+-- GardenPen.lua), from $102 on (after the yard's field, $100 and $101):
+-- the fence's own quadrants ($44 the west side, $49 the south side and its
+-- corners, $46 the east side), the gate a cell of ground ($01's) in the
+-- west side, the rest grass ($02's).
 Tilesets.PEN_BLOCKS = (function()
   local V, G, D = { 0x44, 1 }, { 0x02, 1 }, { 0x01, 1 }
-  local SW, S = { 0x48, 3 }, { 0x49, 3 }
+  local S = { 0x49, 3 }
   local Q = Tilesets.quadBlock
   return {
-    Q(0xff, { V, G, D, G }),                                   -- (7, 4): the west side and the gate
-    Q(0x100, { V, G, SW, S }),                                 -- (7, 5): the west side, the south-west corner
-    Q(0x101, { G, G, S, S }),                                  -- (8, 5) (9, 5): the south side
-    Q(0x102, { { 0x46, 1 }, { 0x46, 2 }, { 0x4a, 3 }, { 0x4a, 4 } }), -- (10, 5): the east side's corner
-    Q(0x103, { G, { 0x45, 1 }, { 0x02, 3 }, { 0x02, 4 } }),    -- (6, 5): the pen's sign (the towns' wooden one, $45's)
+    Q(0x102, { V, G, D, G }),                                  -- (7, 4): the west side and the gate
+    Q(0x103, { V, G, S, S }),                                  -- (7, 5): the west side, the south-west corner
+    Q(0x104, { G, G, S, S }),                                  -- (8, 5) (9, 5): the south side
+    Q(0x105, { { 0x46, 1 }, { 0x46, 2 }, S, S }),              -- (10, 5): the east side's corner
+    Q(0x106, { G, { 0x45, 1 }, { 0x02, 3 }, { 0x02, 4 } }),    -- (6, 5): the pen's sign (the towns' wooden one, $45's)
   }
 end)()
 
@@ -591,25 +591,25 @@ end)()
 -- hold the pen's cells, recomposed for PEN LVL 1 (grass all over, $02's), PEN
 -- II (tall grass, $03's, with floor collision: decorative, no encounters;
 -- the honey tree's cell kept grass, as tall grass is drawn over a
--- sprite's feet) and PEN LVL 3 (PEN LVL 2 with the small fountain, $86, in the
+-- sprite's feet) and PEN LVL 3 (PEN LVL 2 with the small fountain, $35, in the
 -- north-east corner, cells (19..20, 7..8)).  The fences, the gate and the
--- house's wall stay.  Ids from $104 on, eleven a level.
+-- house's wall stay.  Ids from $107 on, eleven a level.
 Tilesets.PEN_LEVEL_BLOCKS = { { 7, 4 }, { 8, 4 }, { 9, 4 }, { 7, 5 }, { 8, 5 }, { 9, 5 }, { 10, 5 },
   { 8, 3 }, { 9, 3 }, { 10, 3 }, { 10, 4 } }
-Tilesets.PEN_LEVEL_FIRST = 0x104
+Tilesets.PEN_LEVEL_FIRST = 0x107
 function Tilesets.penLevelId(level, i)
   return Tilesets.PEN_LEVEL_FIRST + (level - 2) * #Tilesets.PEN_LEVEL_BLOCKS + (i - 1)
 end
 Tilesets.PEN_LEVELS = (function()
   local FIX = {
-    ["14,8"] = { 0x44, 1 }, ["14,9"] = { 0x01, 1 }, ["14,10"] = { 0x44, 1 }, ["14,11"] = { 0x48, 3 },
-    ["20,11"] = { 0x4a, 3 }, ["21,11"] = { 0x4a, 4 }, ["21,10"] = { 0x46, 2 }, ["21,8"] = { 0x46, 2 },
+    ["14,8"] = { 0x44, 1 }, ["14,9"] = { 0x01, 1 }, ["14,10"] = { 0x44, 1 }, ["14,11"] = { 0x49, 3 },
+    ["20,11"] = { 0x49, 3 }, ["21,11"] = { 0x49, 4 }, ["21,10"] = { 0x46, 2 }, ["21,8"] = { 0x46, 2 },
     ["21,9"] = { 0x46, 4 },
     ["16,6"] = { 0x41, 1 }, ["17,6"] = { 0x41, 2 }, ["18,6"] = { 0x41, 1 }, ["19,6"] = { 0x41, 2 },
     ["20,6"] = { 0x42, 1 }, ["21,6"] = { 0x42, 2 }, ["21,7"] = { 0x42, 4 },
   }
   for x = 15, 19 do FIX[x .. ",11"] = { 0x49, 3 } end
-  local FOUNTAIN = { ["19,7"] = { 0x86, 1 }, ["20,7"] = { 0x86, 2 }, ["19,8"] = { 0x86, 3 }, ["20,8"] = { 0x86, 4 } }
+  local FOUNTAIN = { ["19,7"] = { 0x35, 1 }, ["20,7"] = { 0x35, 2 }, ["19,8"] = { 0x35, 3 }, ["20,8"] = { 0x35, 4 } }
   local TREE = "17,7"
   local function cell(level, x, y)
     local k = x .. "," .. y
@@ -652,6 +652,11 @@ Tilesets.DESK_ARM = {
   { art = { "33333333", "11111113", "00000013", "00000013", "00000013", "00000013", "11111113", "33333333" },
     base = { 0x0e, 1 }, voxel = "gleaming_desk_arm" },
 }
+-- The bottom arm's end against the wall: Polished 3.3.0's counters have a
+-- dark line along their back edge ($2e's third column), and no ROM tile has
+-- both that line and the end's edge.
+Tilesets.DESK_ARM_END = { base = { 0x0e, 1 }, voxel = "gleaming_desk_arm",
+  art = { "33333333", "00000013", "00000013", "00000013", "00000013", "00000013", "00000013", "11111113" } }
 
 Tilesets.EXTRA_BLOCKS = {
   -- The battlefields' balls (Tilesets.BALL), each pair right after the
@@ -676,24 +681,24 @@ Tilesets.EXTRA_BLOCKS = {
     Tilesets.repaletted(0x56, 0x1e, 6, 5), Tilesets.repaletted(0x57, 0x1c, 6, 5),
   },
   -- The PokeCom Center's tables (pokecom-tables-plan.md, gpicart 2026-11-18).
-  --   $58-$5b  the big palms ($14, and $16 for the right end) against the
+  --   $100-$103 the big palms ($14, and $16 for the right end) against the
   --            back wall: the wall's foot ($0d's top) over the palms'
   --            leaves (their top half), then their pots over plain floor.
-  --   $5c-$5e  one wide rug under the tables: the door mat's border and
+  --   $104-$106 one wide rug under the tables: the door mat's border and
   --            checks, its middle tiles repeated, drawn four tiles high
   --            with a plain field (rows of the mat's own tiles), on FLOOR.
   TILESET_POKECOM_CENTER = {
-    { id = 0x58, tiles = rows(row(0x0d, 1), row(0x0d, 2), row(0x14, 1), row(0x14, 2)),
+    { id = 0x100, tiles = rows(row(0x0d, 1), row(0x0d, 2), row(0x14, 1), row(0x14, 2)),
       coll = { { 0x0d, 1 }, { 0x0d, 2 }, { 0x14, 1 }, { 0x14, 2 } } },
-    { id = 0x59, tiles = rows(row(0x14, 3), row(0x14, 4), row(0x01, 3), row(0x01, 4)),
+    { id = 0x101, tiles = rows(row(0x14, 3), row(0x14, 4), row(0x01, 3), row(0x01, 4)),
       coll = { { 0x14, 3 }, { 0x14, 4 }, "floor", "floor" } },
-    { id = 0x5a, tiles = rows(row(0x0d, 1), row(0x0d, 2), row(0x16, 1), row(0x16, 2)),
+    { id = 0x102, tiles = rows(row(0x0d, 1), row(0x0d, 2), row(0x16, 1), row(0x16, 2)),
       coll = { { 0x0d, 1 }, { 0x0d, 2 }, { 0x16, 1 }, { 0x16, 2 } } },
-    { id = 0x5b, tiles = rows(row(0x16, 3), row(0x16, 4), row(0x01, 3), row(0x01, 4)),
+    { id = 0x103, tiles = rows(row(0x16, 3), row(0x16, 4), row(0x01, 3), row(0x01, 4)),
       coll = { { 0x16, 3 }, { 0x16, 4 }, "floor", "floor" } },
-    { id = 0x5c, tiles = rug(true, false), coll = { "floor", "floor", "floor", "floor" } },
-    { id = 0x5d, tiles = rug(false, false), coll = { "floor", "floor", "floor", "floor" } },
-    { id = 0x5e, tiles = rug(false, true), coll = { "floor", "floor", "floor", "floor" } },
+    { id = 0x104, tiles = rug(true, false), coll = { "floor", "floor", "floor", "floor" } },
+    { id = 0x105, tiles = rug(false, false), coll = { "floor", "floor", "floor", "floor" } },
+    { id = 0x106, tiles = rug(false, true), coll = { "floor", "floor", "floor", "floor" } },
   },
   -- The estate agent's reception desk (HouseAgentDesk.lua, gpicart
   -- 2026-11-26: "a reception, and she serves from behind it", "from the
@@ -708,7 +713,8 @@ Tilesets.EXTRA_BLOCKS = {
   -- counter's piece there began with no edge and read as apart from the
   -- bar).
   --   $63  the bar going down, the two cells behind it plain floor;
-  --   $64  the bottom corner and the bottom arm's end over plain floor;
+  --   $64  the bottom corner and the bottom arm (its end drawn,
+  --        Tilesets.DESK_ARM_END) over plain floor;
   --   $65  plain floor over the top corner and the top arm.
   TILESET_MART = {
     { id = 0x63, tiles = {
@@ -718,7 +724,7 @@ Tilesets.EXTRA_BLOCKS = {
         { 0x10, 13 }, { 0x10, 14 }, { 0x04, 15 }, { 0x04, 16 },
       }, coll = { { 0x10, 3 }, { 0x04, 2 }, { 0x10, 3 }, { 0x04, 4 } } },
     { id = 0x64, tiles = {
-        { 0x2e, 9 }, { 0x2e, 10 }, { 0x0e, 1 }, { 0x0e, 2 },
+        { 0x2e, 9 }, { 0x2e, 10 }, { 0x2e, 11 }, Tilesets.DESK_ARM_END,
         { 0x2e, 13 }, { 0x2e, 14 }, { 0x0e, 5 }, { 0x0e, 6 },
         { 0x04, 9 }, { 0x04, 10 }, { 0x04, 11 }, { 0x04, 12 },
         { 0x04, 13 }, { 0x04, 14 }, { 0x04, 15 }, { 0x04, 16 },
@@ -732,16 +738,16 @@ Tilesets.EXTRA_BLOCKS = {
   },
   -- The yard's tilled field (house-yard-plan.md, gpicart 2026-11-18: "tipo
   -- tiles de harvest moon"): the town's ground ($01, tile $04) and its
-  -- darker ground ($7e, tile $16) in the bridge planks' brown ($06), drawn
+  -- darker ground ($8f, tile $16) in the bridge planks' brown ($06), drawn
   -- as furrows, a light ridge between two dark rows, so every 16-pixel cell
   -- reads as one tilled square (gpicart 2026-11-19: the trees spaced
-  -- evenly, so the field starts on an odd cell, $fe).
+  -- evenly, so the field starts on an odd cell, $101).
   TILESET_JOHTO_TRADITIONAL = {
-    { id = 0xfd, tiles = Tilesets.EXTRA_BLOCKS_FIELD,
+    { id = 0x100, tiles = Tilesets.EXTRA_BLOCKS_FIELD,
       coll = { "floor", "floor", "floor", "floor" } },
     -- The field's west edge: grass ($02) in the left cell, the field in
     -- the right one, so the field can start on an odd cell.
-    { id = 0xfe, tiles = (function()
+    { id = 0x101, tiles = (function()
         local field = Tilesets.EXTRA_BLOCKS_FIELD
         local out = {}
         for r = 1, 4 do
@@ -947,8 +953,19 @@ do
   Tilesets.CHANGED_BLOCKS.NEW_BARK_TOWN = changed
 end
 
--- The pen's looks per level, after its sign ($104 on).
+-- The pen's looks per level, after its sign ($107 on).
 for _, b in ipairs(Tilesets.PEN_LEVELS) do
+  local list = Tilesets.EXTRA_BLOCKS.TILESET_JOHTO_TRADITIONAL
+  list[#list + 1] = b
+end
+
+-- The yard fence's two south corners: Polished 3.3.0 dropped them ($48 and
+-- $4a are stone paving since).  A side of the fence over its south side.
+Tilesets.FENCE_CORNERS = {
+  Tilesets.quadBlock(0x128, { { 0x44, 1 }, { 0x01, 1 }, { 0x49, 3 }, { 0x49, 3 } }),
+  Tilesets.quadBlock(0x129, { { 0x01, 1 }, { 0x46, 2 }, { 0x49, 3 }, { 0x49, 3 } }),
+}
+for _, b in ipairs(Tilesets.FENCE_CORNERS) do
   local list = Tilesets.EXTRA_BLOCKS.TILESET_JOHTO_TRADITIONAL
   list[#list + 1] = b
 end
@@ -1063,6 +1080,17 @@ local function pickTile(def, source, pick)
   return index, attr
 end
 
+-- Copies of the tileset's first block up to the id `upTo`: no map lays them
+-- out.  So the cart's ids can start at a round number past the ROM's last
+-- block and keep it when a new Polished version adds blocks.
+local function padBlocks(def, upTo)
+  for id = #def.blocks, upTo - 1 do
+    def.blocks[id + 1] = def.blocks[1]
+    def.attributes[id + 1] = def.attributes[1]
+    def.collision[id + 1] = def.collision[1]
+  end
+end
+
 -- The added blocks into the source tilesets (once: a block already there
 -- is left alone).  Returns how many went in.
 function Tilesets.addBlocks(source)
@@ -1073,7 +1101,8 @@ function Tilesets.addBlocks(source)
       def.attributes = def.attributes or {}
       local floor = (def.collision[0x01 + 1] or {})[1] or 0
       for _, spec in ipairs(list) do
-        if not def.blocks[spec.id + 1] and #def.blocks == spec.id then
+        if not def.blocks[spec.id + 1] then
+          padBlocks(def, spec.id)
           local tiles, attrs, coll = {}, {}, {}
           for i, pick in ipairs(spec.tiles) do
             tiles[i], attrs[i] = pickTile(def, source, pick)

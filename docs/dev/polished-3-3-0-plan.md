@@ -1,6 +1,6 @@
 # Plan: Gleaming 2.0 on Polished Crystal 3.3.0, in 2D
 
-Approved by gpicart on 2026-12-25. Status: stage 1 (PRs 1 to 4) done: the cart imports 3.3.0. PR 5 done: a run goes through every door. PR 6 done: what 3.3.0 adds is in. PR 7 done: its abilities and battle rules. PR 8 done: movesets, bosses and the AI are on 3.3.0's data. PR 9 done: what the cart finds by its place in the ROM is found by its label. PR 11 done: the heists' posts fit the new maps, and the agenda and the weather follow 3.3.0's. There was no 3.3.1 on 2026-12-25.
+Approved by gpicart on 2026-12-25. Status: stage 1 (PRs 1 to 4) done: the cart imports 3.3.0. PR 5 done: a run goes through every door. PR 6 done: what 3.3.0 adds is in. PR 7 done: its abilities and battle rules. PR 8 done: movesets, bosses and the AI are on 3.3.0's data. PR 9 done: what the cart finds by its place in the ROM is found by its label. PR 10 done: the house, the rivals, Cap and Laser are on 3.3.0's maps. PR 11 done: the heists' posts fit the new maps, and the agenda and the weather follow 3.3.0's. There was no 3.3.1 on 2026-12-25.
 
 Gleaming 2.0 reads the Polished Crystal 3.3.0 ROM, ships without the 3D view and starts from a new save. The 1.x line stays on 3.2.3 with the 3D view, on the branch `1.x`, and gets fixes only.
 
