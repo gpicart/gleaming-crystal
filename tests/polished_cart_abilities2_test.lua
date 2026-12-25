@@ -451,6 +451,12 @@ do
   b2:useMove(p2, e2, "TACKLE")
   check(e2.hp < hpOf(e2), "Infiltrator: the hit goes through the Substitute")
   eq(b2:volatile(e2).substitute, 40, "and the Substitute stays")
+  local bs, ps, es = newBattle("AAA", "BBB")
+  bs:volatile(es).substitute = 40
+  Abilities.SOUND_MOVES.TACKLE = true
+  bs:useMove(ps, es, "TACKLE")
+  Abilities.SOUND_MOVES.TACKLE = nil
+  check(es.hp < hpOf(es) and bs:volatile(es).substitute == 40, "a sound move goes through the Substitute too")
   local b3, p3, e3 = newBattle(withAbility("INFILTRATOR"), "BBB")
   local open = damage(b3, p3, e3, "TACKLE")
   b3.screens.enemy.reflect = 5
@@ -636,8 +642,8 @@ do
   local battle = newBattle(newMon("BBB"), "AAA")
   battle.enemy = light
   eq(Moves.hooks.weight(battle, battle.player, light, 1001), 500, "Light Metal: the weight halved (1001 -> 500)")
-  eq(Moves.lowKickPower(Moves.hooks.weight(battle, battle.player, light, 1001)), 60,
-    "... so Low Kick goes from 100 to 60 power")
+  eq(Moves.lowKickPower(Moves.hooks.weight(battle, battle.player, light, 1001)), 80,
+    "... so Low Kick goes from 100 to 80 power (50.0 kg reaches its row)")
   eq(Moves.hooks.weight(battle, battle.player, battle.player, 1001), 1001, "no Light Metal: the weight")
   local breaker = newMon(withAbility("MOLD_BREAKER"))
   local b2 = newBattle(breaker, "AAA")

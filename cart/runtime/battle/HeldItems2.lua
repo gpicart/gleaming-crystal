@@ -614,13 +614,13 @@ function H2.statusOrb(b, mon)
 end
 
 -- HandleEntryItems: the Air Balloon says so; Room Service lowers Speed
--- (Polished asks no Trick Room here).
+-- while Trick Room is up (3.3.0's fix: 3.2.3 used it up without one).
 function H2.entryItems(b, mon)
   if not alive(mon) then return end
   local effect = held(b, mon)
   if effect == "HELD_AIR_BALLOON" then
     say(b, "NotifyAirBalloonText", mon, mon, itemName(b, mon))
-  elseif effect == "HELD_ROOM_SERVICE" then
+  elseif effect == "HELD_ROOM_SERVICE" and (b.trickRoom or 0) > 0 then
     H2.roomService(b, mon)
   end
 end

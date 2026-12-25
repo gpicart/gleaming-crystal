@@ -111,6 +111,12 @@ local function finalMultiplier(battle, target, def, moveId, opts)
   return final
 end
 
+-- .check_burn: a burn halves a physical hit, but not with Guts, nor
+-- Facade's (Polished 3.3.0's fix, the official rule since Gen 6).
+function Rules.burnHalves(user, moveId, guts)
+  return user.status == "burn" and not guts and moveId ~= "FACADE"
+end
+
 -- battle.damage's body.
 function Rules.damage(c)
   local battle, user, target, def = c.battle, c.user, c.target, c.move or {}
@@ -149,7 +155,7 @@ function Rules.damage(c)
     attackStage = attackStage,
     defenseStage = hitsDefense and theirs.defense or theirs.specialDefense,
     ignoreAttackStage = ab.ignoreAttackStage, ignoreDefenseStage = ab.ignoreDefenseStage,
-    critical = opts.critical, burned = user.status == "burn" and not ab.guts,
+    critical = opts.critical, burned = Rules.burnHalves(user, moveId, ab.guts),
     sniper = ab.sniper, defenseBoosts = boosts + items.boosts, screen = screen,
     attackDoubled = not foul and attackDoubled(user, physical),
     mods = ab.mods, afterBurn = ab.afterBurn, afterMatchup = ab.afterMatchup, adaptability = ab.adaptability,

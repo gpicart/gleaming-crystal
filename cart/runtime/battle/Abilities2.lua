@@ -201,12 +201,13 @@ function P.bounce(b, attacker, defender, moveId)
   if not ok then error(err, 0) end
 end
 
--- Infiltrator (CheckSubstituteOpp): the move goes through the Substitute.
+-- CheckSubstituteOpp: Infiltrator's moves and every sound move go through
+-- the Substitute, their damage too (3.3.0's fix: 3.2.3 left the damage to the
+-- Substitute).
 function P.enter(b, ctx)
   local attacker, defender = ctx.attacker, ctx.defender
-  if not defender or defender == attacker or A.get(b, attacker) ~= "INFILTRATOR" or not sub(b, defender) then
-    return nil
-  end
+  if not defender or defender == attacker or not sub(b, defender) then return nil end
+  if A.get(b, attacker) ~= "INFILTRATOR" and not A.SOUND_MOVES[ctx.moveId] then return nil end
   local v = b:volatile(defender)
   local hp = v.substitute
   v.substitute = nil

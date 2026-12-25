@@ -50,12 +50,22 @@ My additions (new rivals, gyms, Trial Isle, the Battle Hall and Battle Arcade, t
 - **The Move Reminder lists each move once.** The ROM's check for repeats never runs, so a species with a move twice in its level-up table lists it twice.
 - **Nobody says "Object event".** The ROM leaves about a hundred people without a script of their own, and talking to one prints that debug line. Nearly all of them only stand in a scene, but two stood where you could walk up to them: the boy who lost his Pikablu waited in Noisy Forest a few steps from it, and now shows up only when you find the Pikablu (Rocky Beach's boy tells the story), and the picnicker outside the Battle Tower has a line. The rest only turn to face you.
 
+These bugs of 3.2.3 were fixed in Polished Crystal 3.3.0, and the mod plays them fixed too:
+
+- **The Heavy Ball** changes the catch rate for its own throw only, not for the rest of the battle, and its weight bands end at 204.8, 307.2 and 409.6 kg.
+- **The Moon Ball** works on every Pokemon that evolves with a Moon Stone, Eevee among them.
+- **Room Service** is no longer used up on entry when Trick Room is not up.
+- **Low Kick** uses the higher power at the exact weight of each step (10, 25, 50, 100 and 200 kg).
+- **Facade** is not weakened by its user's burn.
+- **Sound moves** damage the Pokemon behind a Substitute.
+- **Elm** no longer asks where Togepi is right after you showed it to him.
+- **The fossils** at Pewter's museum are taken only once the Pokemon is yours. With the party and every box full, you keep the fossil.
+
 ## ROM bugs, kept
 
 These play as the ROM does, because the ROM's behaviour is what a player of 3.2.3 knows.
 
 - **The Battle Factory's type hint** counts only the first opponent's first type. It says "favors X" when that type appears twice among the opponent's three, and otherwise that there is no preference.
-- **The Heavy Ball** changes the catch rate for the rest of the battle, not just for one throw, and its weight bands end at 230.3, 332.7 and 435.1 kg instead of 204.8, 307.2 and 409.6.
 - **A critical capture** happens at a Pokedex count "at most" the threshold, where the table's comment says "less than".
 - **A Soothe Bell or a Luxury Ball adds 1 happiness** on events that give none.
 

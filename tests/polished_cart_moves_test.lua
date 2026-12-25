@@ -16,13 +16,14 @@ local check, eq = checks.check, checks.eq
 -- LowKickPowerByWeight (hectograms, the port's correction): the first row
 -- the weight is above.
 eq(Moves.lowKickPower(1), 20, "Low Kick: 0.1 kg is 20")
-eq(Moves.lowKickPower(100), 20, "10.0 kg is still 20 (the row is 'above')")
-eq(Moves.lowKickPower(101), 40, "10.1 kg is 40")
+eq(Moves.lowKickPower(99), 20, "9.9 kg is 20")
+eq(Moves.lowKickPower(100), 40, "10.0 kg is 40 (the row is reached)")
+eq(Moves.lowKickPower(0), 20, "a weight of 0 (Light Metal) is 20")
 eq(Moves.lowKickPower(195), 40, "Abra, 19.5 kg: 40")
-eq(Moves.lowKickPower(251), 60, "25.1 kg: 60")
-eq(Moves.lowKickPower(501), 80, "50.1 kg: 80")
-eq(Moves.lowKickPower(1001), 100, "100.1 kg: 100")
-eq(Moves.lowKickPower(2001), 120, "200.1 kg: 120")
+eq(Moves.lowKickPower(250), 60, "25.0 kg: 60")
+eq(Moves.lowKickPower(500), 80, "50.0 kg: 80")
+eq(Moves.lowKickPower(1000), 100, "100.0 kg: 100")
+eq(Moves.lowKickPower(2000), 120, "200.0 kg: 120")
 
 -- gyroball: 25 x target / user, 1..150.
 eq(Moves.gyroBallPower(100, 100), 25, "Gyro Ball at equal Speed: 25")
@@ -550,6 +551,8 @@ do
   plain = damageOf(battle, player, enemy, "FACADE")
   player.status = "paralyze"
   eq(damageOf(battle, player, enemy, "FACADE"), plain * 2, "Facade doubles when the user has a status")
+  player.status = "burn"
+  eq(damageOf(battle, player, enemy, "FACADE"), plain * 2, "and a burn does not halve it")
   player.status = nil
   player.item = "LEFTOVERS"
   plain = damageOf(battle, player, enemy, "ACROBATICS")

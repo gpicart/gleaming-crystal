@@ -36,12 +36,13 @@ eq(rate(c{ ball = "ULTRA_BALL", hp = 1, maxHp = 999, catchRate = 255, status = "
 -- The Heavy Ball's change to the species rate.
 eq(Balls.heavyRate(255, 18), 235, "Pidgey (1.8 kg): -20")
 eq(Balls.heavyRate(15, 18), 1, "a rate under 20 goes to 1")
-eq(Balls.heavyRate(20, 18), 0, "a rate of 20 goes to 0 (sub 20 leaves no carry)")
+eq(Balls.heavyRate(20, 18), 1, "a rate of 20 goes to 1 too")
 eq(Balls.heavyRate(25, 4600), 65, "Snorlax (460 kg): +40")
 eq(Balls.heavyRate(45, 1024), 45, "102.4 kg: +0")
-eq(Balls.heavyRate(45, 2303), 45, "230.3 kg is still the +0 band (high byte 8)")
-eq(Balls.heavyRate(45, 2304), 65, "230.4 kg: +20")
-eq(Balls.heavyRate(45, 3400), 75, "340 kg: +30")
+eq(Balls.heavyRate(45, 2047), 45, "204.7 kg: still +0")
+eq(Balls.heavyRate(45, 2048), 65, "204.8 kg: +20")
+eq(Balls.heavyRate(45, 3072), 75, "307.2 kg: +30")
+eq(Balls.heavyRate(45, 4096), 85, "409.6 kg: +40")
 eq(Balls.heavyRate(250, 4600), 255, "capped at 255")
 
 -- The conditional balls.
@@ -55,6 +56,9 @@ eq(on("LEVEL_BALL", { level = 40, playerLevel = 40 }), 15, "Level Ball at the sa
 eq(on("LURE_BALL", { fishing = true }), 75, "Lure Ball on a rod: x5")
 eq(on("LURE_BALL", {}), 15, "Lure Ball in the grass: x1")
 eq(on("MOON_BALL", { moonStone = true }), 60, "Moon Ball on a Moon Stone line: x4")
+local STONE, MOON = { method = "EVOLVE_ITEM", item = "FIRE_STONE" }, { method = "EVOLVE_ITEM", item = "MOON_STONE" }
+check(Balls.usesMoonStone({ STONE, MOON }), "Eevee: a Moon Stone further down the list counts")
+check(not Balls.usesMoonStone({ STONE }) and not Balls.usesMoonStone(nil), "no Moon Stone: no bonus")
 eq(on("FAST_BALL", { baseSpeed = 100 }), 60, "Fast Ball at base 100: x4")
 eq(on("FAST_BALL", { baseSpeed = 99 }), 15, "Fast Ball at base 99: x1")
 eq(on("LOVE_BALL", { loveMatch = true }), 120, "Love Ball: x8")
@@ -149,7 +153,7 @@ eq(duskAt(19, "ROUTE"), 45, "a real battle at 19:00: x3")
 eq(duskAt(12, "ROUTE"), 15, "a real battle at noon: x1")
 eq(duskAt(12, "CAVE"), 45, "a real battle in a cave at noon: x3")
 
--- The Heavy Ball's change stays for the battle.
+-- The Heavy Ball's change is for its own throw.
 Balls.cache = { data = function(_, name)
   if name == "pokedex" then return { entries = { PIDGEY = { weight = 18 } } } end
   if name == "pokemon" then return { PIDGEY = { evolutions = { { method = "EVOLVE_LEVEL" } } } } end
@@ -157,11 +161,11 @@ end }
 local b2 = { save = { pokedex = { caught = {} }, inventory = {} }, player = { level = 5 }, turn = 0,
   random = script{ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } }
 local mon = { species = "PIDGEY", level = 3, hp = 15, maxHp = 15 }
-Balls.attempt(b2, "HEAVY_BALL", mon, def, {})
-eq(b2.cartCatchRates[mon], 235, "the Heavy Ball wrote 235 into the rate")
+local _, heavy = Balls.attempt(b2, "HEAVY_BALL", mon, def, {})
+eq(heavy, 78, "the Heavy Ball throws at 235 of 255")
 local _, r = Balls.attempt(b2, "POKE_BALL", mon, def, {})
-eq(r, 78, "a later Poke Ball throws at the lowered rate")
-check(b2.cartBallThrow and b2.cartBallThrow.rate == 78, "the throw's record is on the battle")
+eq(r, 85, "a later Poke Ball throws at the species' own rate")
+check(b2.cartBallThrow and b2.cartBallThrow.rate == 85, "the throw's record is on the battle")
 
 -- The patches.
 local calls = {}
