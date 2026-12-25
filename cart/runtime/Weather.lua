@@ -7,8 +7,9 @@
 -- half at the right edge), moves each one down at least 8 px and left at
 -- least 4 (2 more on even OAM slots, less the player's step vector times
 -- four), turns 5% of them into splashes, and RainSplashCleanup hides the
--- splashes every eighth frame.  A thunderstorm (one time in four,
--- SetCurrentWeather) flashes the screen white 0.5% of its frames with
+-- splashes every eighth frame.  A thunderstorm (SetCurrentWeather:
+-- fixed for Polished's own rainy maps, one time in four for the cart's
+-- daily weather) flashes the screen white 0.5% of its frames with
 -- SFX_THUNDER_OW.  Changing to or from no rain lets the drops on screen
 -- finish falling for 32 weather frames (the cooldown).
 --
@@ -47,12 +48,13 @@ end
 
 local function percent(p) return math.floor(p * 255 / 100) end
 
--- SetCurrentWeather: the new weather, with its cooldown.  `thunder` decides
--- rain or thunderstorm (25%) when it rains.
-function Weather.set(sim, raining)
+-- SetCurrentWeather: the new weather, with its cooldown.  `storm` says
+-- whether the rain is a thunderstorm; nil rolls for it (25%).
+function Weather.set(sim, raining, storm)
   local new = Weather.NONE
   if raining then
-    new = sim.byte() < percent(25) and Weather.THUNDERSTORM or Weather.RAIN
+    if storm == nil then storm = sim.byte() < percent(25) end
+    new = storm and Weather.THUNDERSTORM or Weather.RAIN
   end
   local cur = sim.weather
   local rainy = function(w) return w == Weather.RAIN or w == Weather.THUNDERSTORM end
@@ -214,8 +216,9 @@ local function tileImages(cache, colors)
 end
 
 -- Installs the simulation on the engine's world.  `cache` is the cart's
--- Cache (the tiles), `index()` GetOvercastIndex for the map on screen.
-function Weather.apply(mod, cache, index, Log)
+-- Cache (the tiles), `index()` GetOvercastIndex for the map on screen and
+-- `storm()` whether its rain is a thunderstorm (Overcast.storm).
+function Weather.apply(mod, cache, index, Log, storm)
   local World = require("src.world.gen2.World")
   if World.cartWeather then return end
   World.cartWeather = true
@@ -226,7 +229,7 @@ function Weather.apply(mod, cache, index, Log)
 
   mod.events:on("map.entered", function(ev)
     if ev and ev.via ~= "connection" then Weather.clear(sim) end
-    Weather.set(sim, (index() or 0) ~= 0)
+    Weather.set(sim, (index() or 0) ~= 0, storm and storm())
   end)
 
   local tick = Patch.original(World, "tickFrameClocks")
@@ -246,7 +249,7 @@ function Weather.apply(mod, cache, index, Log)
     if sim.timer % 64 == 0 then
       local raining = (index() or 0) ~= 0
       local rainy = sim.weather == Weather.RAIN or sim.weather == Weather.THUNDERSTORM
-      if raining ~= rainy then Weather.set(sim, raining) end
+      if raining ~= rainy then Weather.set(sim, raining, storm and storm()) end
     end
     if Weather.step(sim, dx, dy) == "lightning" then
       local data = self.game and self.game.data

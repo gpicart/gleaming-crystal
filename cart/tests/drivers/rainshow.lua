@@ -8,7 +8,10 @@
 --
 --   POLISHED_ROM=<rom> tools/cart_run.sh cart/tests/drivers/rainshow.lua
 --
--- Stand-ins, logged: the Slowpokes are back and the day is set by hand.
+-- Then the thunderstorm of Route 10 while Zapdos is there.
+--
+-- Stand-ins, logged: the Slowpokes are back, the day is set by hand and the
+-- power is back in Kanto.
 local L = dofile(os.getenv("POLISHED_CART_DIR") .. "/tests/drivers/lib.lua")
 
 local function cartModule(game, name) return require((L.cart(game).path:gsub("[/\\]", ".")) .. ".runtime." .. name) end
@@ -82,10 +85,26 @@ return function(game)
   L.U.wait(30)
   L.check(not rainy(), "no rain in the Pokemon Center")
   L.loadCheckpoint(game, "rainshow")
-  L.U.wait(30)
+  L.say("stand-in: Tuesday again (a save comes back on the computer's day)")
+  game.world.clockDay = 2
+  L.U.wait(150)
   L.check(game.world.map.id == "AZALEA_TOWN" and rainy(), "a save continued in Azalea: it rains (%s)",
     tostring(game.world.map.id))
   n = most(120)
   L.check(n >= DENSE, "and densely (%d drops at most)", n)
-  return L.pass("the rain is seen on a rainy town")
+  L.say("stand-in: the power back in Kanto, Zapdos not met")
+  -- EVENT_RESTORED_POWER_TO_KANTO and EVENT_ZAPDOS_GONE: what the map's own
+  -- callback shows Zapdos by.
+  game.world.events:set(318, true)
+  game.world.events:set(2047, false)
+  world = game.world
+  world:warpToMapId("ROUTE_10_NORTH", 13, 46, "up")
+  L.U.wait(120)
+  L.check(sim.weather == Weather.THUNDERSTORM, "Route 10 with Zapdos on it: a thunderstorm")
+  L.U.shot(game, L.out .. "/rainshow-route10.png")
+  world.events:set(Overcast.EVENTS.ROUTE_10_ZAPDOS, true)
+  L.U.wait(150)
+  L.check(not rainy(), "Zapdos gone: the storm ends")
+
+  return L.pass("the rain is seen on a rainy town, the storm on Zapdos's route")
 end
