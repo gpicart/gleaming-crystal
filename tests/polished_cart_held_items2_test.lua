@@ -612,7 +612,6 @@ do
   check(battle.screens.player.reflect == 5 and battle.weatherTurns == 5, "five without them")
   -- Binding Band: a sixth, decided as the trap was set.
   battle, p, e = newBattle(holding(newMon("AAA", { "WRAP" }), "BINDING_BAND"), "BBB")
-  local v = battle:volatile(e)
   battle:useMove(p, e, "WRAP")
   e.hp = hpOf(e)
   p.item = nil
