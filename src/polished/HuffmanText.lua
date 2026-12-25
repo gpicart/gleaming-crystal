@@ -1,20 +1,22 @@
 -- Polished Crystal text: Huffman-compressed runs, n-grams and text commands.
 --
--- Polished compresses most of its text (data/text/compressed_text.asm,
--- macros/scripts/text.asm `_dchr`): a run starts with the byte <CTXT> and goes
--- on as a bit stream walked through TextCompressionHuffmanTree until it yields
--- a terminator ("@", <DONE> or <PROMPT>), then plain bytes resume at the next
+-- Polished compresses most of its text: a run starts with the byte <CTXT>
+-- and goes on as a bit stream (HuffmanTokens.lua) until it yields a
+-- terminator ("@", <DONE> or <PROMPT>), then plain bytes resume at the next
 -- whole byte.  Two more things sit between a byte and a glyph: n-grams
 -- (bytes NGRAMS_START..NGRAMS_END, expanded through NgramStrings, the last
--- three through a WRAM name) and the text commands below NGRAMS_START.
+-- ones through a WRAM name) and the text commands ($00-$09).
 --
 -- This module reads all three straight from the ROM with the ranges in the
--- manifest's `huffman` table, after home/text.asm (ReadHuffmanChar,
--- DecompressString, PlaceNextChar, _PlaceNgramChar, TextCommands).  The tree
--- and the n-gram strings are never copied: they come from the player's ROM.
+-- manifest's `huffman` table, after home/text.asm (DecompressString,
+-- PlaceNextChar, _PlaceNgramChar, TextCommands).  The trees and the n-gram
+-- strings are never copied: they come from the player's ROM.
 --
 -- Neutral (docs/dev/phase1-plan.md): it needs a byte reader and the
 -- manifest, nothing from the engine, so a mod can carry it as it is.
+
+local PACKAGE = (...):match("^(.-)[^%.]+$") or ""
+local HuffmanTokens = require(PACKAGE .. "HuffmanTokens")
 
 local HuffmanText = {}
 HuffmanText.__index = HuffmanText
@@ -36,21 +38,26 @@ local MAX_TEXT_BYTES = 8192
 --   huffman                          manifest.huffman
 --   charmap                          manifest.charmap (byte -> text)
 --   textCommands                     manifest.textCommands
---   tree    = { bank, address }      TextCompressionHuffmanTree
+--   contexts, trees, pairs           HuffmanContexts, HuffmanTrees and
+--                                    HuffmanPairs, each { bank, address }
 --   ngrams  = { bank, address }      NgramStrings
 function HuffmanText.new(opts)
   local h = assert(opts.huffman, "HuffmanText needs the manifest's huffman table")
   local read = assert(opts.byte, "HuffmanText needs a byte reader")
+  -- nil past the end of the bank's window (see below)
+  local function byte(bank, address)
+    local low = bank == 0 and 0 or 0x4000
+    if address < low or address >= low + 0x4000 then return nil end
+    return read(bank, address)
+  end
   local self = setmetatable({
-    -- nil past the end of the bank's window (see below)
-    byte = function(bank, address)
-      local low = bank == 0 and 0 or 0x4000
-      if address < low or address >= low + 0x4000 then return nil end
-      return read(bank, address)
-    end,
+    byte = byte,
     h = h,
     charmap = opts.charmap or {},
-    tree = assert(opts.tree, "HuffmanText needs TextCompressionHuffmanTree"),
+    tokens = HuffmanTokens.new({
+      byte = byte, huffman = h,
+      contexts = opts.contexts, trees = opts.trees, pairs = opts.pairs,
+    }),
     ngrams = opts.ngrams,
     ngramCache = {},
     commands = {},
@@ -69,25 +76,13 @@ end
 -- returns nil): on hardware it would read the next bank's first byte, which
 -- no real text does, so only a bad pointer gets that far.
 
--- One step down the tree from `node` along `bit`.
-function HuffmanText:child(node, bit)
-  return self.byte(self.tree[1], self.tree[2] + node * 2 + bit)
-end
-
--- The character a leaf node stands for (ReadHuffmanChar's tail).
-function HuffmanText:leafChar(node)
-  local h = self.h
-  if node < h.firstShiftedLeafNode then return node end
-  return node - (h.firstShiftedLeafNode - h.firstShiftedLeafChar)
-end
-
 -- A cursor over a byte string that expands <CTXT> runs as it goes.  next()
 -- returns the next character code; `cursor.address` is always the next
 -- whole byte the raw stream would read.
 function HuffmanText:cursor(bank, address)
   local text = self
-  local c = { bank = bank, address = address, compressed = false,
-    bits = 0, left = 0, read = 0 }
+  local c = { bank = bank, address = address, compressed = false, read = 0 }
+  local nextInRun
 
   local function rawByte()
     local value = text.byte(c.bank, c.address)
@@ -97,45 +92,19 @@ function HuffmanText:cursor(bank, address)
     return value
   end
 
-  local function nextBit()
-    if c.left == 0 then
-      c.bits = rawByte()
-      if c.bits == nil then return nil end
-      c.left = 8
-    end
-    c.left = c.left - 1
-    return math.floor(c.bits / 2 ^ c.left) % 2
-  end
-
   function c.next()
     if c.read > MAX_TEXT_BYTES then return nil end
-    if c.compressed then
-      local node = text.h.rootNode
-      local steps = 0
-      repeat
-        local bit = nextBit()
-        node = bit and text:child(node, bit)
-        steps = steps + 1
-        -- off the bank, or not a tree walk: a bad pointer
-        if node == nil or steps > 64 then return nil end
-      until node >= text.h.firstLeafNode
-      local char = text:leafChar(node)
-      if text.isTerminator[char] then
-        -- DecompressString leaves the string pointer after the last byte it
-        -- loaded, so plain bytes resume on the next whole byte.
-        c.compressed = false
-        c.left = 0
-      end
-      return char
-    end
-    local value = rawByte()
-    if value == nil then return nil end
-    if value == text.h.ctxt then
+    if not c.compressed then
+      local value = rawByte()
+      if value ~= text.h.ctxt then return value end
       c.compressed = true
-      c.left = 0
-      return c.next()
+      nextInRun = text.tokens:run(rawByte)
     end
-    return value
+    local char = nextInRun()
+    -- The string pointer stays after the last byte loaded, so plain bytes
+    -- resume on the next whole byte.
+    if text.isTerminator[char or -1] then c.compressed = false end
+    return char
   end
 
   return c
@@ -206,7 +175,7 @@ end
 -- byte (where a script's `writethistext` carries on), and, when `buffers` is
 -- a table, appends each `text_ram` address to it.
 --
--- Command bytes ($00..NGRAMS_START-1) end any string in progress and run;
+-- Command bytes (below NGRAMS_START) end any string in progress and run;
 -- any other byte starts or continues a string.  "@" ends a string and returns
 -- to the commands; at the command level it ends the text, as <DONE> and
 -- <PROMPT> always do.
@@ -218,12 +187,55 @@ function HuffmanText:text(bank, address, buffers)
   return table.concat(out), after
 end
 
+-- The commands that do something the cache can hold.  Each takes the run
+-- (`cursor`, `out`, `buffers`, `depth`), moves the cursor past its operands
+-- and returns how the text ended, or nil when it goes on.
+local COMMANDS = {}
+
+COMMANDS["<RAM>"] = function(text, run)
+  local c = run.cursor
+  run.out[#run.out + 1] = "{STRBUF}"
+  local lo, hi = text.byte(c.bank, c.address), text.byte(c.bank, c.address + 1)
+  if not (lo and hi) then return "stop" end
+  if run.buffers then run.buffers[#run.buffers + 1] = lo + hi * 256 end
+  c.address = c.address + 2
+end
+
+COMMANDS["<NUM>"] = function(_, run)
+  run.out[#run.out + 1] = "{NUM}"
+  run.cursor.address = run.cursor.address + 3
+end
+
+COMMANDS["<SOUND>"] = function(_, run)
+  run.cursor.address = run.cursor.address + 1
+end
+
+-- `bigdw address, db bank`: high byte first.  Its top bit is `text_farend`,
+-- a jump: the text ends where the far one does.  Without it the far text
+-- runs as a call, and "@" brings the commands back after the pointer.
+COMMANDS["<FAR>"] = function(text, run)
+  local c = run.cursor
+  local high, low = text.byte(c.bank, c.address), text.byte(c.bank, c.address + 1)
+  local bank = text.byte(c.bank, c.address + 2)
+  c.address = c.address + 3
+  if not (high and low and bank) or run.depth >= MAX_FAR_DEPTH then return "stop" end
+  local ended = text:runText(bank, high % 0x80 * 256 + low, run.out, run.buffers, run.depth + 1)
+  if ended ~= "end" or high >= 0x80 then return ended end
+end
+
+COMMANDS["<PLURAL>"] = function(_, run)
+  run.out[#run.out + 1] = "{PLURAL}"
+end
+
+COMMANDS["<ASM>"] = function() return "stop" end
+
 -- Returns "end" ("@" at the command level), "done", "prompt" or "stop"
 -- (text_asm, or something unreadable), and the address after the last byte
 -- this level read.
 function HuffmanText:runText(bank, address, out, buffers, depth)
   local h = self.h
   local c = self:cursor(bank, address)
+  local run = { cursor = c, out = out, buffers = buffers, depth = depth }
   local inString = false
   while true do
     local char = c.next()
@@ -234,36 +246,12 @@ function HuffmanText:runText(bank, address, out, buffers, depth)
       if not inString then return "end", c.address end
       inString = false
     elseif char < h.ngramsStart and not c.compressed then
-      inString = false
-      local command = self.commands[char]
-      if command == "<RAM>" then
-        out[#out + 1] = "{STRBUF}"
-        local lo, hi = self.byte(c.bank, c.address), self.byte(c.bank, c.address + 1)
-        if not (lo and hi) then return "stop", c.address end
-        if buffers then buffers[#buffers + 1] = lo + hi * 256 end
-        c.address = c.address + 2
-      elseif command == "<NUM>" then
-        out[#out + 1] = "{NUM}"
-        c.address = c.address + 3
-      elseif command == "<SOUND>" then
-        c.address = c.address + 1
-      elseif command == "<FAR>" then
-        -- `dab`: address word, then bank.  The far text runs as a call: when
-        -- it ends with "@" the commands carry on after the pointer.
-        local lo, hi = self.byte(c.bank, c.address), self.byte(c.bank, c.address + 1)
-        local farBank = self.byte(c.bank, c.address + 2)
-        c.address = c.address + 3
-        if not (lo and hi and farBank) or depth >= MAX_FAR_DEPTH then return "stop", c.address end
-        local ended = self:runText(farBank, lo + hi * 256, out, buffers, depth + 1)
-        if ended ~= "end" then return ended, c.address end
-      elseif command == "<PLURAL>" then
-        out[#out + 1] = "{PLURAL}"
-      elseif command == "<ASM>" then
-        return "stop", c.address
-      end
       -- <START> opens a string at the next byte; <WAIT>, <PAUSE> and <DAY>
       -- print nothing the cache can hold.
-      if command == "<START>" then inString = true end
+      local name = self.commands[char]
+      local ended = COMMANDS[name] and COMMANDS[name](self, run)
+      if ended then return ended, c.address end
+      inString = name == "<START>"
     else
       inString = true
       out[#out + 1] = self:glyph(char)
