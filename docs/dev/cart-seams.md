@@ -774,3 +774,9 @@ Every reader of the time, by kind (calendar: the game's clock; stopwatch: real t
   - `cart/runtime/ui/HeldMark.lua` replaces `PartyMenu.heldMarkerRow`: 3.3.0's four marks.
   - `cart/runtime/ui/CableCarScene.lua` is a screen of the mod's (`GleamingCableCar`); `special CableCar` pushes it and waits. No patch.
   - `cart/runtime/EngineMemory.lua` also answers `wCableCarGatesSceneID`, from `World.mapScenes`.
+- **PR 7** (abilities and rules). Driver: `abilities2`.
+  - `cart/runtime/battle/MoveLocks.lua` replaces `Effects.encoreTurns` and `Effects.disableTurns` (4 and 5, fixed) and wraps `Battle.canAct`, `Battle.useMove` (a whole count loses one after the mon's go) and `Battle.tickCounters` (Disable ticks at the end of the turn, Encore ends with the move's PP). `Rules.canAct` no longer counts Disable down.
+  - `Abilities.lua` takes the hook `battle.charge_required` (Mega Sol's Solar Beam) and fills `Moves.hooks.moveWeather(battle, user, announce)`, the weather a mon's own move acts in: `Abilities.moveWeather(battle, user)`. A question about a move's own weather asks that; one about the sky asks `Abilities.weather(battle)`.
+  - `Abilities.stoppedBySubstitute(battle, ctx)` answers for everything a hit sets off, and `Abilities.breaking(battle, mon)` gives the attacker of the move under way, for a mon that comes in during it.
+  - `Abilities2.TARGET_CONTACT` is the table of the abilities a contact sets off: a new one is a row.
+  - `FieldAbilities.lua` wraps `Encounter.grassSlot` (long grass). State on the battler's volatile area: `cartWrapDivisor`.

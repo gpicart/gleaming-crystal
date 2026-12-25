@@ -1,9 +1,9 @@
--- Polished Crystal 3.2.3's move effects in the engine.
+-- Polished Crystal 3.3.0's move effects in the engine.
 --
 -- Every Polished effect byte gets something the engine runs: an alias to
 -- the Crystal effect that does the same thing, a `move_effects` record of
 -- its own, or a rule in Rules.damage (power, conditional doubling).  Each
--- rule was read from Polished's own code (tag v3.2.3) and the routine is
+-- rule was read from Polished's own code (tag v3.3.0) and the routine is
 -- named next to it.  Mechanisms, most official first (docs/dev/
 -- cart-seams.md lists the patches):
 --
@@ -70,6 +70,9 @@ Moves.hooks = {
   indirectImmune = function() return false end,    -- Magic Guard (Spikes, the trap)
   weatherHurts = function() return true end,       -- Overcoat, Sand Veil, Ice Body...
   weather = function(battle) return battle.weather end, -- Cloud Nine
+  -- The weather the user's own move acts in (Mega Sol, whose banner shows
+  -- when `announce` is set).
+  moveWeather = function(battle) return battle.weather end,
   priority = function(_, _, _, p) return p end,    -- Prankster
   -- PR 5b:
   weight = function(_, _, _, w) return w end,      -- Light Metal (Low Kick)
@@ -248,9 +251,10 @@ Moves.RUN = {
   EFFECT_HONE_CLAWS = raise({ { "attack", 1 }, { "accuracy", 1 } }),
   EFFECT_SHELL_SMASH = raise({ { "defense", -1 }, { "specialDefense", -1 }, { "attack", 2 },
     { "specialAttack", 2 }, { "speed", 2 } }),
-  -- BattleCommand_growth: Attack and Sp. Atk, two each in sun.
+  -- BattleCommand_growth: Attack and Sp. Atk, two each in sun (Mega Sol's
+  -- too, with no banner).
   EFFECT_GROWTH = function(self, attacker, ...)
-    local n = self.weather == "sun" and 2 or 1
+    local n = Moves.hooks.moveWeather(self, attacker) == "sun" and 2 or 1
     return raise({ { "attack", n }, { "specialAttack", n } })(self, attacker, ...)
   end,
 
@@ -276,9 +280,11 @@ Moves.RUN = {
   -- BattleCommand_healweather: 1/2, 2/3 in sun, 1/4 in any other weather.
   EFFECT_HEALING_LIGHT = function(self, attacker)
     local hp = maxHp(attacker)
+    if (attacker.hp or 0) >= hp then return heal(self, attacker, 0) end
+    local weather = Moves.hooks.moveWeather(self, attacker, true)
     local amount
-    if self.weather == "sun" then amount = math.floor(hp / 3) * 2
-    elseif self.weather then amount = math.floor(hp / 4)
+    if weather == "sun" then amount = math.floor(hp / 3) * 2
+    elseif weather then amount = math.floor(hp / 4)
     else amount = math.floor(hp / 2) end
     heal(self, attacker, amount)
   end,
@@ -357,7 +363,8 @@ Moves.RUN = {
 
   -- BattleCommand_counter: an immune target fails first; then the user must
   -- have been hit this turn, by a foe that moved first, with a move of this
-  -- one's category, and it sends back double the last hit (wCurDamage).
+  -- one's category, and it sends back double the last hit (wCurDamage), at
+  -- least 1: a hit that took nothing (Endure on 1 HP) is answered too.
   EFFECT_COUNTER_BY_CATEGORY = function(self, attacker, defender, def, moveId)
     if Damage.matchupByte(def.type, self:battlerTypes(defender), self:matchupsAgainst(defender)) == 0 then
       return self:failText(attacker, defender, "DoesntAffectText")
@@ -366,11 +373,11 @@ Moves.RUN = {
     local kind = Moves.state.categories[moveId]
     local last = self.moveRuleLastDamage
     if last == nil or last <= 0 then last = state.tookThisTurn or 0 end
-    if (state.tookThisTurn or 0) <= 0 or state.tookKind ~= kind or self.firstMover == self:sideOf(attacker)
-        or last <= 0 then
+    if state.tookThisTurn == nil or state.tookKind ~= kind or self.firstMover == self:sideOf(attacker) then
       return fail(self)
     end
-    local dealt = self:dealDamage(attacker, defender, math.min(65535, last * 2), { move = def, moveId = moveId })
+    local damage = math.max(1, math.min(65535, last * 2))
+    local dealt = self:dealDamage(attacker, defender, damage, { move = def, moveId = moveId })
     self:heldFlinch(attacker, defender, def, dealt)
   end,
 
@@ -521,7 +528,10 @@ function Moves.after(self, ctx)
   -- the engine rolled 3-6.
   if effect == "EFFECT_TRAP_TARGET" and not ctx.wasWrapped then
     local target = self:volatile(defender)
-    if target.wrapCount then target.wrapCount = Moves.hooks.duration(self, attacker, "wrap") or 4 + roll(self, 2) end
+    if target.wrapCount then
+      target.wrapCount = Moves.hooks.duration(self, attacker, "wrap") or 4 + roll(self, 2)
+      target.cartWrapDivisor = Moves.hooks.trapDivisor(self, defender)
+    end
   end
   -- Rapid Spin: the engine blew the Spikes away (its flag); Toxic Spikes
   -- go too.
@@ -721,15 +731,16 @@ function Moves.patch(Battle, Effects)
     end
   end
 
-  -- HandleWrap: an eighth of max HP, a sixth when the trapper holds a
-  -- Binding Band (Moves.hooks.trapDivisor, PR 6b).
+  -- HandleWrap: an eighth of max HP, a sixth when the trapper held a
+  -- Binding Band as it set the trap (Moves.hooks.trapDivisor, PR 6b).  A
+  -- Substitute, or being up in the air or underground, only hides the
+  -- animation.
   Battle.tickWrap = function(self, mon)
     local state = self:volatile(mon)
     if not state.wrapCount or (mon.hp or 0) <= 0 then return end
     -- HandleWrap starts with PreventEndturnDamage: under Magic Guard the
     -- count never moves either (Polished keeps it so).
     if Moves.hooks.indirectImmune(self, mon) then return end
-    if (state.substitute or 0) > 0 then return end
     state.wrapCount = state.wrapCount - 1
     local moveName = state.wrapMove or "the trap"
     if state.wrapCount <= 0 then
@@ -737,11 +748,12 @@ function Moves.patch(Battle, Effects)
       say(self, "BattleText_UserWasReleasedFromStringBuffer1", mon, mon, moveName)
       return
     end
-    local damage = math.max(1, math.floor(maxHp(mon) / Moves.hooks.trapDivisor(self, mon)))
+    local damage = math.max(1, math.floor(maxHp(mon) / (state.cartWrapDivisor or 8)))
+    local hidden = state.vanished or (state.substitute or 0) > 0
     mon.hp = math.max(0, mon.hp - damage)
     say(self, "BattleText_UsersHurtByStringBuffer1", mon, mon, moveName)
     self:emit({ kind = "damage", side = self:sideOf(mon), amount = damage, hp = mon.hp, anim = false,
-      animMove = state.wrapMoveId })
+      animMove = not hidden and state.wrapMoveId or nil })
   end
 
   -- SpikesDamage: grounded mons only (Moves.hooks.airborne: Flying,

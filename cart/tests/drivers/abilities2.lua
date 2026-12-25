@@ -8,10 +8,50 @@
 -- Diglett's Arena Trap, Sentret's Run Away, Murkrow's Prankster, Natu's
 -- Magic Bounce, Slowpoke's Regenerator, Tentacool's Rain Dish, Seel's Ice
 -- Body, Yanma's Speed Boost, Voltorb's Aftermath, Zubat's Infiltrator.
+-- Polished 3.3.0's: Drowzee's Bad Dreams, Hoppip's Wind Rider, Meganium's
+-- Mega Sol, Mareep's Fluffy.
 -- abilities.lua's sweep of every species and slot covers part 2 too.
 local L = dofile(os.getenv("POLISHED_CART_DIR") .. "/tests/drivers/lib.lua")
 local Mon = require("src.battle.gen2.Mon")
 local Battle = require("src.battle.gen2.Battle")
+
+-- Polished 3.3.0's abilities, each on a species that has it.
+local function additions330(k)
+  local b, p, e = k.battle(k.mon("SENTRET", 20, 2, { "TACKLE" }), k.mon("DROWZEE", 20, 2, { "POUND" }, true))
+  p.status, p.statusTurns = "sleep", 3
+  k.texts(b)
+  b:tickScreens()
+  local line = k.texts(b)
+  L.say("Bad Dreams: %s", (line:gsub("\n", " ")))
+  L.check(k.maxHp(p) - p.hp == math.floor(k.maxHp(p) / 8) and k.has(line, "Bad Dreams") and k.has(line, "torment"),
+    "Drowzee's Bad Dreams: an eighth from a sleeping foe")
+
+  b, p, e = k.battle(k.mon("SENTRET", 20, 2, { "GUST" }), k.mon("HOPPIP", 20, 2, { "TACKLE" }, true))
+  k.texts(b)
+  b:useMove(p, e, "GUST")
+  line = k.texts(b)
+  L.say("Wind Rider: %s", (line:gsub("\n", " ")))
+  L.check(e.hp == k.maxHp(e) and b.stages.enemy.attack == 1 and k.has(line, "Wind Rider"),
+    "Hoppip's Wind Rider: Gust only raises its Attack")
+
+  b, p, e = k.battle(k.mon("MEGANIUM", 20, 3, { "SOLARBEAM" }), k.mon("CHANSEY", 40, 1, { "POUND" }, true))
+  k.texts(b)
+  b:useMove(p, e, "SOLARBEAM")
+  line = k.texts(b)
+  L.say("Mega Sol: %s", (line:gsub("\n", " ")))
+  L.check(e.hp < k.maxHp(e) and k.has(line, "Mega Sol") and not b:volatile(p).chargeMove,
+    "Meganium's Mega Sol: Solar Beam hits at once")
+
+  local user, mareep = k.mon("SENTRET", 60, 2, { "EMBER" }), k.mon("MAREEP", 20, 1, { "TACKLE" }, true)
+  local function ember(slot)
+    mareep.dvs.abilitySlot = slot
+    local x, a, d = k.battle(user, mareep)
+    x.random = function(n) return n - 1 end
+    return (x:hitOnce(a, d, x:moveDef("EMBER"), { calculateOnly = true, moveId = "EMBER" }))
+  end
+  local plain, fluffy = ember(1), ember(2)
+  L.check(math.abs(fluffy - plain * 2) <= 2, "Mareep's Fluffy: Ember does double (%d, %d)", plain, fluffy)
+end
 
 return function(game)
   L.open("abilities2")
@@ -120,6 +160,8 @@ return function(game)
   b:volatile(e).substitute = 20
   b:useMove(p, e, "BITE")
   L.check(e.hp < maxHp(e) and b:volatile(e).substitute == 20, "Zubat's Infiltrator bites through the Substitute")
+
+  additions330({ mon = mon, battle = battle, texts = texts, has = has, maxHp = maxHp })
 
   L.pass("Polished's abilities, part 2")
 end

@@ -416,7 +416,7 @@ function B.offendHit(b, ctx)
   local attacker, defender = ctx.attacker, ctx.defender
   if not defender or attacker == defender or (ctx.dealt or 0) <= 0 then return end
   if not active(b, attacker) or not active(b, defender) or not alive(attacker) then return end
-  if alive(defender) and (b:volatile(defender).substitute or 0) > 0 then return end
+  if A.stoppedBySubstitute(b, ctx) then return end
   local effect, param = B.edible(b, defender)
   if effect ~= "HELD_OFFEND_HIT" or category(ctx.moveId) ~= B.CATEGORY[param] then return end
   if A.get(b, attacker) == "MAGIC_GUARD" then return end

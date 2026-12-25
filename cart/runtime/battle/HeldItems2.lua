@@ -215,7 +215,7 @@ function H2.posthit(b, ctx)
   local attacker, defender, def = ctx.attacker, ctx.defender, ctx.def
   if not defender or attacker == defender or (ctx.dealt or 0) <= 0 then return end
   if not active(b, attacker) or not active(b, defender) then return end
-  if alive(defender) and (b:volatile(defender).substitute or 0) > 0 then return end
+  if A.stoppedBySubstitute(b, ctx) then return end
   if alive(defender) and held(b, defender) == "HELD_AIR_BALLOON" then
     st.stats.balloon = st.stats.balloon + 1
     say(b, "AirBalloonPoppedText", attacker, defender)
@@ -357,6 +357,13 @@ local function statHerb(b, mon, user)
   end
 end
 
+function H2.anyLowered(b, mon)
+  for _, stat in ipairs(H2.STAT_ORDER) do
+    if stageOf(b, mon, stat) < 0 then return true end
+  end
+  return false
+end
+
 -- CheckMirrorHerb: both up; the faster first, a Mirror Herb copies the
 -- raises its foe made since the last check, then goes; every pending raise
 -- is dropped either way.
@@ -395,6 +402,18 @@ function H2.statHerbs(b, user)
     for _, mon in ipairs(fastestFirst(b)) do statHerb(b, mon, user) end
   end
   H2.mirrorHerb(b)
+end
+
+-- CheckStatHerbsAfterAbility, once Moody has moved its stats: the Mirror
+-- Herb, then the White Herb or the Eject Pack, whose switch happens at
+-- once (nothing else is under way).
+function H2.herbsAfterAbility(b, mon)
+  H2.mirrorHerb(b)
+  if held(b, mon) == "HELD_EJECT_PACK" and H2.anyLowered(b, mon) then
+    H2.runSwitch(b, { mon = mon, holder = mon })
+  else
+    statHerb(b, mon, mon)
+  end
 end
 
 -- CheckMentalHerb: infatuation, Encore and Disable go, each with its line,
@@ -816,7 +835,7 @@ local function hooks()
     st.stats.durations = st.stats.durations + 1
     return param
   end
-  -- HandleWrap: the trapper's Binding Band.
+  -- HandleWrap: the trapper's Binding Band, asked when the trap is set.
   h.trapDivisor = function(b, mon)
     local trapper = opponent(b, mon)
     if alive(trapper) and held(b, trapper) == "HELD_BINDING_BAND" then return 6 end
@@ -837,6 +856,11 @@ local function hooks()
   -- Block A and block B, after each mon's abilities.
   local blockA = Patch.original(P, "blockA")
   local blockB = Patch.original(P, "blockB")
+  local moody = Patch.original(P, "moody")
+  Patch.wrap(P, "moody", function(b, mon)
+    moody(b, mon)
+    H2.herbsAfterAbility(b, mon)
+  end)
   Patch.wrap(P, "blockA", function(b, mon)
     blockA(b, mon)
     H2.leftovers(b, mon)

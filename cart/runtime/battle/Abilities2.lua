@@ -1,15 +1,16 @@
--- Polished Crystal 3.2.3's abilities in battle, part 2.
+-- Polished Crystal 3.3.0's abilities in battle, part 2.
 --
 -- Part 1 (Abilities.lua) has the core and the switch-in, immunity, damage,
 -- accuracy, critical and status families.  This part has the rest of what
 -- acts in battle:
 --
 --   contact and hit      Static, Poison Point, Flame Body, Effect Spore,
---                        Cute Charm, Perish Body, Poison Touch, Cursed
---                        Body, Aftermath, Moxie, Parental Bond
+--                        Cute Charm, Perish Body, Iron Barbs, Tangling
+--                        Hair, Poison Touch, Cursed Body, Aftermath,
+--                        Moxie, Parental Bond
 --   end of turn          Dry Skin, Solar Power, Ice Body, Rain Dish, Shed
---                        Skin, Hydration, Speed Boost, Moody, Poison Heal,
---                        Magic Guard
+--                        Skin, Hydration, Speed Boost, Moody, Bad Dreams,
+--                        Poison Heal, Magic Guard
 --   speed and priority   Swift Swim, Chlorophyll, Sand Rush, Slush Rush,
 --                        Quick Feet's x1.5, Prankster
 --   switching            Run Away, Shadow Tag, Arena Trap, Magnet Pull,
@@ -18,7 +19,7 @@
 --                        hazards, the weather's damage
 --
 -- Every rule is read from Polished's engine/battle/abilities.asm,
--- endturn.asm, core.asm and effect_commands.asm (tag v3.2.3); the routine
+-- endturn.asm, core.asm and effect_commands.asm (tag v3.3.0); the routine
 -- is named next to each.  The berry and item abilities (Harvest, Cud
 -- Chew, Gluttony, Unburden, Pickpocket, Unnerve's berries) are PR 6, and
 -- the field ones (Pickup and Honey Gather after a battle, Flame Body on
@@ -137,9 +138,10 @@ local function fastestFirst(b)
   return { b.player, b.enemy }
 end
 
--- CheckAirborne: Flying types, Levitate (the Air Balloon is PR 6).
+-- CheckAirborne: Flying types, Levitate (the Air Balloon is PR 6).  A mon
+-- dragged out by a Mold Breaker's move does not float over the hazards.
 function P.airborne(b, mon)
-  return hasType(b, mon, T("FLYING")) or A.get(b, mon) == "LEVITATE"
+  return hasType(b, mon, T("FLYING")) or A.against(b, A.breaking(b, mon), mon) == "LEVITATE"
 end
 
 -- ----------------------------------------------------- speed and priority
@@ -260,30 +262,56 @@ local function perishBody(b, attacker, holder)
   end)
 end
 
+-- IronBarbsAbility: an eighth from the attacker, not through Magic Guard;
+-- the holder up or not.
+local function ironBarbs(b, attacker, holder)
+  if not alive(attacker) or A.get(b, attacker) == "MAGIC_GUARD" then return end
+  st.stats.contact = st.stats.contact + 1
+  A.run(b, function()
+    A.banner(b, holder)
+    hurt(b, attacker, maxHp(attacker) / 8)
+    say(b, "IsHurtText", attacker, holder)
+  end)
+end
+
+-- TanglingHairAbility: -1 Speed on the attacker through the stat rules;
+-- STAT_SILENT: nothing is said when it cannot drop.
+local function tanglingHair(b, attacker, holder)
+  if not alive(attacker) or not A.canDrop(b, attacker, "speed") then return end
+  st.stats.contact = st.stats.contact + 1
+  A.run(b, function()
+    A.banner(b, holder)
+    b:changeStageAgainstMist(holder, attacker, "speed", -1)
+  end)
+end
+
+-- EffectSporeAbility: poison, paralysis or sleep, a third each, then the
+-- 30%.  Grass types, Overcoat and Safety Goggles (PR 6a) are immune.
+P.SPORES = { [0] = "poison", "paralyze", "sleep" }
+local function effectSpore(b, attacker, holder)
+  if hasType(b, attacker, T("GRASS")) or A.get(b, attacker) == "OVERCOAT"
+      or b:heldEffect(attacker, "check") == "HELD_SAFETY_GOGGLES" then
+    return
+  end
+  P.afflict(b, attacker, P.SPORES[roll(b, 3)], holder)
+end
+
+local function afflicts(status)
+  return function(b, attacker, holder) P.afflict(b, attacker, status, holder) end
+end
+
+-- TargetContactAbilities.
+P.TARGET_CONTACT = {
+  IRON_BARBS = ironBarbs, EFFECT_SPORE = effectSpore, FLAME_BODY = afflicts("burn"),
+  POISON_POINT = afflicts("poison"), STATIC = afflicts("paralyze"), CUTE_CHARM = cuteCharm,
+  TANGLING_HAIR = tanglingHair, PERISH_BODY = perishBody,
+}
+
 -- RunContactAbilities: the user's Poison Touch, then the target's.
 function P.contact(b, attacker, defender)
   if A.get(b, attacker) == "POISON_TOUCH" then P.afflict(b, defender, "poison", attacker) end
-  local theirs = A.against(b, attacker, defender)
-  if theirs == "STATIC" then
-    P.afflict(b, attacker, "paralyze", defender)
-  elseif theirs == "POISON_POINT" then
-    P.afflict(b, attacker, "poison", defender)
-  elseif theirs == "FLAME_BODY" then
-    P.afflict(b, attacker, "burn", defender)
-  elseif theirs == "EFFECT_SPORE" then
-    -- Grass types, Overcoat and Safety Goggles (PR 6a) are immune.
-    if hasType(b, attacker, T("GRASS")) or A.get(b, attacker) == "OVERCOAT"
-        or b:heldEffect(attacker, "check") == "HELD_SAFETY_GOGGLES" then
-      return
-    end
-    local r = roll(b, 256)
-    local status = r < 85 and "poison" or r < 169 and "paralyze" or "sleep"
-    P.afflict(b, attacker, status, defender)
-  elseif theirs == "CUTE_CHARM" then
-    cuteCharm(b, attacker, defender)
-  elseif theirs == "PERISH_BODY" then
-    perishBody(b, attacker, defender)
-  end
+  local react = P.TARGET_CONTACT[A.against(b, attacker, defender)]
+  if react then react(b, attacker, defender) end
 end
 
 -- CursedBodyAbility: 30%, BattleCommand_disable from the holder; silent
@@ -311,7 +339,7 @@ function P.hit(b, ctx)
   local attacker, defender, def = ctx.attacker, ctx.defender, ctx.def
   if not defender or attacker == defender or (ctx.dealt or 0) <= 0 then return end
   if not active(b, attacker) or not active(b, defender) then return end
-  if alive(defender) and sub(b, defender) then return end
+  if A.stoppedBySubstitute(b, ctx) then return end
   if A.contact(def, ctx.moveId, b, attacker) then P.contact(b, attacker, defender) end
   if A.against(b, attacker, defender) == "CURSED_BODY" then cursedBody(b, attacker, defender) end
 end
@@ -409,12 +437,12 @@ function P.weatherAbilities(b, mon)
   end
 end
 
--- EndturnAbilityTableA: Shed Skin (30%), Hydration (rain); then the
+-- EndturnAbilityTableA: Shed Skin (3 in 10), Hydration (rain); then the
 -- status-healing abilities.
 function P.blockA(b, mon)
   if not alive(mon) then return end
   local a = A.get(b, mon)
-  if a == "SHED_SKIN" and mon.status and roll(b, 256) < 77 then
+  if a == "SHED_SKIN" and mon.status and roll(b, 10) < 3 then
     cure(b, mon)
   elseif a == "HYDRATION" and mon.status and A.weather(b) == "rain" then
     cure(b, mon)
@@ -448,7 +476,19 @@ function P.moody(b, mon)
   end)
 end
 
--- EndturnAbilityTableB: Moody, Speed Boost (not on the turn it came in);
+-- BadDreamsAbility: an eighth from a sleeping foe, not through Magic Guard.
+function P.badDreams(b, mon)
+  local foe = opponent(b, mon)
+  if not alive(foe) or foe.status ~= "sleep" or A.get(b, foe) == "MAGIC_GUARD" then return end
+  A.run(b, function()
+    A.banner(b, mon)
+    hurt(b, foe, maxHp(foe) / 8)
+    say(b, "IsTormentedText", mon, foe)
+  end)
+end
+
+-- EndturnAbilityTableB: Moody, Speed Boost (not on the turn it came in),
+-- Bad Dreams;
 -- then the status-healing abilities.  Cud Chew, Harvest and Pickup come
 -- with the berries (PR 6c), ahead of this.
 function P.blockB(b, mon)
@@ -458,6 +498,8 @@ function P.blockB(b, mon)
     P.moody(b, mon)
   elseif a == "SPEED_BOOST" and (b:volatile(mon).turnsTaken or 0) > 0 then
     A.statUp(b, mon, "speed", 1)
+  elseif a == "BAD_DREAMS" then
+    P.badDreams(b, mon)
   end
   A.healStatus(b, mon)
 end
@@ -527,12 +569,16 @@ function P.patch(Battle, _Effects)
     for _, mon in ipairs(order) do P.blockA(self, mon) end
     return r
   end)
-  -- HandleEndturnBlockB comes after the screens.
+  -- HandleEndturnBlockB comes after the screens; a mon Bad Dreams took is
+  -- down before the items.
   local tickScreens = Patch.original(Battle, "tickScreens")
   Patch.wrap(Battle, "tickScreens", function(self)
     local r = tickScreens(self)
     if not self.over then
       for _, mon in ipairs(fastestFirst(self)) do P.blockB(self, mon) end
+      if not self.over and not (alive(self.player) and alive(self.enemy)) then
+        self:resolveFaints(not self.mirrored)
+      end
     end
     return r
   end)
