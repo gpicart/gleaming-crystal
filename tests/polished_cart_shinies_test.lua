@@ -66,7 +66,7 @@ end
 
 -- ------------------------------------------------------- the rivals
 do
-  local rival1 = { id = "RIVAL1", index = 9 }
+  local rival1 = { id = "RIVAL1", index = 29 }
   for _, starter in ipairs({ "BAYLEEF", "QUILAVA", "CROCONAW" }) do
     local tr = { id = "RIVAL1_X", name = "{RIVAL}", party = rows("GASTLY", "ZUBAT", starter) }
     eq(Shinies.slot(rival1, tr, root), 3, "Silver: the starter's line, " .. starter)
@@ -75,13 +75,13 @@ do
     check(mon == p[3] and mon.shiny and mon.dvs.shiny, "his " .. starter .. " is shiny, the bit in the DVs too")
     eq(shinyCount(p), 1, "and only it")
   end
-  local lyra = { id = "LYRA2", index = 31 }
+  local lyra = { id = "LYRA2", index = 32 }
   local tr = { id = "LYRA22", name = "Lyra", party = rows("PIDGEY", "TYPHLOSION") }
   eq(Shinies.slot(lyra, tr, root), 2, "Lyra: her starter's line")
   local first = { id = "LYRA1_1", name = "Lyra", party = rows("CHIKORITA") }
-  eq(Shinies.slot({ id = "LYRA1", index = 30 }, first, root), 1, "from her first battle")
+  eq(Shinies.slot({ id = "LYRA1", index = 31 }, first, root), 1, "from her first battle")
   local zero = { id = "RIVAL01", name = "boy", party = rows("RATTATA", "TOTODILE") }
-  eq(Shinies.slot({ id = "RIVAL0", index = 27 }, zero, root), 2, "Silver's Cherrygrove battle")
+  eq(Shinies.slot({ id = "RIVAL0", index = 28 }, zero, root), 2, "Silver's Cherrygrove battle")
   local cap = { id = "CAP", index = 0xE8, boss = true }
   eq(Shinies.slot(cap, { party = rows("PIDGEY", "SQUIRTLE") }, root), 2, "Cap: the Squirtle line")
   eq(Shinies.slot(cap, { party = rows("BLASTOISE", "PIDGEY") }, root), 1, "wherever it stands")
@@ -91,15 +91,15 @@ end
 
 -- ------------------------------------------------------- the bosses
 do
-  local morty = { id = "MORTY", index = 7 }
+  local morty = { id = "MORTY", index = 8 }
   eq(Shinies.slot(morty, { party = rows("GASTLY", "HAUNTER", "PIDGEY", "GENGAR") }, root), 4,
     "the line's last Pokemon of the team")
   eq(Shinies.slot(morty, { party = rows("HAUNTER", "PIDGEY") }, root), 1, "a battle with the line's earlier stage")
   eq(Shinies.slot(morty, { party = rows("PIDGEY") }, root), nil, "a battle without the line: none")
-  local falkner = { id = "FALKNER", index = 4 }
+  local falkner = { id = "FALKNER", index = 5 }
   eq(Shinies.slot(falkner, { name = "Falkner", party = rows("PIDGEY") }, root), nil,
     "a boss not in the table: never drawn")
-  local bugsy = { id = "BUGSY", index = 5 }
+  local bugsy = { id = "BUGSY", index = 6 }
   local tr = { id = "BUGSY1", name = "Bugsy", party = rows("PIDGEY", "ZUBAT", "SCYTHER") }
   local p = built(tr.party)
   -- Hard: two added before the ace (Bosses.extend), one a copy of a
@@ -141,7 +141,7 @@ do
   check(not Shinies.ordinary({ id = "WANDERER", index = 0xF0 }, Scaling.isBoss), "a cart class is never drawn")
   check(not Shinies.ordinary({ id = "ORANGE_RUDY", index = 0xEA, boss = true }, Scaling.isBoss),
     "an Orange Islands leader is not drawn")
-  check(not Shinies.ordinary({ id = "WHITNEY", index = 6 }, Scaling.isBoss), "a boss class is not drawn")
+  check(not Shinies.ordinary({ id = "WHITNEY", index = 7 }, Scaling.isBoss), "a boss class is not drawn")
   local tower = { id = "KID1", name = yes, party = { { species = "RATTATA", stats = {} } } }
   eq(Shinies.slot(class, tower, root), nil, "a prebuilt facility team: none")
   eq(Shinies.slot({ id = "CAP", boss = true }, { party = { { species = "SQUIRTLE", stats = {} } } }, root), nil,

@@ -19,6 +19,8 @@
 --     strict = true,     -- optional: written only over the very species
 --                        -- the rows expect (the Rocket teams of #651: with
 --                        -- EXTRAS Off the ROM's rows play, and the old path)
+--     order = { 4, 1, 2, 3 }, -- optional: the ROM row each of ours takes,
+--                        -- when ours fight in another order than Polished's
 --     plan = "...",      -- the team's game plan, one line
 --     { "SPECIES", item = "ITEM", ability = "ABILITY", nature = "NATURE",
 --       moves = { four ids }, add = n, was = "ROM_SPECIES", why = "...",
@@ -27,9 +29,11 @@
 --   }
 --
 -- The rows are in battle order.  A row without `add` is one of the ROM's
--- rows, in the ROM's order: its level is the ROM row's (LEVEL SCALING raises
+-- rows, in the ROM's order (or in the team's `order`): its level is the ROM row's (LEVEL SCALING raises
 -- it as today) and its species is ours (`was` and `why` say which species
--- it replaced and the reason; decision 5).  A row with `add = n` is the
+-- it replaced and the reason; decision 5).  `kept = true` beside them: the
+-- species is the one the team had before Polished 3.3.0 changed the row,
+-- and it does not count as one of the two changes a team may have.  A row with `add = n` is the
 -- n-th slot of a bigger team (Bosses.size: Hard grows one a Johto badge up
 -- to six, Ultra is six); it is left out while the team has fewer than n
 -- added slots, and comes at a level between the team's lowest and the ace
@@ -89,6 +93,15 @@ function BossSets.split(team)
     if row.add then added[row.add] = row else rom[#rom + 1] = row end
   end
   return rom, added
+end
+
+-- A list with one entry for every ROM row (a party, the trainer's rows) in
+-- the order the team fights in.
+function BossSets.ordered(team, list)
+  if not team.order then return list end
+  local out = {}
+  for i, k in ipairs(team.order) do out[i] = list[k] end
+  return out
 end
 
 local function moveList(ids, data)
@@ -183,14 +196,15 @@ function BossSets.build(entry, party, env)
   if not team or type(party) ~= "table" or #party == 0 then return nil end
   local romRows, added = BossSets.split(team)
   if #party ~= #romRows then return nil end
-  for i, mon in ipairs(party) do
+  local fighters = BossSets.ordered(team, party)
+  for i, mon in ipairs(fighters) do
     if mon.isEgg or mon.cartRandomized then return nil end
     if team.strict and mon.species ~= romRows[i][1] and mon.species ~= romRows[i].was then return nil end
   end
   local addCount = #added
   local want = Bosses.size(env.difficulty, env.johtoBadges or env.badges, #romRows, team.six and { six = true } or nil)
   local nAdd = math.max(0, math.min(want - #romRows, addCount))
-  local ace = party[#party]
+  local ace = fighters[#fighters]
   local raise = math.max(0, (ace.level or 1) - (ace.cartRaisedFrom or ace.level or 1))
   local cap = BossSets.powerCap(BossSets.effectiveBadges(team, env.johtoBadges or env.badges, ace.level))
   local low = markRows(party)
@@ -208,7 +222,7 @@ function BossSets.build(entry, party, env)
       end
     else
       k = k + 1
-      out[#out + 1] = dress(party[k], row, raise, env, cap)
+      out[#out + 1] = dress(fighters[k], row, raise, env, cap)
     end
   end
   for i = #party, 1, -1 do party[i] = nil end

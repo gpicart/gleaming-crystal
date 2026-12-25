@@ -11,10 +11,11 @@
 -- binds his first team twice, his rematch once).
 -- tests/polished_cart_boss_sets_test.lua checks every written team.
 return {
-  -- Polished's three player characters: their starters.
+  -- Polished's four player characters: their starters.
   CARRIE = { "MEGANIUM", "TYPHLOSION", "FERALIGATR" },
   CAL = { "MEGANIUM", "TYPHLOSION", "FERALIGATR" },
   JACKY = { "MEGANIUM", "TYPHLOSION", "FERALIGATR" },
+  EUNA = { "MEGANIUM", "TYPHLOSION", "FERALIGATR" },
 
   -- The Johto leaders.
   FALKNER = { "~PIDGEY" },
@@ -95,7 +96,7 @@ return {
   VALERIE = { "MR__MIME", "SYLVEON" },
   KUKUI = { "NINETALES", "MAGNEZONE", "SNORLAX" },
   PIERS = { "RATICATE" },
-  KATY = { "~TEDDIURSA", "KLEAVOR" },
+  LARRY = { "DUDUNSPARCE", "~TEDDIURSA" },
   VICTOR = { "*" },
   BILL_T = { "*" },
   YELLOW = { "*" },

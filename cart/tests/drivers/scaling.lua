@@ -10,7 +10,7 @@
 --      Mikey untouched; All: Mikey's ace at 25;
 --   3. a boss's Haunter row raised past 37 turns into Gengar (the cart's
 --      Linking Cord level);
---   4. DIFFICULTY Ultra: Falkner's mons with 252 EVs and DVs 15, a
+--   4. DIFFICULTY Ultra: Falkner's mons with 510 EVs and DVs 15, a
 --      Youngster unchanged; Hard with one badge: two thirds (168, DV 10);
 --   5. WILD SCALING: a Route 29 roll with the table's top at 20 (ai-wild
 --      PR 4: a rare slot evolves, a common one 10 levels later), and SCALE
@@ -116,21 +116,25 @@ return function(game)
   local ultra = team("FALKNER", "FALKNER1")
   local ok = true
   for _, mon in ipairs(ultra) do
+    -- Within the 510 limit: two stats at 252, the rest on the HP.
+    local sum = 0
     for _, key in ipairs(Scaling.STATS) do
-      if mon.statExp[key] ~= 252 or mon.dvs[key] ~= 15 then ok = false end
+      sum = sum + mon.statExp[key]
+      if mon.dvs[key] ~= 15 then ok = false end
     end
+    if sum ~= 510 then ok = false end
   end
   L.say("ultra: Falkner's ace %s, stats %d/%d/%d", ultra[#ultra].species, ultra[#ultra].stats.hp,
     ultra[#ultra].stats.attack, ultra[#ultra].stats.speed)
-  L.check(ok, "Ultra: Falkner's mons with 252 EVs and DVs 15")
+  L.check(ok, "Ultra: Falkner's mons with 510 EVs and DVs 15")
   L.check(ultra[#ultra].stats.attack > falkner[#falkner].stats.attack, "and stronger than the ROM's")
   local plain = team("YOUNGSTER", "MIKEY")
   L.check(plain[1].statExp.attack == 0, "Ultra: Mikey unchanged")
   set({ difficulty = "hard" })
   save.player.badges = { ZEPHYRBADGE = true }
   local hard = team("FALKNER", "FALKNER1")
-  L.check(hard[1].statExp.attack == 168 and hard[1].dvs.attack >= 10,
-    "Hard with one badge: two thirds (%d EVs, DV %d)", hard[1].statExp.attack, hard[1].dvs.attack)
+  L.check(hard[1].statExp.speed == 168 and hard[1].dvs.attack >= 10,
+    "Hard with one badge: two thirds (%d EVs, DV %d)", hard[1].statExp.speed, hard[1].dvs.attack)
   save.player.badges = {}
 
   -- 5. WILD SCALING on Route 29's table, and SCALE FROM.

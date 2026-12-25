@@ -77,7 +77,7 @@ T.MAKO = {
 T.MINA = {
   badges = 3,
   plan = "Sylveon calms its mind, Shadow Ball for Steel; Pixilate turns Quick Attack into a Fairy finisher",
-  { "SYLVEON", item = "PINK_BOW", ability = "PIXILATE", nature = "MODEST",
+  { "SYLVEON", item = "FAIRYFEATHER", ability = "PIXILATE", nature = "MODEST",
     moves = { "CALM_MIND", "DAZZLINGLEAM", "SHADOW_BALL", "QUICK_ATTACK" },
     up = { DAZZLINGLEAM = { "HYPER_VOICE" } } },
 }
@@ -224,7 +224,7 @@ T.VALERIE1 = {
     moves = { "AQUA_JET", "PLAY_ROUGH", "WATERFALL", "KNOCK_OFF" } },
   { "TOGETIC", item = "EVIOLITE", ability = "SERENE_GRACE", nature = "CALM",
     moves = { "DAZZLINGLEAM", "FRESH_SNACK", "EXTRASENSORY", "SHADOW_BALL" } },
-  { "SYLVEON", item = "PINK_BOW", ability = "PIXILATE", nature = "MODEST",
+  { "SYLVEON", item = "FAIRYFEATHER", ability = "PIXILATE", nature = "MODEST",
     moves = { "CALM_MIND", "HYPER_VOICE", "SHADOW_BALL", "QUICK_ATTACK" } },
 }
 

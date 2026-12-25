@@ -141,8 +141,8 @@ function AiFinishFirst.healAmount(b, entry)
   local full = maxHp(e)
   if entry.id == "REST" then return full - hp(e) end
   if entry.def.effect == "EFFECT_HEALING_LIGHT" then
-    local okW, Abilities = pcall(require, BASE .. "Abilities")
-    local w = okW and Abilities.weather and Abilities.weather(b)
+    local okW, w = pcall(function() return require(BASE .. "Ai").weatherFor(b, e) end)
+    w = okW and w
     if w == "sun" then return math.floor(full * 2 / 3) end
     if w then return math.floor(full / 4) end
   end

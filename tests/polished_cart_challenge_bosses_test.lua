@@ -17,7 +17,7 @@ local check, eq = checks.check, checks.eq
 -- items, and a row with no moves of its own gets the chosen ones.
 check(Bosses.TABLES == nil and Bosses.table == nil, "no boss item tables left")
 do
-  local entry = { class = { index = 4 }, member = 1, trainer = { id = "FALKNER_T", party = {
+  local entry = { class = { index = 5 }, member = 1, trainer = { id = "FALKNER_T", party = {
     { species = "NATU", moves = { "PECK" } }, { species = "PIDGEOTTO" } } } }
   local p = { { species = "NATU", level = 10, item = "ORAN_BERRY", moves = { { id = "PECK" } } },
     { species = "PIDGEOTTO", level = 13, moves = { { id = "TACKLE" } } } }
@@ -47,7 +47,7 @@ do
     return out
   end
   local team = { "HOOTHOOT", "JIGGLYPUFF", "CYNDAQUIL", "CHIKORITA", "TOTODILE" }
-  local elm = { class = { id = "PROF_ELM", index = 111 }, member = 1,
+  local elm = { class = { id = "PROF_ELM", index = 112 }, member = 1,
     trainer = { id = "PROF_ELM1", party = rows(team) } }
   local p = party(team)
   eq(Challenge.trainerParty(elm, p, { settings = { difficulty = "hard" }, badges = 1, data = {} }), "boss",
@@ -66,7 +66,7 @@ do
   -- A named character whose party is not its written team's rows (Ivy): the ordinary
   -- trainers' items on the bare slots, a held one kept.
   local ivyTeam = { "BUTTERFREE", "POLITOED" }
-  local ivy = { class = { id = "PROF_IVY", index = 112 }, member = 1,
+  local ivy = { class = { id = "PROF_IVY", index = 113 }, member = 1,
     trainer = { id = "PROF_IVY1", party = rows(ivyTeam) } }
   local q = party(ivyTeam)
   q[2].item = "LEFTOVERS"
@@ -78,7 +78,7 @@ do
   eq(q[2].item, "LEFTOVERS", "a held item stays")
   -- A Rocket boss with no written team over its party gets the ordinary items on its bare slots
   -- (Proton's second: nothing before, AI and difficulty plan PR 4).
-  local proton = { class = { id = "PROTON", index = 105 }, member = 2,
+  local proton = { class = { id = "PROTON", index = 106 }, member = 2,
     trainer = { id = "PROTON2", party = rows({ "ZUBAT" }) } }
   local r = party({ "ZUBAT" })
   Challenge.trainerParty(proton, r, { settings = { difficulty = "hard" }, badges = 4, data = data })

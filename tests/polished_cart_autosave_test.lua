@@ -214,12 +214,12 @@ eq(Ask.step({ index = 1 }, press("b")), false, "B is NO")
 -- ------------------------------------------------------------ the retry
 Retry.state.options = Options
 Retry.state.isBoss = Scaling.isBoss
-local leader = { trainer = { classId = 4 } }
-local battle = { trainer = { classId = 4 } }
+local leader = { trainer = { classId = 5 } }
+local battle = { trainer = { classId = 5 } }
 local saveOn = { gleamingOptions = { retryBosses = true } }
 check(not Retry.eligible(battle, {}, "VIOLET_GYM"), "RETRY BOSSES off by default")
-check(Retry.eligible(battle, saveOn, "VIOLET_GYM"), "Falkner (class 4) offers a retry")
-check(not Retry.eligible({ trainer = { classId = 27 } }, saveOn, "ROUTE_29"), "RIVAL0 does not")
+check(Retry.eligible(battle, saveOn, "VIOLET_GYM"), "Falkner (class 5) offers a retry")
+check(not Retry.eligible({ trainer = { classId = 28 } }, saveOn, "ROUTE_29"), "RIVAL0 does not")
 check(not Retry.eligible({ trainer = { classId = 60 } }, saveOn, "ROUTE_29"), "a plain trainer does not")
 check(Retry.eligible({ trainer = { class = "CAP" } }, saveOn, "ROUTE_29", { CAP = { index = 200, boss = true } }),
   "a cart rival that says it is a boss does")
@@ -237,14 +237,14 @@ do
     { YOUNGSTER = { index = 60 } }), "a plain trainer by name still does not")
   Retry.state.cacheClass = nil
 end
-check(not Retry.eligible({ trainer = { classId = 4 }, inBattleTowerBattle = true }, saveOn, "VIOLET_GYM"),
+check(not Retry.eligible({ trainer = { classId = 5 }, inBattleTowerBattle = true }, saveOn, "VIOLET_GYM"),
   "never in the Battle Tower")
-check(not Retry.eligible({ trainer = { classId = 4 } }, saveOn, "CART_TRIAL_ISLE_ROOM"), "never on Trial Isle")
+check(not Retry.eligible({ trainer = { classId = 5 } }, saveOn, "CART_TRIAL_ISLE_ROOM"), "never on Trial Isle")
 check(not Retry.eligible({ wild = true }, saveOn, "ROUTE_29"), "never a wild battle")
 local _ = leader
 check(Retry.eligible({ trainer = { classId = 111 } }, saveOn, "ELMS_LAB"),
   "Prof. Elm (class 111) offers a retry (playtest 2026-11-27)")
-check(Retry.eligible({ trainer = { classId = 62 } }, saveOn, "ECRUTEAK_DANCE_THEATER"), "a Kimono Girl does")
+check(Retry.eligible({ trainer = { classId = 63 } }, saveOn, "ECRUTEAK_DANCE_THEATER"), "a Kimono Girl does")
 
 -- A can-lose boss battle (Elm's) asks too; "Give up" ends it as the
 -- engine's can-lose loss does, a whiteout battle as before.

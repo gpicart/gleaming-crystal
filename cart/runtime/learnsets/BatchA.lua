@@ -240,6 +240,7 @@ M.LINES = {
     },
   },
   {
+    -- Special since 3.3.0 (Pidgeot: Sp. Atk 115, Attack 60).
     species = { "PIDGEY", "PIDGEOTTO", "PIDGEOT" },
     rows = {
       { "TACKLE", 1, 1, 1 },
@@ -250,11 +251,11 @@ M.LINES = {
       { "SWIFT", 21, 21, 21 },
       { "AGILITY", 25, 25, 25 },
       { "AIR_SLASH", 29, 29, 29 },
-      { "STEEL_WING", 33, 33, 33 },
+      { "U_TURN", 33, 33, 33 },
       { "ROOST", 37, 37, 37 },
       { "HYPER_VOICE", 41, 41, 41 },
       { "HURRICANE", 47, 47, 47 },
-      { "BRAVE_BIRD", 53, 53, 53 },
+      { "FOCUS_BLAST", 53, 53, 53 },
     },
   },
   { species = { "RATTATA", "RATICATE" }, rows = RATTATA },

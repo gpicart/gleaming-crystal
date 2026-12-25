@@ -1,7 +1,7 @@
 -- Held items for every Pokemon of an ordinary trainer on DIFFICULTY Hard
 -- and Ultra.
 --
--- None of this is Polished's: Polished 3.2.3's rows stand (a row with an
+-- None of this is Polished's: Polished 3.3.0's rows stand (a row with an
 -- item keeps it), and a Pokemon its row left bare gets one by rule.  The
 -- rule reads the Pokemon as it will fight (its final species, level and
 -- moves, after LEVEL SCALING and the movesets of PR 4) and picks from a
@@ -9,13 +9,13 @@
 -- counted together):
 --
 --   1-2  the berries (Oran, Sitrus, Lum, Chesto), Quick Claw, the type
---        items (Charcoal, Mystic Water... Silk Scarf, Pink Bow)
+--        items (Charcoal, Mystic Water... Silk Scarf, Fairy Feather)
 --   3-5  Leftovers, Eviolite, Muscle Band, Wise Glasses, Shell Bell
 --   6-8  the Choice items, Life Orb, Focus Sash, Rocky Helmet, Expert Belt,
 --        Assault Vest
 --   9+   the species items (Light Ball, Thick Club, Metal Powder, Leek)
 --
--- (The plan's type-resisting berries are not in Polished 3.2.3: none is
+-- (The plan's type-resisting berries are not in Polished 3.3.0: none is
 -- handed out.)  The luck items are out (AI and difficulty plan, PR 4):
 -- Focus Band, BrightPowder and King's Rock are never handed out, and Quick
 -- Claw only with one or two badges.
@@ -59,7 +59,7 @@ Items.REPERTOIRE = {
   NEVERMELTICE = { 1, "HELD_TYPE_BOOST", "free" },
   DRAGON_FANG = { 1, "HELD_TYPE_BOOST", "free" },
   BLACKGLASSES = { 1, "HELD_TYPE_BOOST", "free" },
-  PINK_BOW = { 1, "HELD_TYPE_BOOST", "free" },
+  FAIRYFEATHER = { 1, "HELD_TYPE_BOOST", "free" },
   LEFTOVERS = { 3, "HELD_LEFTOVERS" },
   EVIOLITE = { 3, "HELD_EVIOLITE" },
   MUSCLE_BAND = { 3, "HELD_CATEGORY_BOOST" },
@@ -73,10 +73,10 @@ Items.REPERTOIRE = {
   ROCKY_HELMET = { 6, "HELD_ROCKY_HELMET" },
   EXPERT_BELT = { 6, "HELD_EXPERT_BELT" },
   ASSAULT_VEST = { 6, "HELD_ASSAULT_VEST" },
-  LIGHT_BALL = { 9, "HELD_NONE" },
-  THICK_CLUB = { 9, "HELD_NONE" },
+  LIGHT_BALL = { 9, "HELD_OTHER" },
+  THICK_CLUB = { 9, "HELD_OTHER" },
   METAL_POWDER = { 9, "HELD_METAL_POWDER" },
-  LEEK = { 9, "HELD_NONE" },
+  LEEK = { 9, "HELD_OTHER" },
 }
 
 -- The type items by the move's type (the engine's and the cache's names).
@@ -85,7 +85,7 @@ Items.TYPE_ITEM = {
   GROUND = "SOFT_SAND", ROCK = "HARD_STONE", BUG = "SILVERPOWDER", GHOST = "SPELL_TAG",
   STEEL = "METAL_COAT", FIRE = "CHARCOAL", WATER = "MYSTIC_WATER", GRASS = "MIRACLE_SEED",
   ELECTRIC = "MAGNET", PSYCHIC = "TWISTEDSPOON", PSYCHIC_TYPE = "TWISTEDSPOON", ICE = "NEVERMELTICE",
-  DRAGON = "DRAGON_FANG", DARK = "BLACKGLASSES", FAIRY = "PINK_BOW",
+  DRAGON = "DRAGON_FANG", DARK = "BLACKGLASSES", FAIRY = "FAIRYFEATHER",
 }
 
 -- The species items.

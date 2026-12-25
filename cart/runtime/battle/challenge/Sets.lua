@@ -1,6 +1,6 @@
 -- Movesets and spreads for ordinary trainers on DIFFICULTY Hard and Ultra.
 --
--- None of this is Polished's.  Polished 3.2.3 gives a row without moves
+-- None of this is Polished's.  Polished 3.3.0 gives a row without moves
 -- its last four level-up moves, the class's flat EVs and a neutral nature;
 -- on Hard, from one badge, such a Pokemon fights with:
 --

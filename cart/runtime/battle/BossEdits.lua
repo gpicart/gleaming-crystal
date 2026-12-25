@@ -10,11 +10,10 @@
 --     Kingdra takes Ice Beam (TM), Charizard Air Slash (level-up) and
 --     Aerodactyl Earthquake (TM), each in its learnset at the row's level.
 --   * Red (gpicart, 2026-12-04): Crystal's Red has the three Kanto
---     starters, Polished's swapped Venusaur and Blastoise for Omastar and a
---     shiny Gyarados.  Ours has the starters back: Venusaur in Omastar's
---     slot, Blastoise in Gyarados's (level, EVs and DVs the slot's; not
---     shiny).  Hard and Ultra's written team (bosssets/league_kanto.lua)
---     keeps them through the "*" icon, which reads these rows.
+--     starters, Polished 3.3.0's has Lapras and Machamp for Venusaur and
+--     Blastoise.  Ours has the starters back: Venusaur in Lapras's slot,
+--     Blastoise in Machamp's (level, EVs and DVs the slot's).  Hard and Ultra's
+--     written team (bosssets/league_kanto.lua) keeps them through the "*" icon, which reads these rows.
 --   * Leaf, "Green" on Navel Rock's roof (gpicart, 2026-12-07): Polished
 --     puts her at 95 to 100, above Red's 84 to 90.  She takes Red's levels
 --     instead, in the same order of strength (Venusaur, her ace, 90);
@@ -33,15 +32,15 @@ BossEdits.EDITS = {
   { "CHAMPION", 1, 3, "KINGDRA", "move", "HYPER_BEAM", "ICE_BEAM" },
   { "CHAMPION", 1, 4, "AERODACTYL", "move", "GIGA_IMPACT", "EARTHQUAKE" },
   { "CHAMPION", 1, 5, "CHARIZARD", "move", "HYPER_BEAM", "AIR_SLASH" },
-  { "RED", 1, 4, "OMASTAR", "mon", nil, { species = "VENUSAUR", item = "MIRACLE_SEED", abilitySlot = 3,
+  { "RED", 1, 1, "LAPRAS", "mon", nil, { species = "VENUSAUR", item = "MIRACLE_SEED", abilitySlot = 3,
     nature = "MODEST", moves = { "GIGA_DRAIN", "SLUDGE_BOMB", "SLEEP_POWDER", "EARTH_POWER" } } },
-  { "RED", 1, 5, "GYARADOS", "mon", nil, { species = "BLASTOISE", item = "WISE_GLASSES", abilitySlot = 3,
+  { "RED", 1, 4, "MACHAMP", "mon", nil, { species = "BLASTOISE", item = "WISE_GLASSES", abilitySlot = 3,
     nature = "MODEST", moves = { "WATER_PULSE", "ICE_BEAM", "DARK_PULSE", "AURA_SPHERE" } } },
-  { "LEAF", 1, 1, "LAPRAS", "level", 96, 85 },
-  { "LEAF", 1, 2, "VENUSAUR", "level", 100, 90 },
+  { "LEAF", 1, 1, "GENGAR", "level", 96, 85 },
+  { "LEAF", 1, 2, "KANGASKHAN", "level", 97, 86 },
   { "LEAF", 1, 3, "MOLTRES", "level", 98, 87 },
-  { "LEAF", 1, 4, "SYLVEON", "level", 95, 84 },
-  { "LEAF", 1, 5, "AERODACTYL", "level", 98, 87 },
+  { "LEAF", 1, 4, "VENUSAUR", "level", 100, 90 },
+  { "LEAF", 1, 5, "SYLVEON", "level", 95, 84 },
   { "LEAF", 1, 6, "MEW", "level", 99, 88 },
 }
 
