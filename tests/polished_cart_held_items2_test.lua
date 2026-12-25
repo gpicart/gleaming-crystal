@@ -670,7 +670,10 @@ do
   Abilities.entryBoth(battle)
   local line = texts(battle)
   check(has(line, "floats with AIR BALLOON"), "Air Balloon: announced on entry")
-  check(stage(battle, e, "speed") == -1 and e.item == nil, "Room Service: -1 Speed on entry")
+  check(stage(battle, e, "speed") == 0 and e.item == "ROOM_SERVICE", "Room Service: kept on entry without Trick Room")
+  battle.trickRoom = 3
+  Abilities.entryBoth(battle)
+  check(stage(battle, e, "speed") == -1 and e.item == nil, "Room Service: -1 Speed on entry under Trick Room")
   battle, p, e = newBattle(newMon("AAA", { "TRICK_ROOM" }), holding(newMon("BBB"), "ROOM_SERVICE"))
   battle:useMove(p, e, "TRICK_ROOM")
   check(stage(battle, e, "speed") == -1 and e.item == nil, "Room Service: -1 Speed when Trick Room starts")

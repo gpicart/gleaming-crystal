@@ -188,13 +188,12 @@ return function(game)
     tostring((Balls.cache:data("pokedex").entries.SNORLAX or {}).weight))
   p, r = odds("SNORLAX", 30, "HEAVY_BALL", 2000)
   L.check(r == 21, "Heavy Ball on a full Snorlax: rate 21 as on the ROM (%s), %.1f%% held", tostring(r), p * 100)
-  -- The cartridge's quirk: HeavyBallMultiplier adds into wEnemyMonCatchRate,
-  -- so a second Heavy Ball in the same battle starts from the raised rate.
+  -- A second Heavy Ball in the same battle starts from the species' rate.
   local m = Mon.new(data, "SNORLAX", 30, { wild = true })
   local same = { save = { pokedex = { caught = {} }, inventory = {} }, player = lead, turn = 0, random = function() return 255 end }
   local _, r1 = Balls.attempt(same, "HEAVY_BALL", m, snorlax, { maxHp = m.maxHp })
   local _, r2 = Balls.attempt(same, "HEAVY_BALL", m, snorlax, { maxHp = m.maxHp })
-  L.check(r1 == 21 and r2 == 35, "two Heavy Balls in one battle: rates %s then %s (65, then 105 in wEnemyMonCatchRate)",
+  L.check(r1 == 21 and r2 == 21, "two Heavy Balls in one battle: rates %s then %s (65 both times)",
     tostring(r1), tostring(r2))
 
   -- 4. A Heal Ball and a Friend Ball, both made to hold.

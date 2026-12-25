@@ -128,7 +128,7 @@ do
   local heavy = Balls.preview(battle, "HEAVY_BALL", mon, def, {})
   local plain = Balls.preview(battle, "POKE_BALL", mon, def, {})
   check(heavy.rate > plain.rate, "the Heavy Ball's preview uses the weight")
-  eq(battle.cartCatchRates[mon], 25, "the preview leaves the held rate alone")
+  eq(Balls.preview(battle, "POKE_BALL", mon, def, {}).rate, plain.rate, "and changes nothing for the next ball")
   local master = Balls.preview(battle, "MASTER_BALL", mon, def, {})
   eq(master.certain, true, "the Master Ball is certain")
 end

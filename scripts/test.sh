@@ -297,6 +297,7 @@ run "Cart: phase 21, PR 4 (the daily weather and the map's icons)" "$LUA" tests/
 run "Cart: phase 21, PR 5 (the market, the Mystery Gift, the bed)" "$LUA" tests/polished_cart_market_test.lua
 run "Cart: phase 21, PR 6 (INVERSE, Celebi and the GS Ball)" "$LUA" tests/polished_cart_celebi_test.lua
 run "Cart: the League opens the Unown door (Steven and Cynthia)" "$LUA" tests/polished_cart_unowndoor_test.lua
+run "Cart: the ROM scripts corrected (Elm and Togepi, the fossils)" "$LUA" tests/polished_cart_romscriptfixes_test.lua
 run "Cart: phase 21, PR 7 (SELECT's item, AUTORUN, the can-evolve mark)" "$LUA" tests/polished_cart_qol21_test.lua
 run "Cart: phase 22, PR 1 (RIDE MUSIC, the visited maps)" "$LUA" tests/polished_cart_qol22_test.lua
 run "Cart: phase 22, PR 2 (the fishing chain)" "$LUA" tests/polished_cart_fishchain_test.lua

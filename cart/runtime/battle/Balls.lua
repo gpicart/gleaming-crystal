@@ -18,11 +18,12 @@
 -- it with stars and a line.  Crystal's single roll against the rate is gone, so even a
 -- plain Poke Ball catches at Polished's odds here.
 --
--- Every rule below is read from those two files.  Two quirks are kept
--- because they are the cartridge's: the Heavy Ball writes its change into
--- wEnemyMonCatchRate, so it stays for the rest of the battle and for every
--- later ball; and the Pokedex thresholds of the critical capture are "at most",
--- not "less than" as their comment says.
+-- Every rule below is read from those two files, with one quirk kept: the
+-- Pokedex thresholds of the critical capture are "at most", not "less than"
+-- as their comment says.  The Heavy Ball and the Moon Ball follow Polished
+-- 3.3.0's fixes: 3.2.3's Heavy Ball kept its change for every later ball of
+-- the battle and its weight bands ended too high, and its Moon Ball read
+-- only a species' first evolution (Eevee's Moon Stone is its fifth).
 --
 -- Mechanisms (docs/dev/cart-seams.md): the `catch.rate` hook (the whole
 -- roll), patches of BattleState.pokeballWobble and ballFailureText (the wobble
@@ -75,21 +76,26 @@ Balls.WOBBLE = {
 local floor = math.floor
 local function muldiv(v, x, y) return floor(v * x / y) end
 
--- HeavyBallMultiplier: the species rate after the weight's change.  The
--- weight is PokemonBodyData's, in hectograms; the bands compare its high byte
--- (HIGH(1024) and the .WeightsTable rows), so they end at 230.3, 332.7 and
--- 435.1 kg, not at the comment's 204.8, 307.2 and 409.6.
+-- HeavyBallMultiplier (3.3.0): the species rate after the weight's change,
+-- for this throw only.  The weight is PokemonBodyData's, in hectograms: -20
+-- under 102.4 kg (never below 1), then +0, +20 from 204.8, +30 from 307.2 and
+-- +40 from 409.6.
 function Balls.heavyRate(rate, weight)
-  local high = floor((weight or 0) / 256)
-  if high < 4 then
-    rate = rate - 20
-    if rate < 0 then rate = 1 end -- `sub 20 / ret nc / ld [hl], 1`
-    return rate
-  end
-  local boost
-  if high <= 8 then boost = 0 elseif high <= 12 then boost = 20
-  elseif high <= 16 then boost = 30 else boost = 40 end
+  weight = weight or 0
+  if weight < 1024 then return math.max(1, rate - 20) end
+  local boost = 40
+  if weight < 2048 then boost = 0
+  elseif weight < 3072 then boost = 20
+  elseif weight < 4096 then boost = 30 end
   return math.min(255, rate + boost)
+end
+
+-- MoonBallMultiplier (3.3.0): any evolution by Moon Stone counts.
+function Balls.usesMoonStone(evolutions)
+  for _, evo in ipairs(evolutions or {}) do
+    if evo.method == "EVOLVE_ITEM" and evo.item == "MOON_STONE" then return true end
+  end
+  return false
 end
 
 -- The conditional rows of BallMultiplierFunctionTable on v.  `c` carries what
@@ -283,7 +289,6 @@ function Balls.conditions(battle, ball, mon, def, o)
   local types = {}
   for _, t in ipairs((def and def.types) or {}) do types[t] = true end
   local raw = mon and rawMon(mon.species)
-  local first = raw and raw.evolutions and raw.evolutions[1]
   local world = Balls.game and Balls.game.world
   local mapDef = world and world.map and world.map.def
   local FieldMoves = require("src.world.gen2.FieldMoves")
@@ -299,7 +304,7 @@ function Balls.conditions(battle, ball, mon, def, o)
     turns = math.min(255, ((battle and battle.turn) or 0) + 1),
     types = types,
     baseSpeed = def and def.baseStats and def.baseStats.speed,
-    moonStone = first and first.method == "EVOLVE_ITEM" and first.item == "MOON_STONE" or false,
+    moonStone = Balls.usesMoonStone(raw and raw.evolutions),
     loveMatch = player and mon and player.species == mon.species and opposite(player.gender, mon.gender) or false,
     caughtBefore = save and mon and save.pokedex and save.pokedex.caught
       and save.pokedex.caught[mon.species] and true or false,
@@ -308,29 +313,19 @@ function Balls.conditions(battle, ball, mon, def, o)
   }
 end
 
--- The species rate the battle holds for this mon (wEnemyMonCatchRate): the
--- base rate, then whatever a Heavy Ball wrote into it.
-function Balls.heldRate(battle, mon, def)
-  battle.cartCatchRates = battle.cartCatchRates or setmetatable({}, { __mode = "k" })
-  local held = battle.cartCatchRates[mon]
-  if not held then
-    held = (def and def.catchRate) or 45
-    battle.cartCatchRates[mon] = held
-  end
-  return held
+-- The species rate this throw starts from, the Heavy Ball's change in.
+function Balls.throwRate(ball, mon, def)
+  local rate = (def and def.catchRate) or 45
+  if ball ~= "HEAVY_BALL" then return rate end
+  local body = bodyOf(mon.species, mon.form)
+  return Balls.heavyRate(rate, body and body.weight)
 end
 
 -- What a throw of `ball` would do now, without throwing: the modified
--- rate, the probability and whether it is certain.  The Heavy Ball's change
--- is worked out but not written to the battle (only a real throw writes it).
+-- rate, the probability and whether it is certain.
 function Balls.preview(battle, ball, mon, def, o)
   local c = Balls.conditions(battle, ball, mon, def, o)
-  local held = Balls.heldRate(battle, mon, def)
-  if ball == "HEAVY_BALL" then
-    local body = bodyOf(mon.species, mon.form)
-    held = Balls.heavyRate(held, body and body.weight)
-  end
-  c.catchRate = held
+  c.catchRate = Balls.throwRate(ball, mon, def)
   local rate = Balls.modifiedRate(c)
   local chance, certain = Balls.probability(rate, c.owned, c.charm)
   return { rate = rate, chance = chance, certain = certain }
@@ -340,13 +335,7 @@ end
 -- on the battle for the wobble and the line.
 function Balls.attempt(battle, ball, mon, def, o)
   local c = Balls.conditions(battle, ball, mon, def, o)
-  local held = Balls.heldRate(battle, mon, def)
-  if ball == "HEAVY_BALL" then
-    local body = bodyOf(mon.species, mon.form)
-    held = Balls.heavyRate(held, body and body.weight)
-    battle.cartCatchRates[mon] = held
-  end
-  c.catchRate = held
+  c.catchRate = Balls.throwRate(ball, mon, def)
   local rate = Balls.modifiedRate(c)
   local random = (o and o.random) or (battle and battle.random) or function(n) return math.random(n) - 1 end
   local caught, throw = Balls.roll(rate, random, c.owned, c.charm)

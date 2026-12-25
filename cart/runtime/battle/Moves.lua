@@ -450,12 +450,13 @@ end
 -- ------------------------------------------------------ power and doubling
 -- LowKickPowerByWeight, in hectograms, with the port's correction (the ROM
 -- has 50, 25 and 10 where 500, 250 and 100 are meant: a kg value in a table
--- in hectograms).  The first row the weight is above.
+-- in hectograms).  The first row the weight reaches (3.3.0's fix: 3.2.3 asked
+-- for more than the row, so an exact 10.0 kg fell to the row below).
 Moves.LOW_KICK = { { 120, 2000 }, { 100, 1000 }, { 80, 500 }, { 60, 250 }, { 40, 100 }, { 20, 0 } }
 
 function Moves.lowKickPower(weight)
   for _, row in ipairs(Moves.LOW_KICK) do
-    if row[2] < (weight or 0) then return row[1] end
+    if row[2] <= (weight or 0) then return row[1] end
   end
   return 20
 end
