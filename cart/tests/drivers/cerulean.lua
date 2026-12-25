@@ -96,7 +96,7 @@ return function(game)
   leave("up", "ROUTE_24")
   L.check(game.world.map.id == "ROUTE_24", "north to Route 24 (%s)", game.world.map.id)
   m = P.mark()
-  if P.npcAt(game.world, 21, 25) then P.talkAt(game, 21, 25, "the Route 24 grunt") end
+  if P.npcAt(game.world, 21, 23) then P.talkAt(game, 21, 23, "the Route 24 grunt") end
   P.settle(game)
   L.say("the grunt: %s", short(text(m), 500))
   L.check(ev("BEAT_ROCKET_GRUNTM_31") and ev("LEARNED_ABOUT_MACHINE_PART"),
@@ -105,13 +105,13 @@ return function(game)
   leave("right", "ROUTE_25")
   -- The Nugget Bridge's end: Super Nerd Pat, then Kevin, who steps aside
   -- after his battle (Route25.asm, TrainerCooltrainermKevin).
-  if P.npcAt(game.world, 25, 7) then P.talkAt(game, 25, 7, "Super Nerd Pat") end
+  if P.npcAt(game.world, 25, 5) then P.talkAt(game, 25, 5, "Super Nerd Pat") end
   P.settle(game)
   m = P.mark()
-  if P.npcAt(game.world, 30, 8) then P.talkAt(game, 30, 8, "Kevin") end
+  if P.npcAt(game.world, 30, 6) then P.talkAt(game, 30, 6, "Kevin") end
   P.settle(game)
   L.say("Kevin: %s", short(text(m), 300))
-  L.check(not P.npcAt(game.world, 30, 8), "Kevin beaten at the bridge's end")
+  L.check(not P.npcAt(game.world, 30, 6), "Kevin beaten at the bridge's end")
   leave("right", "CERULEAN_CAPE")
   L.check(game.world.map.id == "CERULEAN_CAPE", "Route 25 to the Cape (%s)", game.world.map.id)
   m = P.mark()
@@ -139,10 +139,10 @@ return function(game)
   P.voyage(game, 2, 7)
   leave("left", "ROUTE_25")
   leave("left", "ROUTE_24")
-  -- Route 24's bridge from its north end: the coord event at (20,15)
+  -- Route 24's bridge from its north end: the coord event at (20,13)
   -- (scene 0) puts the bridge underfoot (Route24_UnderfootBridgeAsm), and
   -- then it can be walked down.
-  P.walkTo(game, 20, 15)
+  P.walkTo(game, 20, 13)
   P.settle(game)
   L.check(game.world.mapScenes.ROUTE_24 == 1 or game.world.map:isWalkableCell(20, 16),
     "on the bridge: its blocks underfoot (scene %s)", tostring(game.world.mapScenes.ROUTE_24))

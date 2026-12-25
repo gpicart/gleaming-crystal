@@ -80,7 +80,7 @@ return function(game)
   P.sail(game, "right", "ROUTE_27", heal)
   heal(game)
   P.shot(game, "route27-west")
-  L.check(P.voyage(game, 26, 6, heal), "over Route 27's water to Tohjo Falls (%d,%d)",
+  L.check(P.voyage(game, 22, 6, heal), "over Route 27's water to Tohjo Falls (%d,%d)",
     game.world.player.cellX, game.world.player.cellY)
   W.step(game, "up", true)
   P.settle(game)
@@ -109,7 +109,7 @@ return function(game)
   L.check(P.voyage(game, 25, 14, heal), "to the far mouth (%d,%d)", game.world.player.cellX, game.world.player.cellY)
   P.goTo(game, "ROUTE_27")
   L.check(game.world.map.id == "ROUTE_27", "out on Route 27's east half (%s)", game.world.map.id)
-  local granny = visit(game, 33, 7, "ROUTE_27_REST_HOUSE", 2, 4, "the rest house")
+  local granny = visit(game, 29, 7, "ROUTE_27_REST_HOUSE", 2, 4, "the rest house")
   L.check(granny:find("Whereareyouoff", 1, true) ~= nil,
     "the rest house's granny: \"Where are you off to with Pokemon?\"")
   P.sail(game, "right", "ROUTE_26", heal)
@@ -129,7 +129,7 @@ return function(game)
   L.check(tired.hp == (tired.maxHp or tired.stats.hp), "and the party is healed (%d HP)", tired.hp)
   P.input = function() if game.world.choicebox then return "b" end end
   local m = P.mark()
-  L.check(P.voyage(game, 7, 6, heal), "up Route 26 to the gate's door (%d,%d)", game.world.player.cellX,
+  L.check(P.voyage(game, 8, 6, heal), "up Route 26 to the gate's door (%d,%d)", game.world.player.cellX,
     game.world.player.cellY)
   W.step(game, "up", true)
   P.settle(game)
@@ -148,7 +148,7 @@ return function(game)
   P.goTo(game, "ROUTE_23_SOUTH")
   local guards = P.mark()
   -- Route 23's south half is water (the swimmers): by Surf to below 1F's mouth.
-  P.leave(game, "up", "ROUTE_23_NORTH")
+  P.sail(game, "up", "ROUTE_23_NORTH", heal)
   L.check(P.voyage(game, 6, 32, heal), "up Route 23 to the Victory Road (%d,%d)", game.world.player.cellX,
     game.world.player.cellY)
   local badges = P.joined(P.since(guards)):gsub("[%s/]", "")

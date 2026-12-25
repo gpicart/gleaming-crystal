@@ -94,8 +94,8 @@ return function(game)
   P.shot(game, "flower-shop")
 
   -- 2. Sudowoodo.
-  P.reach(game, "ROUTE_36", 38, 9, "right", "beside Route 36's weird tree")
-  local tree = P.npcAt(game.world, 39, 9)
+  P.reach(game, "ROUTE_36", 20, 9, "right", "beside Route 36's weird tree")
+  local tree = P.npcAt(game.world, 21, 9)
   L.check(tree ~= nil, "the weird tree stands on Route 36")
   game.world.player.facing = "right"
   P.shot(game, "weird-tree")
@@ -108,8 +108,8 @@ return function(game)
   L.say("the battle: %s", entry and (tostring(entry.party) .. " -> " .. tostring(entry.outcome)) or "none")
   L.check(entry and tostring(entry.party or ""):find("SUDOWOODO") ~= nil, "a battle with Sudowoodo")
   P.settle(game)
-  L.check(P.npcAt(game.world, 39, 9) == nil, "the tree is gone after the battle")
-  local smash = P.talkAt(game, 48, 9, "the Rock Smash guy")
+  L.check(P.npcAt(game.world, 21, 9) == nil, "the tree is gone after the battle")
+  local smash = P.talkAt(game, 28, 9, "the Rock Smash guy")
   local tm = false
   for id, n in pairs(save.inventory or {}) do
     if tostring(id):find("ROCK_SMASH") and n > 0 then tm = true end
@@ -120,10 +120,10 @@ return function(game)
   if chained then
     -- 4. Rei's blessing, with the lead the story gave, then Ecruteak.
     P.journey(game, "ECRUTEAK_CITY")
-    P.reach(game, "ECRUTEAK_SHRINE_INSIDE", 7, 9, "up")
+    P.reach(game, "ECRUTEAK_SHRINE_INSIDE", 5, 8, "up")
     local mon = save.party[1]
     local before = mon.happiness or 0
-    local rei = P.talkAt(game, 7, 6, "Rei")
+    local rei = P.talkAt(game, 4, 2, "Rei")
     P.settle(game)
     L.check((mon.happiness or 0) > before or before >= 255, "Rei's blessing raises the lead's happiness (%d to %d; %s)",
       before,
@@ -151,13 +151,13 @@ return function(game)
 
   -- 4. Rei's blessing.
   L.say("stand-in: warped into the Ecruteak shrine")
-  game.world:warpToMapId("ECRUTEAK_SHRINE_INSIDE", 7, 9, "up"); P.settle(game)
+  game.world:warpToMapId("ECRUTEAK_SHRINE_INSIDE", 5, 8, "up"); P.settle(game)
   before = clefairy.happiness
-  local rei = P.talkAt(game, 7, 6, "Rei")
+  local rei = P.talkAt(game, 4, 2, "Rei")
   P.settle(game)
   L.check(clefairy.happiness == before + 5, "Rei's blessing: +5 under 100 (%d to %d; %s)", before,
     clefairy.happiness, P.joined(rei):sub(1, 240))
-  local again = P.talkAt(game, 7, 6, "Rei again")
+  local again = P.talkAt(game, 4, 2, "Rei again")
   P.settle(game)
   L.check(clefairy.happiness == before + 5, "once a day (%s)", P.joined(again):sub(1, 120))
   P.shot(game, "shrine")

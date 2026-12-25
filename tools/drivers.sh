@@ -42,7 +42,7 @@
 #   * The other drivers are shared out over every instance, the chain's
 #     too once the chain is done (by their last times, see above).
 # Left out of a plain run, and not failures: lib, walking, route, checks, kanto, profile, balance, walkdiag
-# and suspects_lib are libraries the drivers load, not drivers; newbark needs
+# suspects_lib and heights_lib are libraries the drivers load, not drivers; newbark needs
 # POKEPORT_BOOT_CINEMA=1 and an identity with no Crystal save (see its
 # header); voxelsuspects reads voxelaudit's tsv (scripts/test.sh --audits).
 # The other voxel* drivers are left out too while the 3D is off
@@ -194,7 +194,7 @@ if [ ${#NAMED[@]} -eq 0 ]; then
     d="$(basename "$f" .lua)"
     # suspects_lib is a library, and voxelsuspects reads voxelaudit's tsv
     # (scripts/test.sh --audits runs the two together).
-    case "$d" in lib|walking|route|checks|newbark|kanto|profile|balance|walkdiag|suspects_lib|voxelsuspects) continue ;; esac
+    case "$d" in lib|walking|route|checks|newbark|kanto|profile|balance|walkdiag|suspects_lib|heights_lib|voxelsuspects) continue ;; esac
     [[ "$VOXEL_ON" = 0 && "$d" == voxel* ]] && continue
     is_story "$d" || OTHERS+=("$d")
   done

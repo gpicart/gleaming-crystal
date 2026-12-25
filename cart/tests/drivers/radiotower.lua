@@ -37,7 +37,10 @@ local EV = {
   GOLDENROD_CITY_CIVILIANS = 1693, RADIO_TOWER_BLACKBELT_BLOCKS_STAIRS = 1695,
   TEAM_ROCKET_DISBANDED = 1851,
 }
-local SWITCH = { [1] = 606, [2] = 607, [3] = 608 }
+-- 3.3.0's switch room: each colour turns its own doors, so any order of the
+-- three gives eight states; this walk goes through all of them.
+local SWITCH_X = { red = 11, green = 10, blue = 9 }
+local SWITCH_WALK = { "red", "green", "red", "blue", "red", "green", "red" }
 
 local function runtimeModule(suffix)
   for name, mod in pairs(package.loaded) do
@@ -73,7 +76,6 @@ return function(game)
   L.check(world and world.map, "the world is up")
   local function ev(name) return game.world.events:get(EV[name]) and true or false end
   local function set(name, v) game.world.events:set(EV[name], v) end
-  local function ev2(n) return game.world.events:get(n) and true or false end
   local function by(x, y, to)
     for _, w in ipairs(game.world.map.def.warps or {}) do
       if w.x == x and w.y == y then
@@ -192,8 +194,8 @@ return function(game)
       L.check(P.climb(game, "RADIO_TOWER_1F", TOWER), "down to 1F (%s)", game.world.map.id)
       P.goTo(game, "GOLDENROD_CITY")
     end
-    P.goTo(game, "GOLDENROD_UNDERGROUND_SWITCH_ROOM")
-    P.goTo(game, "GOLDENROD_UNDERGROUND")
+    by(13, 5, "GOLDENROD_UNDERGROUND_ENTRANCES")
+    by(4, 5, "GOLDENROD_UNDERGROUND")
     pages = P.talkFacing(game, 16, 6, "up", "the basement door")
     L.say("the door: %s", P.joined(pages or {}):sub(1, 200))
     L.check(ev("USED_BASEMENT_KEY"), "the Basement Key opens the door")
@@ -201,37 +203,32 @@ return function(game)
     by(16, 6, "GOLDENROD_UNDERGROUND")
     heal(game)
     m = P.mark()
-    by(28, 19, "GOLDENROD_UNDERGROUND_SWITCH_ROOM")
+    by(18, 19, "GOLDENROD_UNDERGROUND_SWITCH_ROOM")
     P.settle(game)
-    -- The rival waits by the stairs (the coord events at (19,4) and (19,5)).
-    P.walkTo(game, 19, 4)
+    -- The rival comes in behind (the coord events at (23,1) to (23,3)).
+    P.walkTo(game, 23, 2)
     P.settle(game)
     L.say("the rival: %s", P.joined(P.since(m)):sub(1, 400))
     L.check(ev("RIVAL_UNDERGROUND_PATH"), "the rival in the switch room")
     heal(game)
 
-    -- The shutters: switch 3, then 2, then 1 (position 6), each switch's
-    -- grunt beaten on the way; every answer is yes.  Position 3 opens the
-    -- west stairs' shutter, position 5 the middle one down, and position 6
-    -- the two to the warehouse's corner; each keeps what the earlier left
-    -- open (the doors are events the positions set and clear).
-    local function flip(n, x)
+    -- The shutters: a colour at a time until the warehouse's corner opens.
+    -- Every answer is yes.
+    local function open() return W.route(game.world, 27, 9) ~= nil end
+    local function flip(colour)
       heal(game)
-      local before = ev2(SWITCH[n])
-      for _ = 1, 3 do
-        pages = P.talkFacing(game, x, 1, "up", "switch " .. n)
-        P.settle(game)
-        if ev2(SWITCH[n]) ~= before then break end
-      end
-      L.say("switch %d: %s", n, P.joined(pages or {}):sub(1, 200))
-      L.check(ev2(SWITCH[n]) ~= before, "switch %d turned %s", n, before and "off" or "on")
+      pages = P.talkFacing(game, SWITCH_X[colour], 4, "up", "the " .. colour .. " switch")
+      P.settle(game)
+      L.say("the %s switch: %s (open: %s)", colour, P.joined(pages or {}):sub(1, 120), tostring(open()))
     end
-    flip(3, 2)
-    flip(2, 10)
-    flip(1, 16)
+    L.check(not open(), "the shutters close the way to the warehouse at first")
+    for _, colour in ipairs(SWITCH_WALK) do
+      if open() then break end
+      flip(colour)
+    end
     P.shot(game, "switches")
-    L.check(W.route(game.world, 22, 12) ~= nil, "the shutters open the way to the warehouse")
-    by(22, 10, "GOLDENROD_UNDERGROUND_WAREHOUSE")
+    L.check(open(), "the switches open the way to the warehouse")
+    by(27, 8, "GOLDENROD_UNDERGROUND_WAREHOUSE")
     heal(game)
     pages = P.talkAt(game, 12, 8, "the Director")
     P.settle(game)
@@ -294,6 +291,9 @@ return function(game)
   -- 5. The Lucky Number man, now back at his desk, spoken to across it.
   -- The lead's ID is the day's number (a stand-in), so the draw gives the
   -- Master Ball.
+  -- Goldenrod free, a heist of the mod's own can hold the tower that same day.
+  runtimeModule("Options").set(save, "extras", false)
+  L.say("EXTRAS off: no Rocket heist in the tower")
   if game.world.map.id ~= "RADIO_TOWER_1F" then
     L.check(P.climb(game, "RADIO_TOWER_1F", TOWER), "down to 1F (%s)", game.world.map.id)
   end

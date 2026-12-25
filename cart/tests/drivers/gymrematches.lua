@@ -136,7 +136,11 @@ return function(game)
   game.world.events:set(G.EVENT_BEAT_RED, false)
   L.say("stand-in: Red beaten (EVENT_BEAT_RED), a map entered")
   L.check(save.gleamingRedBeaten, "Red beaten is noted")
-  text, gained = talk("VIOLET_GYM", 5, 5, 5, 2, "Falkner's rematch")
+  -- Through the boss helper, as Blue below: 3.3.0's Falkner wins on some rolls.
+  P.boss(game, "Falkner's rematch", {
+    fight = function() text, gained = talk("VIOLET_GYM", 5, 5, 5, 2, "Falkner's rematch") end,
+    won = function() return seen ~= nil and gained > 0 end,
+  })
   L.say("Falkner's rematch: %s", text:sub(1, 300))
   L.check(text:find("flew far", 1, true), "Red beaten: the rematch line")
   L.check(seen and #seen.levels == 6, "a battle with six (%s)", seen and table.concat(seen.levels, ",") or "none")

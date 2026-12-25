@@ -784,3 +784,6 @@ Every reader of the time, by kind (calendar: the game's clock; stopwatch: real t
   - A name that is not in the table is an error, not a nil: a typing mistake cannot leave a patch silently off. `tests/polished_cart_rom_places_test.lua` checks with a cache that every place exists.
   - `RomScriptFixes.lua` is gone: 3.3.0 fixes Elm's Togepi question and the lost fossils itself. `FreeTutors.lua` no longer has the Power Plant's tutor, free in 3.3.0.
   - `Collision.lua`: `$d0` (the cherry tree's leaves) is a wall, as in 3.3.0.
+- **PR 14** (the full run).
+  - `cart/runtime/SharedScenes.lua` wraps `World.loadPlayerData`: Route 23's two maps share one scene (`wRoute23SceneID`), so `World.mapScenes` gets a metatable that keeps the north's under the south's name. The seam: `scene_var`'s variable in the map table, and the scenes kept by it.
+  - `Collision.patchCaveMouth` and `Collision.patchStoneWarp` answer collisions $74 and $61 of the ROM. `Play.criticalArm` tells `ThrowPokeBall`'s script of a critical capture.

@@ -108,6 +108,47 @@ function Collision.patchAwning(Permissions)
   end)
 end
 
+-- COLL_CAVE_MOUTH_GLOW ($74, new in 3.3.0: a cave's way out with the light
+-- of the day on it): a carpet, taken by pressing down
+-- (CheckDirectionalWarp).  The engine reads $74 as Crystal's unused COLL_CAVE_74, a door
+-- taken by stepping on it that turns whoever arrives to face down.
+Collision.CAVE_MOUTH_GLOW = 0x74
+function Collision.patchCaveMouth(Permissions)
+  local GLOW = Collision.CAVE_MOUTH_GLOW
+  local carpet = Patch.original(Permissions, "carpetDirection")
+  Patch.wrap(Permissions, "carpetDirection", function(coll, ...)
+    if coll == GLOW then return "down" end
+    return carpet(coll, ...)
+  end)
+  local immediate = Patch.original(Permissions, "isImmediateWarp")
+  Patch.wrap(Permissions, "isImmediateWarp", function(coll, ...)
+    if coll == GLOW then return false end
+    return immediate(coll, ...)
+  end)
+  local facesDown = Patch.original(Permissions, "warpFacesDown")
+  Patch.wrap(Permissions, "warpFacesDown", function(coll, ...)
+    if coll == GLOW then return false end
+    return facesDown(coll, ...)
+  end)
+end
+
+-- COLL_STONE_WARP ($61, new in 3.3.0: Cianwood's gym): a boulder on it runs
+-- its stone table's script as over a hole (engine/overworld/stone_table.asm),
+-- but the player does not fall.  The engine's queue only knows Crystal's
+-- holes, so the boulders never stopped the waterfall and Chuck could not be
+-- fought.
+Collision.STONE_WARP, Collision.HOLE = 0x61, 0x60
+function Collision.patchStoneWarp(CmdQueue)
+  local stoneFall = Patch.original(CmdQueue, "stoneFall")
+  Patch.wrap(CmdQueue, "stoneFall", function(entry, ctx)
+    if not (ctx and ctx.collisionAt) then return stoneFall(entry, ctx) end
+    return stoneFall(entry, setmetatable({ collisionAt = function(x, y)
+      local coll = ctx.collisionAt(x, y)
+      return coll == Collision.STONE_WARP and Collision.HOLE or coll
+    end }, { __index = ctx }))
+  end)
+end
+
 -- Block 0: Crystal's GetCoordTileCollision answers "a wall" for it without
 -- looking (`.nope`), and so does the engine.  Polished's reads it as any
 -- other block, and since 3.3.0 block 0 of Kanto's tilesets is open water:
@@ -147,6 +188,8 @@ function Collision.apply(Log)
   end)
   Collision.patchStdScripts(require("src.world.gen2.World"))
   Collision.patchAwning(require("src.world.gen2.Permissions"))
+  Collision.patchCaveMouth(require("src.world.gen2.Permissions"))
+  Collision.patchStoneWarp(require("src.world.gen2.CmdQueue"))
   Collision.patchBlockZero(require("src.world.gen2.Map"))
   local n = 0
   for _ in pairs(Collision.STD_SCRIPTS) do n = n + 1 end

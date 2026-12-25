@@ -147,9 +147,16 @@ return function(game)
   end
   L.say("the lab's givepoke species numbers: %s", table.concat(names, ","))
   L.check(#names == 3, "the lab's three balls")
-  local starters = { [155] = true, [158] = true, [152] = true }
+  -- A starter can stand in for another (Cyndaquil's ball with a Chikorita).
+  local starters = { CHIKORITA = 152, CYNDAQUIL = 155, TOTODILE = 158 }
   local mappedAll = true
-  for _, n in ipairs(names) do if starters[n] then mappedAll = false end end
+  for id, number in pairs(starters) do
+    local to = data.pokemon[R.mapped(map, id)]
+    local dex, found = to and to.dex, false
+    L.say("%s (%d) is now %s (%s)", id, number, R.mapped(map, id), tostring(dex))
+    for _, n in ipairs(names) do found = found or n == dex end
+    mappedAll = mappedAll and found and dex ~= number
+  end
   L.check(mappedAll, "the three balls give mapped species")
 
   local function team(classId, memberId)

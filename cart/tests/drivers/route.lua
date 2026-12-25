@@ -407,6 +407,18 @@ end
 -- walked up to the player now stands in the way).
 local STEP = { up = { 0, -1 }, down = { 0, 1 }, left = { -1, 0 }, right = { 1, 0 } }
 
+-- A path to (x,y); with none, it gives a wanderer in the way (Viridian's
+-- coffee man, in the one-cell gap to the west) a while to move on.
+local function patientRoute(world, x, y, avoid)
+  for _ = 1, 8 do
+    local path = W.route(world, x, y, avoid)
+    if path then return path end
+    L.U.wait(90)
+    W.settle(world)
+  end
+  return nil
+end
+
 local function walkTo(game, x, y, noStandIn)
   local start = game.world.map.id
   for _ = 1, 30 do
@@ -422,6 +434,7 @@ local function walkTo(game, x, y, noStandIn)
       return P.voyage(game, x, y, P.atSea, true)
     end
     if not path and noStandIn then return nil end
+    path = path or patientRoute(world, x, y, warpCells(world, x, y))
     if not path then
       standIns[#standIns + 1] = ("%s (%d,%d) to (%d,%d)"):format(map, px, py, x, y)
       L.say("stand-in: no path on %s from (%d,%d) to (%d,%d), warped", map, px, py, x, y)
@@ -1543,6 +1556,48 @@ P.pushBoulder = pushBoulder
 P.nurse = nurse
 P.across = across
 P.talkFacing = talkFacing
+
+-- Azalea Gym's maze (3.3.0): Spinarak carts ridden from below or above, and
+-- switches that move their strings.  What can be used from here, as
+-- { x, y, face }: every cart at the end of its string and every switch.
+local CART_SWITCHES = { { 1, 10, "up" }, { 3, 4, "up" }, { 3, 4, "down" }, { 8, 5, "down" }, { 8, 10, "up" } }
+local function cartMoves(world)
+  local moves = {}
+  local function add(x, y, face)
+    local o = OFFSET[face]
+    local nx, ny = x + o[1], y + o[2]
+    if world.map:isWalkableCell(nx, ny) and W.route(world, nx, ny) then moves[#moves + 1] = { x, y, face } end
+  end
+  for _, s in ipairs(CART_SWITCHES) do add(s[1], s[2], s[3]) end
+  for _, npc in ipairs(world.npcs or {}) do
+    if npc.def and npc.def.sprite == "SPRITE_SPINARAK_CART" then
+      add(npc.cellX, npc.cellY, "up")
+      add(npc.cellX, npc.cellY, "down")
+    end
+  end
+  return moves
+end
+
+-- Rides and switches, the least used first, until (x, y) can be walked to.
+-- Answers the number of them, or nil.
+function P.rideCarts(game, x, y)
+  local used = {}
+  for n = 0, 60 do
+    if W.route(game.world, x, y) then return n end
+    local best, least
+    for _, m in ipairs(cartMoves(game.world)) do
+      local key = table.concat(m, ",")
+      if not least or (used[key] or 0) < least then best, least = m, used[key] or 0 end
+    end
+    if not best then return nil end
+    local key = table.concat(best, ",")
+    used[key] = least + 1
+    L.say("Azalea Gym: %s", key)
+    talkFacing(game, best[1], best[2], best[3], "the carts")
+    settle(game)
+  end
+  return nil
+end
 -- Into `map` at (x, y) in chain mode, where a scene's people are placed as
 -- the map loads (a visitor, the summit's two): from another map by the
 -- walk, or, when the player is on it already, out by one of its warps and

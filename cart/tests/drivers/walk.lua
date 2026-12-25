@@ -96,7 +96,7 @@ return function(game)
   at(world, "NEW_BARK_TOWN", 0, 9, "and back east into the town")
 
   -- Route 27 by water, from the shore east of the town.
-  goTo(game, 17, 7)
+  goTo(game, 19, 7)
   world:applyPlayerState("surf")
   L.U.wait(5)
   local surfDef = world.player and world.player.spriteDef

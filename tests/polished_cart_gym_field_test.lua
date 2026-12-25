@@ -3,7 +3,9 @@
 -- battlefield's data, its map record, the overrides with GYM FIELD on and
 -- off, the loader's answer for the cart's map, nothing without the mod's
 -- setOverride.  With POKEPORT_POLISHED_CACHE set, the gym ids, the blocks
--- and the map's number are checked against the cache's maps and tilesets.
+-- and the map's number are checked against the cache's maps and tilesets,
+-- when the 3D is on: the fields are drawn with 3.2.3's blocks
+-- (docs/dev/voxel-off.md).
 package.path = "./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;" .. package.path
 
 local VoxelField = dofile("cart/runtime/compat/VoxelField.lua")
@@ -267,7 +269,9 @@ local function againstCache(root)
   eq(table.concat(own, ","), "", "each field made from its own gym's record")
 end
 local root = os.getenv("POKEPORT_POLISHED_CACHE")
-if root then againstCache(root) else print("no POKEPORT_POLISHED_CACHE: the cache's maps skipped") end
+local shipped = dofile("cart/runtime/compat/Voxel.lua").ENABLED
+if root and shipped then againstCache(root)
+else print("no POKEPORT_POLISHED_CACHE, or the 3D off: the cache's maps skipped") end
 
 print(("%d/%d passed"):format(passed, total))
 if passed ~= total then os.exit(1) end

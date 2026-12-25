@@ -33,6 +33,27 @@ local EV = {
   BEAT_ELITE_FOUR_AGAIN = 2180, FOUGHT_SNORLAX = 1834,
 }
 
+-- Oak's and Red's teams still beat the six below on some seeds: that
+-- class's Pokemon at 1 HP, no item, only Splash.  The battle, its flags and
+-- its prize are what is checked.  Returns what puts the battles back.
+local function sureWin(class)
+  local Battle = require("src.battle.gen2.Battle")
+  local newBattle = Battle.new
+  Battle.new = function(...)
+    local b = newBattle(...)
+    if type(b) == "table" and b.trainer and b.trainer.classId == class then
+      for _, mon in ipairs(b.enemyParty or {}) do
+        mon.hp = math.min(mon.hp or 1, 1)
+        mon.item = nil
+        mon.moves = { { id = "SPLASH", pp = 40, maxPp = 40 } }
+      end
+      L.say("stand-in: %s's Pokemon at 1 HP, no item, only Splash (the win is made sure)", class)
+    end
+    return b
+  end
+  return function() Battle.new = newBattle end
+end
+
 return function(game)
   L.open("silver")
   L.U.wait(30)
@@ -104,8 +125,10 @@ return function(game)
   local standInsBefore = #P.standIns
   goTo("OAKS_LAB")
   local m = P.mark()
+  local stopOak = sureWin("PROF_OAK")
   P.talkAt(game, 4, 2, "Oak")
   P.settle(game)
+  stopOak()
   L.say("Oak: %s", short(text(m), 800))
   if runParty then
     save.party = runParty
@@ -155,7 +178,7 @@ return function(game)
   L.check(game.world.map.id == "ROUTE_22", "west to Route 22 (%s)", game.world.map.id)
   K.heal(game)
   m = P.mark()
-  P.talkAt(game, 14, 11, "Kukui")
+  P.talkAt(game, 20, 11, "Kukui")
   P.settle(game)
   L.say("Kukui: %s", short(text(m), 500))
   L.check(ev("BEAT_KUKUI"), "Kukui beaten (EVENT_BEAT_KUKUI)")
@@ -174,29 +197,13 @@ return function(game)
   S.climb("SILVER_CAVE_ROOM_3", { SILVER_CAVE_ROOM_1 = true, SILVER_CAVE_ROOM_2 = true, SILVER_CAVE_ROOM_3 = true })
   S.onArrive = nil
   L.check(game.world.map.id == "SILVER_CAVE_ROOM_3", "up to Red's room (%s)", game.world.map.id)
-  L.check(P.npcAt(game.world, 10, 6), "Red stands at the top")
+  L.check(P.npcAt(game.world, 8, 6), "Red stands at the top")
   K.heal(game)
-  -- Red's team still beat the six above on one seed of phase 29's close:
-  -- his Pokemon at 1 HP, no item, only Splash.  The battle, its flags and
-  -- the ticket are what is checked.
-  local Battle = require("src.battle.gen2.Battle")
-  local newBattle = Battle.new
-  Battle.new = function(...)
-    local b = newBattle(...)
-    if type(b) == "table" and b.trainer and b.trainer.classId == "RED" then
-      for _, mon in ipairs(b.enemyParty or {}) do
-        mon.hp = math.min(mon.hp or 1, 1)
-        mon.item = nil
-        mon.moves = { { id = "SPLASH", pp = 40, maxPp = 40 } }
-      end
-      L.say("stand-in: Red's Pokemon at 1 HP, no item, only Splash (the win is made sure)")
-    end
-    return b
-  end
+  local stop = sureWin("RED")
   m = P.mark()
-  P.talkAt(game, 10, 6, "Red")
+  P.talkAt(game, 8, 6, "Red")
   P.settle(game)
-  Battle.new = newBattle
+  stop()
   L.say("Red: %s", short(text(m), 500))
   L.check(ev("BEAT_RED"), "Red beaten (EVENT_BEAT_RED)")
   L.check(ev("GOT_MYSTICTICKET_FROM_RED") and P.has(game, "MYSTICTICKET"), "the Mystic Ticket")

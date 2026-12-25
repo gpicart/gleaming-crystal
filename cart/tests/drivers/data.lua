@@ -5,7 +5,7 @@
 --   CART_OFF=1 tools/cart_run.sh cart/tests/drivers/data.lua   (Crystal alone)
 --
 -- With the cart: game.data's world tables are the cart's, the world built
--- from them holds 605 maps and 45 tilesets, the merged constants and engine
+-- from them holds 613 maps and 53 tilesets, the merged constants and engine
 -- texts are Polished's, and no id that only Crystal has is visible in any
 -- world table.  Without it: the same tables are Crystal's, unchanged.
 local L = dofile(os.getenv("POLISHED_CART_DIR") .. "/tests/drivers/lib.lua")
@@ -73,13 +73,13 @@ return function(game)
   for _, def in pairs(world.maps) do
     if type(def) == "table" and type(def.source) == "string" and def.source:find("^cart:") then own = own + 1 end
   end
-  L.check(count(world.maps) - own == 605, "the world has %d maps, %d of them the cart's (Polished has 605)",
+  L.check(count(world.maps) - own == 613, "the world has %d maps, %d of them the cart's (Polished has 613)",
     count(world.maps), own)
   local bases, variants = 0, 0
   for id in pairs(world.tilesets) do
     if id:find("@", 1, true) then variants = variants + 1 else bases = bases + 1 end
   end
-  L.check(bases == 45, "and %d tilesets (45), plus %d roof variants", bases, variants)
+  L.check(bases == 53, "and %d tilesets (53), plus %d roof variants", bases, variants)
 
   local crystalOnly, details = 0, {}
   for _, t in ipairs(TABLES) do
@@ -138,9 +138,9 @@ return function(game)
   L.check(crystalOnly == 0, "%d Crystal-only ids visible in the world's tables", crystalOnly)
 
   local constants = game.data.gen2Constants
-  L.check(constants.abilityOrder ~= nil and #constants.abilityOrder == 155,
+  L.check(constants.abilityOrder ~= nil and #constants.abilityOrder == 160,
     "constants are merged with Polished's (%s abilities)", tostring(constants.abilityOrder and #constants.abilityOrder))
-  L.check(#constants.mapGroups == 605, "mapGroups is Polished's (%d)", #constants.mapGroups)
+  L.check(#constants.mapGroups == 613, "mapGroups is Polished's (%d)", #constants.mapGroups)
   L.check(#constants.battleAnimFramesetOrder > 0, "and Crystal-only keys stay (battle animation orders)")
   local polishedText = load(cartDir .. "rom_text.lua") or {}
   local same, total = 0, 0

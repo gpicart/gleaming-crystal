@@ -35,10 +35,14 @@ return function(game)
   end
   a.item = nil
   save.party = { a }
+  save.pokedex = save.pokedex or { seen = {}, caught = {} }
+  save.pokedex.seen = save.pokedex.seen or {}
   L.say("stand-in: a Totodile at 30 with Water Gun, Ember, Tackle and Growl")
 
   -- A wild battle against `species`: answers the marks, and leaves.
   local function marks(species, label, shot)
+    -- A species never met shows no marks (Chevrons.firstMeet).
+    save.pokedex.seen[species] = true
     local wild = Mon.new(data, species, 5, { wild = true })
     L.check(world:startBattle({ wild = wild }), "a wild %s (%s)", species, label)
     local screen

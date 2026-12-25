@@ -693,7 +693,7 @@ end
 -- BATTLE_ANIM_GFX_SPEED (the sparkle's sheet, the Master Ball arm's
 -- fourth gfx) and jumps to a copy of the common tail with the stars on
 -- the click of the halves shutting (the `sound` after their `incobj`).  Only this runner sees the copies.
-Play.CRITICAL_ARM = "4209"          -- the `if_var_equal 16` target
+Play.CRITICAL_VAR = 16               -- BattleAnim_ThrowPokeBall's `jumpvar $10, .CriticalSFX`
 Play.CRITICAL_TAIL = "cart:critical" -- the copy of the common tail
 Play.STAR_OBJECT = "CART_CRITICAL_STAR"
 Play.STAR_ROWS = {
@@ -716,10 +716,19 @@ function Play.starObject(objects)
   return star
 end
 
+-- The critical arm's key, off the throw's own rows: its address moves with
+-- each version of the ROM.
+function Play.criticalArm(rows)
+  for _, row in ipairs(rows or {}) do
+    if row[1] == "if_var_equal" and row[2] == Play.CRITICAL_VAR then return row[3] end
+  end
+  return nil
+end
+
 -- The two patched blocks out of the script data, or nil when the data is
 -- not the shape the patch expects (it then plays the ROM's throw).
-function Play.criticalBlocks(scripts, constants)
-  local arm = scripts and scripts[Play.CRITICAL_ARM]
+function Play.criticalBlocks(scripts, constants, armKey)
+  local arm = scripts and armKey and scripts[armKey]
   if type(arm) ~= "table" then return nil end
   local last = arm[#arm]
   local tailKey = last and last[1] == "jump" and last[2]
@@ -758,19 +767,21 @@ end
 -- Points `runner` at the patched blocks for this throw.
 function Play.criticalStars(runner)
   local data = runner.data
-  local arm, tail, speed = Play.criticalBlocks(data and data.scripts, runner.constants)
+  local throw = data and data.scripts and data.scripts[runner.address and runner.address.key or ""]
+  local armKey = Play.criticalArm(throw)
+  local arm, tail, speed = Play.criticalBlocks(data and data.scripts, runner.constants, armKey)
   if not (arm and Play.starObject(data.objects)) then return false end
   -- The throw's `3gfx` row (the entry script's, before the critical
   -- test), with the sparkle's sheet added as the fourth.
   local gfx
-  for _, row in ipairs(data.scripts[runner.address and runner.address.key or ""] or {}) do
+  for _, row in ipairs(throw) do
     if row[1] == "3gfx" then gfx = { "4gfx", row[2], row[3], row[4], speed } break end
   end
   if not gfx then return false end
   table.insert(arm, 1, gfx)
   local rows = runner.scriptRows
   runner.scriptRows = function(self, key)
-    if key == Play.CRITICAL_ARM then return arm end
+    if key == armKey then return arm end
     if key == Play.CRITICAL_TAIL then return tail end
     return rows(self, key)
   end

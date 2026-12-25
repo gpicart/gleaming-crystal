@@ -50,6 +50,24 @@ return function(game)
   end
   local function goTo(to) clear(); return P.goTo(game, to) end
   local function leave(dir, to) clear(); return P.leave(game, dir, to) end
+  -- From one cable car station to the other (tests/drivers/cablecar.lua).
+  local function cableCar(to)
+    local function ride()
+      local top = game.stack:top()
+      return top and top.ride and top or nil
+    end
+    P.walkTo(game, 6, 7)
+    W.step(game, "up", true)
+    for _ = 1, 600 do
+      if ride() then break end
+      L.U.tap(game, "a"); L.U.wait(8)
+    end
+    L.waitFor("the cable car's ride", function() return ride() and ride().ride.phase == "main" end, 120)
+    L.U.tap(game, "b")
+    L.waitFor("the other station", function() return game.world.map.id == to end, 900)
+    L.waitFor("the walk out", function() return not game.world:busy() and game.world.player.cellY == 7 end, 900)
+    L.check(game.world.map.id == to, "the cable car to %s", to)
+  end
   local function flag(name)
     local id = game.world:engineFlagId(name)
     return id and save.engineFlags and save.engineFlags[id] and true or false
@@ -200,6 +218,21 @@ return function(game)
   -- 6. Mt. Moon.
   leave("right", "ROUTE_3")
   K.heal(game)
+  -- Up to the Square by Route 3's cable car on a Monday night, and down.
+  game.world.clockDay, world.clockHour = 1, 22
+  L.say("stand-in: the clock on a Monday night")
+  goTo("ROUTE_3_CABLE_CAR_GATE")
+  cableCar("MOUNT_MOON_SQUARE_CABLE_CAR_GATE")
+  goTo("MOUNT_MOON_SQUARE")
+  L.check(game.world.map.id == "MOUNT_MOON_SQUARE", "the Square (%s)", game.world.map.id)
+  P.walkTo(game, 21, 11)
+  P.settle(game)
+  L.check(flag("ENGINE_MT_MOON_SQUARE_CLEFAIRY"), "the Clefairy danced (ENGINE_MT_MOON_SQUARE_CLEFAIRY)")
+  P.shot(game, "clefairy")
+  game.world.clockDay, world.clockHour = nil, nil
+  goTo("MOUNT_MOON_SQUARE_CABLE_CAR_GATE")
+  cableCar("ROUTE_3_CABLE_CAR_GATE")
+  goTo("ROUTE_3")
   goTo("MOUNT_MOON_1F")
   P.settle(game)
   L.check(ev("BEAT_RIVAL_IN_MT_MOON"), "the rival's battle in Mt. Moon")
@@ -219,15 +252,6 @@ return function(game)
   P.climb(game, "ROUTE_4", cave)
   P.onArrive = nil
   L.check(game.world.map.id == "ROUTE_4", "through Mt. Moon to Route 4 (%s)", game.world.map.id)
-  game.world.clockDay, world.clockHour = 1, 22
-  L.say("stand-in: the clock on a Monday night")
-  goTo("MOUNT_MOON_SQUARE")
-  L.check(game.world.map.id == "MOUNT_MOON_SQUARE", "the Square (%s)", game.world.map.id)
-  P.walkTo(game, 7, 11)
-  P.settle(game)
-  L.check(flag("ENGINE_MT_MOON_SQUARE_CLEFAIRY"), "the Clefairy danced (ENGINE_MT_MOON_SQUARE_CLEFAIRY)")
-  P.shot(game, "clefairy")
-  game.world.clockDay, world.clockHour = nil, nil
 
   -- 7. Blue: fifteen badges move him from Cinnabar to his gym.
   P.flyTo(game, "SPAWN_CINNABAR", "CINNABAR_ISLAND", 19, 15, "up", "Cinnabar")

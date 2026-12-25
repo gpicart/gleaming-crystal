@@ -43,6 +43,7 @@ My additions (new rivals, gyms, Trial Isle, the Battle Hall and Battle Arcade, t
 - **A few lines differ in battle**: when a trap ability stops an escape, the line does not name the ability; a move bounced back prints "used" a second time.
 - **Celebi's descent at the Ilex shrine** is drawn with Celebi's party icon over the map, for the ROM's length, not with the ROM's own Celebi sprite and its frames.
 - **Contact abilities trigger once per move**, not once per hit, so a multi-hit move rolls Static once.
+- **Vending machines**: buying about 80 drinks in a row without closing the machine's menu crashes the game. Each purchase starts the machine's script again inside the last one, and gen1recomp's script runner runs out of room. Close the menu and talk to the machine again every few dozen drinks.
 
 ## ROM bugs, fixed
 

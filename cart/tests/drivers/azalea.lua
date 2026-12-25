@@ -189,8 +189,10 @@ return function(game)
   local bugsy
   P.boss(game, "Bugsy", {
     fight = function()
+      local rides = P.rideCarts(game, 7, 4)
+      L.check(rides, "over the carts to Bugsy (%s rides and switches)", tostring(rides))
       before = #P.log
-      P.talkAt(game, 5, 7, "Bugsy")
+      P.talkAt(game, 7, 3, "Bugsy")
       P.settle(game)
       for i = before + 1, #P.log do
         if P.log[i].trainer and P.log[i].trainer:find("BUGSY") then bugsy = P.log[i] end

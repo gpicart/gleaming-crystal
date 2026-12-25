@@ -287,9 +287,9 @@ return function(game)
     P.goTo(game, "CIANWOOD_GYM")
     P.shot(game, "gym")
     local chuck = objectAt(game, function(o) return o.sprite == "SPRITE_CHUCK" end)
-    -- The row of boulders at y 7 (3, 4, 5) under the gap at (4,5)-(5,5):
-    -- the left one up into its corner, the right one up, then the middle
-    -- one left into the first one's place.
+    -- Chuck trains under the waterfall and does not notice the player until
+    -- both boulders on row 4 stand on it, side by side at (12,4) and (13,4):
+    -- three pushes right for the left one, three left for the other.
     P.input = function() if game.world.choicebox then return "a" end end
     local OFF = { up = { 0, 1 }, left = { 1, 0 }, right = { -1, 0 }, down = { 0, -1 } }
     local function push(bx, by, dir)
@@ -305,10 +305,9 @@ return function(game)
       L.check(npc.cellX ~= bx or npc.cellY ~= by, "Strength pushes the boulder at (%d,%d) %s, to (%d,%d)", bx, by, dir,
         npc.cellX, npc.cellY)
     end
-    if not W.route(game.world, chuck.x, chuck.y + 1) then
-      push(3, 7, "up")
-      push(5, 7, "up")
-      push(4, 7, "left")
+    if P.npcAt(game.world, 9, 4) then
+      for i = 0, 2 do push(9 + i, 4, "right") end
+      for i = 0, 2 do push(16 - i, 4, "left") end
     end
     P.input = nil
     P.shot(game, "gym-pushed")

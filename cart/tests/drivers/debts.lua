@@ -116,13 +116,13 @@ return function(game)
   L.check(content and content.type == Grottoes.POKEMON, "the first grotto ever holds a Pokemon (%s)",
     tostring(content and content.type))
   L.check(world.vm.events:get(Grottoes.SAW_FIRST), "and the first grotto is now seen")
-  local mon = P.npcAt(game.world, 4, 4)
-  L.check(mon ~= nil, "the grotto's %s stands at (4,4)", tostring(content.species))
+  local mon = P.npcAt(game.world, 3, 3)
+  L.check(mon ~= nil, "the grotto's %s stands at (3,3)", tostring(content.species))
   L.check(mon.spriteDef and mon.spriteDef.species == content.species, "drawn as its icon (%s)",
     tostring(mon.spriteDef and mon.spriteDef.id))
-  P.walkTo(game, 4, 6); game.world.player.facing = "up"; L.U.wait(20)
+  P.walkTo(game, 3, 5); game.world.player.facing = "up"; L.U.wait(20)
   P.shot(game, "grotto-mon")
-  P.talkAt(game, 4, 4, "the grotto's Pokemon")
+  P.talkAt(game, 3, 3, "the grotto's Pokemon")
   L.check(battleEnemy ~= nil, "a battle with it")
   L.check(battleEnemy.species == content.species, "the grotto's species (%s)", tostring(battleEnemy.species))
   L.check(battleEnemy.level == 5, "at the grotto's level 5 (%s)", tostring(battleEnemy.level))
@@ -131,7 +131,7 @@ return function(game)
   L.check(not (battleEnemy.dvs and battleEnemy.dvs.shiny), "and not shiny")
   P.settle(game)
   L.check(Grottoes.current(st).type == Grottoes.EMPTY, "the grotto is empty after the battle")
-  L.check(P.npcAt(game.world, 4, 4) == nil, "and the Pokemon is gone")
+  L.check(P.npcAt(game.world, 3, 3) == nil, "and the Pokemon is gone")
   local back = P.warpsTo(game.world.map.def, "HIDDEN_TREE_GROTTO")[1]
   local ok = P.takeWarp(game, back, "ROUTE_32")
   local _, bx, by = W.where(game.world)
@@ -139,7 +139,7 @@ return function(game)
   L.check(bx == 4 and by == 24, "under the tree, at the grotto's warp (%d,%d)", bx, by)
   enterGrotto("same day")
   L.check(Grottoes.current(st).type == Grottoes.EMPTY, "the same day the grotto stays empty")
-  L.check(P.npcAt(game.world, 4, 4) == nil, "with nothing in it")
+  L.check(P.npcAt(game.world, 3, 3) == nil, "with nothing in it")
   P.shot(game, "grotto-empty")
 
   -- A new day with an item ball (a 1 in 5 roll, the first item row).
@@ -154,9 +154,9 @@ return function(game)
   local balls = save.inventory.POKE_BALL or 0
   enterGrotto("item day")
   L.check(Grottoes.current(st).type == Grottoes.ITEM, "an item ball this time")
-  P.walkTo(game, 4, 6); game.world.player.facing = "up"; L.U.wait(20)
+  P.walkTo(game, 3, 5); game.world.player.facing = "up"; L.U.wait(20)
   P.shot(game, "grotto-ball")
-  local found = P.talkAt(game, 4, 4, "the grotto's ball")
+  local found = P.talkAt(game, 3, 3, "the grotto's ball")
   L.say("found: %s", P.joined(found))
   L.check((save.inventory.POKE_BALL or 0) == balls + 1, "a Poke Ball found (%d to %d)", balls,
     save.inventory.POKE_BALL or 0)
@@ -172,7 +172,7 @@ return function(game)
   P.shot(game, "grotto-hidden")
   -- The spot is floor (block $a6), so the player reads it from the cell
   -- below, walked into facing up, as on the cartridge.
-  P.walkTo(game, 4, 5)
+  P.walkTo(game, 3, 4)
   game.world.player.facing = "up"
   local since = game.world.lastText or false
   L.U.tap(game, "a")

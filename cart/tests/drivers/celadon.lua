@@ -28,7 +28,7 @@ local K = dofile(os.getenv("POLISHED_CART_DIR") .. "/tests/drivers/kanto.lua")(L
 -- Polished's event flags (constants/event_flags.asm, counted from 0).
 local EV = {
   TALKED_TO_MR_HYPER = 314, GOT_TM19_GIGA_DRAIN = 337, BEAT_ERIKA = 756,
-  ROUTE_7_SNORLAX = 2023, EUSINES_HOUSE_EUSINE = 2156,
+  ROUTE_7_SNORLAX = 2023, FOUGHT_SUICUNE = 717,
 }
 
 return function(game)
@@ -205,8 +205,10 @@ return function(game)
   end
 
   -- 5. Eusine.
-  world.events:set(EV.EUSINES_HOUSE_EUSINE, false)
-  L.say("stand-in: Eusine back from Tin Tower (TinTower1F.asm clears his flag)")
+  -- 3.3.0 places him by the story (UpdateEusineVisibility): at home from
+  -- Suicune's battle until he has seen the three beasts.
+  world.events:set(EV.FOUGHT_SUICUNE, true)
+  L.say("stand-in: Suicune fought, so Eusine is home")
   goTo("EUSINES_HOUSE")
   L.check(game.world.map.id == "EUSINES_HOUSE", "Eusine's house (%s)", game.world.map.id)
   local seen = save.pokedex and save.pokedex.seen or {}

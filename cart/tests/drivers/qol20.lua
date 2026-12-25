@@ -102,6 +102,8 @@ return function(game)
   save.inventory = save.inventory or {}
   -- The DexNav's call and chain need them (InfoUnlocks.lua).
   save.inventory.NAV_ANTENNA, save.inventory.NAV_BOOSTER = 1, 1
+  -- And the Dex's evolution conditions, the Evo Chip.
+  save.inventory.EVO_CHIP = 1
   local MetCounter = cartModule(game, "MetCounter")
 
   local lead = Mon.new(data, "TOTODILE", 40)
