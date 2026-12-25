@@ -1,6 +1,6 @@
 -- Polished's move effects (cart/runtime/battle/Moves.lua, phase 4, PR 3).
 -- The expected numbers and outcomes are worked out here from Polished
--- 3.2.3's effect commands (gyroball, lowkick, conditionalboost, knockoff,
+-- 3.3.0's effect commands (gyroball, lowkick, conditionalboost, knockoff,
 -- protect, counter, suckerpunch, roost, healweather, HandleWeather,
 -- HandleWrap, SpikesDamage...), not by calling the module.
 package.path = "./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;" .. package.path
@@ -433,6 +433,10 @@ do
   local ehp = e4.hp
   b4:useMove(p4, e4, "COUNTER")
   eq(ehp - e4.hp, math.min(ehp, tackled * 2), "Counter sends a physical hit back double")
+  b4:volatile(p4).tookThisTurn, b4.moveRuleLastDamage = 0, 0
+  ehp = e4.hp
+  b4:useMove(p4, e4, "COUNTER")
+  eq(ehp - e4.hp, 1, "Counter after a hit that took nothing (Endure on 1 HP): 1")
   b4.firstMover = "player"
   ehp = e4.hp
   b4:useMove(p4, e4, "COUNTER")
@@ -682,6 +686,12 @@ do
   before = enemy.hp
   battle:tickWrap(enemy)
   eq(before - enemy.hp, math.floor(enemy.maxHp / 8), "and takes 1/8 a turn")
+  battle:volatile(enemy).substitute = 40
+  before = enemy.hp
+  battle:tickWrap(enemy)
+  eq(before - enemy.hp, math.floor(enemy.maxHp / 8), "behind a Substitute too")
+  eq(battle:volatile(enemy).wrapCount, w - 2, "which does not stop the count")
+  battle:volatile(enemy).substitute = nil
   seq = { 0, 23, 15, 0 }  -- accuracy, critical, damage roll, effect chance
   battle:useMove(player, enemy, "MOONBLAST")
   seq = nil

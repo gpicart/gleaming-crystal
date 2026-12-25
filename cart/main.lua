@@ -537,6 +537,10 @@ return function(mod)
   row("Berries.apply", function()
     Berries.apply(mod, cache, Log)
   end)
+  -- Encore's and Disable's length, around every wrap of the move.
+  row("battle.MoveLocks.apply", function()
+    require(runtime .. "battle.MoveLocks").apply(Log)
+  end)
   -- Polished's capture, every ball.
   row("battle.Balls.apply", function()
     require(runtime .. "battle.Balls").apply(mod, cache, Log)

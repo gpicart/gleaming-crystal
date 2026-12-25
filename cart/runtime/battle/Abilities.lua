@@ -1,7 +1,7 @@
--- Polished Crystal 3.2.3's abilities in battle (PR 4: part 1).
+-- Polished Crystal 3.3.0's abilities in battle (PR 4: part 1).
 --
 -- Every rule is read from Polished's engine/battle/abilities.asm and the
--- call sites in effect_commands.asm, core.asm and stats.asm (tag v3.2.3);
+-- call sites in effect_commands.asm, core.asm and stats.asm (tag v3.3.0);
 -- the routine is named next to each.  Part 1 has the core (the ability on
 -- each battler, the banner, Mold Breaker, Neutralizing Gas, Cloud Nine) and
 -- six families: switch-in, immunities and damage taken, damage dealt,
@@ -12,6 +12,7 @@
 -- Mechanisms (docs/dev/cart-seams.md lists the patches):
 --
 --   move_effects: EFFECT_ABILITY_BLOCKED (register)
+--   battle.charge_required                                    (hook)
 --   battle.started, battle.battler_switched, battle.fainted   (events)
 --   Battle.useMove, Battle.moveDef, Battle.dealDamage,
 --   Battle.changeStage, Battle.changeStageAgainstMist,
@@ -26,6 +27,7 @@ local Util = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\
   :gsub("^%./", ""):gsub("[/\\]", ".") .. ".Util")
 local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or "cart/runtime")
   :gsub("^%./", ""):gsub("[/\\]", ".") .. ".Patch")
+local HookOrder = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "HookOrder")
 local MODULE = ...
 local BASE = MODULE:match("^(.-)[^%.]+$")
 local Identity = require(BASE .. "Identity")
@@ -62,17 +64,18 @@ local function set(list)
   return out
 end
 
--- data/abilities/mold_breaker_suppressed_abilities.asm
+-- data/abilities/flags.asm, IGNORABLE.
 A.MOLD_BREAKER_SUPPRESSED = set({
-  "ARMOR_TAIL", "BATTLE_ARMOR", "BIG_PECKS", "CLEAR_BODY", "CONTRARY", "DAMP", "DRY_SKIN", "FILTER",
-  "FLASH_FIRE", "FUR_COAT", "HYPER_CUTTER", "ILLUMINATE", "IMMUNITY", "INNER_FOCUS", "INSOMNIA",
-  "KEEN_EYE", "LEAF_GUARD", "LEVITATE", "LIGHT_METAL", "LIGHTNING_ROD", "LIMBER", "MAGIC_BOUNCE",
-  "MAGMA_ARMOR", "MARVEL_SCALE", "MINDS_EYE", "MOTOR_DRIVE", "MULTISCALE", "OBLIVIOUS", "OVERCOAT",
+  "ARMOR_TAIL", "BATTLE_ARMOR", "BIG_PECKS", "BULLETPROOF", "CLEAR_BODY", "CONTRARY", "DAMP", "DRY_SKIN",
+  "FILTER", "FLASH_FIRE", "FLUFFY", "FUR_COAT", "HYPER_CUTTER", "ILLUMINATE", "IMMUNITY", "INNER_FOCUS",
+  "INSOMNIA", "IRON_BARBS", "KEEN_EYE", "LEAF_GUARD", "LEVITATE", "LIGHT_METAL", "LIGHTNING_ROD", "LIMBER",
+  "MAGIC_BOUNCE", "MAGMA_ARMOR", "MARVEL_SCALE", "MINDS_EYE", "MOTOR_DRIVE", "MULTISCALE", "OBLIVIOUS", "OVERCOAT",
   "OWN_TEMPO", "PASTEL_VEIL", "SAND_VEIL", "SAP_SIPPER", "SHELL_ARMOR", "SHIELD_DUST", "SNOW_CLOAK",
   "SOLID_ROCK", "SOUNDPROOF", "STICKY_HOLD", "STURDY", "SUCTION_CUPS", "TANGLED_FEET", "THICK_FAT",
-  "UNAWARE", "VITAL_SPIRIT", "VOLT_ABSORB", "WATER_ABSORB", "WATER_VEIL", "WHITE_SMOKE", "WONDER_SKIN",
+  "UNAWARE", "VITAL_SPIRIT", "VOLT_ABSORB", "WATER_ABSORB", "WATER_VEIL", "WHITE_SMOKE", "WIND_RIDER",
+  "WONDER_SKIN",
 })
--- data/abilities/no_intimidate_abilities.asm
+-- data/abilities/flags.asm, NO_INTIMIDATE.
 A.NO_INTIMIDATE = set({ "INNER_FOCUS", "OWN_TEMPO", "OBLIVIOUS", "SCRAPPY" })
 -- move_effects/skill_swap.asm: TraceExcepts, SkillSwapExcepts,
 -- NoSkillSwapEntryAbilities.
@@ -91,9 +94,12 @@ A.BULLET_MOVES = set({ "AURA_SPHERE", "ENERGY_BALL", "FOCUS_BLAST", "GYRO_BALL",
   "SEED_BOMB", "SHADOW_BALL", "SLUDGE_BOMB", "ZAP_CANNON" })
 A.PUNCHING_MOVES = set({ "BULLET_PUNCH", "DIZZY_PUNCH", "DRAIN_PUNCH", "DYNAMICPUNCH", "FIRE_PUNCH",
   "ICE_PUNCH", "MACH_PUNCH", "THUNDERPUNCH" })
-A.SLICING_MOVES = set({ "AERIAL_ACE", "AIR_SLASH", "CUT", "NIGHT_SLASH", "RAZOR_LEAF", "SLASH", "X_SCISSOR",
-  "LEAF_BLADE", "PSYCHO_CUT" })
+A.SLICING_MOVES = set({ "AERIAL_ACE", "AIR_SLASH", "CUT", "DRAGON_CLAW", "METAL_CLAW", "NIGHT_SLASH",
+  "RAZOR_LEAF", "SHADOW_CLAW", "SLASH", "X_SCISSOR", "LEAF_BLADE", "PSYCHO_CUT" })
 A.LAUNCHER_MOVES = set({ "AURA_SPHERE", "DARK_PULSE", "DRAGON_PULSE", "WATER_PULSE" })
+-- WindMoves, without its fifth row, Sandstorm: that move aims at nobody, so
+-- its script never asks the target's ability.
+A.WIND_MOVES = set({ "BLIZZARD", "GUST", "HURRICANE", "ICY_WIND" })
 A.POWDER_MOVES = set({ "POISONPOWDER", "SLEEP_POWDER", "SPORE", "STUN_SPORE" })
 -- AbnormalContactMoves: physical moves that make no contact, special moves
 -- that do (_CheckContactMove).
@@ -146,9 +152,13 @@ A.category = category
 -- volatile area, which a switch clears), else the species' for its slot.
 function A.raw(b, mon)
   if not mon then return nil end
-  local v = b and b:volatile(mon).ability
-  if v ~= nil then return v or nil end
-  return Identity.abilityOf(mon)
+  local v = b and b:volatile(mon)
+  local a = v and v.ability
+  if a == nil then return Identity.abilityOf(mon) end
+  -- NO_TRANSFORM (data/abilities/flags.asm): a copied Neutralizing Gas does
+  -- nothing.
+  if a == "NEUTRALIZING_GAS" and v.transformed then return "NO_ABILITY" end
+  return a or nil
 end
 function A.setAbility(b, mon, ability) b:volatile(mon).ability = ability or false end
 
@@ -184,6 +194,30 @@ function A.weather(b)
   if p == "NEUTRALIZING_GAS" or e == "NEUTRALIZING_GAS" then return w end
   if p == "CLOUD_NINE" or e == "CLOUD_NINE" then return nil end
   return w
+end
+
+-- GetSolarizedWeather: the weather a mon's own move acts in.  Mega Sol's
+-- moves act in the sun whatever the sky says, also under a Cloud Nine.
+-- The second answer: it is Mega Sol's sun, not the sky's.
+function A.moveWeather(b, user)
+  local sky = A.weather(b)
+  if user and sky ~= "sun" and A.get(b, user) == "MEGA_SOL" then return "sun", true end
+  return sky, false
+end
+
+-- The attacker whose Mold Breaker is at work: 3.3.0 keeps it up for the
+-- whole move, so a mon that comes in during it is not spared either.
+function A.breaking(b, mon)
+  local ctx = st.stack[#st.stack]
+  if not ctx or ctx.battle ~= b or ctx.attacker == mon then return nil end
+  return ctx.attacker
+end
+
+-- CheckSubHit: the move's last hit stopped at a Substitute, also at one it
+-- broke.
+function A.stoppedBySubstitute(b, ctx)
+  if ctx.subHit ~= nil then return ctx.subHit end
+  return alive(ctx.defender) and (b:volatile(ctx.defender).substitute or 0) > 0
 end
 
 function A.name(id)
@@ -225,6 +259,19 @@ local function wouldChange(b, mon, stat, n)
   local now = stages(b, mon)[stat] or 0
   if n > 0 then return now < Effects.MAX_STAGE end
   return now > -Effects.MAX_STAGE
+end
+
+-- FarChangeStat with STAT_SILENT: whether a drop the foe causes would do
+-- anything (a Contrary mon rises instead, past every guard but a
+-- Substitute).
+function A.canDrop(b, mon, stat)
+  if not wouldChange(b, mon, stat, -1) then return false end
+  local state, a = b:volatile(mon), A.get(b, mon)
+  if (state.substitute or 0) > 0 then return false end
+  if a == "CONTRARY" then return true end
+  local guard = A.STAT_GUARD[a]
+  if state.mist or guard == true or guard == stat then return false end
+  return not b:statDropBlocked(mon) and b:heldEffect(mon, "check") ~= "HELD_CLEAR_AMULET"
 end
 
 -- StatUpAbility: silent when the stat cannot move.
@@ -501,7 +548,7 @@ function A.blocks(b, attacker, defender, def, moveId)
   end
   -- The charge turn of a two-turn move does not reach the target yet.
   local charge = Effects.CHARGE[effect]
-  if effect == "EFFECT_SOLARBEAM" and A.weather(b) == "sun" then charge = nil end
+  if effect == "EFFECT_SOLARBEAM" and A.moveWeather(b, attacker) == "sun" then charge = nil end
   if charge and b:volatile(attacker).chargeMove ~= moveId then return nil end
 
   if moveId == "REST" then
@@ -520,6 +567,7 @@ function A.blocks(b, attacker, defender, def, moveId)
     return { ability = theirs, mon = defender, how = "cannot" }
   end
   if theirs == "SOUNDPROOF" and A.SOUND_MOVES[moveId] then return { ability = theirs, mon = defender } end
+  if theirs == "WIND_RIDER" and A.WIND_MOVES[moveId] then return { ability = theirs, mon = defender } end
   if theirs == "BULLETPROOF" and A.BULLET_MOVES[moveId] then return { ability = theirs, mon = defender } end
   if theirs == "DAMP" and effect == "EFFECT_SELFDESTRUCT" then
     return { ability = theirs, mon = defender, how = "cannot" }
@@ -551,6 +599,7 @@ end
 A.ABSORB = {
   VOLT_ABSORB = "heal", WATER_ABSORB = "heal", DRY_SKIN = "heal",
   LIGHTNING_ROD = { "specialAttack", 1 }, MOTOR_DRIVE = { "speed", 1 }, SAP_SIPPER = { "attack", 1 },
+  WIND_RIDER = { "attack", 1 },
 }
 function A.nullify(b, attacker, _defender, block)
   st.stats.blocked = st.stats.blocked + 1
@@ -576,7 +625,7 @@ function A.nullify(b, attacker, _defender, block)
         say(b, "RegainedHealthText", mon, mon)
       end
     elseif absorb then
-      -- StatUpAbility; at +6 these three say "doesn't affect" instead.
+      -- StatUpAbility; at +6 these four say "doesn't affect" instead.
       if wouldChange(b, mon, absorb[1], absorb[2]) then
         A.banner(b, mon)
         b:changeStage(mon, absorb[1], absorb[2])
@@ -656,6 +705,11 @@ local DEFENDER = {
   THICK_FAT = function(k) if k.moveType == T("FIRE") or k.moveType == T("ICE") then k.mul(1, 2) end end,
   DRY_SKIN = function(k) if k.moveType == T("FIRE") then k.mul(5, 4) end end,
   FUR_COAT = function(k) k.phys(1, 2) end,
+  -- Weak to Fire, resistant to contact; a Fire contact move gets both.
+  FLUFFY = function(k)
+    if k.moveType == T("FIRE") then k.mul(2, 1) end
+    if A.contact(k.def, k.moveId, k.b, k.user) then k.mul(1, 2) end
+  end,
 }
 
 -- Scrappy and Mind's Eye read past the Foresight rows.
@@ -751,7 +805,7 @@ function A.accuracy(b, user, target, def)
   if theirs == "WONDER_SKIN" and isStatus(def) then out.accuracy = 50 end
   if mine == "COMPOUND_EYES" then out.mods[#out.mods + 1] = { 13, 10 } end
   if mine == "HUSTLE" and category(def) == "physical" then out.mods[#out.mods + 1] = { 4, 5 } end
-  local weather = A.weather(b)
+  local weather = A.moveWeather(b, user)
   if theirs == "TANGLED_FEET" and b:volatile(target).confuseCount then out.mods[#out.mods + 1] = { 1, 2 } end
   if theirs == "SAND_VEIL" and weather == "sandstorm" then out.mods[#out.mods + 1] = { 4, 5 } end
   if theirs == "SNOW_CLOAK" and weather == "hail" then out.mods[#out.mods + 1] = { 4, 5 } end
@@ -810,7 +864,7 @@ function A.afterHit(b, ctx)
   local attacker, defender = ctx.attacker, ctx.defender
   if not defender or attacker == defender or (ctx.dealt or 0) <= 0 then return end
   local theirs = A.against(b, attacker, defender)
-  if not theirs or not alive(defender) then return end
+  if not theirs or not alive(defender) or A.stoppedBySubstitute(b, ctx) then return end
   local Effects = require("src.battle.gen2.Effects")
   if theirs == "ANGER_POINT" and ctx.crit then
     if (stages(b, defender).attack or 0) < Effects.MAX_STAGE then
@@ -862,6 +916,26 @@ local function ppOf(mon, id)
   return nil, nil
 end
 
+-- What changes in the record a move that is not blocked runs with, or nil.
+local function moveFields(b, ctx, Effects)
+  local attacker, defender, effect = ctx.attacker, ctx.defender, ctx.def.effect
+  local mine = A.get(b, attacker)
+  -- BattleCommand_recoil: Rock Head and Magic Guard (not Struggle's).
+  if effect == "EFFECT_RECOIL_HIT" and ctx.moveId ~= "STRUGGLE" and (mine == "ROCK_HEAD" or mine == "MAGIC_GUARD") then
+    return { effect = "EFFECT_NORMAL_HIT" }
+  end
+  if Effects.DRAIN[effect] and effect ~= "EFFECT_DREAM_EATER" and A.against(b, attacker, defender) == "LIQUID_OOZE" then
+    ctx.ooze = true
+    return { effect = "EFFECT_NORMAL_HIT" }
+  end
+  -- BattleCommand_falseswipe: a Substitute gets the whole hit.
+  if effect == "EFFECT_FALSE_SWIPE" and defender and mine ~= "INFILTRATOR"
+      and (b:volatile(defender).substitute or 0) > 0 then
+    return { effect = "EFFECT_NORMAL_HIT" }
+  end
+  return A.ext.before and A.ext.before(b, ctx)
+end
+
 -- The move rows: a blocked move, the use of a move, and Sturdy.
 function A.patchMoves(Battle, Effects)
   -- The record a blocked move runs as: no accuracy, no Protect.
@@ -896,17 +970,7 @@ function A.patchMoves(Battle, Effects)
       ctx.block = block
       fields = { effect = "EFFECT_ABILITY_BLOCKED" }
     else
-      local mine = A.get(self, attacker)
-      -- BattleCommand_recoil: Rock Head and Magic Guard (not Struggle's).
-      if def.effect == "EFFECT_RECOIL_HIT" and moveId ~= "STRUGGLE"
-          and (mine == "ROCK_HEAD" or mine == "MAGIC_GUARD") then
-        fields = { effect = "EFFECT_NORMAL_HIT" }
-      elseif Effects.DRAIN[def.effect] and def.effect ~= "EFFECT_DREAM_EATER"
-          and A.against(self, attacker, defender) == "LIQUID_OOZE" then
-        fields = { effect = "EFFECT_NORMAL_HIT" }
-        ctx.ooze = true
-      end
-      if not fields and A.ext.before then fields = A.ext.before(self, ctx) end
+      fields = moveFields(self, ctx, Effects)
     end
     local outer = st.override
     st.override = fields and { moveId = moveId, fields = fields, battle = self } or nil
@@ -948,7 +1012,7 @@ function A.patchMoves(Battle, Effects)
       damage = defender.hp - 1
       sturdy = true
     end
-    local before = defender.hp
+    local before, subHit = defender.hp, (state.substitute or 0) > 0
     local dealt = dealDamage(self, attacker, defender, damage, opts)
     if sturdy then
       A.run(self, function()
@@ -958,6 +1022,7 @@ function A.patchMoves(Battle, Effects)
     end
     if ctx and opts.move and ctx.attacker == attacker and ctx.defender == defender then
       ctx.dealt = ctx.dealt + (tonumber(dealt) or 0)
+      ctx.subHit = subHit
       if opts.critical then ctx.crit = true end
       if ctx.hpBefore == nil then ctx.hpBefore = before end
     end
@@ -1132,6 +1197,11 @@ end
 -- Moves.lua's questions.
 local function movesHooks()
   local hooks = Moves.hooks
+  hooks.moveWeather = function(b, user, announce)
+    local weather, solar = A.moveWeather(b, user)
+    if solar and announce then A.run(b, function() A.banner(b, user) end) end
+    return weather
+  end
   -- BattleCommand_recoil for Flare Blitz.
   hooks.noRecoil = function(b, mon)
     local a = A.get(b, mon)
@@ -1166,10 +1236,18 @@ local function movesHooks()
       say(b, "ButItFailedText", attacker, defender)
       return
     end
+    -- DisplayAbilitySwap: both abilities first, then the line.
+    A.run(b, function()
+      A.banner(b, attacker)
+      A.banner(b, defender)
+      say(b, "SwappedAbilitiesText", attacker, defender)
+    end)
     A.setAbility(b, attacker, theirs)
     A.setAbility(b, defender, mine)
-    say(b, "SwappedAbilitiesText", attacker, defender)
-    for _, mon in ipairs({ attacker, defender }) do b:volatile(mon).flashFire = nil end
+    for _, mon in ipairs({ attacker, defender }) do
+      local own = b:volatile(mon)
+      own.flashFire, own.cartUnburden, own.cartCudChew = nil, nil, nil
+    end
     A.entry(b, attacker, { skillSwap = true })
     A.entry(b, defender, { skillSwap = true })
   end
@@ -1188,6 +1266,23 @@ local function movesHooks()
     end
     return "none"
   end
+end
+
+-- CheckPowerHerb's solarization: a Solar Beam charges and hits in one turn
+-- under Mega Sol, with its banner and line.
+function A.chargeRequired(nextFn, c)
+  local b, def = c.battle, c.move
+  if b and def and def.effect == "EFFECT_SOLARBEAM" then
+    local _, solar = A.moveWeather(b, c.user)
+    if solar then
+      A.run(b, function()
+        A.banner(b, c.user)
+        say(b, "BattleText_MegaSolCharged", c.user, c.target)
+      end)
+      return false
+    end
+  end
+  return nextFn(c)
 end
 
 -- --------------------------------------------------------------- the boot
@@ -1217,6 +1312,7 @@ function A.apply(mod, cache, Log)
   movesHooks()
   A.patch(require("src.battle.gen2.Battle"), require("src.battle.gen2.Effects"))
 
+  mod.hooks:wrap("battle.charge_required", A.chargeRequired, HookOrder.of("battle.charge_required", "Abilities"))
   -- The opening entry abilities, faster first.  The engine's battle.started
   -- comes from Battle.new, before the screen has queued the send-outs; the
   -- screen's own one (its BattleState as `battle`) comes after them, and

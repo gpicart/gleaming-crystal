@@ -1,8 +1,8 @@
--- Polished Crystal 3.2.3's damage, critical and accuracy rules, as pure
+-- Polished Crystal 3.3.0's damage, critical and accuracy rules, as pure
 -- functions.  Rules.lua puts them where the engine asks.
 --
 -- Every rule here was read from Polished's own code (Rangi42's disassembly,
--- tag v3.2.3); the routine is named next to it.  Numbers, not bytes: the
+-- tag v3.3.0); the routine is named next to it.  Numbers, not bytes: the
 -- tests check them by hand.
 local Damage = {}
 
@@ -16,7 +16,7 @@ Damage.CRITICAL_CHANCES = { [0] = 1, [1] = 3, [2] = 12 }
 Damage.HIGH_CRITICAL = {
   KARATE_CHOP = true, NIGHT_SLASH = true, RAZOR_LEAF = true, CRABHAMMER = true,
   SLASH = true, AEROBLAST = true, CROSS_CHOP = true, SHADOW_CLAW = true,
-  STONE_EDGE = true,
+  STONE_EDGE = true, X_SCISSOR = true,
   -- The cart's own (NewMoves.lua).
   LEAF_BLADE = true, PSYCHO_CUT = true,
 }

@@ -59,6 +59,14 @@ These bugs of 3.2.3 were fixed in Polished Crystal 3.3.0, and the mod plays them
 - **Facade** is not weakened by its user's burn.
 - **Sound moves** damage the Pokemon behind a Substitute.
 - **Elm** no longer asks where Togepi is right after you showed it to him.
+- **Encore and Disable** last a fixed three and four uses of the move, whoever was faster, and Encore ends when the move runs out of PP.
+- **A Substitute** that takes a hit, or breaks from it, also stops the abilities and items the hit would set off. It takes False Swipe whole, and it no longer stops the damage of Wrap and the like.
+- **Counter and Mirror Coat** answer a hit that took nothing (Endure on 1 HP), for 1 HP.
+- **The odds** of a wild Pokemon's item, Effect Spore's three statuses, Shed Skin, thawing and hitting yourself in confusion are exact fractions, not bytes out of 256.
+- **Skill Swap** shows both abilities, and a copied Neutralizing Gas does nothing.
+- **Mold Breaker** also ignores Bulletproof, and the Levitate of a Pokemon its Roar brings in over Spikes. Dragon Claw, Metal Claw and Shadow Claw count as slicing moves (Sharpness), and X-Scissor has its high critical rate.
+- **Moody's** drops are answered by the White Herb and the Eject Pack. The Binding Band counts as the trap is set.
+- **Hustle, Pressure and Vital Spirit** raise the level of a wild Pokemon half the time. **Intimidate and Keen Eye** turn away those five levels below or more. In **long grass** the common slots come up less.
 - **The fossils** at Pewter's museum are taken only once the Pokemon is yours. With the party and every box full, you keep the fossil.
 
 ## ROM bugs, kept

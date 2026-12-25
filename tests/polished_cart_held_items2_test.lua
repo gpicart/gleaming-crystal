@@ -487,6 +487,25 @@ do
   check(battle.player == p2 and p1.hp == hpOf(p1) - math.floor(hpOf(p1) / 10), "U-turn: Life Orb, then the switch")
 end
 
+-- ------------------------------------------ CheckStatHerbsAfterAbility
+do
+  -- Moody's drop, at the end of the turn.
+  local moody = withAbility("MOODY")
+  local battle, p = newBattle(holding(newMon(moody), "WHITE_HERB"), "BBB")
+  seq = { 0, 0, 1 }  -- the speed tie's coin, the raised stat, the lowered one
+  battle:tickScreens()
+  eq(p.item, nil, "White Herb answers Moody's drop")
+  for _, stat in ipairs(HeldItems2.STAT_ORDER) do
+    check(stage(battle, p, stat) >= 0, "and leaves no " .. stat .. " drop")
+  end
+  local p1, p2 = holding(newMon(moody), "EJECT_PACK"), newMon("BBB")
+  battle = newBattle(p1, "BBB", { party = { p1, p2 } })
+  seq = { 0, 0, 1 }
+  battle:tickScreens()
+  seq = nil
+  check(battle.player == p2 and p1.item == nil, "Eject Pack answers it too, at once")
+end
+
 -- ------------------------------------------------------ CheckStatHerbs
 do
   local battle, p, e = newBattle(holding(newMon("AAA"), "WHITE_HERB"), newMon("BBB", { "GROWL" }))
@@ -591,10 +610,12 @@ do
   battle:useMove(p, e, "REFLECT")
   battle:useMove(p, e, "RAIN_DANCE")
   check(battle.screens.player.reflect == 5 and battle.weatherTurns == 5, "five without them")
-  -- Binding Band: a sixth.
+  -- Binding Band: a sixth, decided as the trap was set.
   battle, p, e = newBattle(holding(newMon("AAA", { "WRAP" }), "BINDING_BAND"), "BBB")
   local v = battle:volatile(e)
-  v.wrapCount, v.wrapMove = 3, "WRAP"
+  battle:useMove(p, e, "WRAP")
+  e.hp = hpOf(e)
+  p.item = nil
   battle:tickWrap(e)
   eq(hpOf(e) - e.hp, math.floor(hpOf(e) / 6), "Binding Band: the trap takes a sixth")
 end

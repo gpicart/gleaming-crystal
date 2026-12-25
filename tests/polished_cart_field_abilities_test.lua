@@ -1,6 +1,6 @@
 -- Polished's abilities out of battle (cart/runtime/battle/FieldAbilities.lua,
 -- phase 4, PR 5b).  The expected numbers are worked out here from Polished
--- 3.2.3's wildmons.asm, abilities.asm, breeding.asm and poisonstep.asm, not
+-- 3.3.0's wildmons.asm, abilities.asm, breeding.asm and poisonstep.asm, not
 -- by calling the module's own helpers for the answer.
 package.path = "./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;" .. package.path
 
@@ -42,7 +42,7 @@ eq(F.rate(200, "ILLUMINATE"), 255, "Illuminate's double stops at $ff")
 eq(F.rate(25, "NO_GUARD"), 50, "No Guard doubles")
 eq(F.rate(25, "STENCH"), 12, "Stench halves, rounded down")
 eq(F.rate(1, "WHITE_SMOKE"), 1, "a halved 1 stays 1")
-eq(F.rate(0, "QUICK_FEET"), 1, "a halved 0 becomes 1 (Polished's underflow guard)")
+eq(F.rate(0, "QUICK_FEET"), 0, "a halved 0 stays 0")
 eq(F.rate(25, "INFILTRATOR"), 12, "Infiltrator halves")
 for _, a in ipairs({ "HUSTLE", "PRESSURE", "VITAL_SPIRIT", "INTIMIDATE", "RUN_AWAY" }) do
   eq(F.rate(25, a), 25, a .. " leaves the rate alone")
@@ -68,7 +68,7 @@ end
 -- to a byte of 0.
 local mrandom = math.random
 math.random = function() return 1 end
-check(step(mon("STENCH"), 0, 0) == true, "Stench's halved 0 is 1, so a byte of 0 passes")
+check(step(mon("STENCH"), 0, 0) == false, "Stench's halved 0 never passes")
 check(step(mon("RUN_AWAY"), 0, 0) == false, "no ability: a rate of 0 never passes")
 math.random = mrandom
 do
@@ -80,7 +80,8 @@ do
   check(passedRate and step0.byte == 30 and step0.rate == 40, "Intimidate passes on the full rate and keeps the byte")
   -- A wild mon at 20 (20 + 5 < 30): the byte must be under 40/2 = 20.
   check(F.levelRefuses(step0, 20) == true, "byte 30 against a halved 20: refused")
-  check(F.levelRefuses(step0, 25) == false, "a mon at 25 (25 + 5 = 30) is not 5+ below: kept")
+  check(F.levelRefuses(step0, 25) == true, "a mon at 25 is 5 below: refused too")
+  check(F.levelRefuses(step0, 26) == false, "a mon at 26 is not 5+ below: kept")
   step0.byte = 19
   check(F.levelRefuses(step0, 20) == false, "byte 19 is under the halved 20: kept")
   F.state.step = nil
@@ -95,7 +96,7 @@ do
   -- Rebuild the patch over a counting triggers.
   local W2 = { tryWildEncounter = function() end, rollFishing = function(self) return Encounter.triggers(10, nil) end,
     poisonFaintScript = function() end }
-  local E2 = { triggers = fake }
+  local E2 = { triggers = fake, grassSlot = Encounter.grassSlot }
   F.patch(W2, E2, { doEggStep = function() end }, { poisonStep = function() end })
   Encounter.triggers = E2.triggers
   local sc = setmetatable({ game = { save = { party = { mon("SUCTION_CUPS") } } } }, { __index = W2 })
@@ -157,6 +158,35 @@ picks = { "PIDGEY" }
 enc = F.roll(function(t, c) return vanilla(t, c) end, tables, ctx)
 check(enc == nil, "Intimidate refuses a level 3 Pidgey on byte 25 of a halved 20")
 F.state.step = nil
+
+-- Hustle's family: half the time, an eighth more.
+eq(F.raisedLevel(3), 4, "level 3: at least one more")
+eq(F.raisedLevel(20), 23, "level 20: (5 + 1) / 2 = 3 more")
+eq(F.raisedLevel(99), 100, "never past 100")
+for _, a in ipairs({ "HUSTLE", "PRESSURE", "VITAL_SPIRIT" }) do
+  F.state.mod = { game = { save = { party = { mon(a) } } } }
+  picks = { "PIDGEY", "PIDGEY" }
+  rolls = { 127 }
+  eq(F.roll(function(t, c) return vanilla(t, c) end, tables, ctx).level, 4, a .. " raises the wild mon's level")
+  rolls = { 128 }
+  eq(F.roll(function(t, c) return vanilla(t, c) end, tables, ctx).level, 3, a .. ": the other half does not")
+end
+-- Long grass: the slot roll starts at 20.
+do
+  local real = F.random
+  local asked
+  F.random = function(n) asked = n return n - 1 end
+  eq(F.longGrassRoll(100), 99, "long grass: up to 99")
+  eq(asked, 80, "over 80 sides")
+  F.random = function() return 0 end
+  eq(F.longGrassRoll(100), 20, "and from 20")
+  F.random = real
+  local tile = F.LONG_GRASS
+  local world = { player = { cellX = 1, cellY = 1 }, map = { cellCollision = function() return tile end } }
+  check(F.inLongGrass(world), "the player's own tile says so")
+  tile = 0x18
+  check(not F.inLongGrass(world) and not F.inLongGrass(nil), "not on ordinary grass")
+end
 
 -- ---------------------------------------------------------------------------
 -- Pickup (GetScaledItemReward) and Honey Gather.

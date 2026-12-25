@@ -80,6 +80,8 @@ HookOrder.CHAINS = {
     MoveSplit = 20,
     Rules = -10,
   },
+  -- Solar Beam under Mega Sol.
+  ["battle.charge_required"] = { Abilities = 10 },
   -- Experience: Solo first (only the solo is paid), then Polished's award,
   -- which replaces the engine's and never calls next.
   ["battle.exp_award"] = {

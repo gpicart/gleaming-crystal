@@ -1,4 +1,4 @@
--- Polished Crystal 3.2.3's abilities out of battle.
+-- Polished Crystal 3.3.0's abilities out of battle.
 --
 --   encounters   the lead's ApplyAbilityEffectsOnEncounterMon: Arena Trap,
 --                Illuminate and No Guard double the rate; Infiltrator,
@@ -6,8 +6,10 @@
 --                and Keen Eye halve it against a wild mon 5+ levels below
 --                the battler; Flash Fire, Harvest, Magnet Pull, Lightning
 --                Rod and Static pull their type half the time; Hustle,
---                Pressure and Vital Spirit do nothing (a Polished bug,
---                kept)
+--                Pressure and Vital Spirit raise its level by an eighth
+--                half the time
+--   long grass   the rolls start at 20 of 100, so the rare slots come up
+--                more (LONG_GRASS_BIAS)
 --   fishing      Suction Cups and Sticky Hold give the rod a second try
 --   after battle RunPostBattleAbilities: Natural Cure, Pickup, Honey Gather
 --   eggs         DoEggStep: Flame Body and Magma Armor tick eggs twice, the
@@ -19,13 +21,14 @@
 -- Every rule is read from Polished's engine/overworld/wildmons.asm,
 -- engine/events/overworld.asm, engine/battle/abilities.asm,
 -- engine/overworld/scripting.asm, engine/pokemon/breeding.asm and
--- engine/events/poisonstep.asm (tag v3.2.3).
+-- engine/events/poisonstep.asm (tag v3.3.0).
 --
 -- Mechanisms (docs/dev/cart-seams.md lists the patches):
 --
 --   encounter.roll (hook), battle.ended (event)
 --   World.tryWildEncounter, World.rollFishing, World.poisonFaintScript,
---   Encounter.triggers, Breeding.doEggStep, StepEvents.poisonStep  (patches)
+--   Encounter.triggers, Encounter.grassSlot, Breeding.doEggStep,
+--   StepEvents.poisonStep                                      (patches)
 local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or "cart/runtime")
   :gsub("^%./", ""):gsub("[/\\]", ".") .. ".Patch")
 local HookOrder = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "HookOrder")
@@ -41,7 +44,7 @@ F.state = {
   -- The rod being cast: { ability, done }.
   fish = nil,
   mod = nil,
-  stats = { doubled = 0, halved = 0, forced = 0, refused = 0, picked = 0, cured = 0 },
+  stats = { doubled = 0, halved = 0, forced = 0, refused = 0, raised = 0, picked = 0, cured = 0 },
 }
 local st = F.state
 
@@ -88,12 +91,32 @@ F.FORCE_TYPE = {
 }
 
 -- `.double_encounter_rate`: `sla b`, $ff on a carry.
--- `.halve_encounter_rate`: `srl b`, then 1 if it reached 0.
+-- `.WhiteSmoke`: `srl b` from 2 up, so a rate of 1 stays and 0 stays 0.
 function F.double(rate) return math.min(rate * 2, 0xff) end
 function F.halve(rate)
-  local half = math.floor(rate / 2)
-  if half == 0 then return 1 end
-  return half
+  if rate < 2 then return rate end
+  return math.floor(rate / 2)
+end
+
+F.LEVEL_UP = set({ "HUSTLE", "PRESSURE", "VITAL_SPIRIT" })
+-- `.Hustle`: the wild mon's level and an eighth of it, rounded, at least 1.
+function F.raisedLevel(level)
+  local more = math.max(1, math.floor((math.floor(level / 4) + 1) / 2))
+  return math.min(100, level + more)
+end
+
+F.LONG_GRASS = 0x14
+F.LONG_GRASS_BIAS = 20
+-- ChooseWildEncounter's roll in long grass: 20 to 99 for the slots.
+function F.longGrassRoll(n)
+  if n ~= 100 then return F.random(n) end
+  return F.LONG_GRASS_BIAS + F.random(100 - F.LONG_GRASS_BIAS)
+end
+-- Whether the player stands in long grass (COLL_LONG_GRASS).
+function F.inLongGrass(world)
+  local map, player = world and world.map, world and world.player
+  if not (map and player and map.cellCollision) then return false end
+  return map:cellCollision(player.cellX, player.cellY) == F.LONG_GRASS
 end
 
 -- The rate a lead's ability leaves, for the abilities that do not need the
@@ -108,12 +131,12 @@ end
 
 -- Polished picks the wild mon before the rate check, and the engine after
 -- it.  So Intimidate and Keen Eye let the step through on the full rate and
--- keep the byte it rolled; once the mon is known, a mon 5+ levels below the
+-- keep the byte it rolled; once the mon is known, one 5+ levels below the
 -- battler is refused unless the byte was also under the halved rate.  That
 -- is the same chance as Polished's halved rate.
 function F.levelRefuses(step, level)
   if not (step and step.byte and level) then return false end
-  if level + 5 >= (step.battler or 0) then return false end
+  if level + 4 >= (step.battler or 0) then return false end
   return step.byte >= F.halve(step.rate)
 end
 
@@ -175,7 +198,13 @@ function F.roll(nextFn, tables, ctx)
     end
   end
   local save = st.mod and st.mod.game and st.mod.game.save
-  local t = F.FORCE_TYPE[F.leadAbility(save) or ""]
+  local ability = F.leadAbility(save) or ""
+  if F.LEVEL_UP[ability] and tonumber(enc.level) and F.random(256) < 128 then
+    st.stats.raised = st.stats.raised + 1
+    enc.level = F.raisedLevel(enc.level)
+    return enc
+  end
+  local t = F.FORCE_TYPE[ability]
   if t and F.random(2) == 0 then
     st.stats.forced = st.stats.forced + 1
     return F.forceType(nextFn, tables, ctx, t)
@@ -425,6 +454,13 @@ function F.patch(World, Encounter, Breeding, StepEvents)
     st.step = nil
     if not ok then error(result, 0) end
     return result
+  end)
+
+  -- The slots' roll, for the step and the Sweet Scent alike.
+  local grassSlot = Patch.original(Encounter, "grassSlot")
+  Patch.wrap(Encounter, "grassSlot", function(encounters, mapId, daytime, random)
+    if random == nil and F.inLongGrass(st.mod and st.mod.game and st.mod.game.world) then random = F.longGrassRoll end
+    return grassSlot(encounters, mapId, daytime, random)
   end)
 
   local rollFishing = Patch.original(World, "rollFishing")

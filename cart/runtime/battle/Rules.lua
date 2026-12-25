@@ -129,7 +129,8 @@ function Rules.damage(c)
   local hitsDefense = physical or def.effect == "EFFECT_PSYSTRIKE"
   local mine, theirs = stages(battle, user), stages(battle, target)
   local types = battle:battlerTypes(target)
-  local weather = Abilities.weather(battle)
+  -- The user's Mega Sol: sun for the types and no Hail or Sandstorm boost.
+  local weather = Abilities.moveWeather(battle, user)
   local us, defense, boosts = damageStats(battle, user, target, hitsDefense, weather, types)
   -- GetOpponentActiveScreens: a critical goes through (Infiltrator and
   -- Brick Break are PR 3 and 4).
@@ -201,7 +202,7 @@ function Rules.accuracy(c)
   if Abilities.noGuard(battle, user, target) then return true end
   -- .WeatherAccCheck: Thunder and Hurricane in the rain, Blizzard in hail.
   -- Sun does nothing to Thunder: thunderaccuracy runs after checkhit.
-  local weather = Abilities.weather(battle)
+  local weather = Abilities.moveWeather(battle, user)
   if weather == "rain" and (id == "THUNDER" or id == "HURRICANE") then return true end
   if weather == "hail" and id == "BLIZZARD" then return true end
   -- .AntiMinimize
@@ -237,9 +238,10 @@ function Rules.accuracy(c)
 end
 
 -- CheckTurn, in Polished's order: recharge, flinch, sleep (acting on the
--- turn it wakes; only Sleep Talk goes through), freeze (52/256 to thaw, and
--- the three moves that thaw their user), confusion (85/256 to hit itself),
--- attraction, a disabled move, full paralysis (64/256).  A mod's own status
+-- turn it wakes; only Sleep Talk goes through), freeze (a fifth to thaw, and
+-- the three moves that thaw their user), confusion (a third to hit itself),
+-- attraction, a disabled move (MoveLocks.lua counts it), full paralysis
+-- (64/256).  A mod's own status
 -- still runs its beforeMove.
 function Rules.canAct(battle, mon, moveId)
   local CrystalRules = require("src.battle.gen2.CrystalRules")
@@ -282,7 +284,7 @@ function Rules.canAct(battle, mon, moveId)
     end
   end
   if mon.status == "freeze" then
-    if Rules.THAW_MOVES[moveId] or byte(battle) < 52 then
+    if Rules.THAW_MOVES[moveId] or battle:roller()(5) == 0 then
       mon.status = nil
       battle:emit({ kind = "status", side = battle:sideOf(mon), status = nil,
         text = text(battle, "WasDefrostedText", mon) })
@@ -290,13 +292,6 @@ function Rules.canAct(battle, mon, moveId)
       battle:emit({ kind = "message", text = text(battle, "FrozenSolidText", mon) })
       StatusAnims.emit(battle, mon, "ANIM_FRZ")
       return spent()
-    end
-  end
-  if state.disabledTurns then
-    state.disabledTurns = state.disabledTurns - 1
-    if state.disabledTurns <= 0 then
-      state.disabled, state.disabledTurns = nil, nil
-      battle:emit({ kind = "message", text = text(battle, "DisabledNoMoreText", mon) })
     end
   end
   if state.confuseCount then
@@ -307,7 +302,7 @@ function Rules.canAct(battle, mon, moveId)
     else
       battle:emit({ kind = "message", text = text(battle, "IsConfusedText", mon) })
       StatusAnims.emit(battle, mon, "ANIM_CONFUSED")
-      if byte(battle) < 85 then
+      if battle:roller()(3) == 0 then
         battle:confusionSelfHit(mon, moveId)
         return spent()
       end
@@ -429,8 +424,9 @@ function Rules.recoil(dealt)
 end
 
 -- LoadEnemyWildmon's item: ALWAYS_ITEM_2 always the second, a legendary
--- battle the first; 50% the first, then 10% of the rest the second; 60% and
--- 50% with Super Luck or Compound Eyes leading, or the lead's Amulet Coin.
+-- battle the first; 50% the first and 5% the second (10 and 1 sides of a
+-- roll of 20); 60% and 20% (3 and 1 of 5) with Super Luck or Compound Eyes
+-- leading, or the lead's Amulet Coin.
 --
 -- `wild` is the cache's { items = { [1] = common, [2] = rare }, alwaysItem2 }
 -- for the species, kept beside the registry (whose list has no holes).
@@ -441,14 +437,11 @@ function Rules.wildItem(wild, forceItem, random, lead)
   random = random or function(n) return math.random(0, n - 1) end
   local ability = lead and not lead.isEgg and abilityOf(lead)
   local lucky = ability == "SUPER_LUCK" or ability == "COMPOUND_EYES" or (lead and lead.item == "AMULET_COIN")
-  if lucky then
-    if random(256) < 153 then return items[1] end
-    if random(256) < 127 then return items[2] end
-    return nil
-  end
-  if random(256) < 127 then return items[1] end
-  if random(256) < 25 then return items[2] end
-  return nil
+  local sides, first = 20, 10
+  if lucky then sides, first = 5, 3 end
+  local roll = random(sides)
+  if roll < first then return items[1] end
+  return roll == first and items[2] or nil
 end
 
 function Rules.patch(Battle, Effects, Mon, Prize)

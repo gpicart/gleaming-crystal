@@ -1,6 +1,6 @@
 -- Polished's abilities in battle, part 2 (cart/runtime/battle/Abilities2.lua,
 -- phase 4, PR 5).  The expected numbers and outcomes are worked out here
--- from Polished 3.2.3's abilities.asm, endturn.asm and core.asm, not by
+-- from Polished 3.3.0's abilities.asm, endturn.asm and core.asm, not by
 -- calling the module: a synthetic battle per ability, its banner and what
 -- it changed.  The harness is part 1's (polished_cart_abilities_test.lua).
 package.path = "./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;" .. package.path
@@ -61,6 +61,14 @@ local SPECS = {
   { "LEECH_SEED", 0, "GRASS", 100, "EFFECT_LEECH_SEED" },
   { "SPIKES", 0, "GROUND", 100, "EFFECT_SPIKES" },
   { "SMOKESCREEN", 0, "NORMAL", 100, "EFFECT_ACCURACY_DOWN" },
+  { "GUST", 40, "FLYING", 100, "EFFECT_NORMAL_HIT", "SPECIAL" },
+  { "SANDSTORM", 0, "ROCK", 100, "EFFECT_SANDSTORM" },
+  { "SOLARBEAM", 120, "GRASS", 100, "EFFECT_SOLARBEAM", "SPECIAL" },
+  { "FALSE_SWIPE", 40, "NORMAL", 100, "EFFECT_FALSE_SWIPE", "PHYSICAL" },
+  { "GROWTH", 0, "NORMAL", 100, "EFFECT_GROWTH" },
+  { "MOONLIGHT", 0, "FAIRY", 100, "EFFECT_HEALING_LIGHT" },
+  { "ENCORE", 0, "NORMAL", 100, "EFFECT_ENCORE" },
+  { "DISABLE", 0, "NORMAL", 100, "EFFECT_DISABLE" },
 }
 local cacheMoves = {}
 for _, s in ipairs(SPECS) do
@@ -72,7 +80,8 @@ local records = {}
 for id, r in pairs(Battle.MOVE_EFFECT_RECORDS) do records[id] = r end
 for _, id in ipairs({ "EFFECT_NORMAL_HIT", "EFFECT_ALWAYS_HIT", "EFFECT_PRIORITY_HIT", "EFFECT_COUNTER",
     "EFFECT_MIRROR_COAT", "EFFECT_SELFDESTRUCT", "EFFECT_TRAP_TARGET", "EFFECT_RAPID_SPIN", "EFFECT_RECOIL_HIT",
-    "EFFECT_LEECH_HIT", "EFFECT_MULTI_HIT", "EFFECT_FLINCH_HIT", "EFFECT_ATTACK_DOWN", "EFFECT_ACCURACY_DOWN" }) do
+    "EFFECT_LEECH_HIT", "EFFECT_MULTI_HIT", "EFFECT_FLINCH_HIT", "EFFECT_ATTACK_DOWN", "EFFECT_ACCURACY_DOWN",
+    "EFFECT_FALSE_SWIPE", "EFFECT_SOLARBEAM" }) do
   records[id] = records[id] or { kind = "full" }
 end
 local registry = {
@@ -147,6 +156,8 @@ for label, line in pairs({
   StartPerishBodyText = "Both will faint\nin 3 turns!{PROMPT}",
   FellInLoveText = "{TARGET}\nfell in love!{PROMPT}",
   IsHurtText = "{USER}\nis hurt!{PROMPT}",
+  IsTormentedText = "{TARGET}\nis tormented!{PROMPT}",
+  BattleText_MegaSolCharged = "{USER} took\nin its own light!{PROMPT}",
 }) do TEXT[label] = TEXT[label] or line end
 
 local DATA = {
@@ -175,6 +186,7 @@ Rules.apply(mod, cache, nil)
 Moves.apply(mod, cache, nil)
 Abilities.apply(mod, cache, nil)
 Abilities2.apply(mod, cache, nil)
+require("cart.runtime.battle.MoveLocks").apply(nil)
 
 -- Each test species gets the ability it is built with.
 local nextSpecies = 0
@@ -298,10 +310,9 @@ do
     seq = nil
     return p.status
   end
-  eq(spore(84), "poison", "Effect Spore: 84 poisons")
-  eq(spore(85), "paralyze", "Effect Spore: 85 paralyzes")
-  eq(spore(168), "paralyze", "Effect Spore: 168 paralyzes")
-  eq(spore(169), "sleep", "Effect Spore: 169 puts to sleep")
+  eq(spore(0), "poison", "Effect Spore: a third poisons")
+  eq(spore(1), "paralyze", "Effect Spore: a third paralyzes")
+  eq(spore(2), "sleep", "Effect Spore: a third puts to sleep")
   eq(spore(0, "GRASSY"), nil, "Effect Spore: a Grass type is immune")
   local battle, p, e = newBattle(withAbility("OVERCOAT"), withAbility("EFFECT_SPORE"))
   seq = { 0, 0 }
@@ -515,16 +526,16 @@ end
 do
   local battle, p = newBattle(withAbility("SHED_SKIN"), "AAA")
   p.status = "burn"
-  seq = { 0, 76 }  -- the speed tie's coin, then Shed Skin's byte
+  seq = { 0, 2 }  -- the speed tie's coin, then Shed Skin's 3 in 10
   battle:tickWeather()
   seq = nil
-  eq(p.status, nil, "Shed Skin: a roll under 77 cures")
+  eq(p.status, nil, "Shed Skin: 3 of 10 cure")
   local b2, p2 = newBattle(withAbility("SHED_SKIN"), "AAA")
   p2.status = "burn"
-  seq = { 0, 77 }
+  seq = { 0, 3 }
   b2:tickWeather()
   seq = nil
-  eq(p2.status, "burn", "Shed Skin: 77 does not")
+  eq(p2.status, "burn", "Shed Skin: the fourth does not")
   local b3, p3 = newBattle(withAbility("HYDRATION"), "AAA")
   p3.status = "poison"
   weatherTick(b3, "rain")
@@ -649,6 +660,170 @@ do
   local b2 = newBattle(breaker, "AAA")
   b2.enemy = light
   eq(Moves.hooks.weight(b2, breaker, light, 1001), 1001, "Mold Breaker ignores Light Metal")
+end
+
+-- -------------------------------------------- Polished 3.3.0's additions
+do
+  -- Iron Barbs: an eighth back on contact, also when the hit took the holder.
+  local battle, p, e = newBattle("AAA", withAbility("IRON_BARBS"))
+  texts(battle)
+  battle:useMove(p, e, "TACKLE")
+  local line = texts(battle)
+  eq(hpOf(p) - p.hp, math.floor(hpOf(p) / 8), "Iron Barbs: an eighth from the attacker")
+  check(has(line, "Iron Barbs!") and has(line, "is hurt"), "with its banner and line (" .. line .. ")")
+  local b2, p2, e2 = newBattle("AAA", withAbility("IRON_BARBS"))
+  e2.hp = 1
+  b2:useMove(p2, e2, "TACKLE")
+  check(e2.hp == 0 and p2.hp < hpOf(p2), "Iron Barbs: the holder's last hit hurts too")
+  local b3, p3, e3 = newBattle("AAA", withAbility("IRON_BARBS"))
+  b3:useMove(p3, e3, "SWIFT")
+  eq(p3.hp, hpOf(p3), "Iron Barbs: nothing without contact")
+  for _, a in ipairs({ "MAGIC_GUARD", "MOLD_BREAKER" }) do
+    local b4, p4, e4 = newBattle(withAbility(a), withAbility("IRON_BARBS"))
+    b4:useMove(p4, e4, "TACKLE")
+    eq(p4.hp, hpOf(p4), "Iron Barbs: nothing against " .. a)
+  end
+  -- CheckSubHit: a Substitute, also one the hit breaks, stops it.
+  local b5, p5, e5 = newBattle("AAA", withAbility("IRON_BARBS"))
+  b5:volatile(e5).substitute = 1
+  b5:useMove(p5, e5, "TACKLE")
+  eq(p5.hp, hpOf(p5), "Iron Barbs: nothing through a Substitute, broken or not")
+  local b6, p6, e6 = newBattle(withAbility("INFILTRATOR"), withAbility("IRON_BARBS"))
+  b6:volatile(e6).substitute = 40
+  b6:useMove(p6, e6, "TACKLE")
+  check(p6.hp < hpOf(p6), "Iron Barbs: Infiltrator reaches it")
+end
+do
+  -- Tangling Hair.
+  local battle, p, e = newBattle("AAA", withAbility("TANGLING_HAIR"))
+  texts(battle)
+  battle:useMove(p, e, "TACKLE")
+  local line = texts(battle)
+  eq(stage(battle, p, "speed"), -1, "Tangling Hair: the attacker's Speed falls")
+  check(has(line, "Tangling Hair!"), "with its banner (" .. line .. ")")
+  local b2, p2, e2 = newBattle(withAbility("CLEAR_BODY"), withAbility("TANGLING_HAIR"))
+  texts(b2)
+  b2:useMove(p2, e2, "TACKLE")
+  line = texts(b2)
+  check(stage(b2, p2, "speed") == 0 and not has(line, "Tangling"), "Clear Body: nothing, in silence (" .. line .. ")")
+end
+do
+  -- Bad Dreams.
+  local battle, p, e = newBattle(withAbility("BAD_DREAMS"), "AAA")
+  e.status = "sleep"
+  texts(battle)
+  battle:tickScreens()
+  local line = texts(battle)
+  eq(hpOf(e) - e.hp, math.floor(hpOf(e) / 8), "Bad Dreams: an eighth from a sleeping foe")
+  check(has(line, "Bad Dreams!") and has(line, "tormented"), "with its banner and line (" .. line .. ")")
+  eq(p.hp, hpOf(p), "and nothing from its holder")
+  local b2, _, e2 = newBattle(withAbility("BAD_DREAMS"), "AAA")
+  b2:tickScreens()
+  eq(e2.hp, hpOf(e2), "Bad Dreams: an awake foe is spared")
+  local b3, _, e3 = newBattle(withAbility("BAD_DREAMS"), withAbility("MAGIC_GUARD"))
+  e3.status = "sleep"
+  b3:tickScreens()
+  eq(e3.hp, hpOf(e3), "Bad Dreams: Magic Guard is spared")
+  local b4, _, e4 = newBattle(withAbility("BAD_DREAMS"), "AAA")
+  e4.status, e4.hp = "sleep", 1
+  b4:tickScreens()
+  check(e4.hp == 0 and b4.over, "Bad Dreams: a foe it takes ends the wild battle")
+end
+do
+  -- Fluffy: half from contact, double from Fire, the two together cancel.
+  local function dealt(ability, moveId, user)
+    local battle, p, e = newBattle(user or "BIRD", withAbility(ability))
+    return damage(battle, p, e, moveId)
+  end
+  local function near(a, b) return math.abs(a - b) <= 2 end
+  check(near(dealt("FLUFFY", "STRENGTH") * 2, dealt("STATIC", "STRENGTH")), "Fluffy halves contact")
+  eq(dealt("FLUFFY", "SWIFT"), dealt("STATIC", "SWIFT"), "Fluffy: Swift is not contact")
+  check(near(dealt("FLUFFY", "EMBER"), dealt("STATIC", "EMBER") * 2), "Fluffy doubles Fire")
+  check(near(dealt("FLUFFY", "FIRE_PUNCH"), dealt("STATIC", "FIRE_PUNCH")), "Fluffy: Fire Punch gets both")
+  local breaker = withAbility("MOLD_BREAKER")
+  eq(dealt("FLUFFY", "STRENGTH", breaker), dealt("STATIC", "STRENGTH", breaker), "Mold Breaker ignores Fluffy")
+end
+do
+  -- Wind Rider.
+  local battle, p, e = newBattle("AAA", withAbility("WIND_RIDER"))
+  texts(battle)
+  battle:useMove(p, e, "GUST")
+  local line = texts(battle)
+  check(e.hp == hpOf(e) and stage(battle, e, "attack") == 1, "Wind Rider: Gust does nothing but +1 Attack")
+  check(has(line, "Wind Rider!"), "with its banner (" .. line .. ")")
+  battle:useMove(p, e, "SWIFT")
+  check(e.hp < hpOf(e), "Wind Rider: any other move hits")
+  local b2, p2, e2 = newBattle(withAbility("MOLD_BREAKER"), withAbility("WIND_RIDER"))
+  b2:useMove(p2, e2, "GUST")
+  check(e2.hp < hpOf(e2), "Mold Breaker blows through Wind Rider")
+end
+do
+  -- Mega Sol.
+  local sol = withAbility("MEGA_SOL")
+  local battle, p, e = newBattle(sol, "AAA")
+  local b0, p0, e0 = newBattle(withAbility("STATIC"), "AAA")
+  local ember, plain = damage(battle, p, e, "EMBER"), damage(b0, p0, e0, "EMBER")
+  check(ember > plain * 1.3, ("Mega Sol: its Fire moves act in the sun (%d, %d)"):format(ember, plain))
+  check(damage(battle, p, e, "WATER_GUN") < damage(b0, p0, e0, "WATER_GUN"), "and its Water moves too")
+  eq(damage(battle, e, p, "EMBER"), damage(b0, e0, p0, "EMBER"), "Mega Sol: the foe's moves do not")
+  battle:useMove(p, e, "GROWTH")
+  eq(stage(battle, p, "attack"), 2, "Mega Sol: Growth gives two")
+  p.hp = 1
+  texts(battle)
+  battle:useMove(p, e, "MOONLIGHT")
+  eq(p.hp, 1 + math.floor(hpOf(p) / 3) * 2, "Mega Sol: Moonlight heals two thirds")
+  check(has(texts(battle), "Mega Sol!"), "with the banner")
+  local hp = e.hp
+  battle:useMove(p, e, "SOLARBEAM")
+  local line = texts(battle)
+  check(e.hp < hp and not battle:volatile(p).chargeMove, "Mega Sol: Solar Beam hits at once")
+  check(has(line, "Mega Sol!") and has(line, "own light"), "with its banner and line (" .. line .. ")")
+  b0:useMove(p0, e0, "SOLARBEAM")
+  check(e0.hp == hpOf(e0) and b0:volatile(p0).chargeMove, "without it, it charges first")
+end
+do
+  -- False Swipe breaks a Substitute; the mon behind it keeps 1 HP.
+  local battle, p, e = newBattle("AAA", "AAA")
+  battle:volatile(e).substitute = 3
+  battle:useMove(p, e, "FALSE_SWIPE")
+  eq(battle:volatile(e).substitute or 0, 0, "False Swipe breaks a Substitute")
+  e.hp = 2
+  battle:useMove(p, e, "FALSE_SWIPE")
+  eq(e.hp, 1, "and leaves 1 HP without one")
+end
+do
+  -- Encore: three uses, whoever was faster; Disable: four.
+  local function locks(moveId, first)
+    local battle, p, e = newBattle(newMon("AAA", { moveId }), newMon("AAA", { "TACKLE", "BITE" }))
+    local v = battle:volatile(e)
+    battle:useMove(e, p, "TACKLE")
+    if first then
+      battle:useMove(p, e, moveId)
+      battle:useMove(e, p, "TACKLE")
+    else
+      battle:useMove(p, e, moveId)
+    end
+    battle:tickCounters(e)
+    local uses = first and 1 or 0
+    while v.encoreTurns or v.disabledTurns do
+      uses = uses + 1
+      battle:useMove(e, p, "BITE")
+      battle:tickCounters(e)
+    end
+    return uses, battle
+  end
+  eq(locks("ENCORE", true), 3, "Encore on a foe still to move: three uses")
+  eq(locks("ENCORE", false), 3, "Encore on a foe that has moved: three uses")
+  eq(locks("DISABLE", true), 4, "Disable on a foe still to move: four")
+  local uses, battle = locks("DISABLE", false)
+  eq(uses, 4, "Disable on a foe that has moved: four")
+  eq(battle:volatile(battle.enemy).disabled, nil, "and the move is free again")
+  local b2, p2, e2 = newBattle(newMon("AAA", { "ENCORE" }), "AAA")
+  b2:useMove(e2, p2, "TACKLE")
+  b2:useMove(p2, e2, "ENCORE")
+  e2.moves[1].pp = 0
+  b2:tickCounters(e2)
+  eq(b2:volatile(e2).encore, nil, "Encore ends with the move's last PP")
 end
 
 print(string.format("%d/%d checks passed", checks.passed, checks.total))

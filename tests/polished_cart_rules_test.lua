@@ -177,16 +177,16 @@ local function script(values)
   end
 end
 local wild = { items = { [1] = "BERRY", [2] = "GOLD_BERRY" } }
-eq(Rules.wildItem(wild, false, script({ 126 })), "BERRY", "below 127 of 256: the common one")
-eq(Rules.wildItem(wild, false, script({ 127, 24 })), "GOLD_BERRY", "then below 25: the rare one")
-eq(Rules.wildItem(wild, false, script({ 127, 25 })), nil, "otherwise nothing")
+eq(Rules.wildItem(wild, false, script({ 9 })), "BERRY", "10 sides of 20: the common one")
+eq(Rules.wildItem(wild, false, script({ 10 })), "GOLD_BERRY", "one more: the rare one")
+eq(Rules.wildItem(wild, false, script({ 11 })), nil, "otherwise nothing")
 Identity.state.species = { MEOWTH = { abilities = { "PICKUP", "TECHNICIAN", "UNNERVE" } },
   YANMA = { abilities = { "SPEED_BOOST", "COMPOUND_EYES", "FRISK" } } }
 local eyes = { species = "YANMA", dvs = { abilitySlot = 2 } }
-eq(Rules.wildItem(wild, false, script({ 152 }), eyes), "BERRY", "Compound Eyes leading: below 153")
-eq(Rules.wildItem(wild, false, script({ 153, 126 }), eyes), "GOLD_BERRY", "then below 127")
-eq(Rules.wildItem(wild, false, script({ 153, 127 }), eyes), nil, "otherwise nothing")
-eq(Rules.wildItem(wild, false, script({ 152 }), { species = "MEOWTH", dvs = { abilitySlot = 1 }, item = "AMULET_COIN" }),
+eq(Rules.wildItem(wild, false, script({ 2 }), eyes), "BERRY", "Compound Eyes leading: 3 of 5")
+eq(Rules.wildItem(wild, false, script({ 3 }), eyes), "GOLD_BERRY", "then 1 of 5")
+eq(Rules.wildItem(wild, false, script({ 4 }), eyes), nil, "otherwise nothing")
+eq(Rules.wildItem(wild, false, script({ 2 }), { species = "MEOWTH", dvs = { abilitySlot = 1 }, item = "AMULET_COIN" }),
   "BERRY", "the lead's Amulet Coin does the same")
 eq(Rules.wildItem({ items = { [2] = "LEFTOVERS" }, alwaysItem2 = true }, false, script({ 255, 255 })), "LEFTOVERS",
   "ALWAYS_ITEM_2: always the second")
@@ -348,10 +348,10 @@ do
   player.status, player.statusTurns = "sleep", 3
   eq(battle:canAct(player, "SLEEP_TALK"), true, "Sleep Talk goes through sleep")
   player.status = "freeze"
-  seq = { 52 }
-  eq(battle:canAct(player, "TACKLE"), false, "frozen: 52 of 256 stays frozen")
-  seq = { 51 }
-  eq(battle:canAct(player, "TACKLE"), true, "51 thaws and acts")
+  seq = { 1 }
+  eq(battle:canAct(player, "TACKLE"), false, "frozen: 4 of 5 stay frozen")
+  seq = { 0 }
+  eq(battle:canAct(player, "TACKLE"), true, "1 of 5 thaws and acts")
   eq(player.status, nil, "thawed")
   player.status = "freeze"
   seq = { 255 }
@@ -367,11 +367,11 @@ do
   player.status = nil
   battle:volatile(player).confuseCount = 3
   local hpBefore = player.hp
-  seq = { 84 }
-  eq(battle:canAct(player, "TACKLE"), false, "confused: below 85 hits itself")
+  seq = { 0 }
+  eq(battle:canAct(player, "TACKLE"), false, "confused: 1 of 3 hits itself")
   check(player.hp < hpBefore, "and loses HP")
-  seq = { 85 }
-  eq(battle:canAct(player, "TACKLE"), true, "85 acts")
+  seq = { 1 }
+  eq(battle:canAct(player, "TACKLE"), true, "the others act")
   battle:volatile(player).confuseCount = nil
   battle:volatile(player).flinched = true
   player.status, player.statusTurns = "sleep", 3
