@@ -2,7 +2,7 @@
 -- cart installed; the cart imports the ROM into its cache (or finds it
 -- there) and loads without errors.
 --
---   POLISHED_ROM=<polishedcrystal-3.2.3.gbc> tools/cart_run.sh cart/tests/drivers/boot.lua
+--   POLISHED_ROM=<polishedcrystal-3.3.0.gbc> tools/cart_run.sh cart/tests/drivers/boot.lua
 --
 -- docs/dev/phase2-plan.md, PR 1.  It checks the loader's state and the
 -- cache marker; the cache's content is checked by tests/polished_import_test.lua

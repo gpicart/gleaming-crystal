@@ -345,15 +345,39 @@ function Pokemon:readPicFrames(bank, address, maskBank, maskAddress, tiles)
   return frames, bitmasks
 end
 
--- A script: { frame, duration } rows up to the $ff, or nil without one.
--- The repeat pair ($fe count, $fd target) is kept as is; MonAnim runs it.
+-- A script is packed (macros/scripts/pic_anims.asm, unpacked by
+-- GetMonAnimPointer): each byte is a command in bits 5-6 and its parameter in
+-- bits 0-4.  A frame's duration is a byte of its own, except the implicit
+-- one.  Bit 7 ends the script on whichever byte comes last, so a frame byte
+-- that has it is no frame.
+local PIC_END, PIC_PARAM = 0x80, 0x1f
+local PIC_FRAME, PIC_SETREPEAT, PIC_DOREPEAT = 0, 1, 2
+local IMPLICIT_DURATION = 6
+
+-- The row a script byte starts, and the last byte it took with its address.
+-- No row for the end byte of a script whose last byte would not hold it.
+function Pokemon:readPicCommand(bank, address)
+  local value = self.rom:byte(bank, address)
+  local command = math.floor(value / 32) % 4
+  local param = value % (PIC_PARAM + 1)
+  if command == PIC_SETREPEAT then return { MonAnim.SETREPEAT, param }, value, address end
+  if command == PIC_DOREPEAT then return { MonAnim.DOREPEAT, param }, value, address end
+  if command ~= PIC_FRAME then return { param, IMPLICIT_DURATION }, value, address end
+  if value >= PIC_END then return nil, value, address end
+  local duration = self.rom:byte(bank, address + 1)
+  return { param, duration % PIC_END }, duration, address + 1
+end
+
+-- A script: { frame, duration } rows up to its end, or nil without one.
+-- The repeat pair ($fe count, $fd target) is as MonAnim runs it.
 function Pokemon:readPicScript(bank, address)
   if not inWindow(bank, address) then return nil end
   local rows = {}
-  for index = 0, MAX_SCRIPT - 1 do
-    local command = self.rom:byte(bank, address + index * 2)
-    if command == MonAnim.END then return rows end
-    rows[#rows + 1] = { command, self.rom:byte(bank, address + index * 2 + 1) }
+  for _ = 1, MAX_SCRIPT do
+    local row, last, at = self:readPicCommand(bank, address)
+    rows[#rows + 1] = row
+    if last >= PIC_END then return rows end
+    address = at + 1
   end
   return nil
 end

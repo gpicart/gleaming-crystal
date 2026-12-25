@@ -109,7 +109,7 @@ return function(game)
         L.check(label == "Music_CherrygroveCity" and rockets == "Music_RocketHideout",
           "%s (Mahogany mart music): %s, with rockets %s", name, tostring(label), tostring(rockets))
       else
-        L.check(label == nil and audio.mapSongs[name] == "Music_LavenderTownRBY",
+        L.check(label == nil and audio.mapSongs[name] == "Music_LavenderTownFRLG",
           "%s (Lavender music): %s", name, tostring(audio.mapSongs[name]))
       end
     end
@@ -164,7 +164,7 @@ return function(game)
   local before = ChipAudio.stats().worker
   local list = { "Music_NewBarkTown", "Music_JohtoWildBattle", "Music_JohtoTrainerBattle",
     "Music_RivalBattle", "Music_ProfOak", "Music_LookRival", "Music_Route30",
-    "Music_GymLeaderBattleSwSh", "Music_LavenderTownRBY" }
+    "Music_GymLeaderBattleSwSh", "Music_LavenderTownFRLG" }
   for _, name in ipairs(list) do
     if audio.songs[name] then
       Music.play(data, name, true, { reason = "driver" })

@@ -51,7 +51,7 @@ end
 
 -- ------------------------------------------------------------ the dataset
 
-local manifest = Json.decode(readAll("tools/rom_manifest_polishedcrystal.json"))
+local manifest = Json.decode(readAll("tools/rom_manifest_polishedcrystal_3_3_0.json"))
 local romPath = assert(os.getenv("POLISHED_ROM"), "POLISHED_ROM is not set")
 local writer = { lua = function() end, png = function() end, bin = function() end }
 local extractor = Extractor.new(readAll(romPath, "rb"), manifest, nil, manifest.romSha1, writer)

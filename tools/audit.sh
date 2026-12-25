@@ -24,7 +24,7 @@
 #
 # Environment (all optional; the checks that need them say they were
 # skipped):
-#   POLISHED_ROM    polishedcrystal-3.2.3.gbc, for the byte check
+#   POLISHED_ROM    polishedcrystal-3.3.0.gbc, for the byte check
 #   CRYSTAL_ROM     Crystal 1.1, for the byte check
 #   POLISHED_CACHE  the cart's extracted cache (mod_cache/gleaming_crystal/
 #                   polished-v<N>), for the text check

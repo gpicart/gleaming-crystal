@@ -33,16 +33,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pyboy_emu import PyBoyEmu  # noqa: E402
 import walk_cells, exp_parity  # noqa: E402
 
-STUB = 0xC800
+STUB = "wLinkOTMailMetadata"  # 82 bytes of WRAM0 only a link trade uses
 NUM_STRUCTS, STRUCT_LEN = 10, 0x18
 NUM_BG, BG_LEN = 5, 4
 MAX_FRAMES = 3000
-NUM_BATTLE_ANIMS = 0x11A  # constants/move_constants.asm at v3.2.3
-
-
-def wram(e, name, n):
-    bank, addr = e.sym[name]
-    return bytes(e.pb.memory[max(bank, 1), addr + i] for i in range(n))
+NUM_BATTLE_ANIMS = 0x11A  # constants/move_constants.asm at v3.3.0
 
 
 def to_battle_menu(e, state):
@@ -55,7 +50,7 @@ def to_battle_menu(e, state):
     e.write("wPartyCount", [1, 143, 0xFF])
     e.write("wPartyMons", exp_parity.party_mon(e, 143, 50, 0, False))
     # loadwildmon SNORLAX, 0, 50 / startbattle / reloadmapafterbattle / end
-    exp_parity.run_script(e, bytes([0x5C, 143, 0, 50, 0x5E, 0x5F, 0x8F]))
+    exp_parity.run_script(e, bytes([0x5C, 143, 0, 50, 0x5E, 0x5F, 0x8F]), e.sym[STUB][1])
     hit = {"menu": False}
     bank, addr = e.sym["BattleMenu"]
     e.pb.hook_register(bank, addr, lambda ctx: ctx.update(menu=True), hit)
@@ -81,27 +76,31 @@ def play(e, state, anim_id, turn, param=0):
     e.write("wNumHits", [0])
     e.write("wChangedStat", [0])
     bank, addr = e.sym["PlayBattleAnim"]
-    # rst FarCall / dwb PlayBattleAnim, BANK(PlayBattleAnim) /
-    # ld a, 1 / ld [STUB + $10], a / jr @  (the byte says it returned)
-    flag = STUB + 0x10
+    # nop (a halted CPU wakes one byte past PC) / rst FarCall / dwb PlayBattleAnim, BANK(PlayBattleAnim) /
+    # ld a, 1 / ld [stub + $10], a / jr @  (the byte says it returned)
+    stub = e.sym[STUB][1]
+    flag = stub + 0x10
     e.writebus(flag, b"\x00")
-    e.writebus(STUB, bytes([0xD7, addr & 0xFF, addr >> 8, bank,
+    e.writebus(stub, bytes([0x00, 0xD7, addr & 0xFF, addr >> 8, bank,
                             0x3E, 0x01, 0xEA, flag & 0xFF, flag >> 8, 0x18, 0xFE]))
+    # VBlank crashes the game on code that runs from RAM (ERR_EXECUTING_RAM),
+    # except while it is already reporting a crash.
+    e.write("hCrashCode", [1])
     frames = []
 
     def snap(_):
         frames.append({
-            "s": wram(e, "wActiveAnimObjects", NUM_STRUCTS * STRUCT_LEN).hex(),
-            "b": wram(e, "wActiveBGEffects", NUM_BG * BG_LEN).hex(),
-            "o": bytes(e.pb.memory[0xC100 + i] for i in range(160)).hex(),
-            "p": bytes(e.pb.memory[a] for a in (0xCE9A, 0xCE9B, 0xCE9C)).hex(),
-            "c": bytes(e.pb.memory[a] for a in (0xFFB9, 0xFFBA)).hex(),
-            "f": wram(e, "wBattleAnimFlags", 1).hex(),
+            "s": e.read("wActiveAnimObjects", NUM_STRUCTS * STRUCT_LEN).hex(),
+            "b": e.read("wActiveBGEffects", NUM_BG * BG_LEN).hex(),
+            "o": e.read("wShadowOAM", 160).hex(),
+            "p": e.read("wBGP", 3).hex(),
+            "c": e.read("hSCX", 2).hex(),
+            "f": e.read("wBattleAnimFlags", 1).hex(),
         })
 
     dbank, daddr = e.sym["RunBattleAnimScript.done"]
     e.pb.hook_register(dbank, daddr, snap, None)
-    e.pb.register_file.PC = STUB
+    e.pb.register_file.PC = stub
     done = False
     for _ in range(MAX_FRAMES):
         e.pb.tick()

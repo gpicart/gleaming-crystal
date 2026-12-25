@@ -26,7 +26,7 @@ function Import.ensure(mod, cache)
   local info = mod.imports:info("polished_rom")
   if not info then
     Log.say("no Polished ROM imported")
-    return false, "no Polished Crystal 3.2.3 ROM was given to the mod. Give it in the mod's import panel"
+    return false, "no Polished Crystal 3.3.0 ROM was given to the mod. Give it in the mod's import panel"
       .. " (docs/install.md)."
   end
   local rom = assert(mod.imports:read("polished_rom", 0, info.size or 2097152))

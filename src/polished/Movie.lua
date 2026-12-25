@@ -47,7 +47,7 @@ local TILE_BYTES = 16
 local CREDITS_SCENES = 8       -- four for each sequence
 local CREDITS_PALETTES = 3     -- per scene, 24 bytes
 local CREDITS_MAX = 1024
-local CRY_ROW = 6              -- mon_cry: dw index, pitch, length
+local CRY_ROW = 5              -- mon_cry: db index, dw pitch, length
 
 -- Graphics CrystalMovie would lay out Crystal's way: it gets no tiles for
 -- them, and TitleScreen paints those pictures.
@@ -242,16 +242,19 @@ function Movie:extractAudio(results)
     end
   end
 
-  local musicAt = self:symbol("Music")
-  local songs = {}
-  for index, name in ipairs(consts.musicOrder) do
-    local row = self.rom:bytes(musicAt.bank, musicAt.address + (index - 1) * 3, 3)
-    songs[name] = { bank = row[1], address = row[2] + row[3] * 256, id = index - 1 }
-    useBank(row[1])
+  -- Music and Cries are `dba` tables: every row has its own bank.
+  local function bankedTable(label, order)
+    local at = self:symbol(label)
+    local out = {}
+    for index, name in ipairs(order) do
+      local row = self.rom:bytes(at.bank, at.address + (index - 1) * 3, 3)
+      out[name] = { bank = row[1], address = row[2] + row[3] * 256, id = index - 1 }
+      useBank(row[1])
+    end
+    return out
   end
-
-  -- SFX and Cries are `fardw` tables: one bank for the whole section, the
-  -- bank of the entries' own labels.
+  -- SFX is a `fardw` table: one bank for the whole section, the bank of the
+  -- entries' own labels.
   local function farTable(label, order)
     local at = self:symbol(label)
     local first = order[1] and self.symbols[order[1]]
@@ -264,8 +267,9 @@ function Movie:extractAudio(results)
     useBank(bank)
     return out
   end
+  local songs = bankedTable("Music", consts.musicOrder)
   local sfx = farTable("SFX", consts.sfxOrder)
-  local cryHeaders = farTable("Cries", consts.cryOrder)
+  local cryHeaders = bankedTable("Cries", consts.cryOrder)
   self:tick("Audio", 1, 3)
 
   local criesAt = self:symbol("PokemonCries")
@@ -273,12 +277,12 @@ function Movie:extractAudio(results)
   for id, species in ipairs(consts.speciesOrder) do
     if not species:match("^UNUSED") and id ~= consts.species.egg then
       local row = self.rom:bytes(criesAt.bank, criesAt.address + (id - 1) * CRY_ROW, CRY_ROW)
-      local pitch = row[3] + row[4] * 256
+      local pitch = row[2] + row[3] * 256
       if pitch >= 0x8000 then pitch = pitch - 0x10000 end
       cries[species] = {
-        cry = consts.cryOrder[row[1] + row[2] * 256 + 1],
+        cry = consts.cryOrder[row[1] + 1],
         pitch = pitch,
-        length = row[5] + row[6] * 256,
+        length = row[4] + row[5] * 256,
       }
     end
   end

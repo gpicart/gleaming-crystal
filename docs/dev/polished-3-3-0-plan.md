@@ -1,6 +1,6 @@
 # Plan: Gleaming 2.0 on Polished Crystal 3.3.0, in 2D
 
-Approved by gpicart on 2026-12-25. Status: PRs 1 to 3 merged; PR 5's first part (addresses, commands, specials) coded.
+Approved by gpicart on 2026-12-25. Status: stage 1 (PRs 1 to 4) done: the cart imports 3.3.0. PR 5's first part (addresses, commands, specials) done.
 
 Gleaming 2.0 reads the Polished Crystal 3.3.0 ROM, ships without the 3D view and starts from a new save. The 1.x line stays on 3.2.3 with the 3D view, on the branch `1.x`, and gets fixes only.
 
@@ -35,7 +35,7 @@ Items, machines and moves keep their order. The one item that differs is Pink Bo
 
 Stage 1, read the ROM:
 
-1. **The manifest.** The generator and `tools/rom_manifest_polishedcrystal_3_3_0.json`. The cart keeps asking for 3.2.3 for now.
+1. **The manifest.** The generator and `tools/rom_manifest_polishedcrystal_3_3_0.json`. The cart kept asking for 3.2.3 until PR 4.
 2. **Text and scripts.** The new text decoder, the new commands, the object events. Each suite moves to the new manifest with the stage it tests. Movement lists keep Crystal's numbers, which v3.3.0 left; its four new `half_step` commands come out as $68-$6b for PR 5 to play.
 3. **Maps and graphics.** The LZ commands, tilesets, palettes, sprites, tile animations, and the data tables whose rows changed (trainers, wild Pokemon). The title screen too, laid out anew in 3.3.0. The menu graphics that 3.3.0 redrew into other sheets (the photo's trainer cards, the PC's held item icons, the summary's tiles) wait for PR 6.
 4. **Audio and animations.** Songs, cries, move animations, pic animations. The last PR of the stage points the cart at 3.3.0 and deletes the old manifest.

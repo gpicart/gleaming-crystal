@@ -2,17 +2,18 @@
 -- engine's synthesizer (src/core/ChipSynth.lua, which decodes Crystal's
 -- numbering) plays Polished's own songs unchanged.
 --
--- Polished's audio engine (polishedcrystal v3.2.3, audio/engine.asm and
+-- Polished's audio engine (polishedcrystal v3.3.0, audio/engine.asm and
 -- macros/scripts/audio.asm) reads the same kind of command stream as
 -- pokecrystal's: notes and octaves ($00-$D7) are identical, and so are
--- $FA-$FF.  The commands from $D8 to $F9 sit at other numbers, and three of
--- them change size (docs/dev/phase3-plan.md, "The translation"):
+-- $FA-$FC, $FE and $FF.  The commands from $D8 to $F9 sit at other numbers,
+-- and some change size (docs/dev/phase3-plan.md, "The translation"; 3.3.0
+-- shortened tempo, pitch_offset and sound_loop):
 --
 --   Polished                 Crystal              bytes
 --   $D8-$DB duty_cycle n     $DB n                 1 -> 2
 --   $DC note_type            $D8                   same (1 operand on noise)
 --   $DD transpose            $D9                   same
---   $DE tempo (dw)           $DA (bigdw)           same, word swapped
+--   $DE tempo (db + 50)      $DA (bigdw)           2 -> 3
 --   $DF volume_envelope      $DC                   same
 --   $E0 pitch_sweep          $DD                   same
 --   $E1 duty_cycle_pattern   $DE                   same
@@ -21,7 +22,8 @@
 --   $E4 vibrato              $E1                   same
 --   $E5 toggle_noise         $E3                   same (no operand when on)
 --   $E6 volume               $E5                   same
---   $E7 pitch_offset (dw)    $E6 (bigdw)           same, word swapped
+--   $E7 pitch_offset (db,    $E6 (bigdw)           2 -> 3
+--       or bigdw | $8000)                          same, the flag bit off
 --   $E8 tempo_relative       $E9                   same
 --   $E9 restart_channel      $FC to the header's address (see below)
 --   $EA new_song             $EB                   same
@@ -30,6 +32,7 @@
 --   $F0-$F8 (DoNothing)      dropped                1 -> 0
 --   $F9 noisesampleset kit   $E3 $E3 kit (noise on) 2 -> 3
 --                            $E3 kit $E3 (noise off)
+--   $FD sound_loop n, back   $FD n, address        3 -> 4
 --
 -- Because sizes change, every pointer (jump, loop, call, jump_if) is
 -- relocated: the stream is walked from each channel's entry point the way
@@ -81,6 +84,23 @@ local function copyState(st, changes)
   return out
 end
 
+-- TEMPO_OFFSET (constants/audio_constants.asm): Music_Tempo adds it to its
+-- one byte.
+local TEMPO_OFFSET = 50
+
+-- Music_PitchOffset's operand: one byte up to $7F, or two with the high one
+-- first and its top bit set.  Returns the offset and the operand's size.
+local function pitchOffset(read, address)
+  local first = read(address)
+  if first < 0x80 then return first, 1 end
+  return (first - 0x80) * 256 + read(address + 1), 2
+end
+
+-- Music_LoopChannel's distance byte, counted back from the byte after it.
+local function loopTarget(read, address)
+  return address + 1 - read(address)
+end
+
 local function decode(read, address, st)
   local cmd = read(address)
   local function word(at) return read(at) + read(at + 1) * 256 end
@@ -91,7 +111,7 @@ local function decode(read, address, st)
 
   if cmd < 0xD0 then
     if st.rows then
-      -- ParseSFXOrRest: length, envelope, then the frequency (one byte on
+      -- ParseSFXOrCry: length, envelope, then the frequency (one byte on
       -- the noise channel, two elsewhere).
       if st.noiseChannel then
         return fall(3, { cmd, read(address + 1), read(address + 2) }, "row")
@@ -109,7 +129,8 @@ local function decode(read, address, st)
   elseif cmd == 0xDD then
     return fall(2, { 0xD9, read(address + 1) }, "transpose")
   elseif cmd == 0xDE then
-    return fall(3, { 0xDA, read(address + 2), read(address + 1) }, "tempo")
+    local tempo = read(address + 1) + TEMPO_OFFSET
+    return fall(2, { 0xDA, hi(tempo), lo(tempo) }, "tempo")
   elseif cmd == 0xDF then
     return fall(2, { 0xDC, read(address + 1) }, "volume_envelope")
   elseif cmd == 0xE0 then
@@ -128,7 +149,8 @@ local function decode(read, address, st)
   elseif cmd == 0xE6 then
     return fall(2, { 0xE5, read(address + 1) }, "volume")
   elseif cmd == 0xE7 then
-    return fall(3, { 0xE6, read(address + 2), read(address + 1) }, "pitch_offset")
+    local offset, size = pitchOffset(read, address + 1)
+    return fall(1 + size, { 0xE6, hi(offset), lo(offset) }, "pitch_offset")
   elseif cmd == 0xE8 then
     return fall(2, { 0xE9, read(address + 1) }, "tempo_relative")
   elseif cmd == 0xE9 then
@@ -165,10 +187,10 @@ local function decode(read, address, st)
     return { len = 3, out = { 0xFC, 0, 0 }, ptr = 2, target = target, op = "sound_jump",
       nexts = { { target, st } } }
   elseif cmd == 0xFD then
-    local count, target = read(address + 1), word(address + 2)
+    local count, target = read(address + 1), loopTarget(read, address + 2)
     local nexts = { { target, st } }
-    if count ~= 0 then nexts[2] = { address + 4, st } end
-    return { len = 4, out = { 0xFD, count, 0, 0 }, ptr = 3, target = target, op = "sound_loop",
+    if count ~= 0 then nexts[2] = { address + 3, st } end
+    return { len = 3, out = { 0xFD, count, 0, 0 }, ptr = 3, target = target, op = "sound_loop",
       nexts = nexts }
   elseif cmd == 0xFE then
     -- Polished keeps one return address: a call inside a subroutine
@@ -360,7 +382,7 @@ local BANK_SIZE = 0x4000
 -- byte kept, each pointer moved to the translated stream), then one program
 -- for all of them, so code two effects share is laid out once.  Effects and
 -- cries parse their notes as sfx rows from the start (_PlaySFX sets
--- SOUND_SFX on every channel, _PlayCry sets SOUND_REST).
+-- SOUND_SFX on every channel, _PlayCry sets SOUND_CRY).
 --   read: the source bank's reader; addresses: header addresses, no repeats
 -- Returns { image (16 KiB), headers = { source address -> image address },
 -- counts, commands, bytes } or nil and an error.

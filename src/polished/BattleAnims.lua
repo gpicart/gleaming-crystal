@@ -8,11 +8,13 @@
 -- switched on yet: PR 1 only reads, and tools/anim_compare.lua measures.
 --
 -- What differs from Crystal's format (engine/battle_anims/*.asm, macros/
--- scripts/battle_anims.asm and oam_anims.asm at v3.2.3):
+-- scripts/battle_anims.asm and oam_anims.asm at v3.3.0):
 --
 --   * Script commands start at $cf, not $d0: $cf is anim_statloop, so a wait
 --     is 0..$ce.  Five opcodes changed meaning and five are renames of
 --     Crystal's with the same code behind them (see COMMANDS).
+--   * Every branch but anim_call is one signed byte (`dr`), counted from
+--     its own address; anim_call keeps the two-byte address.
 --   * anim_obj with an object id past 255 is opcode $eb (hiobj) plus the low
 --     byte; the row is decoded as an `obj` row with the full id.
 --   * Objects are six bytes (no tile offset byte).
@@ -39,10 +41,11 @@ local Lz = require(PACKAGE .. "Lz")
 local BattleAnims = {}
 
 -- opcode -> { row name, argument bytes, branch }.  `branch` is the argument
--- position (1-based) of a two-byte address, which the reader follows and
--- rewrites into a pool key, as the engine's Crystal reader does.
+-- position (1-based) of a branch target, the last argument: a relative byte,
+-- or anim_call's address.  The reader follows it and rewrites it into a pool
+-- key, as the engine's Crystal reader does.
 local COMMANDS = {
-  [0xcf] = { "statloop", 2, 1 },
+  [0xcf] = { "statloop", 1, 1 },
   [0xd0] = { "obj", 4 },
   [0xd1] = { "1gfx", 1 }, [0xd2] = { "2gfx", 2 }, [0xd3] = { "3gfx", 3 },
   [0xd4] = { "4gfx", 4 }, [0xd5] = { "5gfx", 5 },
@@ -63,8 +66,8 @@ local COMMANDS = {
   -- $eb is read by the caller (hiobj); $ec/$ed and $f5-$f7 are DoNothing.
   [0xec] = { "nop", 0 }, [0xed] = { "nop", 0 },
   -- anim_jumpand: BattleAnimCmd_IfParamAnd, Crystal's if_param_and.
-  [0xee] = { "if_param_and", 3, 2 },
-  [0xef] = { "jumpuntil", 2, 1 },
+  [0xee] = { "if_param_and", 2, 2 },
+  [0xef] = { "jumpuntil", 1, 1 },
   [0xf0] = { "bgeffect", 4 },
   [0xf1] = { "bgp", 1 }, [0xf2] = { "obp0", 1 }, [0xf3] = { "obp1", 1 },
   -- anim_clearsprites sets wBattleAnimFlags bit 3, which is what Crystal's
@@ -72,10 +75,10 @@ local COMMANDS = {
   [0xf4] = { "keepsprites", 0 },
   [0xf5] = { "nop", 0 }, [0xf6] = { "nop", 0 }, [0xf7] = { "nop", 0 },
   -- anim_jumpif / anim_jumpvar: BattleAnimCmd_IfParamEqual / IfVarEqual.
-  [0xf8] = { "if_param_equal", 3, 2 },
+  [0xf8] = { "if_param_equal", 2, 2 },
   [0xf9] = { "setvar", 1 }, [0xfa] = { "incvar", 0 },
-  [0xfb] = { "if_var_equal", 3, 2 },
-  [0xfc] = { "jump", 2, 1 }, [0xfd] = { "loop", 3, 2 },
+  [0xfb] = { "if_var_equal", 2, 2 },
+  [0xfc] = { "jump", 1, 1 }, [0xfd] = { "loop", 2, 2 },
   [0xfe] = { "call", 2, 1 }, [0xff] = { "ret", 0 },
 }
 local HIOBJ = 0xeb
@@ -147,6 +150,26 @@ end
 -- Scripts
 --------------------------------------------------------------------------
 
+-- The target of a branch argument at `at`: `size` 1 is `dr` (signed, from the
+-- byte's own address: BattleAnimCmd_Jump), 2 is `dw` (BattleAnimCmd_Call).
+local function branchTarget(byte, at, size)
+  local low = byte(at)
+  if size == 2 then return low + byte(at + 1) * 256 end
+  return at + (low >= 0x80 and low - 0x100 or low)
+end
+
+-- One command's row (the opcode already read; `at` is its first argument)
+-- and the address of its branch, if it has one.
+local function commandRow(byte, at, spec)
+  local name, size, branch = spec[1], spec[2], spec[3]
+  local row = { name }
+  for i = 1, (branch or size + 1) - 1 do row[i + 1] = byte(at + i - 1) end
+  if not branch then return row end
+  local target = branchTarget(byte, at + branch - 1, size - branch + 1)
+  row[branch + 1] = ("%04x"):format(target)
+  return row, target
+end
+
 -- Disassembles the script at `address` and every script a branch reaches,
 -- into `pool` (key -> rows) in walk order (`order`).  `byte(address)` reads
 -- the scripts' bank.  Same shape as the engine's Crystal reader
@@ -174,18 +197,9 @@ function BattleAnims.readScript(byte, address, pool, order)
       rows[#rows + 1] = row
     else
       local spec = COMMANDS[op]
-      local row = { spec[1] }
-      for i = 1, spec[2] do
-        row[i + 1] = byte(at)
-        at = at + 1
-      end
-      if spec[3] then
-        local i = spec[3] + 1
-        local target = row[i] + row[i + 1] * 256
-        row[i] = ("%04x"):format(target)
-        row[i + 1] = nil
-        pending[#pending + 1] = target
-      end
+      local row, target = commandRow(byte, at, spec)
+      at = at + spec[2]
+      pending[#pending + 1] = target
       rows[#rows + 1] = row
       if spec[1] == "ret" or spec[1] == "jump" then break end
     end

@@ -14,7 +14,7 @@ package.path = "./?.lua;./?/init.lua;" .. package.path
 
 local CacheFormat = require("src.polished.CacheFormat")
 
-local SHA1 = "6930b48af5844d373e3c9130f26d6dd1084cf4ed"
+local SHA1 = "fd653cd1cef00c167c58b61b90bf8944ce02dfa1"
 
 local function cacheDir()
   local explicit = os.getenv("POKEPORT_POLISHED_CACHE")
@@ -77,7 +77,7 @@ end
 -- ------- 1. the marker and the files
 
 eq(markerText:gsub("%s+$", ""), CacheFormat.MARKER_FORMAT .. SHA1,
-  "the marker names the format and Polished 3.2.3's SHA-1")
+  "the marker names the format and Polished 3.3.0's SHA-1")
 for _, path in ipairs(CacheFormat.REQUIRED_FILES) do
   check(exists(path), "required file " .. path)
 end
@@ -87,18 +87,18 @@ end
 local pokemon = load("pokemon")
 eq(count(pokemon, function(_, v) return type(v) == "table" and v.baseStats ~= nil end), 290,
   "290 species with base data (the 291 ids minus the hole)")
-eq(count(load("maps")), 605, "605 maps")
+eq(count(load("maps")), 613, "613 maps")
 eq(count(load("moves"), function(_, v) return type(v) == "table" end) > 250, true,
   "more than 250 moves")
 eq(count(load("items"), function(_, v) return type(v) == "table" end), 258, "258 items")
-eq(count(load("trainers").classes), 147, "147 trainer classes")
+eq(count(load("trainers").classes), 149, "149 trainer classes")
 eq(count(load("pokedex").entries), 289, "289 species Pokedex entries")
 local encounters = load("encounters")
 eq(count(encounters.grass), 163, "163 grass maps")
 eq(count(encounters.water), 107, "107 water maps")
-eq(count(encounters.fishGroups), 15, "15 fish groups")
+eq(count(encounters.fishGroups), 16, "16 fish groups")
 eq(count(load("landmarks").landmarks), 145, "145 landmarks")
-eq(count(load("menu_gfx").graphics), 832, "832 catalogue graphics (phase 5: 43 more under table_width labels)")
+eq(count(load("menu_gfx").graphics), 841, "841 catalogue graphics (phase 5: 43 more under table_width labels)")
 
 -- ------- 3. spot checks
 
@@ -108,7 +108,7 @@ eq(table.concat({ bulbasaur.hp, bulbasaur.attack, bulbasaur.defense, bulbasaur.s
   "Bulbasaur's base stats")
 eq(load("moves").KARATE_CHOP.category, "PHYSICAL", "Karate Chop is physical")
 local newBark = load("maps").NEW_BARK_TOWN
-eq(newBark.width .. "x" .. newBark.height, "10x9", "New Bark Town is 10x9 blocks")
+eq(newBark.width .. "x" .. newBark.height, "12x9", "New Bark Town is 12x9 blocks")
 eq(load("items").MASTER_BALL.name, "Master Ball", "item names are decoded")
 
 local falkner = load("trainers").classes.FALKNER.trainers[1]
@@ -147,8 +147,8 @@ eq(count(credits.strings), 103, "every credits string decodes")
 eq(#credits.palettes, 8, "eight credits palette sets")
 
 local audio = load("audio")
-eq(#audio.bankOrder, 65, "65 sound banks")
-eq(size(audio.programFile), 65 * 0x4000, "programs.bin holds the 65 banks")
+eq(#audio.bankOrder, 71, "71 sound banks")
+eq(size(audio.programFile), 71 * 0x4000, "programs.bin holds the 71 banks")
 eq(count(audio.songs), #audio.musicOrder, "every song has a pointer")
 eq(audio.cries.BULBASAUR.cry, "Cry_Bulbasaur", "Bulbasaur's cry header")
 eq(audio.mapSongs.NEW_BARK_TOWN, "Music_NewBarkTown", "New Bark Town's song")

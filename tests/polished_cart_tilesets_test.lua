@@ -191,8 +191,9 @@ do
   local max = Tilesets.MAX_SHAPED
   Tilesets.MAX_SHAPED = 4
   local shaped = { [0x02] = true, [0x05] = true, [0x105] = true, [0x17f] = true }
-  local ok = pcall(Tilesets.plan, def, shaped)
-  check(not ok, "over the cap with no blocks named: an error")
+  local flat = Tilesets.plan(def, shaped)
+  eq(flat.shaped, 0, "over the cap with no blocks named: no shapes")
+  check((flat.overShaped or 0) > 4, "and the plan says how many it had")
   local p2 = Tilesets.plan(def, shaped, { [1] = true })
   eq(p2.shaped, 4, "the cap")
   local block2 = {}
