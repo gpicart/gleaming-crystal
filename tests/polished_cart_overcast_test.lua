@@ -36,6 +36,16 @@ check(Overcast.index("LAKE_OF_RAGE", flags({ [E.LAKE_OF_RAGE_CIVILIANS] = true }
   "the Lake while the civilians are hidden: always")
 check(Overcast.index("ROUTE_43", none, WED) == Overcast.LAKE_OF_RAGE, "Route 43 on Wednesday")
 
+-- v3.3.0: nowhere before the well is cleared, and Zapdos's storm.
+for _, id in ipairs({ "LAKE_OF_RAGE", "STORMY_BEACH", "ROUTE_9" }) do
+  check(Overcast.index(id, flags({ [E.AZALEA_TOWN_SLOWPOKES] = true }), WED) == 0, id .. " before the well: clear")
+end
+check(Overcast.index("ROUTE_10_NORTH", none, MON) == Overcast.ROUTE_10, "Route 10 with Zapdos: overcast")
+check(Overcast.index("ROUTE_9", flags({ [E.ROUTE_10_ZAPDOS] = true }), MON) == 0, "Route 9 without it: clear")
+check(Overcast.storm("ROUTE_10_NORTH") == true and Overcast.storm("ROUTE_9") == false, "a storm on 10, rain on 9")
+check(Overcast.storm("AZALEA_TOWN") == false and Overcast.storm("LAKE_OF_RAGE") == true, "and rain in Azalea")
+check(Overcast.storm("ROUTE_29") == nil, "the daily weather's maps roll for it")
+
 -- A world.
 local world = { map = { def = { id = "AZALEA_TOWN" } },
   events = { get = function(_, n) return n == E.GOLDENROD_CITY_ROCKET_TAKEOVER end },
@@ -111,7 +121,11 @@ local sim2 = Weather.sim(function() return 0 end, function() return 0 end)
 check(Weather.set(sim2, true) == Weather.THUNDERSTORM, "a roll under 25%: thunderstorm")
 sim2.timer = 1
 check(Weather.step(sim2, 0, 0) == "lightning" and sim2.flash > 0, "a low roll: lightning")
-local sim3 = Weather.sim(function() return 0 end, function() return 5 end)
+local sim3 = Weather.sim(nil, function() return 0 end)
+check(Weather.set(sim3, true, false) == Weather.RAIN, "a map of rain never storms")
+sim3 = Weather.sim(nil, function() return 200 end)
+check(Weather.set(sim3, true, true) == Weather.THUNDERSTORM, "a stormy one always")
+sim3 = Weather.sim(function() return 0 end, function() return 5 end)
 Weather.set(sim3, true)
 sim3.timer = 3
 Weather.step(sim3, 0, 0)

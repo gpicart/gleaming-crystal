@@ -1,6 +1,6 @@
 -- Polished's overcast maps: the rainy Azalea Town and Route 33 (and, later
 -- in the story, the Lake of Rage, Route 43, Goldenrod under the Rockets and
--- Stormy Beach).
+-- Stormy Beach, and Routes 9 and 10 while Zapdos is there).
 --
 -- GetOvercastIndex (engine/events/overcast.asm) answers one number for the
 -- map standing on screen, and everything else reads it:
@@ -16,8 +16,11 @@
 --     (MapPalettes.lua asks `pal.overcastIndex`).
 --   * AutomaticBattleWeather (engine/battle/core.asm): rain for 255 turns
 --     and DownpourText after the send-outs, before the entry abilities.
---   * SetCurrentWeather (engine/events/weather.asm): rain on the overworld,
---     a thunderstorm one time in four (Weather.lua draws it).
+--   * SetCurrentWeather (engine/overworld/weather.asm): rain on the
+--     overworld or a thunderstorm, fixed for each map (Weather.lua draws it).
+--
+-- v3.3.0 also draws four random maps a day (CheckGenericOvercast).  That is
+-- left out: the cart's own daily weather (DailyWeather.lua) does it.
 --
 -- The map's music does not change: Polished's overcast music handler is
 -- GetMapMusic itself.
@@ -29,12 +32,14 @@ Overcast.NOT = 0
 Overcast.AZALEA = 1
 Overcast.LAKE_OF_RAGE = 2
 Overcast.STORMY_BEACH = 3
+Overcast.ROUTE_10 = 4
 
 -- constants/event_flags.asm (counted from const_def).
 Overcast.EVENTS = {
   AZALEA_TOWN_SLOWPOKES = 1739,
   GOLDENROD_CITY_ROCKET_TAKEOVER = 1691,
   LAKE_OF_RAGE_CIVILIANS = 1805,
+  ROUTE_10_ZAPDOS = 2048,
 }
 
 -- GetWeekday: SUNDAY is 0.
@@ -46,32 +51,54 @@ Overcast.MAPS = {
   STORMY_BEACH = "stormy",
   ROUTE_34_COAST = "goldenrod", ROUTE_34 = "goldenrod",
   MAGNET_TUNNEL_WEST = "goldenrod", GOLDENROD_CITY = "goldenrod",
+  ROUTE_9 = "zapdos", ROUTE_10_NORTH = "zapdos",
 }
 
--- GetOvercastIndex for the map `mapId`; `isSet(event)` reads an event flag
--- and `weekday` is 0 (Sunday) to 6.
-function Overcast.index(mapId, isSet, weekday)
-  local kind = Overcast.MAPS[mapId or ""]
-  if not kind then return Overcast.NOT end
-  local E = Overcast.EVENTS
-  if kind == "azalea" then
-    -- Not until the Slowpokes are back (the well is clear), then on
-    -- Sunday, Tuesday, Thursday and Saturday.
-    if isSet(E.AZALEA_TOWN_SLOWPOKES) then return Overcast.NOT end
+-- wOvercastCurIntensity: the maps where it storms; it only rains on the
+-- others of MAPS.
+Overcast.STORMS = { LAKE_OF_RAGE = true, ROUTE_43 = true, STORMY_BEACH = true, ROUTE_10_NORTH = true }
+
+-- Each kind's own condition: `isSet(event)` and `weekday`, 0 (Sunday) to 6.
+local KINDS = {
+  -- Sunday, Tuesday, Thursday and Saturday.
+  azalea = function(_, weekday)
     if weekday == MONDAY or weekday == WEDNESDAY or weekday == FRIDAY then return Overcast.NOT end
     return Overcast.AZALEA
-  elseif kind == "lake" then
-    -- Always until the civilians are back, then on Monday, Wednesday and
-    -- Friday.
-    if isSet(E.LAKE_OF_RAGE_CIVILIANS) then return Overcast.LAKE_OF_RAGE end
+  end,
+  -- Always until the civilians are back, then on Monday, Wednesday and
+  -- Friday.
+  lake = function(isSet, weekday)
+    if isSet(Overcast.EVENTS.LAKE_OF_RAGE_CIVILIANS) then return Overcast.LAKE_OF_RAGE end
     if weekday == MONDAY or weekday == WEDNESDAY or weekday == FRIDAY then return Overcast.LAKE_OF_RAGE end
     return Overcast.NOT
-  elseif kind == "goldenrod" then
-    -- Only while the Rockets hold Goldenrod.
-    if isSet(E.GOLDENROD_CITY_ROCKET_TAKEOVER) then return Overcast.NOT end
+  end,
+  -- Only while the Rockets hold Goldenrod.
+  goldenrod = function(isSet)
+    if isSet(Overcast.EVENTS.GOLDENROD_CITY_ROCKET_TAKEOVER) then return Overcast.NOT end
     return Overcast.STORMY_BEACH
-  end
-  return Overcast.STORMY_BEACH
+  end,
+  stormy = function() return Overcast.STORMY_BEACH end,
+  -- Only while Zapdos is on Route 10.  As in the ROM, the flag is clear until
+  -- the first visit there, so Route 9 has rain before it too.
+  zapdos = function(isSet)
+    if isSet(Overcast.EVENTS.ROUTE_10_ZAPDOS) then return Overcast.NOT end
+    return Overcast.ROUTE_10
+  end,
+}
+
+-- GetOvercastIndex for the map `mapId`.  Nowhere until the Slowpokes are
+-- back in Azalea (the well is clear).
+function Overcast.index(mapId, isSet, weekday)
+  local kind = KINDS[Overcast.MAPS[mapId or ""] or ""]
+  if not kind or isSet(Overcast.EVENTS.AZALEA_TOWN_SLOWPOKES) then return Overcast.NOT end
+  return kind(isSet, weekday)
+end
+
+-- Whether the rain of `mapId` is a thunderstorm; nil on a map that is not
+-- one of these (the daily weather's), which rolls for it.
+function Overcast.storm(mapId)
+  if not Overcast.MAPS[mapId or ""] then return nil end
+  return Overcast.STORMS[mapId] == true
 end
 
 -- The index for a world's map (or `mapDef`'s, when given).
@@ -152,7 +179,11 @@ function Overcast.apply(mod, cache, Log)
   require(runtime .. "battle.Abilities").automaticWeather = function(b)
     return Overcast.battleWeather(b, index())
   end
-  require(runtime .. "Weather").apply(mod, cache, index, Log)
+  local function storm()
+    local w = world()
+    return Overcast.storm(w and w.map and w.map.id)
+  end
+  require(runtime .. "Weather").apply(mod, cache, index, Log, storm)
   return true
 end
 

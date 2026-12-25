@@ -7,7 +7,8 @@
 --     of Kanto once the player has entered the Hall of Fame; the Orange
 --     Islands never), plus Mt. Silver's outside after the Hall of Fame,
 --     less the maps Polished already makes rain on (Overcast.MAPS: Azalea
---     and Route 33, the Lake of Rage and Route 43, Goldenrod's coast);
+--     and Route 33, the Lake of Rage and Route 43, Goldenrod's coast,
+--     Routes 9 and 10 with Zapdos) and Route 3 (NEVER);
 --   * the weather: rain or harsh sunlight on any of them, and hail too on
 --     Route 44, Route 45 and Mt. Silver's outside (around the Ice Path and
 --     the mountain);
@@ -50,6 +51,8 @@ DailyWeather.SALT = 700
 DailyWeather.HAIL_MAPS = { ROUTE_44 = true, ROUTE_45 = true, SILVER_CAVE_OUTSIDE = true }
 -- Reachable after the Hall of Fame only (its region is Johto's).
 DailyWeather.LATE_MAPS = { "SILVER_CAVE_OUTSIDE" }
+-- The cable car's ride crosses Route 3, and Polished keeps weather off it.
+DailyWeather.NEVER = { ROUTE_3 = true }
 DailyWeather.TEXTS = { rain = "DownpourText", sun = "SunGotBrightText", hail = "HailStartedText" }
 DailyWeather.FALLBACK = { rain = "It started\nto rain!", sun = "The sunlight\nturned harsh!",
   hail = "It started to\nhail!" }
@@ -66,7 +69,7 @@ function DailyWeather.candidates(pools, kanto, skip)
   skip = skip or {}
   local list, seen = {}, {}
   local function add(m)
-    if not seen[m] and not skip[m] then
+    if not seen[m] and not skip[m] and not DailyWeather.NEVER[m] then
       seen[m] = true
       list[#list + 1] = m
     end
