@@ -127,7 +127,8 @@ local Convert = {}
 --      (FruitTrees.lua, FieldRocks.lua).
 -- v70: the cart's blocks of TILESET_JOHTO_TRADITIONAL and
 --      TILESET_POKECOM_CENTER from $100 on, past Polished 3.3.0's.
-Convert.VERSION = 70
+-- v71: Rudy's lagoon on 3.3.0's wood (TILESET_GYM $100-$102).
+Convert.VERSION = 71
 Convert.MARKER = "cart-convert.complete"
 
 function Convert.markerText(cache)

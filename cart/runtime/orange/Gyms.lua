@@ -30,27 +30,28 @@ G.gyms = {
   {
     key = "rudy", island = "SHAMOUTI_ISLAND", badge = "SPIKE_SHELL", badgeName = "Spike Shell",
     -- A new map through the Merchant's door (Shamouti's warp 6, an empty
-    -- building in 3.2.3): Azalea Gym's tileset, palette and song, but
+    -- building in Polished): Azalea Gym's tileset, palette and song, but
     -- blocks of its own (gpicart's pick, 2026-12-03, "Trovita's lagoon"):
     -- walkways zigzag over the water, a trainer on each one, Rudy on his
-    -- round platform at the back.  7 by 10 blocks; $24 water, $1f the
-    -- wall over the water, $42 / $43 the platform (the court's circle),
-    -- $54 the walkway, $55 / $56 the statues, $57 the door: the cart's
-    -- brown copies of $2d, $1d, $1e and $1c (Tilesets.EXTRA_BLOCKS).
+    -- round platform at the back.  7 by 10 blocks, the walkways of 3.3.0's
+    -- wood: $24 water, $1f the wall over the water, $40 / $41 the platform
+    -- (the court's circle), $4e the planks, $6f the door; the cart's own
+    -- (Tilesets.EXTRA_BLOCKS) are $100 / $101, the statues on planks, and
+    -- $102, the water under a walkway's edge with its piles.
     map = { id = "SHAMOUTI_GYM", template = "AZALEA_GYM", group = 31, number = 40,
       door = { map = "SHAMOUTI_ISLAND", warp = 6 },
       width = 7, height = 10,
       blocks = {
         0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f,
         0x24, 0x24, 0x24, 0x40, 0x24, 0x24, 0x24,
-        0x24, 0x54, 0x54, 0x41, 0x54, 0x54, 0x24,
-        0x24, 0x54, 0x24, 0x24, 0x24, 0x24, 0x24,
-        0x24, 0x54, 0x54, 0x54, 0x54, 0x54, 0x24,
-        0x24, 0x24, 0x24, 0x24, 0x24, 0x54, 0x24,
-        0x24, 0x54, 0x54, 0x54, 0x54, 0x54, 0x24,
-        0x24, 0x54, 0x24, 0x24, 0x24, 0x24, 0x24,
-        0x24, 0x55, 0x54, 0x54, 0x54, 0x56, 0x24,
-        0x24, 0x54, 0x54, 0x57, 0x54, 0x54, 0x24,
+        0x24, 0x4e, 0x4e, 0x41, 0x4e, 0x4e, 0x24,
+        0x24, 0x4e, 0x102, 0x102, 0x102, 0x102, 0x24,
+        0x24, 0x4e, 0x4e, 0x4e, 0x4e, 0x4e, 0x24,
+        0x24, 0x102, 0x102, 0x102, 0x102, 0x4e, 0x24,
+        0x24, 0x4e, 0x4e, 0x4e, 0x4e, 0x4e, 0x24,
+        0x24, 0x4e, 0x102, 0x102, 0x102, 0x102, 0x24,
+        0x24, 0x100, 0x4e, 0x4e, 0x4e, 0x101, 0x24,
+        0x24, 0x4e, 0x4e, 0x6f, 0x4e, 0x4e, 0x24,
       },
       warps = { { 6, 19 }, { 7, 19 } },
       guide = { 9, 18 }, statues = { { 2, 17 }, { 11, 17 } } },
@@ -105,13 +106,14 @@ G.gyms = {
     key = "luana", island = "VALENCIA_ISLAND", badge = "JADE_STAR", badgeName = "Jade Star",
     -- Violet Gym's blocks behind the locked door at (13,5).
     map = { id = "VALENCIA_GYM", template = "VIOLET_GYM", group = 33, number = 40,
-      door = { map = "VALENCIA_ISLAND", x = 13, y = 5 } },
+      door = { map = "VALENCIA_ISLAND", x = 13, y = 5 },
+      guide = { 7, 15 }, statues = { { 3, 15 }, { 6, 15 } } },
     -- The "Gone Fishing" sign becomes the gym's; the "locked" one goes.
     sign = { map = "VALENCIA_ISLAND", x = 11, y = 5, replace = true },
     unlock = { map = "VALENCIA_ISLAND", x = 13, y = 5 },
     leader = {
       class = "ORANGE_LUANA", name = "Luana", pic = "VALERIE", face = { 12, 0 }, sprite = "SPRITE_VALERIE",
-      at = { 5, 1 }, facing = "down", tm = "TOXIC",
+      at = { 5, 2 }, facing = "down", tm = "TOXIC",
       party = {
         mon(58, "QUAGSIRE", { "SCALD", "EARTHQUAKE", "RECOVER", "TOXIC" }, "LEFTOVERS"),
         mon(58, "FORRETRESS", { "SPIKES", "RAPID_SPIN", "GYRO_BALL", "TOXIC" }, "LEFTOVERS"),
@@ -121,17 +123,17 @@ G.gyms = {
       },
     },
     trainers = {
-      { class = "SAILOR", name = "Kai", sprite = "SPRITE_SAILOR", at = { 7, 6 }, facing = "left", sight = 3,
+      { class = "SAILOR", name = "Kai", sprite = "SPRITE_SAILOR", at = { 7, 7 }, facing = "left", sight = 3,
         party = {
           mon(56, "LAPRAS", { "SURF", "ICE_BEAM", "BODY_SLAM", "CONFUSE_RAY" }),
           mon(57, "AZUMARILL", { "AQUA_TAIL", "PLAY_ROUGH", "AQUA_JET", "RAIN_DANCE" }),
         } },
-      { class = "SWIMMERF", name = "Nalu", sprite = "SPRITE_SWIMMER_GIRL", at = { 2, 10 }, facing = "right", sight = 3,
+      { class = "SWIMMERF", name = "Nalu", sprite = "SPRITE_SWIMMER_GIRL", at = { 2, 11 }, facing = "right", sight = 3,
         party = {
           mon(57, "GYARADOS", { "WATERFALL", "CRUNCH", "DRAGON_DANCE", "AQUA_TAIL" }),
           mon(57, "QWILFISH", { "SPIKES", "POISON_JAB", "AQUA_TAIL", "PAIN_SPLIT" }),
         } },
-      { class = "FISHER", name = "Ono", sprite = "SPRITE_FISHER", at = { 5, 3 }, facing = "down", sight = 1,
+      { class = "FISHER", name = "Ono", sprite = "SPRITE_FISHER", at = { 5, 4 }, facing = "down", sight = 1,
         party = {
           mon(57, "POLIWRATH", { "DYNAMICPUNCH", "BUBBLE_BEAM", "HYPNOSIS", "BELLY_DRUM" }),
           mon(58, "HITMONTOP", { "RAPID_SPIN", "CLOSE_COMBAT", "COUNTER", "PROTECT" }),

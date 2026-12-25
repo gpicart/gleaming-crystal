@@ -55,16 +55,16 @@ Annex.LOBBY = "CART_TRIAL_ISLE_ANNEX"
 Annex.HALL_ROOM, Annex.ARCADE_ROOM = "CART_HALL_ROOM", "CART_ARCADE_ROOM"
 
 -- The island's second building: Indigo Plateau's (blocks 3-8 of rows 0-2)
--- at blocks 11-16 of rows 9-11, and its path (blocks 4-7 of row 3) on row
--- 12.  Its door is cells 27-28 of row 23, the island's warps 3 and 4.
+-- at blocks 14-19 of rows 9-11, and its path (blocks 4-7 of row 3) on row
+-- 12.  Its door is cells 33-34 of row 23, the island's warps 3 and 4.
 Annex.PASTES = {
-  { from = "INDIGO_PLATEAU", x = 3, y = 0, w = 6, h = 3, toX = 11, toY = 9 },
-  { from = "INDIGO_PLATEAU", x = 4, y = 3, w = 4, h = 1, toX = 12, toY = 12 },
+  { from = "INDIGO_PLATEAU", x = 3, y = 0, w = 6, h = 3, toX = 14, toY = 9 },
+  { from = "INDIGO_PLATEAU", x = 4, y = 3, w = 4, h = 1, toX = 15, toY = 12 },
 }
-Annex.DOOR = { { 27, 23 }, { 28, 23 } }
+Annex.DOOR = { { 33, 23 }, { 34, 23 } }
 -- The door's two blocks (x, y, the door block) and the plain front wall
 -- that stands in for each with EXTRAS off.
-Annex.SHUT = { { 13, 11, 0x52, 0x68 }, { 14, 11, 0x53, 0x69 } }
+Annex.SHUT = { { 16, 11, 0x52, 0x68 }, { 17, 11, 0x53, 0x69 } }
 
 Annex.MAPS = {
   { id = Annex.LOBBY, template = "BATTLE_TOWER_1F", group = 9, number = 43,
@@ -78,7 +78,7 @@ Annex.MAPS = {
 -- Where people stand and the player lands.
 Annex.AT = {
   hallDesk = { 14, 8, "down" }, arcadeDesk = { 18, 8, "down" }, nurse = { 6, 8, "down" },
-  records = { 9, 7 }, isleSign = { 29, 25 },
+  records = { 9, 7 }, isleSign = { 35, 25 },
   lobbyLanding = { 10, 14 }, roomLanding = { 4, 6 }, opponent = { 4, 2, "down" },
   hallFront = { 14, 10 }, arcadeFront = { 18, 10 },
 }
@@ -951,6 +951,7 @@ function Annex.apply(mod, link, Log, Specials)
   if d then
     added = Annex.install(d.gen2Maps, d.gen2Scripts, d.gen2Text, rawget(d, "gen2Sprites") or d.sprites,
       rawget(d, "gen2Tilesets") or d.tilesets)
+    Rogue.dress(d, Annex.PASTES[1])
   end
   Annex.state.Specials = Specials
   local Options = require(ROOT .. "Options")

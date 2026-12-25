@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Draws cart/label.png, the cartridge's label art (cart/export_g1rcart.lua).
 
-The art is the cart's own: three crystals over a night sky and the title,
+The art is the cart's own: three crystals over a teal sky and the title
+(1.x's label is the same drawing in violet, so the two lines tell apart),
 drawn here from polygons on a 125x110 grid and scaled by four, with nothing
 taken from the ROM or from anyone's art.  The launcher's own Game Boy Color
 labels are 500x441, so that is the size written.
@@ -23,7 +24,7 @@ VIOLET = ((210, 170, 255), (160, 110, 230), (100, 60, 170), (240, 226, 255))
 
 
 def sky(im):
-    top, bottom, bands = (16, 10, 44), (74, 42, 124), 9
+    top, bottom, bands = (8, 20, 44), (24, 112, 128), 9
     px = im.load()
     for y in range(H):
         t = round(y / (H - 1) * bands) / bands
@@ -83,11 +84,11 @@ def draw():
         d.point((rng.randrange(W), rng.randrange(72)),
                 fill=rng.choice([(255, 255, 255), (170, 170, 230), (120, 110, 190)]))
     # A glow behind the tall crystal, in rings.
-    for r, colour in ((30, (52, 34, 104)), (23, (66, 44, 128)), (16, (84, 60, 156))):
+    for r, colour in ((30, (16, 66, 92)), (23, (22, 86, 110)), (16, (32, 110, 132))):
         d.ellipse([63 - r, 44 - r, 63 + r, 44 + r], fill=colour)
-    crystal(d, 36, 56, 9, 22, VIOLET)
-    crystal(d, 90, 58, 8, 19, VIOLET)
-    crystal(d, 63, 50, 16, 40, BLUE)
+    crystal(d, 36, 56, 9, 22, BLUE)
+    crystal(d, 90, 58, 8, 19, BLUE)
+    crystal(d, 63, 50, 16, 40, VIOLET)
     gleam(d, 70, 20, 5)
     gleam(d, 32, 38, 2)
     gleam(d, 95, 44, 2)
@@ -98,7 +99,7 @@ def draw():
     d.line([(0, 76), (W, 76)], fill=(255, 210, 90))
     d.line([(0, 78), (W, 78)], fill=(120, 90, 40))
     word(im, 63, 79, "GLEAMING", 17, ((255, 246, 190), (255, 222, 110), (232, 160, 50)), (70, 40, 10))
-    word(im, 63, 96, "CRYSTAL", 11, ((230, 248, 255), (160, 222, 255), (96, 170, 240)), (20, 30, 90))
+    word(im, 63, 96, "CRYSTAL 2.0", 11, ((230, 248, 255), (160, 222, 255), (96, 170, 240)), (20, 30, 90))
     return im
 
 

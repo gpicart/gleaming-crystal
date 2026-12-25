@@ -122,16 +122,29 @@ local function gleaming()
   -- The wordmark: GLEAMING where POLISHED was.
   local art = TitleCredit.wordmark()
   eq(#art, 8, "the wordmark is 8 rows")
-  eq(TitleCredit.WORD_RIGHT - #art[1] + 1 >= TitleCredit.WORD_CLEAR[1], true, "it starts inside the cleared span")
+  eq(TitleCredit.WORD_RIGHT - #art[1] + 1, 29, "it starts clear of the P's leg")
   eq(#art[8], #art[2], "the wordmark's rows are even")
   local logo = fakeImage()
   for x = 41, 84 do for y = 64, 71 do logo:setPixel(x, y, 1, 0.03, 0.42, 1) end end
   for x = 42, 70 do logo:setPixel(x, 66, 1, 1, 1, 1) end
+  logo:setPixel(86, 66, 0, 1, 0, 1)   -- CRYSTAL's first and last columns
+  logo:setPixel(126, 66, 0, 0, 1, 1)
+  logo:setPixel(76, 63, 0.2, 0.5, 0.7, 1)  -- the crystal above the ribbon
+  logo:setPixel(141, 66, 0.9, 0.7, 0, 1)   -- the TM
   eq(TitleCredit.drawWordmark(logo, true), true, "the wordmark is drawn")
   local strokes = TitleCredit.strokes()
   local p1 = strokes[#strokes]
   local r, gr, b = logo:getPixel(p1[1], p1[2])
   eq(r == 1 and gr < 1 and b < 0.5, true, "the bottom strokes are gold on the colour screen")
+  eq(select(2, logo:getPixel(77, 66)), 1, "CRYSTAL moved left with it")
+  eq(select(3, logo:getPixel(117, 66)), 1, "whole")
+  eq(select(3, logo:getPixel(76, 70)), 0.7, "the crystal shows between the two words")
+  eq(select(4, logo:getPixel(118, 66)), 0, "a gap before the number")
+  local number = TitleCredit.wordmark(TitleCredit.NUMBER)
+  local last = TitleCredit.NUMBER_X + #number[1] - 1
+  eq(select(4, logo:getPixel(TitleCredit.NUMBER_X, 64)), 1, "the number's plate is drawn")
+  eq(select(1, logo:getPixel(141, 66)) == 0.9 and last < 140, true, "clear of the TM")
+  eq(version:match("^%d+"), TitleCredit.NUMBER:match("^%d+"), "the number is the manifest's line")
   local grey = fakeImage()
   for x = 41, 84 do for y = 64, 71 do grey:setPixel(x, y, 0.3, 0.3, 0.3, 1) end end
   for x = 42, 70 do grey:setPixel(x, 66, 0.6, 0.6, 0.6, 1) end

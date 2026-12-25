@@ -75,9 +75,9 @@ do
   eq(Annex.shutDoor(world), 2, "the two door blocks swapped")
   eq(changed[1][3], 0x68, "the left door block: the front's window")
   eq(changed[2][3], 0x69, "the right door block: the front's window")
-  eq(world.map:cellCollision(27, 23), Annex.COLL_WALL, "the left door cell is a wall")
-  eq(world.map:cellCollision(28, 23), Annex.COLL_WALL, "the right door cell is a wall")
-  eq(world.map:cellCollision(27, 13), 0x71, "Trial Isle's own door is not")
+  eq(world.map:cellCollision(33, 23), Annex.COLL_WALL, "the left door cell is a wall")
+  eq(world.map:cellCollision(34, 23), Annex.COLL_WALL, "the right door cell is a wall")
+  eq(world.map:cellCollision(33, 13), 0x71, "Trial Isle's own door is not")
   Annex.shutDoor(world)
   eq(world.map:cellCollision(26, 23), 0x71, "shut twice: one wrapper")
 end
@@ -157,12 +157,13 @@ if f then
     if b ~= isleBefore[i] then
       changed = changed + 1
       local x, y = (i - 1) % isle.width, math.floor((i - 1) / isle.width)
-      if not (y >= 9 and y <= 12 and x >= 11 and x <= 16) then outside = outside + 1 end
+      if not (y >= 9 and y <= 12 and x >= 14 and x <= 19) then outside = outside + 1 end
     end
   end
-  ok(changed > 0 and outside == 0, ("the paste in blocks 11-16 of rows 9-12 (%d changed, %d outside)"):format(changed, outside))
+  ok(changed > 0 and outside == 0, ("the paste in blocks 14-19 of rows 9-12 (%d changed, %d outside)")
+    :format(changed, outside))
   for y = 9, 12 do
-    for x = 10, 17 do
+    for x = 13, 20 do
       local b = isleBefore[y * isle.width + x + 1]
       ok(b ~= 0x43, ("block %d,%d under or beside the paste was land"):format(x, y))
     end
@@ -177,9 +178,9 @@ if f then
     return x >= 0 and y >= 0 and x < def.width * 2 and y < def.height * 2
       and Map.defIsWalkableCell(def, TS[def.tileset], x, y)
   end
-  eq(coll(Rogue.ISLE, 27, 23), 0x71, "the annex's door")
-  eq(coll(Rogue.ISLE, 28, 23), 0x71, "the annex's door, right")
-  eq(coll(Rogue.ISLE, 27, 13), 0x71, "Trial Isle's own door still there")
+  eq(coll(Rogue.ISLE, 33, 23), 0x71, "the annex's door")
+  eq(coll(Rogue.ISLE, 34, 23), 0x71, "the annex's door, right")
+  eq(coll(Rogue.ISLE, 33, 13), 0x71, "Trial Isle's own door still there")
   for _, s in ipairs(Annex.SHUT) do
     eq(isle.blocks[s[2] * isle.width + s[1] + 1], s[3], ("the door block at %d,%d"):format(s[1], s[2]))
   end
@@ -204,8 +205,8 @@ if f then
     return seen
   end
   local seen = reach(Rogue.ISLE, Rogue.AT.isleLanding)
-  ok(seen["27,14"] and seen["28,14"], "Trial Isle's door still reached from the landing")
-  ok(seen["27,24"] and seen["28,24"], "the annex's door reached from the landing")
+  ok(seen["33,14"] and seen["34,14"], "Trial Isle's door still reached from the landing")
+  ok(seen["33,24"] and seen["34,24"], "the annex's door reached from the landing")
   ok(not floor(Rogue.ISLE, Annex.AT.isleSign[1], Annex.AT.isleSign[2]), "the island's annex sign on a wall cell")
   local A = Annex.AT
   local lobby = reach(Annex.LOBBY, A.lobbyLanding)

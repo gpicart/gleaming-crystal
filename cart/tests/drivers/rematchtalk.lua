@@ -203,14 +203,14 @@ return function(game)
   local badges = 0
   for _, has in pairs(save.player.badges) do if has then badges = badges + 1 end end
   for round = 1, 2 do
-    game.world:warpToMapId("VIOLET_GYM", 5, 4, "up")
+    game.world:warpToMapId("VIOLET_GYM", 5, 5, "up")
     P.settle(game)
     K.heal(game)
     seen = nil
     local m = P.mark()
     local before = save.player.money or 0
     game.world.lastText = nil
-    P.talkAt(game, 5, 1, "Falkner " .. round)
+    P.talkAt(game, 5, 2, "Falkner " .. round)
     P.settle(game)
     text = P.joined(P.since(m))
     gained = (save.player.money or 0) - before

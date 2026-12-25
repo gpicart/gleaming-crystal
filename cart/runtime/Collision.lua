@@ -108,6 +108,38 @@ function Collision.patchAwning(Permissions)
   end)
 end
 
+-- Block 0: Crystal's GetCoordTileCollision answers "a wall" for it without
+-- looking (`.nope`), and so does the engine.  Polished's reads it as any
+-- other block, and since 3.3.0 block 0 of Kanto's tilesets is open water:
+-- the whole sea of Routes 19 to 21, and Route 24's river, were a wall.
+-- Where block 0 is plain floor (the void around a cave) the engine's wall
+-- stays: nothing of Polished's walks there, and the cart's own maps lean on
+-- it (Mt. Silver's summit).
+function Collision.blockZero(tilesetCollision, cx, cy)
+  local quad = tilesetCollision and tilesetCollision[1]
+  local coll = quad and quad[(cy % 2) * 2 + (cx % 2) + 1]
+  return coll ~= 0 and coll or nil
+end
+
+function Collision.patchBlockZero(Map)
+  local cellCollision = Patch.original(Map, "cellCollision")
+  Patch.wrap(Map, "cellCollision", function(self, cx, cy)
+    if self:blockId(math.floor(cx / 2), math.floor(cy / 2)) == 0 then
+      return Collision.blockZero(self.collision, cx, cy) or 0xff
+    end
+    return cellCollision(self, cx, cy)
+  end)
+  local defCellTile = Patch.original(Map, "defCellTile")
+  Patch.wrap(Map, "defCellTile", function(def, tileset, cx, cy)
+    local coll = defCellTile(def, tileset, cx, cy)
+    if coll ~= 0xff then return coll end
+    local bx, by = math.floor(cx / 2), math.floor(cy / 2)
+    local inside = bx >= 0 and by >= 0 and bx < def.width and by < def.height
+    local id = inside and def.blocks[by * def.width + bx + 1] or not inside and def.borderBlock
+    return id == 0 and Collision.blockZero(tileset.collision, cx, cy) or coll
+  end)
+end
+
 function Collision.apply(Log)
   local CollPermissions = require("src.core.CollPermissions")
   Patch.wrap(CollPermissions, "of", function(coll)
@@ -115,6 +147,7 @@ function Collision.apply(Log)
   end)
   Collision.patchStdScripts(require("src.world.gen2.World"))
   Collision.patchAwning(require("src.world.gen2.Permissions"))
+  Collision.patchBlockZero(require("src.world.gen2.Map"))
   local n = 0
   for _ in pairs(Collision.STD_SCRIPTS) do n = n + 1 end
   if Log then Log.say("collision: Polished's permission table (elevator panels are walls), %d more std scripts", n) end

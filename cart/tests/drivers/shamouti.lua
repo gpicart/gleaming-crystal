@@ -377,12 +377,13 @@ return function(game)
   save.inventory[itemId("OLD_SEA_MAP")] = nil
   local two = menuOf()
   L.say("two tickets: %s", two)
-  L.check(two:find("Mystic") and two:find("Cancel") and not two:find("Sea"), "Orange and Mystic (%s)", two)
+  L.check(two:find("Shamouti") and two:find("Navel") and two:find("Cancel") and not two:find("Faraway"),
+    "Orange and Mystic (%s)", two)
   save.inventory[itemId("OLD_SEA_MAP")] = tickets.sea or 1
   if not tickets.sea then L.say("stand-in: the Old Sea Map") end
   local three = menuOf()
   L.say("three tickets: %s", three)
-  L.check(three:find("Orange") and three:find("Mystic") and three:find("Sea"), "the three tickets (%s)", three)
+  L.check(three:find("Shamouti") and three:find("Navel") and three:find("Faraway"), "the three tickets (%s)", three)
   L.check(at("SEAGALLOP_FERRY_VERMILION_GATE"), "Cancel stays (%s)", game.world.map.id)
   save.inventory[itemId("MYSTICTICKET")], save.inventory[itemId("OLD_SEA_MAP")] = tickets.mystic, tickets.sea
   P.input = nil
