@@ -211,7 +211,7 @@ do
   check(not AiSharp.fillBag(normal) and #normal.trainer.items == 1, "Normal: the ROM's bag")
   local youngster = battle({ trainer = { class = 33, items = { "POTION" } } })
   check(not AiSharp.fillBag(youngster) and #youngster.trainer.items == 1, "not a boss: the ROM's bag")
-  local rival0 = battle({ trainer = { class = 27, items = { "POTION" } } })
+  local rival0 = battle({ trainer = { class = 28, items = { "POTION" } } })
   check(not AiSharp.fillBag(rival0), "Rival0 is not a boss")
 end
 

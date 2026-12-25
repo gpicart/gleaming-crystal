@@ -71,7 +71,7 @@ T.KOGA1 = {
 T.KOGA2 = {
   badges = 16,
   plan = "Tentacruel Hazes and burns, Forretress lays Spikes, Arbok intimidates and glares, Muk"
-    .. " tanks with an Assault Vest, Weezing burns, Crobat cleans up",
+    .. " tanks with an Assault Vest, Weezing (Galarian) burns, Crobat cleans up",
   { "TENTACRUEL", item = "BLACK_SLUDGE", ability = "CLEAR_BODY", nature = "TIMID",
     moves = { "SCALD", "SLUDGE_BOMB", "ICE_BEAM", "HAZE" } },
   { "FORRETRESS", item = "LEFTOVERS", ability = "STURDY", nature = "RELAXED",
@@ -81,7 +81,7 @@ T.KOGA2 = {
   { "MUK", item = "ASSAULT_VEST", ability = "POISON_TOUCH", nature = "ADAMANT",
     moves = { "POISON_JAB", "FIRE_PUNCH", "SHADOW_CLAW", "ICE_PUNCH" } },
   { "WEEZING", item = "ROCKY_HELMET", ability = "LEVITATE", nature = "BOLD",
-    moves = { "WILL_O_WISP", "SLUDGE_BOMB", "FIRE_BLAST", "PAIN_SPLIT" } },
+    moves = { "WILL_O_WISP", "SLUDGE_BOMB", "MOONBLAST", "PAIN_SPLIT" } },
   { "CROBAT", item = "LIFE_ORB", ability = "INFILTRATOR", nature = "JOLLY",
     moves = { "BRAVE_BIRD", "POISON_JAB", "U_TURN", "ROOST" } },
 }
@@ -249,6 +249,7 @@ T.MISTY1 = {
 -- Lt. Surge: two Electrodes made one; Lanturn's Scald and Ice Beam answer
 -- the Ground type everyone brings against him.
 T.LT_SURGE1 = {
+  order = { 6, 2, 3, 4, 5, 1 },
   badges = 8,
   plan = "Electabuzz punches Ground with Ice, Electrode paralyses, screens and explodes, Magnezone"
     .. " tanks with an Assault Vest, Lanturn hits Ground with Water"
@@ -281,7 +282,7 @@ T.ERIKA1 = {
     moves = { "SLEEP_POWDER", "GIGA_DRAIN", "LEECH_SEED", "SLUDGE_BOMB" } },
   { "POLITOED", item = "EXPERT_BELT", ability = "WATER_ABSORB", nature = "MODEST",
     moves = { "SCALD", "ENERGY_BALL", "ICE_BEAM", "ENCORE" } },
-  { "VICTREEBEL", item = "LIFE_ORB", ability = "GLUTTONY", nature = "ADAMANT",
+  { "VICTREEBEL", add = 1, item = "LIFE_ORB", ability = "GLUTTONY", nature = "ADAMANT",
     moves = { "SWORDS_DANCE", "LEAF_BLADE", "SUCKER_PUNCH", "POISON_JAB" } },
   { "VILEPLUME", item = "BLACK_SLUDGE", ability = "EFFECT_SPORE", nature = "CALM",
     moves = { "STUN_SPORE", "GIGA_DRAIN", "SLUDGE_BOMB", "EARTH_POWER" } },
@@ -331,14 +332,15 @@ T.SABRINA1 = {
 -- Blaine: Ninetales and Flareon bring their own sun (Drought); Solar Beam
 -- and Wild Charge for the Water a player brings.
 T.BLAINE1 = {
+  order = { 2, 3, 4, 1, 5, 6 },
   badges = 8,
   plan = "Magcargo burns with Will-O-Wisp and Lava Plume,"
-    .. " Magmar covers Water with Thunder Punch, Arcanine intimidates and roars,"
+    .. " Magmar covers Water with Thunderbolt, Arcanine intimidates and roars,"
     .. " Ninetales brings sun and Solar Beams, Flareon keeps the sun, Rapidash sets up and finishes",
   { "MAGCARGO", item = "LEFTOVERS", ability = "FLAME_BODY", nature = "CALM",
     moves = { "WILL_O_WISP", "LAVA_PLUME", "EARTH_POWER", "ROCK_SLIDE" } },
-  { "MAGMAR", item = "EVIOLITE", ability = "FLAME_BODY", nature = "ADAMANT",
-    moves = { "FLARE_BLITZ", "THUNDERPUNCH", "CROSS_CHOP", "MACH_PUNCH" } },
+  { "MAGMAR", item = "EVIOLITE", ability = "FLAME_BODY", nature = "MODEST",
+    moves = { "FLAMETHROWER", "THUNDERBOLT", "FOCUS_BLAST", "PSYCHIC_M" } },
   { "ARCANINE", item = "SITRUS_BERRY", ability = "INTIMIDATE", nature = "ADAMANT",
     moves = { "FLARE_BLITZ", "EXTREMESPEED", "WILD_CHARGE", "ROAR" } },
   { "NINETALES", item = "HEAT_ROCK", ability = "DROUGHT", nature = "TIMID",
@@ -352,16 +354,16 @@ T.BLAINE1 = {
 -- Blue, the Viridian leader (fifteen badges at the least).
 T.BLUE1 = {
   badges = 15,
-  plan = "Exeggutor sets Trick Room and explodes, Umbreon and Machamp hit under it, Kabutops sets"
-    .. " up with Aqua Jet, Arcanine bands, Blastoise fires pulses with Mega Launcher",
-  { "EXEGGUTOR", item = "SITRUS_BERRY", ability = "HARVEST", nature = "QUIET",
-    moves = { "TRICK_ROOM", "PSYCHIC_M", "GIGA_DRAIN", "EXPLOSION" } },
+  plan = "Pidgeot never misses a Hurricane from its Sash, Umbreon stalls, Exeggutor sets Trick Room and"
+    .. " explodes, Rhyperior hits under it, Arcanine bands, Blastoise fires pulses with Mega Launcher",
+  { "PIDGEOT", item = "FOCUS_SASH", ability = "NO_GUARD", nature = "TIMID",
+    moves = { "HURRICANE", "FOCUS_BLAST", "U_TURN", "ROOST" } },
   { "UMBREON", item = "LEFTOVERS", ability = "MAGIC_GUARD", nature = "CAREFUL",
     moves = { "TOXIC", "PROTECT", "HEALINGLIGHT", "FOUL_PLAY" } },
-  { "MACHAMP", item = "ASSAULT_VEST", ability = "NO_GUARD", nature = "ADAMANT",
-    moves = { "DYNAMICPUNCH", "STONE_EDGE", "KNOCK_OFF", "BULLET_PUNCH" } },
-  { "KABUTOPS", item = "LIFE_ORB", ability = "BATTLE_ARMOR", nature = "ADAMANT",
-    moves = { "SWORDS_DANCE", "STONE_EDGE", "WATERFALL", "AQUA_JET" } },
+  { "EXEGGUTOR", item = "SITRUS_BERRY", ability = "HARVEST", nature = "QUIET",
+    moves = { "TRICK_ROOM", "PSYCHIC_M", "GIGA_DRAIN", "EXPLOSION" } },
+  { "RHYPERIOR", item = "ASSAULT_VEST", ability = "SOLID_ROCK", nature = "ADAMANT",
+    moves = { "STONE_EDGE", "EARTHQUAKE", "MEGAHORN", "ICE_PUNCH" } },
   { "ARCANINE", item = "CHOICE_BAND", ability = "INTIMIDATE", nature = "JOLLY",
     moves = { "FLARE_BLITZ", "EXTREMESPEED", "WILD_CHARGE", "CRUNCH" } },
   { "BLASTOISE", item = "WISE_GLASSES", ability = "MEGA_LAUNCHER", nature = "MODEST",
@@ -374,6 +376,7 @@ T.BLUE1 = {
 -- three Kanto starters, gpicart 2026-12-04), so the "*" icon keeps them.
 
 T.RED1 = {
+  order = { 2, 3, 5, 1, 4, 6 },
   badges = 16,
   plan = "Pikachu Encores and hits Ground with Surf, Espeon puts up Reflect, Snorlax curses up with"
     .. " Body Slam, Venusaur puts one to sleep, Blastoise Shell Smashes into its launcher moves,"
@@ -394,19 +397,19 @@ T.RED1 = {
 
 T.LEAF1 = {
   badges = 16,
-  plan = "Lapras tanks with an Assault Vest, Venusaur puts one to sleep and seeds, Moltres brings"
-    .. " sun and Solar Beams, Sylveon Calm Minds, Aerodactyl scarfs, Mew Calm Minds with Magic"
-    .. " Guard",
-  { "LAPRAS", item = "ASSAULT_VEST", ability = "WATER_ABSORB", nature = "MODEST",
-    moves = { "SURF", "ICE_BEAM", "THUNDERBOLT", "PSYCHIC_M" } },
-  { "VENUSAUR", item = "BLACK_SLUDGE", ability = "THICK_FAT", nature = "CALM",
-    moves = { "SLEEP_POWDER", "GIGA_DRAIN", "SLUDGE_BOMB", "LEECH_SEED" } },
+  plan = "Gengar burns from its Sash, Kangaskhan hits twice behind an Assault Vest, Moltres brings sun"
+    .. " and Solar Beams, Venusaur puts one to sleep and seeds, Sylveon Calm Minds, Mew Calm Minds with"
+    .. " Magic Guard",
+  { "GENGAR", item = "FOCUS_SASH", ability = "LEVITATE", nature = "TIMID",
+    moves = { "WILL_O_WISP", "SHADOW_BALL", "SLUDGE_BOMB", "THUNDERBOLT" } },
+  { "KANGASKHAN", item = "ASSAULT_VEST", ability = "PARENTAL_BOND", nature = "ADAMANT",
+    moves = { "BODY_SLAM", "EARTHQUAKE", "CRUNCH", "ICE_PUNCH" } },
   { "MOLTRES", item = "WISE_GLASSES", ability = "DROUGHT", nature = "MODEST",
     moves = { "FIRE_BLAST", "AIR_SLASH", "SOLAR_BEAM", "ROOST" } },
+  { "VENUSAUR", item = "BLACK_SLUDGE", ability = "THICK_FAT", nature = "CALM",
+    moves = { "SLEEP_POWDER", "GIGA_DRAIN", "SLUDGE_BOMB", "LEECH_SEED" } },
   { "SYLVEON", item = "LEFTOVERS", ability = "PIXILATE", nature = "MODEST",
     moves = { "CALM_MIND", "HYPER_VOICE", "SHADOW_BALL", "PROTECT" } },
-  { "AERODACTYL", item = "CHOICE_SCARF", ability = "TOUGH_CLAWS", nature = "JOLLY",
-    moves = { "STONE_EDGE", "EARTHQUAKE", "CRUNCH", "IRON_HEAD" } },
   { "MEW", item = "LIFE_ORB", ability = "MAGIC_GUARD", nature = "TIMID",
     moves = { "CALM_MIND", "PSYCHIC_M", "AURA_SPHERE", "ICE_BEAM" } },
 }

@@ -62,8 +62,8 @@ variants({ badges = 2 }, SILVER_AZALEA, {
   RIVAL1_5 = { plan = "Gastly traps and curses, Zubat poisons behind Protect, Geodude rolls out,"
       .. " Quilava speeds up with Flame Charge",
     [4] = { "QUILAVA", item = "CHARCOAL", ability = "FLASH_FIRE", nature = "NAIVE",
-      moves = { "FLAME_CHARGE", "EMBER", "DOUBLE_KICK", "WILL_O_WISP" },
-      up = { FLAME_CHARGE = { "FLAMETHROWER" }, DOUBLE_KICK = { "ROCK_SMASH" } } } },
+      moves = { "FLAME_CHARGE", "EMBER", "QUICK_ATTACK", "WILL_O_WISP" },
+      up = { FLAME_CHARGE = { "FLAMETHROWER" }, QUICK_ATTACK = { "ROCK_SMASH" } } } },
   RIVAL1_6 = { plan = "Gastly traps and curses, Zubat poisons behind Protect, Geodude rolls out,"
       .. " Croconaw Swords Dances and finishes with Aqua Jet",
     [4] = { "CROCONAW", item = "MYSTIC_WATER", ability = "SHEER_FORCE", nature = "ADAMANT",
@@ -237,8 +237,8 @@ variants({ badges = 2 }, { LYRA_PIDGEY, LYRA_MAREEP }, {
 -- Route 42, four badges; six on Hard (Girafarig, her eight-badge one, a
 -- battle early).
 local LYRA_42 = {
-  pidgeotto = { "PIDGEOTTO", item = "EVIOLITE", ability = "KEEN_EYE", nature = "JOLLY",
-    moves = { "BRAVE_BIRD", "STEEL_WING", "ROOST", "TOXIC" } },
+  pidgeotto = { "PIDGEOTTO", item = "EVIOLITE", ability = "KEEN_EYE", nature = "TIMID",
+    moves = { "AIR_SLASH", "U_TURN", "ROOST", "TOXIC" } },
   growlithe = { "GROWLITHE", item = "CHARCOAL", ability = "INTIMIDATE", nature = "ADAMANT",
     moves = { "FLARE_BLITZ", "CRUNCH", "ROAR", "WILL_O_WISP" } },
   sunflora = { "SUNFLORA", item = "MIRACLE_SEED", ability = "EARLY_BIRD", nature = "MODEST",
@@ -271,8 +271,8 @@ local function lyraLate(badges, rows, plan)
   return rows
 end
 local LYRA = {
-  pidgeot = { "PIDGEOT", item = "SHARP_BEAK", ability = "KEEN_EYE", nature = "JOLLY",
-    moves = { "BRAVE_BIRD", "STEEL_WING", "ROOST", "TOXIC" } },
+  pidgeot = { "PIDGEOT", item = "SHARP_BEAK", ability = "NO_GUARD", nature = "TIMID",
+    moves = { "AIR_SLASH", "HYPER_VOICE", "ROOST", "TOXIC" } },
   girafarig = { "GIRAFARIG", item = "EVIOLITE", ability = "INNER_FOCUS", nature = "TIMID",
     moves = { "CALM_MIND", "PSYCHIC_M", "DAZZLINGLEAM", "THUNDERBOLT" } },
   arcanine = { "ARCANINE", item = "CHARCOAL", ability = "INTIMIDATE", nature = "ADAMANT",

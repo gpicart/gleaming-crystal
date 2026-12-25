@@ -11,8 +11,8 @@ T.FALKNER1 = {
   plan = "Natu paralyses and bounces status moves back, Hoothoot weakens from behind Roost,"
     .. " Pidgeotto cleans up with Aerial Ace and Quick Attack",
   { "NATU", item = "ORAN_BERRY", ability = "MAGIC_BOUNCE", nature = "HASTY",
-    moves = { "THUNDER_WAVE", "AERIAL_ACE", "NIGHT_SHADE", "FEINT_ATTACK" },
-    up = { AERIAL_ACE = { "DRILL_PECK" }, NIGHT_SHADE = { "PSYCHIC_M" } } },
+    moves = { "THUNDER_WAVE", "AERIAL_ACE", "NIGHT_SHADE", "CONFUSION" },
+    up = { CONFUSION = { "PSYCHIC_M" } } },
   { "HOOTHOOT", item = "SITRUS_BERRY", ability = "TINTED_LENS", nature = "CALM",
     moves = { "NIGHT_SHADE", "CONFUSION", "WING_ATTACK", "ROOST" },
     up = { CONFUSION = { "PSYCHIC_M" }, WING_ATTACK = { "HYPER_VOICE" } } },
@@ -34,6 +34,7 @@ T.FALKNER1 = {
 -- Rock Blast is the team's answer to the Fire type a player brings against
 -- Bug.  Scyther's Technician lifts its 60s, as a player's can.
 T.BUGSY1 = {
+  order = { 2, 3, 4, 1 },
   badges = 1,
   plan = "Butterfree puts one to sleep, Beedrill and Yanma hit fast, Heracross answers Fire with"
     .. " Rock Blast, Scyther sets up and finishes with Technician's Aerial Ace and Quick Attack",
@@ -44,7 +45,7 @@ T.BUGSY1 = {
     moves = { "BUG_BITE", "THIEF", "AERIAL_ACE", "TOXIC" },
     up = { THIEF = { "KNOCK_OFF" }, BUG_BITE = { "X_SCISSOR" }, AERIAL_ACE = { "POISON_JAB" } } },
   { "YANMA", item = "ORAN_BERRY", ability = "SPEED_BOOST", nature = "JOLLY",
-    moves = { "PROTECT", "STRUGGLE_BUG", "AERIAL_ACE", "FEINT_ATTACK" },
+    moves = { "PROTECT", "STRUGGLE_BUG", "AERIAL_ACE", "QUICK_ATTACK" },
     up = { STRUGGLE_BUG = { "LEECH_LIFE" } } },
   { "HERACROSS", add = 1, item = "SITRUS_BERRY", ability = "GUTS", nature = "ADAMANT",
     moves = { "BULK_UP", "ROCK_BLAST", "BUG_BITE", "SEISMIC_TOSS" },
@@ -170,6 +171,7 @@ T.PRYCE1 = {
 -- Clair, seven badges: a rain team.  Iron Head, Iron Tail, Flamethrower
 -- and Focus Blast for the Ice and Fairy types a player brings.
 T.CLAIR1 = {
+  order = { 1, 2, 4, 3, 5, 6 },
   badges = 7,
   plan = "Gyarados brings rain, Yanmega speeds up behind Protect, Ampharos Thunders in the rain,"
     .. " one Dragonair paralyses and fires Draco"
@@ -182,7 +184,7 @@ T.CLAIR1 = {
     moves = { "THUNDER", "DRAGON_PULSE", "FOCUS_BLAST", "DAZZLINGLEAM" } },
   { "DRAGONAIR", item = "EVIOLITE", ability = "MARVEL_SCALE", nature = "MODEST",
     moves = { "THUNDER_WAVE", "DRACO_METEOR", "ICE_BEAM", "FLAMETHROWER" } },
-  { "DRAGONAIR", add = 1, item = "SILK_SCARF", ability = "SHED_SKIN", nature = "ADAMANT",
+  { "DRAGONAIR", item = "SILK_SCARF", ability = "SHED_SKIN", nature = "ADAMANT",
     moves = { "AGILITY", "EXTREMESPEED", "WATERFALL", "IRON_TAIL" } },
   { "KINGDRA", item = "LIFE_ORB", ability = "SWIFT_SWIM", nature = "ADAMANT",
     moves = { "DRAGON_DANCE", "WATERFALL", "OUTRAGE", "IRON_HEAD" } },

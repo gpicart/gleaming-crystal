@@ -30,7 +30,7 @@ Brains.LIST = {
     -- dark one (the dress) a dark grey.
     palette = { { 214, 206, 198 }, { 66, 66, 74 } },
     teams = {
-      silver = { { 3, 54, "MISMAGIUS", "LIFE_ORB" } },
+      silver = { { 3, 55, "MISMAGIUS", "LIFE_ORB" } },
       gold = { { 3, 7, "GENGAR", "LIFE_ORB" } },
     },
   },

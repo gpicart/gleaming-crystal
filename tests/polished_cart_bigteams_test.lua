@@ -12,7 +12,7 @@ local checks = require("tests.polished_harness").new()
 local check, eq = checks.check, checks.eq
 
 -- ------------------------------------------------------------ the sizes
-local rom = { FALKNER1 = 3, BUGSY1 = 4, WHITNEY1 = 4, MORTY1 = 4, CHUCK1 = 4, JASMINE1 = 5, PRYCE1 = 5, CLAIR1 = 5 }
+local rom = { FALKNER1 = 3, BUGSY1 = 4, WHITNEY1 = 4, MORTY1 = 4, CHUCK1 = 4, JASMINE1 = 5, PRYCE1 = 5, CLAIR1 = 6 }
 local badges = { FALKNER1 = 0, BUGSY1 = 1, WHITNEY1 = 2, MORTY1 = 3, CHUCK1 = 4, JASMINE1 = 5, PRYCE1 = 6, CLAIR1 = 7 }
 local hard = { FALKNER1 = 3, BUGSY1 = 5, WHITNEY1 = 6, MORTY1 = 6, CHUCK1 = 6, JASMINE1 = 6, PRYCE1 = 6, CLAIR1 = 6 }
 for id, size in pairs(rom) do

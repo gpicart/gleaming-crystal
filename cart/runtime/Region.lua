@@ -81,7 +81,7 @@ Region.TRAINER_SONGS = {
   CANDELA = "Music_GymLeaderBattleGo", BLANCHE = "Music_GymLeaderBattleGo", SPARK_T = "Music_GymLeaderBattleGo",
   FLANNERY = "Music_GymLeaderBattleRSE", MAYLENE = "Music_GymLeaderBattleDPPt",
   MARLON = "Music_GymLeaderBattleBW", VALERIE = "Music_GymLeaderBattleXY",
-  KUKUI = "Music_TrainerBattleSM", PIERS = "Music_GymLeaderBattleSwSh", KATY = "Music_GymLeaderBattleSwSh",
+  KUKUI = "Music_TrainerBattleSM", PIERS = "Music_GymLeaderBattleSwSh", LARRY = "Music_GymLeaderBattleSwSh",
   WALKER = "Music_JohtoGymBattle", LAWRENCE = "Music_ZinniaBattleORAS",
 }
 

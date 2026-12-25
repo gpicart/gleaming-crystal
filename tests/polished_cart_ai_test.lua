@@ -37,6 +37,11 @@ local MOVES = {
   THUNDERPUNCH = { 75, "ELECTRIC", "EFFECT_PARALYZE_HIT", "PHYSICAL", 0 },
   DISCHARGE = { 75, "ELECTRIC", "EFFECT_PARALYZE_HIT", "SPECIAL", 0 },
   -- The battle AI audit, PR 1 (moves that fail).
+  QUICK_ATTACK = { 40, "NORMAL", "EFFECT_PRIORITY_HIT", "PHYSICAL", 0 },
+  SUCKER_PUNCH = { 70, "DARK", "EFFECT_SUCKER_PUNCH", "PHYSICAL", 0 },
+  HEALINGLIGHT = { 0, "GRASS", "EFFECT_HEALING_LIGHT", "STATUS", 0 },
+  SOLAR_BEAM = { 120, "GRASS", "EFFECT_SOLAR_BEAM", "SPECIAL", 0 },
+  SUNNY_DAY = { 0, "FIRE", "EFFECT_SUNNY_DAY", "STATUS", 0 },
   TELEPORT = { 0, "PSYCHIC_TYPE", "EFFECT_TELEPORT", "STATUS", 0 },
   DISABLE = { 0, "NORMAL", "EFFECT_DISABLE", "STATUS", 0 },
   ENCORE = { 0, "NORMAL", "EFFECT_ENCORE", "STATUS", 0 },
@@ -300,6 +305,34 @@ do
   eq(s[1], 21, "Cautious: Leech Seed, even on the first turn (the count is already 1)")
   _, s = choose(c, { "LEECH_SEED", "TACKLE" }, F.CAUTIOUS, bytes({ 240 }))
   eq(s[1], 20, "unless the 90% roll misses")
+end
+
+-- ------------------------------------------ 3.3.0's Armor Tail, Mega Sol
+do
+  local function smart(o, moves)
+    o.enemy, o.player = o.enemy or mon({}), mon({})
+    local _, s = choose(battle(o), moves, F.SMART)
+    return s
+  end
+  local priority = { "QUICK_ATTACK", "SUCKER_PUNCH" }
+  local s = smart({ playerAbility = "ARMOR_TAIL" }, priority)
+  eq(s[1], 30, "a priority move into Armor Tail is dismissed")
+  eq(s[2], 30, "and Sucker Punch, which has an effect of its own")
+  s = smart({ playerAbility = "ARMOR_TAIL", enemyAbility = "MOLD_BREAKER" }, priority)
+  eq(s[1], 20, "Mold Breaker gets the priority move through")
+  eq(s[2], 20, "and Sucker Punch")
+  local function heal(weather, ability)
+    return smart({ enemy = mon({ hp = 50, maxHp = 90 }), weather = weather, enemyAbility = ability },
+      { "HEALINGLIGHT" })[1]
+  end
+  eq(heal(), 20, "Healing Light with no weather: Roost's score")
+  eq(heal("sun"), 19, "in the sun: -1")
+  eq(heal("rain"), 21, "in the rain: +1")
+  eq(heal(nil, "MEGA_SOL"), 19, "Mega Sol makes its own sun")
+  eq(heal("rain", "MEGA_SOL"), 19, "also in the rain")
+  local beam = { "SOLAR_BEAM", "SUNNY_DAY" }
+  eq(smart({}, beam)[1], 22, "Solar Beam waits for the Sunny Day beside it")
+  eq(smart({ enemyAbility = "MEGA_SOL" }, beam)[1], 20, "with Mega Sol it does not need it")
 end
 
 -- ----------------------------------------------------------- AI_Smart

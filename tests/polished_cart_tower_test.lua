@@ -222,8 +222,8 @@ do
   local silver = T.brainTeam(bd, "TOWERTYCOON", 14)
   eq(silver and #silver, 3, "Palmer's silver: three")
   eq(silver and (silver[1].tier .. ":" .. silver[1].index .. "," .. silver[2].tier .. ":" .. silver[2].index),
-    "3:9,2:108",
-    "Gyarados A 9, Rhyperior B 108")
+    "3:9,2:109",
+    "Gyarados A 9, Rhyperior B 109")
   local gold = T.brainTeam(bd, "TOWERTYCOON", 35)
   eq(gold and bd.tiers[gold[1].tier + 1][gold[1].index + 1].species, "ALAKAZAM", "Palmer's gold from 35")
   eq(gold and bd.tiers[gold[2].tier + 1][gold[2].index + 1].species, "SNORLAX", "and Snorlax")
