@@ -12,7 +12,7 @@
 -- operand (CRYSTAL_FIELDS below), so upstream's Gen 2 VM finds them before
 -- it falls back to bytes laid out the Crystal way.  A `map_id` is `group`
 -- and `map` numbers plus `mapName`.  What Polished does differently, checked against
--- polishedcrystal v3.2.3 (macros/scripts/events.asm, engine/overworld/
+-- polishedcrystal v3.3.0 (macros/scripts/events.asm, engine/overworld/
 -- scripting.asm, engine/overworld/events.asm, home/trainers.asm):
 --
 --   * Its own command table (src/polished/Opcodes.lua, from the manifest).
@@ -36,11 +36,16 @@ local Scripts = {}
 
 local MAX_COMMANDS = 512        -- per script, a guard against runaway walks
 local MAX_MOVEMENT = 64
-local MOVEMENT_ENDS = { [0x47] = true, [0x48] = true, [0x49] = true } -- step_end, step_resume, remove_object
+local MOVEMENT_ENDS = { [0x47] = true, [0x48] = true } -- step_end, remove_object
+local MOVEMENT_REMOVE_OBJECT, MOVEMENT_TELEPORT_FROM = 0x48, 0x49
+-- step_sleep, step_dig, step_shake, rock_smash, return_dig: a byte follows
+local MOVEMENT_PARAMS = { [0x46] = true, [0x4c] = true, [0x52] = true, [0x54] = true, [0x55] = true }
 local MAX_FLOORS = 16
 local MAX_STONES = 16
 local MAX_CALLTABLE = 32
 local MENU_HEADER_BYTES = 8
+local MAX_PALETTE_SWAPS = 8     -- one bit each in wPaletteSwapStates
+local PALETTE_SWAP_BYTES = 9
 
 -- object_event types (constants/script_constants.asm)
 local OBJ_SCRIPT, OBJ_ITEMBALL, OBJ_TRAINER, OBJ_GENERIC = 0, 1, 2, 3
@@ -57,7 +62,7 @@ local EGG_LEVEL = 1
 -- Commands that carry a `map_id`, and the operand it starts at.
 local MAP_ID_OPS = {
   setmapscene = 1, checkmapscene = 1, blackoutmod = 1, warp = 1, swarm = 2,
-  warpmod = 2, warpfacing = 2,
+  warpmod = 2, warpfacing = 2, digmod = 2,
 }
 
 -- The field names Crystal's cache gives each command's operands (upstream's
@@ -133,7 +138,7 @@ local NEAR_TEXT = {
   iftrue_jumpopenedtext = true, iffalse_jumpopenedtext = true,
 }
 local FAR_TEXT = { farwritetext = true, farjumptext = true }
-local EVENT_OPS = { checkevent = true, setevent = true, clearevent = true }
+local EVENT_OPS = { checkevent = true, setevent = true, clearevent = true, toggleevent = true }
 local FLAG_OPS = { checkflag = true, setflag = true, clearflag = true }
 local MON_OPS = { checkpoke = true, giveegg = true, loadwildmon = true, pokepic = true, cry = true }
 
@@ -290,19 +295,32 @@ function Walker:ensureText(bank, address)
   return k, ok and after or nil
 end
 
+-- v3.3.0 dropped Crystal's step_resume, step_loop and step_4b, so its
+-- commands from remove_object on sit lower.  The cache keeps Crystal's
+-- numbers, which the engine's movement player reads; what Polished adds
+-- follows them, as it did in v3.2.3.
+local function crystalMovement(byte)
+  if byte == MOVEMENT_REMOVE_OBJECT then return byte + 1 end
+  if byte >= MOVEMENT_TELEPORT_FROM then return byte + 3 end
+  return byte
+end
+
+function Walker:readMovement(bank, address)
+  local bytes, isParam = {}, false
+  for i = 0, MAX_MOVEMENT - 1 do
+    local b = self:byte(bank, address + i)
+    if b == nil then break end
+    bytes[#bytes + 1] = isParam and b or crystalMovement(b)
+    if MOVEMENT_ENDS[b] and not isParam then break end
+    isParam = not isParam and MOVEMENT_PARAMS[b] or false
+  end
+  return bytes
+end
+
 function Walker:ensureMovement(bank, address)
   if not inWindow(bank, address) then return nil end
   local k = key(bank, address)
-  if not self.movements[k] then
-    local bytes = {}
-    for i = 0, MAX_MOVEMENT - 1 do
-      local b = self:byte(bank, address + i)
-      if b == nil then break end
-      bytes[#bytes + 1] = b
-      if MOVEMENT_ENDS[b] then break end
-    end
-    self.movements[k] = bytes
-  end
+  self.movements[k] = self.movements[k] or self:readMovement(bank, address)
   return k
 end
 
@@ -327,6 +345,34 @@ function Walker:stoneTable(bank, address)
     rows[#rows + 1] = {
       warp = warp, object = self:byte(bank, row + 1),
       scriptKey = script and self:enqueue(bank, script),
+    }
+  end
+  return rows
+end
+
+-- One side of a `paletteswap` row: a tileset palette, a map group's roof, a
+-- list of eight palettes (four times of day, then the same overcast), or nil
+-- to leave the palette as it is.
+function Walker:swapTarget(low, high)
+  if high == 1 then return { bg = low } end
+  if high == 2 then return { roof = low } end
+  if high == 0 then return nil end
+  local at = self.ex:symbol("TilesetBGPalette")
+  return { palettes = self.ex:palettes(at.bank, low + high * 256, 8) }
+end
+
+-- `usepaletteswap`: rows of an x range, a y range, the palette they change,
+-- and what it becomes with the player outside and inside; db -1 ends them.
+function Walker:paletteSwaps(bank, address)
+  local rows = {}
+  for i = 0, MAX_PALETTE_SWAPS - 1 do
+    local at = address + i * PALETTE_SWAP_BYTES
+    if not inWindow(bank, at + PALETTE_SWAP_BYTES - 1) or self:byte(bank, at) == 0xff then break end
+    local raw = self.rom:bytes(bank, at, PALETTE_SWAP_BYTES)
+    rows[#rows + 1] = {
+      x = { raw[1], raw[2] }, y = { raw[3], raw[4] }, palette = raw[5],
+      outside = self:swapTarget(raw[6], raw[7]),
+      inside = self:swapTarget(raw[8], raw[9]),
     }
   end
   return rows
@@ -476,7 +522,7 @@ function Walker:decode(bank, pc, opcode, read)
     cmd.movement = self:ensureMovement(bank, word(args, 1))
   elseif name == "applyonemovement" then
     cmd.object = args[1]
-    cmd.steps = { args[2], args[3] }
+    cmd.steps = { crystalMovement(args[2]), crystalMovement(args[3]) }
   elseif name == "getstring" then
     cmd.string = self:string(bank, word(args, 1))
     cmd.buffer = args[3]
@@ -484,6 +530,8 @@ function Walker:decode(bank, pc, opcode, read)
     cmd.menu = self:menu(bank, word(args, 1))
   elseif name == "usestonetable" then
     cmd.stones = self:stoneTable(bank, word(args, 1))
+  elseif name == "usepaletteswap" then
+    cmd.swaps = self:paletteSwaps(bank, word(args, 1))
   elseif name == "elevator" then
     cmd.floors = self:floors(bank, word(args, 1))
   elseif MON_OPS[name] then
@@ -517,7 +565,7 @@ function Walker:decode(bank, pc, opcode, read)
     cmd.group, cmd.map = args[at], args[at + 1]
     cmd.mapName = self:mapName(args[at], args[at + 1])
     if name == "setmapscene" or name == "checkmapscene" then cmd.scene = args[3] end
-    if name == "warpmod" then cmd.warp = args[1] end
+    if name == "warpmod" or name == "digmod" then cmd.warp = args[1] end
     if name == "warp" then cmd.x, cmd.y = args[3], args[4] end
     if name == "warpfacing" then
       cmd.facing = args[1]

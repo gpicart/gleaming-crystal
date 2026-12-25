@@ -6,7 +6,7 @@
 --   ValidPokemonLevels     data/pokemon/valid_levels.asm: `db min, max` per
 --                          species, NUM_SPECIES rows in species order
 --   WonderTradeOTNames1/2  data/events/wonder_trade/ot_names.asm: 256
---                          PLAYER_NAME_LENGTH names each
+--                          names of PLAYER_NAME_LENGTH - 1 each
 --   WonderTradeBaseItems   data/events/wonder_trade/held_items.asm: 18 and
 --   WonderTradeRareItems   11 item bytes, GetScaledItemReward's two tables
 --
@@ -15,7 +15,7 @@
 local Events = {}
 
 Events.OT_NAMES = 256
-Events.OT_NAME_LENGTH = 8 -- PLAYER_NAME_LENGTH
+Events.OT_NAME_LENGTH = 7 -- PLAYER_NAME_LENGTH - 1: no terminator is stored
 Events.BASE_ITEMS, Events.RARE_ITEMS = 18, 11
 
 function Events:extractWonderTrade()
@@ -63,7 +63,7 @@ function Events:extractWonderTrade()
 end
 
 -- The in-game trades (auto-audits plan, PR 4): data/events/npc_trades.asm,
--- NPCTRADE_STRUCT_LENGTH (33) bytes a row, NUM_NPC_TRADES (9) rows.  The
+-- NPCTRADE_STRUCT_LENGTH (32) bytes a row, NUM_NPC_TRADES (9) rows.  The
 -- engine's NpcTrade reads Crystal's seven rows from events.lua; Polished
 -- changed every mon and added Hari (7) and Jeeves (8).
 --
@@ -75,9 +75,9 @@ end
 --   personality  1 byte: shiny bit, ability (bits 5-6), nature
 --   ball, item   item bytes
 --   otId         dw, little-endian
---   otName       PLAYER_NAME_LENGTH (8) rawchar, then one pad byte
+--   otName       PLAYER_NAME_LENGTH - 1 (7) rawchar, then one pad byte
 Events.NPC_TRADES = 9
-Events.NPC_TRADE_SIZE = 33
+Events.NPC_TRADE_SIZE = 32
 Events.TRADE_DIALOGSETS = { [0] = "TRADE_DIALOGSET_COLLECTOR", "TRADE_DIALOGSET_HAPPY",
   "TRADE_DIALOGSET_NEWBIE", "TRADE_DIALOGSET_GIRL" }
 
@@ -124,7 +124,7 @@ end
 -- The Battle Tower's data (phase 14, PR 6), engine/events/battle_tower/*.asm
 -- and data/battle_tower/*.asm:
 --
---   BattleTowerTrainers    11-byte rows: a 10-byte name (rawchar, `@`
+--   BattleTowerTrainers    10-byte rows: a 9-byte name (rawchar, `@`
 --                          padded) and the trainer class; 132 trainers,
 --                          then the Tycoon (Palmer) and the Head (Thorton)
 --   BattleTowerTierTable   8 rows of two bytes, three 2-bit tiers each
@@ -138,14 +138,14 @@ end
 --                          (LoadTrainerSpriteAsMapObject1)
 --   BTTrainerClassGenders  a bit array from class 1: set is female
 --   BT*TrainerTexts        three tables (greeting, player lost, player won)
---                          of pointers to `text_far` stubs; kept as the
+--                          of pointers to `text_farend` stubs; kept as the
 --                          labels the stubs point at, which rom_text holds
 --   UberMons               `dp` rows closed by 0: banned from the Tower
 Events.BT_TRAINERS = 134
 Events.BT_TIER_ROWS = 8
 Events.BT_TIERS = 4
 Events.BT_SET_SIZE = 9
-Events.BT_NAME_LENGTH = 10
+Events.BT_NAME_LENGTH = 9
 Events.TX_FAR = 8
 
 function Events:extractBattleTower()
@@ -253,7 +253,8 @@ function Events:extractBattleTower()
           if nextAt and pointer >= nextAt then break end
           local stub = rom:word(at.bank, pointer)
           if rom:byte(at.bank, stub) ~= Events.TX_FAR then break end
-          local address = rom:word(at.bank, stub + 1)
+          -- `bigdw address | $8000`: high byte first, the top bit a flag
+          local address = rom:byte(at.bank, stub + 1) % 0x80 * 256 + rom:byte(at.bank, stub + 2)
           local bank = rom:byte(at.bank, stub + 3)
           local label = byAddress[bank * 0x10000 + address]
           if not label then break end

@@ -14,7 +14,7 @@
 --   * Map attributes have one far pointer to a MapScriptHeader where Crystal
 --     has two, and the blocks are LZ-compressed (home/map.asm ChangeMap).
 --   * The MapScriptHeader holds scenes (2 bytes), callbacks (3), warps (5),
---     coord events (5), bg events (5) and objects (13), each list counted.
+--     coord events (5), bg events (5) and objects (12), each list counted.
 --   * Tilesets rows are 18 bytes, 1-based (LoadMapTileset `dec a`): one bank
 --     for the LZ Meta, Coll and Attr, then three far LZ graphics pointers.
 --     The palette is per block tile (Attr), not per tile id.
@@ -540,6 +540,56 @@ function World:readMapHeader(group, map)
   }
 end
 
+-- pokemon_event: the radius byte is the species' low byte, and the sight
+-- byte carries its ninth bit and the form.  The aquarium's fish are laid out
+-- the same way and only take their colours from elsewhere.
+local MON_SPRITES = { SPRITE_MON_ICON = true, SPRITE_AQUARIUM_MON = true }
+
+local function monIcon(world, radius, sight)
+  local ext = math.floor(sight / 2 ^ world.monExtSpeciesBit) % 2
+  return { species = radius + ext * 256, form = sight % 32 }
+end
+
+-- One `object_event` (macros/scripts/maps.asm): sprite, y, x, movement,
+-- radius, palette, time and type (a nibble each), sight, dw script, dw flag.
+function World:readObjectEvent(bank, address, index)
+  local consts, rom = self.manifest.constants, self.rom
+  local raw = rom:bytes(bank, address, 8)
+  local spriteId, movement, radius, palette = raw[1], raw[4], raw[5], raw[6]
+  local time, kind, sight = math.floor(raw[7] / 16), raw[7] % 16, raw[8]
+  local pointer, flag = rom:word(bank, address + 8), rom:word(bank, address + 10)
+  local object = {
+    index = index,
+    spriteId = spriteId,
+    sprite = nameOf(consts.spriteOrder, spriteId + 1) or spriteId,
+    y = raw[2] - 4,
+    x = raw[3] - 4,
+    movementId = movement,
+    movement = nameOf(consts.spriteMovementOrder, movement + 1) or movement,
+    radius = { y = math.floor(radius / 16), x = radius % 16 },
+    -- PAL_NPC_* = PAL_OW_* + 1; 0 keeps the sheet's own palette.
+    paletteId = palette > 0 and palette - 1 or nil,
+    palette = palette > 0 and nameOf(consts.owPaletteOrder, palette) or nil,
+    -- A mask of (1 << MORN/DAY/NITE/EVE); $ff is every time, as in Crystal
+    -- (the nibble holds $f for it).
+    timeOfDay = time == 0xf and 0xff or time,
+    typeId = kind,
+    type = nameOf(consts.objectTypeOrder, kind + 1) or kind,
+    sight = sight,
+    script = pointer,
+    scriptKey = hex(bank, pointer),
+    eventFlag = flag ~= 0xffff and flag or nil,
+  }
+  if kind == OBJECTTYPE_ITEMBALL then
+    object.item, object.quantity = pointer % 256, math.floor(pointer / 256)
+  end
+  if MON_SPRITES[object.sprite] then
+    object.radius = nil
+    object.monIcon = monIcon(consts.world, radius, sight)
+  end
+  return object
+end
+
 -- The MapScriptHeader (macros/scripts/maps.asm, home/map.asm
 -- _LoadMapAttributes_ReadEvents): six counted lists, back to back.
 function World:readMapScriptHeader(bank, address)
@@ -634,47 +684,7 @@ function World:readMapScriptHeader(bank, address)
   local objectEventsAddr = cursor
   local objects = {}
   for i = 1, objectCount do
-    local spriteId = rom:byte(bank, cursor)
-    local radius = rom:byte(bank, cursor + 4)
-    local palette = rom:byte(bank, cursor + 5)
-    local kind = rom:byte(bank, cursor + 7)
-    local sight = rom:byte(bank, cursor + 8)
-    local pointer = rom:word(bank, cursor + 9)
-    local flag = rom:word(bank, cursor + 11)
-    local movement = rom:byte(bank, cursor + 3)
-    local object = {
-      index = i,
-      spriteId = spriteId,
-      sprite = nameOf(consts.spriteOrder, spriteId + 1) or spriteId,
-      y = rom:byte(bank, cursor + 1) - 4,
-      x = rom:byte(bank, cursor + 2) - 4,
-      movementId = movement,
-      movement = nameOf(consts.spriteMovementOrder, movement + 1) or movement,
-      radius = { y = math.floor(radius / 16), x = radius % 16 },
-      -- PAL_NPC_* = PAL_OW_* + 1; 0 keeps the sheet's own palette.
-      paletteId = palette > 0 and palette - 1 or nil,
-      palette = palette > 0 and nameOf(consts.owPaletteOrder, palette) or nil,
-      -- A mask of (1 << MORN/DAY/NITE/EVE); $ff is every time.
-      timeOfDay = rom:byte(bank, cursor + 6),
-      typeId = kind,
-      type = nameOf(consts.objectTypeOrder, kind + 1) or kind,
-      sight = sight,
-      script = pointer,
-      scriptKey = hex(bank, pointer),
-      eventFlag = flag ~= 0xffff and flag or nil,
-    }
-    if kind == OBJECTTYPE_ITEMBALL then
-      object.item = pointer % 256
-      object.quantity = math.floor(pointer / 256)
-    end
-    if spriteId == world.spriteMonIcon then
-      -- pokemon_event: the radius byte is the species' low byte, and the
-      -- sight byte carries its ninth bit and the form.
-      object.radius = nil
-      local ext = math.floor(sight / 2 ^ world.monExtSpeciesBit) % 2
-      object.monIcon = { species = radius + ext * 256, form = sight % 32 }
-    end
-    objects[i] = object
+    objects[i] = self:readObjectEvent(bank, cursor, i)
     cursor = cursor + world.objectEventSize
   end
 
