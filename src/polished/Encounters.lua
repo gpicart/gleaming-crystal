@@ -3,22 +3,21 @@
 -- encounters.lua keeps Crystal's keys (grass, water, fishGroups, trees,
 -- rocks, treeSets, treeMonsAsleep, bugContest, swarmGrass, swarmWater,
 -- roamMaps, roamMons) and adds what Polished has on top.  What differs,
--- checked against polishedcrystal v3.2.3 (data/wild/*.asm,
+-- checked against polishedcrystal v3.3.0 (data/wild/*.asm,
 -- engine/overworld/wildmons.asm, engine/events/fish.asm, treemons.asm):
 --
 --   * Every species is a `dp` pair, so a slot can name a form.
 --   * A level above MAX_LEVEL is LEVEL_FROM_BADGES + N: the encounter is
 --     BadgeBaseLevels[badges] + N (AdjustLevelForBadges).  Such a slot keeps
 --     its raw `level` and says `levelFromBadges = N`.
---   * Grass has three rates and lists (morning, day, night); the evening
+--   * Grass has one rate and three lists (morning, day, night); the evening
 --     uses the day list 60% of the time and the night list otherwise
 --     (GetTimeOfDayNotEve).  The slot probabilities are a table of their own
 --     (GrassMonProbTable, WaterMonProbTable).
 --   * The Orange Islands have grass and water tables of their own.
 --   * Fishing: a map's group comes from FishMonMaps, not the map header.  A
---     group row is the bite chance, the bite-or-item chance and three rods;
---     a rod row whose species is 0 is the time-of-day fish, decoded from
---     Fish.TimeEncounter.  FishItems is the item each rod can pull up.
+--     group row is the bite chance, the bite-or-item chance and three rods.
+--     FishItems is the item each rod can pull up.
 --   * Trees, rocks and the bug contest: `db %, dp species, db level` rows
 --     (the contest's are min and max levels, with no terminator).
 --   * AsleepTreeMons: four `dr` offsets (morning, day, night, evening) to
@@ -84,10 +83,11 @@ function Encounters:readWildTable(label, grass)
     end
     local entry
     if grass then
+      -- One rate for the whole day; the cache keeps it by time.
       local rates, lists = {}, {}
       for t, time in ipairs(TIMES) do
-        rates[time] = b(1 + t)
-        lists[time] = slots(2 + #TIMES + (t - 1) * count * 3)
+        rates[time] = b(2)
+        lists[time] = slots(3 + (t - 1) * count * 3)
       end
       entry = { map = map, rates = rates, slots = lists }
     else
@@ -105,37 +105,13 @@ function Encounters:readProbabilities(label, count)
   return out
 end
 
--- Fish.TimeEncounter: `cp NITE / sbc a / and DAY - NIGHT / add NIGHT`, so
--- the two species come from the code's own immediates.
-function Encounters:readTimeFish()
-  local at = self.symbols["Fish.TimeEncounter"]
-  if not at then return nil end
-  local code = self.rom:bytes(at[1], at[2], 16)
-  for i = 1, #code - 6 do
-    if code[i] == 0xfe and code[i + 2] == 0x9f and code[i + 3] == 0xe6 and code[i + 5] == 0xc6 then
-      local night = code[i + 6]
-      local day = (night + code[i + 4]) % 256
-      return {
-        before = code[i + 1],   -- wTimeOfDay below this (MORN, DAY): `day`
-        day = self:readDp(day, 0),
-        night = self:readDp(night, 0),
-      }
-    end
-  end
-end
-
-function Encounters:readRod(bank, address, timeFish)
+function Encounters:readRod(bank, address)
   local list = {}
   for i = 0, MAX_ROD - 1 do
     if not fits(address + i * TREE_ROW, TREE_ROW) then break end
     local row = self.rom:bytes(bank, address + i * TREE_ROW, TREE_ROW)
     local entry = self:wildMon(row[4], row[2], row[3])
     entry.chance = row[1]
-    if row[2] == 0 then
-      entry.species, entry.form = nil, nil
-      entry.timeOfDay = true
-      if timeFish then entry.day, entry.night = timeFish.day, timeFish.night end
-    end
     list[#list + 1] = entry
     if row[1] >= 0xfe then break end -- the 100% row ends a list
   end
@@ -146,7 +122,6 @@ function Encounters:readFishing()
   local wild = self.manifest.constants.wildLayout
   local order = self.manifest.constants.fishGroupOrder
   local at = self:symbol("FishGroups")
-  local timeFish = self:readTimeFish()
   local groups = {}
   for index = 1, wild.numFishGroups do
     local base = at.address + (index - 1) * wild.fishGroupLength
@@ -157,9 +132,9 @@ function Encounters:readFishing()
       index = index - 1,
       chance = row[1],
       itemChance = row[2],
-      old = self:readRod(at.bank, row[3] + row[4] * 256, timeFish),
-      good = self:readRod(at.bank, row[5] + row[6] * 256, timeFish),
-      super = self:readRod(at.bank, row[7] + row[8] * 256, timeFish),
+      old = self:readRod(at.bank, row[3] + row[4] * 256),
+      good = self:readRod(at.bank, row[5] + row[6] * 256),
+      super = self:readRod(at.bank, row[7] + row[8] * 256),
     }
   end
   local itemAt = self:symbol("FishItems")
@@ -169,7 +144,7 @@ function Encounters:readFishing()
     local id = self.rom:byte(itemAt.bank, itemAt.address + i - 1)
     items[rod] = itemOrder[id + 1] or id
   end
-  return groups, items, timeFish
+  return groups, items
 end
 
 -- TreeMonMaps, RockMonMaps and FishMonMaps: `map_id, db value` to $ff.
@@ -401,7 +376,7 @@ function Encounters:extractEncounters()
   end
   self:tick("Wild Pokemon", 1, 4)
 
-  local fishGroups, fishItems, timeFish = self:readFishing()
+  local fishGroups, fishItems = self:readFishing()
   local fishMaps = self:readMapTable("FishMonMaps", self.manifest.constants.fishGroupOrder)
   self:tick("Wild Pokemon", 2, 4)
 
@@ -421,7 +396,6 @@ function Encounters:extractEncounters()
     fishGroups = fishGroups,
     fishMaps = fishMaps,
     fishItems = fishItems,
-    timeFish = timeFish,
     trees = self:readMapTable("TreeMonMaps", setOrder),
     rocks = self:readMapTable("RockMonMaps", setOrder),
     treeSets = self:readTreeSets(),

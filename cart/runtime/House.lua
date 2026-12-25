@@ -205,9 +205,9 @@ House.DEFAULT_BED = 2
 -- the Lady, and her hat and hair are purple, not the Lady's own red: on
 -- the store's yellow floor purple stands out most, in 2D and in 3D.
 -- `palette` is an object_event's palette override (8 + the OBJ palette,
--- Palettes.objectPaletteId): 12, the purple one.
+-- Palettes.objectPaletteId): 11, the purple one.
 House.AGENT = { map = "GOLDENROD_DEPT_STORE_1F", x = 15, y = 5, sprite = "SPRITE_LADY",
-  palette = 12, movement = "STANDING_LEFT" }
+  palette = 11, movement = "STANDING_LEFT" }
 
 House.TEXT = {
   agentEarly = "Looking for a\nhome? Come back\vonce you've made\na name for\vyourself.",

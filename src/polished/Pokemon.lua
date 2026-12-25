@@ -5,7 +5,7 @@
 -- the data is the same (baseStats, types, catchRate, growthRate, eggGroups,
 -- tmhm, evolutions, levelMoves, eggMoves, spriteFront, spriteBack) and new
 -- ones where Polished adds data (abilities, evYield, palettes, forms).
--- What differs from Crystal, checked against polishedcrystal v3.2.3:
+-- What differs from Crystal, checked against polishedcrystal v3.3.0:
 --
 --   * Species ids are 9 bits.  A `dp` pair is the species' low byte, then a
 --     byte with the ninth bit at MON_EXTSPECIES_F and the form in the low

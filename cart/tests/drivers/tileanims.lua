@@ -7,12 +7,12 @@
 --   TILE_ANIM_PART=copies ...   # only PR 2's half (waterfalls: TILE_ANIM_PART=falls)
 --   TILE_ANIM_PART=gates ...    # only PR 3's: Ilex's trees, the spinner, the border
 --
--- The converted tilesets carry an `anim` with Polished's buffer scrolls; on
+-- The converted tilesets carry an `anim` that runs the engine's clock; on
 -- each map of TILE_ANIM_MAPS (default: the first map of each tileset that
 -- draws a waterfall) the player stands south of a waterfall, the engine's
 -- tile clock runs, the map has animated cells, and two
 -- shots 24 frames apart are taken in 2D (<map>-2d-a/b.png).  With Gmarc's
--- mod: its WaterAnimation reads the same rows, and the same two shots in 3D
+-- mod: the same two shots in 3D
 -- (<map>-3d-a/b.png).  The shots differ only by the animation when nobody
 -- walks in view, so their checksums are printed for comparison.
 local L = dofile(os.getenv("POLISHED_CART_DIR") .. "/tests/drivers/lib.lua")
@@ -120,7 +120,7 @@ gates = function(game, world, Pipelines, voxel)
   world:setEngineFlag(flag, false)
   L.check(world:animRow(spec) == layer.frames, "calm: the trees' idle row (%s)", tostring(world:animRow(spec)))
   -- One tick of the clock between the two shots: the trees' frame flips
-  -- every pass (TileAnims.FRAME.ForestTree*).
+  -- every pass (TileAnims.FRAME.AnimateForestTreeTiles).
   local tick = tts.anim and tts.anim.period or 25
   shots(game, Pipelines, voxel, id:lower() .. "-calm", tick)
   world:setEngineFlag(flag, true)
@@ -182,18 +182,17 @@ return function(game)
   L.check(world and world.map, "the world is up")
   world.mapScenes.ELMS_LAB, world.mapScenes.PLAYERS_HOUSE_1F, world.mapScenes.NEW_BARK_TOWN = 6, 1, 1
 
-  -- The data: Johto's records carry the waterfall's scroll.
-  local animated, rows = 0, 0
+  -- The data: Johto's records run the program's ten frames a pass.
+  local animated = 0
   for id, ts in pairs(world.tilesets or {}) do
     if type(ts) == "table" and ts.anim and ts.anim.frames then
       animated = animated + 1
-      rows = rows + #ts.anim.frames
-      if id == "TILESET_JOHTO_1" or id:match("^TILESET_JOHTO_1@") then
-        L.check(ts.anim.period == 22, "%s: a pass is 22 frames (%s)", id, tostring(ts.anim.period))
+      if id == "TILESET_JOHTO_TRADITIONAL" or id:match("^TILESET_JOHTO_TRADITIONAL@") then
+        L.check(ts.anim.period == 10, "%s: a pass is 10 frames (%s)", id, tostring(ts.anim.period))
       end
     end
   end
-  L.say("%d tileset records animate, %d rows", animated, rows)
+  L.say("%d tileset records animate", animated)
   L.check(animated > 0, "some tileset animates")
 
   local Voxel = cartModule(game, "compat.Voxel")
@@ -264,11 +263,6 @@ return function(game)
     if voxel then
       Pipelines.setLevel("voxel", 1)
       L.U.wait(120)
-      -- (WaterAnimation is bound to the world by the 3D pass's first atlas.)
-      local specs = Voxel.state.exports.lib.require("WaterAnimation").specs(ts)
-      local scrolls = 0
-      for _, spec in ipairs(specs or {}) do if spec.kind == "scroll" then scrolls = scrolls + 1 end end
-      L.check(scrolls > 0, "%s: the voxel mod reads %d scrolled tiles", mapId, scrolls)
       L.U.shot(game, L.out .. "/" .. name .. "-3d-a.png")
       L.U.wait(24)
       L.U.shot(game, L.out .. "/" .. name .. "-3d-b.png")

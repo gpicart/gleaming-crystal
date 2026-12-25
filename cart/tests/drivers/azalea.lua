@@ -234,7 +234,10 @@ return function(game)
     local Palettes = require("src.world.gen2.Palettes")
     local set = Palettes.bgSet(game.data.gen2Palettes, world.map.def, world.daytime)
     local pal = game.data.gen2Palettes.polished
-    local source = pal.specialSources["12:7e64"]
+    local rule = require((L.cart(game).path:gsub("[/\\]", ".")) .. ".runtime.MapPalettes")
+      .specialRule(pal, world.map.def, world.daytime)
+    local source = rule and pal.specialSources[rule.source]
+    source = source and source.overcast or source
     local want = source and (source[world.daytime] or source.DAY)
     L.check(want and set and set[1][1][1] == want[1][1][1] and set[2][2][2] == want[2][2][2],
       "Tuesday: the overcast colours (%02d:%02d, %s)", world:hour(), world:minute(), tostring(world.daytime))

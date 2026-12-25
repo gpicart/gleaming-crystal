@@ -105,10 +105,10 @@ end
 --               (colours 1 and 2 of PAL_BATTLE_BG_*_HP)
 --   expGender   GenderAndExpBarPals: two colours (PAL_BATTLE_BG_EXP_GENDER)
 --   status      StatusIconPals: one colour per GetStatusConditionIndex value
---               (OK, PSN, PAR, SLP, BRN, FRZ, FNT, TOX)
+--               (OK, PSN, PAR, SLP, BRN, FRZ, TOX, FNT)
 --   categories  CategoryIconPals: two colours per category
 --   types       TypeIconPals: one colour per type, and one past the last
-Graphics.STATUS_ORDER = { "OK", "PSN", "PAR", "SLP", "BRN", "FRZ", "FNT", "TOX" }
+Graphics.STATUS_ORDER = { "OK", "PSN", "PAR", "SLP", "BRN", "FRZ", "TOX", "FNT" }
 
 function Graphics:extractBattleUi()
   self:beginStage("Battle screen colours")
@@ -143,6 +143,26 @@ function Graphics:extractBattleUi()
   return out
 end
 
+-- wPlayerGender's order: the rows of PackPals and PokegearInterfacePals.
+Graphics.PLAYERS = { "male", "female", "enby", "beta" }
+
+-- OverworldMonIconColors: two bytes a species, normal and shiny, each one
+-- more than (light << 4 | dark), two PAL_OW_* numbers (DecodeMonIconPal).
+-- Returns the dark ones and the light ones, { normal, shiny } by species.
+function Graphics:readOverworldIconColors()
+  local at = self:symbol("OverworldMonIconColors")
+  local darks, lights = {}, {}
+  for index, species in ipairs(self.manifest.constants.speciesOrder or {}) do
+    local dark, light = {}, {}
+    for shiny = 1, 2 do
+      local pair = (self.rom:byte(at.bank, at.address + (index - 1) * 2 + shiny - 1) - 1) % 0x100
+      dark[shiny], light[shiny] = pair % 16, math.floor(pair / 16)
+    end
+    darks[species], lights[species] = dark, light
+  end
+  return darks, lights
+end
+
 -- The summary screen's data (phase 5, PR 3; engine/pokemon/summary/*.asm):
 --   abilities   AbilityDescriptions: a dw table of strings in its own bank,
 --               one per ability in constants order ("\n" between lines)
@@ -160,8 +180,10 @@ end
 --                 number (LoadTMHMIconPalette); every TM and HM draws TMHMIcon
 --   overworldIconPals  OverworldMonIconColors: a mon's PAL_OW_* index when
 --                 its icon walks the map (a grotto's mon, GetOverworldMonIconPalette),
---                 by species, { normal, shiny } (the high and low nibbles);
---                 the forms' rows past the species are not read
+--                 by species, { normal, shiny }; the forms' rows past the
+--                 species are not read
+--   overworldIconLights  the same for the icon's light colour, which is
+--                 colour 2 of that palette (CopyMonIconLightColor)
 -- Kurt's Apricorn menu (ui/ApricornMenu.lua):
 --   apricornIcon    ApricornIcon, the one picture every Apricorn draws
 --   apricornColors  ApricornIconPalettes: two colours per Apricorn, by its
@@ -176,7 +198,7 @@ function Graphics:extractSummaryUi()
       .. "KeyItemIconPalettes, TMHMTypeIconPals, OverworldMonIconColors, Characteristics, SummaryScreen_Egg, EggPic, "
       .. "ApricornIconPalettes",
     abilities = {}, itemIcons = {}, itemColors = {}, characteristics = {}, eggStatus = {},
-    keyItemIcons = {}, keyItemColors = {}, tmColors = {}, tmIcon = "TMHMIcon", overworldIconPals = {},
+    keyItemIcons = {}, keyItemColors = {}, tmColors = {}, tmIcon = "TMHMIcon",
     apricornIcon = "ApricornIcon", apricornColors = {},
   }
   local at = self:symbol("AbilityDescriptions")
@@ -234,11 +256,7 @@ function Graphics:extractSummaryUi()
     if ok and where then paint[key] = self:colors(where.bank, where.address, 16) end
   end
   out.smearglePaint = paint
-  local owPals = self:symbol("OverworldMonIconColors")
-  for index, species in ipairs(constants.speciesOrder or {}) do
-    local b = self.rom:byte(owPals.bank, owPals.address + index - 1)
-    out.overworldIconPals[species] = { math.floor(b / 16), b % 16 }
-  end
+  out.overworldIconPals, out.overworldIconLights = self:readOverworldIconColors()
   -- data/characteristics.asm: NUM_STATS * 5 pointers, HP, Atk, Def, SAt,
   -- SDf, Spe, five lines each (.TN_PrintCharacteristics picks one).
   local chara = self:symbol("Characteristics")
@@ -292,14 +310,13 @@ end
 
 -- The pack screen (phase 7, PR 5a): engine/items/pack.asm and
 -- engine/gfx/cgb_layouts.asm.
---   palettes            MalePackPals, FemalePackPals and EnbyPackPals, eight
---                       BG palettes each (_CGB_PackPals loads one set)
+--   palettes            PackPals, eight BG palettes for each of the four
+--                       players (_CGB_PackPals loads one set)
 --   leftColumn          Pack_InitGFX.PackLeftColumnTilemapString: rows of
 --                       VRAM tile ids from (0,1), each row ended by 0, the
 --                       whole string by $ff
 -- The tiles are menu_gfx's PackInterfaceGFX (vTiles2 $01..$27) and the
 -- pocket's Pack<gender><n>GFX (vTiles2 $28..$40).
-Graphics.PACK_PALETTES = { male = "MalePackPals", female = "FemalePackPals", enby = "EnbyPackPals" }
 
 -- A left column's tilemap string: rows of tile ids, each ended by 0, the
 -- whole string by $ff.
@@ -325,13 +342,13 @@ function Graphics:extractPackUi()
   local out = {
     generation = 2,
     engine = "polished",
-    source = "ROM:MalePackPals, FemalePackPals, EnbyPackPals, Pack_InitGFX.PackLeftColumnTilemapString, "
+    source = "ROM:PackPals, Pack_InitGFX.PackLeftColumnTilemapString, "
       .. "MartMenuPals, BuyMenu_InitGFX.BuyLeftColumnTilemapString, BagString, OwnedTMString, UnownedTMString",
     palettes = {},
   }
-  for gender, label in pairs(Graphics.PACK_PALETTES) do
-    local at = self:symbol(label)
-    out.palettes[gender] = self:palettes(at.bank, at.address, 8)
+  local at = self:symbol("PackPals")
+  for index, player in ipairs(Graphics.PLAYERS) do
+    out.palettes[player] = self:palettes(at.bank, at.address + (index - 1) * 8 * 8, 8)
   end
   out.leftColumn = self:tileRows("Pack_InitGFX.PackLeftColumnTilemapString")
   -- Phase 11, PR 1: the mart's buy screen shares the pack's interface tiles.
@@ -345,8 +362,8 @@ function Graphics:extractPackUi()
   out.martLeftColumn = self:tileRows("BuyMenu_InitGFX.BuyLeftColumnTilemapString")
   out.martStrings = {}
   for key, label in pairs({ bag = "BagString", owned = "OwnedTMString", unowned = "UnownedTMString" }) do
-    local at = self:symbol(label)
-    out.martStrings[key] = self.text:string(at.bank, at.address)
+    local text = self:symbol(label)
+    out.martStrings[key] = self.text:string(text.bank, text.address)
   end
   self:write("pack_ui", out)
   return out
@@ -536,8 +553,9 @@ end
 --   cards.clock/phone/radio   the RLE tilemaps (value, count) to $ff,
 --                             unpacked over the <BLACK> fill
 --   palMap                    TownMapPals.PalMap: a palette per tile $00-$3f
---   bgPals                    PokegearPals (8); interface.female/enby the
---                             palette 0 _CGB_PokegearPals swaps in
+--   bgPals                    the male player's palette 0, then PokegearPals
+--                             (7); interface has each player's palette 0
+--                             (PokegearInterfacePals)
 --   obPals                    PokegearOBPals (3), then PokegearFlyPalette
 --   texts                     " Switch▶", "Where?" and the times of day
 -- The tiles are menu_gfx's TownMapGFX (vTiles2 $00), PokegearGFX ($50) and
@@ -547,7 +565,7 @@ Graphics.POKEGEAR_TIMES = { morn = "MORN_String", day = "DAY_String", nite = "NI
 
 -- LoadStation_*: the name each station prints at (2,9).
 Graphics.POKEGEAR_STATIONS = {
-  OAKS_POKEMON_TALK = "OaksPkmnTalkName", POKEDEX_SHOW = "PokedexShowName",
+  OAKS_POKEMON_TALK = "OaksPkmnTalkName",
   POKEMON_MUSIC = "PokemonMusicName", LUCKY_CHANNEL = "LuckyChannelName",
   BUENAS_PASSWORD = "BuenasPasswordName", UNOWN_RADIO = "UnknownStationName",
   PLACES_AND_PEOPLE = "PlacesAndPeopleName", LETS_ALL_SING = "LetsAllSingName",
@@ -599,9 +617,11 @@ function Graphics:extractPokegearUi()
     local at = self:symbol(label)
     return self:palettes(at.bank, at.address, count)
   end
-  pcall(function() out.bgPals = pals("PokegearPals", 8) end)
-  pcall(function() out.interface.female = pals("FemalePokegearInterfacePalette", 1)[1] end)
-  pcall(function() out.interface.enby = pals("EnbyPokegearInterfacePalette", 1)[1] end)
+  pcall(function()
+    local interface = pals("PokegearInterfacePals", #Graphics.PLAYERS)
+    for index, player in ipairs(Graphics.PLAYERS) do out.interface[player] = interface[index] end
+    out.bgPals = { interface[1], unpack(pals("PokegearPals", 7)) }
+  end)
   pcall(function()
     out.obPals = pals("PokegearOBPals", 3)
     out.obPals[4] = pals("PokegearFlyPalette", 1)[1]
@@ -620,11 +640,11 @@ function Graphics:extractPokegearUi()
   out.days = {}
   for i, label in ipairs(Graphics.POKEGEAR_DAYS) do
     pcall(function()
-      local at = self:symbol("PrintDayOfWeek." .. label)
+      local at = self:symbol("_PrintDayOfWeek." .. label)
       out.days[i] = self.text:string(at.bank, at.address)
     end)
   end
-  str("day", "PrintDayOfWeek.Day")
+  str("day", "_PrintDayOfWeek.Day")
   out.stations = {}
   for key, label in pairs(Graphics.POKEGEAR_STATIONS) do
     pcall(function()
@@ -659,9 +679,8 @@ end
 --                   colours (text, background, border, window) and its name
 --                   from BillsPC_ThemeNames (`dr` offsets from the table)
 --   defaultThemes   BillsPC_DefaultBoxThemes: each box's theme (1-based)
---   pokerusShiny    the two colours of .PokerusAndShinyPals
---   cursor          .CursorPal (the cursor's four)
---   pack            .PackPal (the Pack icon's four)
+--   cursor          .BillsPC_CursorPal (the cursor's four)
+--   pack            .BillsPC_PackPal (the Pack icon's four)
 --   cursorModes     _BillsPC_SetCursorMode.CursorPals: two colours per mode
 --                   (menu, swap, item)
 --   gender          GenderAndExpBarPals' two colours (female, male)
@@ -698,9 +717,8 @@ function Graphics:extractPcUi()
       out[key] = self:colors(at.bank, at.address, n)
     end)
   end
-  pal("pokerusShiny", "BillsPC_PreviewTheme.PokerusAndShinyPals", 2)
-  pal("cursor", "BillsPC_PreviewTheme.CursorPal", 4)
-  pal("pack", "BillsPC_PreviewTheme.PackPal", 4)
+  pal("cursor", "BillsPC_PreviewTheme.BillsPC_CursorPal", 4)
+  pal("pack", "BillsPC_PreviewTheme.BillsPC_PackPal", 4)
   pal("cursorModes", "_BillsPC_SetCursorMode.CursorPals", 6)
   pal("gender", "GenderAndExpBarPals", 2)
   pal("obPals", "PokegearOBPals", 32)

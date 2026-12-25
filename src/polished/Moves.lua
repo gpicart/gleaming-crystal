@@ -1,7 +1,7 @@
 -- Polished Crystal's moves and type chart (docs/dev/phase1-plan.md,
 -- PR 5).  A mixin, like World.lua: Extractor.lua copies these methods onto
 -- itself.  moves.lua and type_chart.lua keep Crystal's shapes; what differs,
--- checked against polishedcrystal v3.2.3:
+-- checked against polishedcrystal v3.3.0:
 --
 --   * Moves rows are MOVE_LENGTH (8) bytes: the eighth is the category
 --     (physical, special, status), which in Polished belongs to the move.

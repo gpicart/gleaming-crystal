@@ -174,7 +174,7 @@ end
 function VoxelAtlas.rowOf(layer, timer)
   local world = VoxelAtlas.world
   if not (world and world.animRow) then return timer + 1 end
-  local ok, row = pcall(world.animRow, world, { kind = "cart-strip", gate = layer.gate, frames = layer.frames or 8 })
+  local ok, row = pcall(world.animRow, world, { kind = "cart-strip", gate = layer.gate, fast = layer.fast, frames = layer.frames or 8 })
   return ok and type(row) == "number" and row or timer + 1
 end
 

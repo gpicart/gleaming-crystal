@@ -224,7 +224,7 @@ eq(CaughtData.landmarkIndex(131), 131, "an index above $7f is kept")
 
 -- ------- helpers
 eq(Summary.statusIndex("poison"), 1, "poison is 1")
-eq(Summary.statusIndex("toxic"), 7, "toxic is 7")
+eq(Summary.statusIndex("toxic"), 6, "toxic is 6")
 eq(Summary.statusIndex("sleep"), 3, "sleep is 3")
 eq(Summary.statusIndex(nil), 0, "none is 0")
 eq(Summary.expPixels(22000, 21760, 24294), 6, "CalcExpBar's fill")

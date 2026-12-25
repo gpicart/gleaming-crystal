@@ -29,7 +29,7 @@ TutorSprite.SOURCE = "sage.png"
 TutorSprite.FILE = "cart_move_tutor.png"
 TutorSprite.FRAMES = 6
 TutorSprite.PALETTE = "PAL_OW_PURPLE"
-TutorSprite.PALETTE_ID = 4
+TutorSprite.PALETTE_ID = 3
 TutorSprite.SPECIAL = "Special_MoveTutor"
 
 -- "." white, "l" light (skin), "d" dark (the gown), "#" black.

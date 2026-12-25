@@ -415,7 +415,7 @@ function PlayStyle.context(cache, Options)
   local init = title.initOptions or {}
   local font = load("font") or {}
   local graphics = (load("menu_gfx") or {}).graphics or {}
-  local tiles = graphics["SetInitialOptions.BGTiles"]
+  local tiles = graphics["OptionsShared_LoadEdgeTiles.BGTiles"]
   local romText = load("rom_text") or {}
   -- ANY STARTER's list.
   local listCtx = StarterList().context(cache)

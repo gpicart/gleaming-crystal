@@ -49,7 +49,7 @@ AgentPhone.TITLE = "Estate Agent"
 -- The engine's ANYTIME (MORN | DAY | NITE).
 AgentPhone.ANYTIME = 7
 -- Her map sprite in the phone: the agent's (House.AGENT), PAL_OW_PURPLE.
-AgentPhone.SPRITE = { name = "SPRITE_LADY", palette = 4 }
+AgentPhone.SPRITE = { name = "SPRITE_LADY", palette = 3 }
 
 AgentPhone.state = {}
 

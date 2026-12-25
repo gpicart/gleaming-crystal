@@ -44,7 +44,7 @@ FruitTrees.KINDS = {
   -- when there is nothing"): a mound of soft soil, drawn in the sheet's
   -- own shades (FruitTrees.SOIL) and worn in the brown OW palette, so it
   -- reads on the field in 2D and stands as a low heap in 3D.
-  SOIL = { soil = true, palette = "PAL_OW_BROWN", paletteId = 3 },
+  SOIL = { soil = true, palette = "PAL_OW_BROWN", paletteId = 4 },
 }
 FruitTrees.ORDER = { "APRICORN", "BERRY", "PICKED", "GROWING", "GARDEN_APRICORN", "GARDEN_BERRY", "SOIL" }
 -- The soft soil mound, bottom-aligned in the 16x16 frame: . is white

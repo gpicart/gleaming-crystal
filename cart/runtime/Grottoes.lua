@@ -157,6 +157,11 @@ function Grottoes.apply(mod, cache, Log)
   local function save() local g = game() return g and g.save end
   local function world() local g = game() return g and g.world end
   local function answer(vm, v) vm.scriptVar = v end
+  -- The grotto's leaves take the colours of the map it was entered from.
+  require(runtime .. "MapPalettes").grottoEntrance = function()
+    local st = Grottoes.state(save())
+    return st and st.backMap
+  end
   -- The item's number in Polished's own numbering, as the cartridge leaves
   -- it in hScriptVar: the cart's items past 255 (Mulch is 288) do not fit
   -- the byte, so the script's ITEM_FROM_MEM and USE_SCRIPT_VAR rows get the
@@ -271,9 +276,11 @@ function Grottoes.apply(mod, cache, Log)
   -- SPRITE_GROTTO_MON: the content's mon as its icon (GetMonSprite.GrottoMon).
   local World = require("src.world.gen2.World")
   local okUi, ui = pcall(cache.data, cache, "summary_ui")
-  local owPals = okUi and ui and ui.overworldIconPals or {}
+  ui = okUi and ui or {}
   local okC, consts = pcall(cache.data, cache, "constants")
-  local owPaletteOrder = okC and consts and consts.owPaletteOrder or {}
+  local colors = { owPals = ui.overworldIconPals, owLights = ui.overworldIconLights,
+    owOrder = okC and consts and consts.owPaletteOrder }
+  local paint = require(runtime .. "MonIconObjects").paint
   local grottoDefs = {}
   local resolveSprite = Patch.original(World, "resolveSprite")
   Patch.wrap(World, "resolveSprite", function(self, sprite, ...)
@@ -281,14 +288,13 @@ function Grottoes.apply(mod, cache, Log)
       local content = Grottoes.current(Grottoes.state(self.game and self.game.save))
       if not (content and content.type == Grottoes.POKEMON and content.species) then return nil end
       local def = self:breedmonSpriteDef(content.species)
-      local pal = owPals[content.species]
-      if not (def and pal) then return def end
-      -- GetOverworldMonIconPalette: the mon's own PAL_OW_* (the engine's
+      if not def then return nil end
+      -- GetOverworldMonIconPalette: the mon's own colours (the engine's
       -- breedmon sprite is always PAL_OW_RED, as Crystal's Day Care mons).
       if not grottoDefs[content.species] then
         local copy = {}
         for k, v in pairs(def) do copy[k] = v end
-        copy.paletteId, copy.palette = pal[1], owPaletteOrder[pal[1] + 1] or def.palette
+        paint(copy, colors, content.species, false)
         grottoDefs[content.species] = copy
       end
       return grottoDefs[content.species]

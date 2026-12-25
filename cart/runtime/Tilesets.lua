@@ -212,8 +212,7 @@ function Tilesets.definition(def, plan, image, roofName, split)
 end
 
 -- Polished's tile animations on the new ids (TileAnims.lua): the engine's
--- `anim` (the buffer scrolls, and the clock), and `cartAnim`, the copied
--- tiles' layers ({ tile, sheet }, compat/TileAnimLayers.lua).  Returns the
+-- `anim` (its clock), and `cartAnim`, the animated tiles' layers ({ tile, sheet }, compat/TileAnimLayers.lua).  Returns the
 -- layers with their frames, for Tilesets.convertAll to write the strips.
 function Tilesets.animate(result, def, plan)
   local layers = TileAnims.layers(def.animProgram, plan.sources, plan.tileAttrs, result.image)
@@ -222,9 +221,9 @@ function Tilesets.animate(result, def, plan)
     layer.sheet = TileAnims.sheetPath(Tilesets.IMAGE_DIR, layer.key)
     cart = cart or {}
     cart[#cart + 1] = { tile = layer.tile, sheet = layer.sheet, frames = TileAnims.rows(layer.entry),
-      gate = layer.entry.gate }
+      gate = layer.entry.gate, fast = layer.entry.fast }
   end
-  result.anim = TileAnims.convert(def.animProgram, plan.sources, layers)
+  result.anim = TileAnims.convert(def.animProgram, layers)
   result.cartAnim = cart
   return layers
 end

@@ -1,8 +1,8 @@
 -- Polished's tile animations on the converted tilesets
--- (docs/dev/tile-anims-plan.md).
+-- (docs/dev/tile-anims-plan.md; checked against polishedcrystal v3.3.0).
 --
 -- The extractor keeps each tileset's animation program as the ROM has it
--- (`animProgram`, src/polished/World.lua): one row a frame, in VRAM bank 0
+-- (`animProgram`, src/polished/World.lua): one row a frame
 -- (engine/tilesets/tileset_anims.asm, home/video.asm AnimateTileset).  The
 -- engine animates a tileset from `tileset.anim` (World:pollTileAnim,
 -- World:animLayers) and so does the voxel mod (WaterAnimation.specs), both
@@ -10,154 +10,164 @@
 -- of the converted tileset (Tilesets.lua: one id per VRAM tile and
 -- attributes, `sources` naming each id's VRAM tile).
 --
--- PR 1: the buffer scrolls.  A WriteTileToBuffer / ScrollTile* /
--- ReadTileFromBuffer run rotates one tile a pass: the waterfalls
--- (ScrollTileDown three times) and the side-to-side water
--- (ScrollTileRightLeft).  Crystal's `WriteTileFromAnimBuffer` row with
--- `scroll = { h, v }` is the same thing, and both the engine and the mod
--- draw it.
+-- Two kinds of row move a tile in v3.3.0: the routines that copy a frame
+-- over it, and the scroll of four tiles in a row.  Each animated tile gets a strip of eight rows, one a tick of
+-- the engine's 0-7 timer, drawn by compat/TileAnimLayers.lua.
 local TileAnims = {}
 
--- The engine's clock ticks once a period, and its 0..7 timer is what every
--- layer reads.  The period is the whole pass: one tick per pass of the
--- program, so a scroll moves as many pixels a tick as the ROM's pass does.
-function TileAnims.period(program)
-  return program and program.rows and #program.rows or 0
-end
+local TIMER = 8                   -- the engine's timer runs 0-7
+local PILLAR = "^AnimateTowerPillarTiles"
 
--- The scrolled buffers of a program: { [vram tile] = { h, v } }.  `v` is
--- pixels down a pass (negative: up); `h` counts the ScrollTileRightLeft
--- swings.  A run that moves nothing (the Tunnel's $30 and $31) is left out.
-function TileAnims.scrolls(program)
-  local out = {}
-  local pending, tile = nil, nil
+-- How many passes of the program one tick of the engine's timer stands for.
+-- One, but for Sprout Tower's pillars: their eight frames take four passes
+-- each (`maskbits 8, 2`), and nothing else moves there.
+function TileAnims.passes(program)
   for _, row in ipairs(program and program.rows or {}) do
-    local f = row.func
-    if f == "WriteTileToBuffer" and row.tile then
-      pending, tile = { h = 0, v = 0 }, row.tile
-    elseif pending and not row.tile and f == "ScrollTileDown" then
-      pending.v = pending.v + 1
-    elseif pending and not row.tile and f == "ScrollTileUp" then
-      pending.v = pending.v - 1
-    elseif pending and not row.tile and f == "ScrollTileRightLeft" then
-      pending.h = pending.h + 1
-    elseif f == "ReadTileFromBuffer" then
-      if pending and row.tile == tile and (pending.h ~= 0 or pending.v ~= 0) then
-        out[tile] = pending
-      end
-      pending, tile = nil, nil
-    end
+    if row.func and row.func:match(PILLAR) then return 4 end
   end
-  return out
+  return 1
 end
 
--- PR 2: the routines that copy a frame into a tile.  The extractor puts on
--- each such row the tile it writes (`dest`), the strip of its frames
--- (`strip`, `count`).  Which frame a routine copies depends on the ROM's
--- 0-7 timer (wTileAnimationTimer) at the moment its row runs:
-local FOUNTAIN = { 1, 2, 3, 4, 3, 4, 5, 1 }  -- AnimateFountain.FountainTilePointers
-local TOWER = { 1, 2, 3, 4, 5, 4, 3, 2 }     -- .TowerPillarTileFrameIndexes / $10
-local function half(t) return math.floor((t % 8) / 2) end -- `maskbits 4, 1`
+-- The engine's clock ticks once a period, and its 0-7 timer is what every
+-- layer reads: a row of the program is a frame.
+function TileAnims.period(program)
+  return program and program.rows and #program.rows * TileAnims.passes(program) or 0
+end
+
+-- Which frame (1-based) a routine copies, by the ROM's timer
+-- (wTileAnimationTimer) at the moment its row runs.
+local FOUNTAIN = { 1, 2, 3, 4, 3, 4, 5, 1 }  -- AnimateFountainTile.FountainTilePointers
+local TOWER = { 1, 2, 3, 4, 5, 4, 3, 2 }     -- .TowerPillarTiles1Pointers
+local function fourSlow(t) return math.floor(t / 2) % 4 + 1 end          -- `maskbits 4, 1`
+local function fourSlowAhead(t) return (math.floor(t / 2) + 2) % 4 + 1 end
+local function four(t) return t % 4 + 1 end                              -- `maskbits 4`
+local function eight(t) return t % 8 + 1 end                             -- `maskbits 8`
+local function twoSlow(t) return math.floor(t / 2) % 2 + 1 end           -- `maskbits 2, 1`
+local function two(t) return t % 2 + 1 end                               -- `maskbits 2`
+local function pillar(t) return TOWER[math.floor(t / 4) % 8 + 1] end     -- `maskbits 8, 2`
 TileAnims.FRAME = {
-  AnimateWaterTile = function(t) return half(t) + 1 end,
-  AnimateKantoWaterTile = function(t) return half(t) + 1 end,
-  AnimateKantoFlowerTile = function(t) return half(t) + 1 end,
-  LavaBubbleAnim2 = function(t) return half(t) + 1 end,
-  LavaBubbleAnim4 = function(t) return half(t) + 1 end,
-  LavaBubbleAnim1 = function(t) return (half(t) + 2) % 4 + 1 end, -- phase shift 2
-  LavaBubbleAnim3 = function(t) return (half(t) + 2) % 4 + 1 end,
-  AnimateRainPuddleTile = function(t) return t % 8 + 1 end,
-  AnimateRainWaterTile = function(t) return t % 8 + 1 end,
-  AnimateFarawayWaterTile = function(t) return t % 8 + 1 end,
-  AnimateLCDTile = function(t) return t % 8 + 1 end,
-  AnimateFountain = function(t) return FOUNTAIN[t % 8 + 1] end,
-  AnimateFlowerTile = function(t) return math.floor(t / 2) % 2 + 1 end,  -- `maskbits 2, 1`
-  AnimateTinyWaterTile = function(t) return math.floor(t / 2) % 2 + 1 end,
-  AnimateWhirlpoolTile = function(t) return t % 4 + 1 end,
-  AnimateTowerPillarTile = function(t) return TOWER[t % 8 + 1] end,
-  -- PR 3: the gated ones.  The spinner `maskbits 2, 1`; Ilex's trees
-  -- `maskbits 2`, the *2 rows a frame apart (`xor 1`), and those come
-  -- later in the pass, so theirs is the frame the pass leaves.
-  SpinnerAnimation = function(t) return math.floor(t / 2) % 2 + 1 end,
-  ForestTreeLeftAnimation = function(t) return t % 2 + 1 end,
-  ForestTreeRightAnimation = function(t) return t % 2 + 1 end,
-  ForestTree2LeftAnimation = function(t) return t % 2 + 1 end,
-  ForestTree2RightAnimation = function(t) return t % 2 + 1 end,
-  ForestTreeLeftAnimation2 = function(t) return (t + 1) % 2 + 1 end,
-  ForestTreeRightAnimation2 = function(t) return (t + 1) % 2 + 1 end,
-  ForestTree2LeftAnimation2 = function(t) return (t + 1) % 2 + 1 end,
-  ForestTree2RightAnimation2 = function(t) return (t + 1) % 2 + 1 end,
+  AnimateWaterTile = fourSlow, AnimateCaveWaterTile = fourSlow, AnimateRockTiles = fourSlow,
+  AnimateBuoyTiles = fourSlow, AnimateKantoFlowerTile = fourSlow, AnimateWhirlpoolTiles = fourSlow,
+  AnimateLavaBubbleTile2 = fourSlow, AnimateBigStarTile2 = fourSlow, AnimateSmallStarsTile2 = fourSlow,
+  AnimateLavaBubbleTile1 = fourSlowAhead, AnimateBigStarTile1 = fourSlowAhead,
+  AnimateSmallStarsTile1 = fourSlowAhead,
+  AnimateWaterfallTiles = four, AnimateFireTiles = four,
+  AnimateKantoBuoyTiles = eight, AnimateRainTiles = eight, AnimateKantoWaterTile = eight,
+  AnimateFarawayWaterTiles = eight, AnimateWaterBubbleTiles = eight, AnimateLCDTile = eight,
+  AnimateJudgeMachineTiles = eight, -- noise by rDIV: the extractor's eight samples
+  AnimateFountainTile = function(t) return FOUNTAIN[t % 8 + 1] end,
+  AnimateFlowerTile = twoSlow, AnimateDoubleStarTile = twoSlow, AnimateTinyWaterTiles = twoSlow,
+  AnimateTinyRockTiles = twoSlow, AnimateGameCornerTiles = twoSlow, AnimateFlagTiles1 = twoSlow,
+  AnimateFlagTiles2 = twoSlow, AnimateTorchTile = twoSlow, AnimateSpinnerTile = twoSlow,
+  AnimateForestTreeTiles = two,
+  AnimateTowerPillarTiles1 = pillar, AnimateTowerPillarTiles2 = pillar,
+  AnimateTowerPillarTiles3 = pillar, AnimateTowerPillarTiles4 = pillar,
+}
+
+-- The routines that read hVBlankCounter, not the timer: several of their rows
+-- run in one pass, so their tiles move within it.  Their strip's eight rows
+-- are a pass (TileAnimLayers.fastRow spreads them over it).
+TileAnims.FAST = {
+  AnimateTurbineTiles = two,          -- `maskbits 2`
+  AnimateTubeLightTiles = twoSlow,    -- `and %10`
+  AnimateLampLightTiles = twoSlow,
 }
 
 -- The routines that only animate behind a gate, and what the tile shows
 -- while it is shut (a strip's ninth row): the spinner writes its first
 -- frame unless wSpinning (the cart's `cartSpinning`, SpinTiles.lua); Ilex's
 -- trees write nothing unless the forest is restless
--- (ENGINE_HAVE_EXAMINED_GS_BALL, wCelebiEvent bit 2), so the tileset's own
--- tile stays.  compat/TileAnimLayers.lua reads the gates.
-local RESTLESS = { gate = "restless", idle = "static" }
+-- (ENGINE_HAVE_EXAMINED_GS_BALL, wCelebiEvent bit 2) and the park's lamps
+-- nothing but in the evening and at night, so the tileset's own tile stays.
+-- compat/TileAnimLayers.lua reads the gates.
 TileAnims.GATE = {
-  SpinnerAnimation = { gate = "spinning", idle = 1 },
-  ForestTreeLeftAnimation = RESTLESS, ForestTreeRightAnimation = RESTLESS,
-  ForestTree2LeftAnimation = RESTLESS, ForestTree2RightAnimation = RESTLESS,
-  ForestTreeLeftAnimation2 = RESTLESS, ForestTreeRightAnimation2 = RESTLESS,
-  ForestTree2LeftAnimation2 = RESTLESS, ForestTree2RightAnimation2 = RESTLESS,
+  AnimateSpinnerTile = { gate = "spinning", idle = 1 },
+  AnimateForestTreeTiles = { gate = "restless", idle = "static" },
+  AnimateLampLightTiles = { gate = "night", idle = "static" },
 }
 
--- The rows that move the timer: StandingTileFrame(8) once a pass, and
--- ScrollTileRightLeft, which moves it too (Cave, Ice Path, Tunnel).
-local TICKS = { StandingTileFrame = true, StandingTileFrame8 = true, ScrollTileRightLeft = true }
+-- The rows that move the timer, once a pass.
+local TICKS = { StandingTileFrame = true, StandingTileFrame8 = true }
 
--- The frame each copied tile shows over eight passes: { [vram tile] =
--- { strip, count, sequence = { 8 frame numbers, 1-based } } }.  The
--- engine's clock moves once a pass (TileAnims.period), so pass p shows the
--- frame the tile's last write of that pass left in VRAM, with the timer
--- run from 0 the way the ROM runs it.
-function TileAnims.frames(program)
-  local out = {}
-  local rows = program and program.rows or {}
-  local t = 0
-  for pass = 1, 8 do
-    for _, row in ipairs(rows) do
+local function newEntry(row, write)
+  local gate = TileAnims.GATE[row.func]
+  return { strip = write.strip, count = write.count, sequence = {},
+    gate = gate and gate.gate, idle = gate and gate.idle, fast = TileAnims.FAST[row.func] and true or nil }
+end
+
+-- Notes that `row` leaves frame `frame` on its tiles at step `step`.
+local function note(out, row, step, frame)
+  for _, write in ipairs(row.writes or {}) do
+    local entry = out[write.dest]
+    if not entry then
+      entry = newEntry(row, write)
+      out[write.dest] = entry
+    end
+    entry.sequence[step] = math.min(frame, write.count or TIMER)
+  end
+end
+
+-- The timer's routines over the eight ticks: each step shows the frame the
+-- tile's last write of its first pass left, with the timer run from 0 the
+-- way the ROM runs it.
+local function timedFrames(out, program)
+  local passes, t = TileAnims.passes(program), 0
+  for pass = 0, TIMER * passes - 1 do
+    for _, row in ipairs(program.rows) do
+      local frame = TileAnims.FRAME[row.func]
       if TICKS[row.func] then
-        t = (t + 1) % 8
-      else
-        local frame = row.dest and row.strip and TileAnims.FRAME[row.func]
-        if frame then
-          local entry = out[row.dest]
-          if not entry then
-            entry = { strip = row.strip, count = row.count, sequence = {} }
-            out[row.dest] = entry
-          end
-          entry.strip, entry.count = row.strip, row.count
-          local gate = TileAnims.GATE[row.func]
-          entry.gate, entry.idle = gate and gate.gate, gate and gate.idle
-          entry.sequence[pass] = math.min(frame(t), row.count or 8)
-        end
+        t = t + 1
+      elseif frame and pass % passes == 0 then
+        note(out, row, pass / passes + 1, frame(t))
       end
     end
   end
+end
+
+-- The VBlank's routines over one pass: step k is what the first frame of
+-- its eighth leaves, or the end of the pass before the first write.
+local function fastFrames(out, program)
+  for step = 1, TIMER do
+    for index, row in ipairs(program.rows) do
+      local frame = TileAnims.FAST[row.func]
+      if frame and (index - 1) * TIMER < (step - 1) * #program.rows + TIMER then
+        note(out, row, step, frame(index - 1))
+      end
+    end
+  end
+  for _, entry in pairs(out) do
+    if entry.fast then
+      for step = 1, TIMER do entry.sequence[step] = entry.sequence[step] or entry.sequence[TIMER] end
+    end
+  end
+end
+
+-- The frame each copied tile shows at each step: { [sheet index] = { strip,
+-- count, sequence = { 8 frame numbers, 1-based }, gate, idle, fast } }.
+function TileAnims.frames(program)
+  local out = {}
+  if not (program and program.rows) then return out end
+  timedFrames(out, program)
+  fastFrames(out, program)
   return out
 end
 
--- PR 3: the steady scrolls.  ScrollTileUp/Down/Left/Right on a VRAM tile
--- itself (not on wTileAnimBuffer) move it a pixel each, every pass and for
--- good: Kanto's currents $10-$13 and the caves' $4e $4f $5e $5f, two pixels
--- a pass.  { [vram tile] = { dx, dy } }, pixels a pass (right, down > 0).
-local STEP = { ScrollTileUp = { 0, -1 }, ScrollTileDown = { 0, 1 },
-  ScrollTileLeft = { -1, 0 }, ScrollTileRight = { 1, 0 } }
+-- The steady scrolls.  ScrollFourTilesUpDownLeftRight moves four tiles in a
+-- row a pixel each, one each way, every time it runs and for good: Indigo
+-- Plateau's currents and the caves', two pixels a pass.
+-- { [sheet index] = { dx, dy } }, pixels a pass (right, down > 0).
+local FOUR_WAYS = { { 0, -1 }, { 0, 1 }, { -1, 0 }, { 1, 0 } }
 function TileAnims.steady(program)
   local out = {}
   for _, row in ipairs(program and program.rows or {}) do
-    local step = row.tile and STEP[row.func]
-    if step then
-      local s = out[row.tile] or { dx = 0, dy = 0 }
-      s.dx, s.dy = s.dx + step[1], s.dy + step[2]
-      out[row.tile] = s
+    if row.tile and row.func == "ScrollFourTilesUpDownLeftRight" then
+      for i, step in ipairs(FOUR_WAYS) do
+        local tile = row.tile + i - 1
+        local s = out[tile] or { dx = 0, dy = 0 }
+        s.dx, s.dy = s.dx + step[1], s.dy + step[2]
+        out[tile] = s
+      end
     end
-  end
-  for tile, s in pairs(out) do
-    if s.dx % 8 == 0 and s.dy % 8 == 0 then out[tile] = nil end
   end
   return out
 end
@@ -225,7 +235,7 @@ function TileAnims.sheetPath(dir, key)
   return ("%sanim/%08x%08x.png"):format(dir, h1, h2)
 end
 
--- The converted ids drawing VRAM tile `vram` (bank 0): `sources` is
+-- The converted ids drawing VRAM tile `vram` (a sheet index): `sources` is
 -- Tilesets.plan's, new id + 1 -> source sheet index (bank * 256 + tile).
 function TileAnims.idsOf(sources, vram)
   local out = {}
@@ -260,26 +270,13 @@ function TileAnims.layers(program, sources, tileAttrs, image)
   return #out > 0 and out or nil
 end
 
--- The engine-shaped `anim` of a converted tileset, or nil when nothing of
--- it moves.  `layers` (optional, TileAnims.layers with each one's `sheet`
--- set) makes a tileset with only copied tiles animate too: the engine's
--- clock runs off `anim.period`.
-function TileAnims.convert(program, sources, layers)
+-- The engine-shaped `anim` of a converted tileset whose tiles animate
+-- (`layers`, TileAnims.layers'), or nil: the engine's clock runs off its
+-- period, and the cart's layers are all there is to draw.
+function TileAnims.convert(program, layers)
   local period = TileAnims.period(program)
-  if period == 0 then return nil end
-  local frames = {}
-  local scrolls = TileAnims.scrolls(program)
-  local vrams = {}
-  for vram in pairs(scrolls) do vrams[#vrams + 1] = vram end
-  table.sort(vrams)
-  for _, vram in ipairs(vrams) do
-    local s = scrolls[vram]
-    for _, id in ipairs(TileAnims.idsOf(sources, vram)) do
-      frames[#frames + 1] = { func = "WriteTileFromAnimBuffer", tile = id, scroll = { h = s.h, v = s.v } }
-    end
-  end
-  if #frames == 0 and not layers then return nil end
-  return { period = period, frames = frames }
+  if period == 0 or not layers then return nil end
+  return { period = period, frames = {} }
 end
 
 return TileAnims
