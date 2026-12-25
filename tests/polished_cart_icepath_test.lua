@@ -1,5 +1,5 @@
 -- Phase 10, PR 2: the Ice Path and Blackthorn.  The stone tables
--- (ScriptLink.lua: MAPCALLBACK_STONETABLE's `usestonetable` read as the
+-- (ScriptLink.lua: MAPCALLBACK_CMDQUEUE's `usestonetable` read as the
 -- engine reads `writecmdqueue`, with the cart's object ids), a TM or HM
 -- ball's line and sound (Items.lua: FindTMHMInBallScript) and the Move
 -- Deleter's lines (Specials.lua: Polished's words through the `strings`
@@ -30,12 +30,12 @@ eq(rows[2].warp, 2, "the warp stays")
 eq(rows[1].script, "IcePathB1F_BoulderFell1", "the script by key")
 eq(#ScriptLink.stoneRows(nil), 0, "no command, no rows")
 
--- 2. The queue entry from the map's MAPCALLBACK_STONETABLE.
+-- 2. The queue entry from the map's MAPCALLBACK_CMDQUEUE.
 local world = {
   map = { id = "ICE_PATH_B1F" },
   scripts = { IcePathB1F_Callback = { { op = "checkevent" }, cmd, { op = "endcallback" } } },
   mapCallbackScript = function(_, kind)
-    if kind == "MAPCALLBACK_STONETABLE" then return "IcePathB1F_Callback" end
+    if kind == "MAPCALLBACK_CMDQUEUE" then return "IcePathB1F_Callback" end
   end,
 }
 local entry = ScriptLink.stoneTableEntry(world, 2)

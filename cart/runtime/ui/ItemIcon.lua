@@ -36,6 +36,7 @@
 local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or "cart/runtime")
   :gsub("^%./", ""):gsub("[/\\]", ".") .. ".Patch")
 local HookOrder = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "HookOrder")
+local Addresses = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "Addresses")
 local MODULE = ...
 local ItemIcon = {}
 
@@ -45,16 +46,14 @@ ItemIcon.GIVES = {
   verbosegivekeyitem = true, verbosegivetmhm = true,
 }
 ItemIcon.NOTIFIES = { itemnotify = true, keyitemnotify = true, tmhmnotify = true }
--- The `callasm` routines that print an icon, by bank * $10000 + address
--- (polishedcrystal-3.2.3.sym).  ShowParkBallIcon (Route 35's gate, after
+-- The `callasm` routines that print an icon, by address.  ShowParkBallIcon (Route 35's gate, after
 -- "received 20 Park Balls") draws ParkBallIcon in ParkBallIconPalette,
 -- which is ItemIconPalettes' row 0 (items.pal's "PARK BALL", NO_ITEM's).
-ItemIcon.ASM = { [0x044d93] = "ShowParkBallIcon" }
+ItemIcon.ASM = { [Addresses.routines.ShowParkBallIcon] = "ShowParkBallIcon" }
 
 -- The address a `callasm` row calls.
 function ItemIcon.asmAddress(row)
-  local a = type(row) == "table" and row.args or {}
-  return ((a[1] or 0) * 0x10000) + (a[2] or 0) + (a[3] or 0) * 0x100
+  return Addresses.far(type(row) == "table" and row.args or nil)
 end
 -- hlcoord 16,13 with the box's top row at 12: three tiles in, one down.
 ItemIcon.TILE_X, ItemIcon.TILE_Y = 16, 1

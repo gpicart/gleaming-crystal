@@ -524,6 +524,8 @@ Specials.HANDLERS.CheckIfTrendyPhraseIsLucky = function(vm)
   answer(vm, phrase == "Lucky" and 1 or 0)
 end
 
+require(RUNTIME .. "NewSpecials").install(Specials)
+
 -- The handler for a special's name, or nil for the engine's.
 function Specials.handler(name)
   return name and Specials.HANDLERS[name] or nil
@@ -634,10 +636,10 @@ Specials.HANDLERS.FindThatSpeciesYourTrainerID = function(vm)
 end
 
 -- The item maniacs (ItemManiacs.lua).  Special_ChooseItem
--- opens the pack as a chooser (`give`: no field effect runs) and leaves the
--- item in wCurItem, where the script's `readmem` reads it for `takeitem
--- ITEM_FROM_MEM`; a TM or a key item gets "That item can't be selected."
--- and the pack again.  The price specials answer TRUE with the price as
+-- opens the pack as a chooser (`give`: no field effect runs) and keeps the
+-- item in Specials.state.chosenItem; a TM or a key item gets "That item
+-- can't be selected." and the pack again.  How many, and taking them, are
+-- NewSpecials.lua's.  The price specials answer TRUE with the price as
 -- the {NUM} of the next text (hMoneyTemp), Give_hMoneyTemp pays it.
 Specials.state.chosenItem = nil
 Specials.state.moneyTemp = 0
@@ -656,8 +658,6 @@ function Specials.chooseItemWith(vm, pick)
     if M.selectable(item.pocket) then
       Specials.state.chosenItem = item
       vm.curItem = item.index
-      vm.mem = vm.mem or {}
-      vm.mem[M.CUR_ITEM_ADDRESS] = (item.index or 0) % 256
       return answer(vm, 1)
     end
     vm:showRaw(M.CANT_SELECT)

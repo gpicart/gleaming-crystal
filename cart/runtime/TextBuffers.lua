@@ -17,11 +17,13 @@
 local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or "cart/runtime")
   :gsub("^%./", ""):gsub("[/\\]", ".") .. ".Patch")
 local HookOrder = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "HookOrder")
+local Addresses = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "Addresses")
 local TextBuffers = {}
 
--- polishedcrystal-3.2.3.sym: STRING_BUFFER_3, 4 and 5 (constants/
--- script_constants.asm) by their addresses.
-TextBuffers.ADDRESS = { [0] = 0xd09f, [1] = 0xd0b2, [2] = 0xd0c5 }
+-- STRING_BUFFER_3, 4 and 5 (constants/script_constants.asm) by their
+-- addresses.
+local RAM = Addresses.ram
+TextBuffers.ADDRESS = { [0] = RAM.wStringBuffer3, [1] = RAM.wStringBuffer4, [2] = RAM.wStringBuffer5 }
 -- The commands that write a buffer; the last operand is the buffer.
 TextBuffers.WRITERS = {
   getnum = true, getcoins = true, getmoney = true, getmonname = true, getitemname = true,

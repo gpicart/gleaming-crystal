@@ -209,6 +209,8 @@ run "Cart: TEXT SPEED's Instant (text-box-plan.md, PR 3)" "$LUA" tests/polished_
 run "Cart: a level reads Lv in the text boxes" "$LUA" tests/polished_cart_leveltext_test.lua
 run "Cart: Polished's Wonder Trade" "$LUA" tests/polished_cart_wondertrade_test.lua
 run "Cart: Polished's in-game trades" "$LUA" tests/polished_cart_npctrades_test.lua
+run "Cart: Polished 3.3.0's new script commands, routines and specials" "$LUA" tests/polished_cart_newcommands_test.lua
+run "Cart: half steps and the follow in step (Azalea's Spinarak carts)" "$LUA" tests/polished_cart_halfsteps_test.lua
 run "Cart: Polished's Bug-Catching Contest" "$LUA" tests/polished_cart_contest_test.lua
 run "Cart: the texts that read two string buffers" "$LUA" tests/polished_cart_textbuffers_test.lua
 run "Cart: Polished's trainer AI" "$LUA" tests/polished_cart_ai_test.lua

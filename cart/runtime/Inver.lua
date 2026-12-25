@@ -25,11 +25,11 @@
 local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or "cart/runtime")
   :gsub("^%./", ""):gsub("[/\\]", ".") .. ".Patch")
 local HookOrder = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "HookOrder")
+local Addresses = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "Addresses")
 local MODULE = ...
 local Inver = {}
 
--- polishedcrystal-3.2.3.sym, 01:d0f8.
-Inver.ADDRESS_SCORE = 0xd0f8
+Inver.ADDRESS_SCORE = Addresses.ram.wInverseBattleScore
 Inver.LEVEL = 65
 Inver.PARTY_LENGTH = 6
 
@@ -180,7 +180,7 @@ function Inver.apply(mod, _cache, Log)
         Inver.state.score = 0
       end
     elseif op == "readmem" and vm and cmd and cmd.args
-        and (cmd.args[1] or 0) + (cmd.args[2] or 0) * 256 == Inver.ADDRESS_SCORE then
+        and Addresses.word(cmd) == Inver.ADDRESS_SCORE then
       vm.scriptVar = (Inver.state.score or 0) % 256
       Inver.state.reward = true
       return nil

@@ -6,9 +6,11 @@
 --   special Special_ChooseItem       the pack as a chooser; FALSE on B
 --   special Get<Kind>ManiacPrice     TRUE and hMoneyTemp = the price when the
 --                                    item is on the maniac's list
+--   special ItemManiac_SelectQuantity   how many, FALSE on B
+--   special MultiplyMoneyByQuantity     hMoneyTemp = the price of them all
 --   writetext ... text_decimal hMoneyTemp ...
---   readmem wCurItem / takeitem ITEM_FROM_MEM
---   special Give_hMoneyTemp          the price into wMoney
+--   special TakeItemFromMemWithQuantity
+--   special Give_hMoneyTemp          that price into wMoney
 --
 -- engine/items/pack.asm (Special_ChooseItem: DepositSellPack, and
 -- CheckUniqueItemPocket refuses the TM/HM and Key Item pockets with
@@ -17,11 +19,9 @@
 -- data/items/item_maniacs.asm (the three lists, copied below by name).
 local ItemManiacs = {}
 
--- wCurItem in polishedcrystal-3.2.3.sym (01:d109): the script's `readmem`
--- reads the chosen item's number from there.
-ItemManiacs.CUR_ITEM_ADDRESS = 0xd109
-
 ItemManiacs.CANT_SELECT = "That item can't be\nselected."
+ItemManiacs.HOW_MANY = "How many do you\nwant to sell?"
+ItemManiacs.MAX_QUANTITY = 99
 
 -- data/items/item_maniacs.asm.
 ItemManiacs.REWARDS = {

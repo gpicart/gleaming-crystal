@@ -1,6 +1,6 @@
 # Plan: Gleaming 2.0 on Polished Crystal 3.3.0, in 2D
 
-Approved by gpicart on 2026-12-25. Status: PR 1 merged, PR 2 coded.
+Approved by gpicart on 2026-12-25. Status: PRs 1 and 2 merged; PR 5's first part (addresses, commands, specials) coded.
 
 Gleaming 2.0 reads the Polished Crystal 3.3.0 ROM, ships without the 3D view and starts from a new save. The 1.x line stays on 3.2.3 with the 3D view, on the branch `1.x`, and gets fixes only.
 

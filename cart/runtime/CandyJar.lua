@@ -21,6 +21,7 @@
 local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or "cart/runtime")
   :gsub("^%./", ""):gsub("[/\\]", ".") .. ".Patch")
 local HookOrder = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "HookOrder")
+local Addresses = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "Addresses")
 local MODULE = ...
 local CandyJar = {}
 
@@ -31,8 +32,8 @@ CandyJar.MAX_LEVEL = 100
 CandyJar.IDS = { "EXP_CANDY_XS", "EXP_CANDY_S", "EXP_CANDY_M", "EXP_CANDY_L", "EXP_CANDY_XL" }
 -- .CandyNames: the menu's rows.
 CandyJar.SHORT = { "XS", "S", "M", "L", "XL" }
--- polishedcrystal-3.2.3.sym: wCandyAmounts (wExpCandyXSAmount) and the four after.
-CandyJar.ADDRESS = 0xdbc8
+-- wExpCandyXSAmount and the four after.
+CandyJar.ADDRESS = Addresses.ram.wCandyAmounts
 -- CandyJar_MonSelected.CandyExpAmounts, read again from the ROM (candy_ui).
 CandyJar.AMOUNTS = { 100, 800, 3000, 10000, 30000 }
 -- CalcCandies' divisors before the last /100: XS none, S /8, M /30, L /100,
@@ -122,9 +123,7 @@ end
 
 -- The candy man's `writemem wExpCandySAmount`, and any read of the jar.
 local function jarSlot(cmd)
-  local a = cmd and cmd.args or {}
-  local address = (a[1] or 0) + (a[2] or 0) * 0x100
-  local slot = address - CandyJar.ADDRESS + 1
+  local slot = Addresses.word(cmd) - CandyJar.ADDRESS + 1
   if slot >= 1 and slot <= CandyJar.COUNT then return slot end
 end
 
