@@ -2,7 +2,7 @@
 -- (docs/dev/phase1-plan.md, PR 6).  A mixin, like World.lua:
 -- Extractor.lua copies these methods onto itself.  pokedex.lua, icons.lua
 -- and landmarks.lua keep Crystal's keys; what differs, checked against
--- polishedcrystal v3.2.3:
+-- polishedcrystal v3.3.0:
 --
 --   * PokedexDataPointerTable rows are `dba`, one per data row (species id
 --     - 1, then the variant forms), and an entry is the kind, then two
@@ -362,7 +362,6 @@ function Dex:extractPokedexUi(results)
   end
   local s = out.strings
   s.results = str("Pokedex_Main.ResultString")
-  s.all = str("Pokedex_Bio.AllString")
   s.feet = str("PokedexStr_Feet")
   s.unownMode = str("_Pokedex_Mode.UnownMode")
   s.byName = str("_Pokedex_Search.byNameString")

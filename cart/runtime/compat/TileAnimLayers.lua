@@ -26,7 +26,7 @@ function TileAnimLayers.layers(base, tileset)
   for tile, layer in pairs(base or {}) do out[tile] = layer end
   for _, entry in ipairs(cart) do
     out[entry.tile] = { kind = TileAnimLayers.KIND, sheet = entry.sheet, frames = entry.frames or 8,
-      gate = entry.gate }
+      gate = entry.gate, fast = entry.fast }
   end
   return out
 end
@@ -34,22 +34,38 @@ end
 -- Whether a gate is open on `world`: the spinner while the player spins
 -- (SpinTiles.lua's `cartSpinning`), the trees while the forest is restless
 -- (Polished's ENGINE_HAVE_EXAMINED_GS_BALL, set by Kurt's GS Ball scene and
--- cleared at the shrine).
+-- cleared at the shrine), the park's lamps in the evening and at night.
 TileAnimLayers.GATES = {
   spinning = function(world) return world.cartSpinning ~= nil end,
   restless = function(world)
     local ok, on = pcall(function() return world:engineFlag(world:engineFlagId("ENGINE_HAVE_EXAMINED_GS_BALL")) end)
     return ok and on and true or false
   end,
+  night = function(world)
+    local period = world.tod or world.daytime
+    return period == "NITE" or period == "EVE"
+  end,
 }
 
--- The strip row a layer shows: a shut gate's idle row, else the engine's.
+-- The strip row of a layer that moves within a pass of its program
+-- (TileAnims.FAST): the eight rows spread over the engine's clock, which
+-- counts the pass's frames.
+function TileAnimLayers.fastRow(world)
+  local def = world.map and world.map.def
+  local tileset = def and world.tilesets and world.tilesets[def.tileset]
+  local period = tileset and tileset.anim and tileset.anim.period
+  if not period then return 1 end
+  return math.floor((world.animClock or 0) * 8 / period) % 8 + 1
+end
+
+-- The strip row a layer shows: a shut gate's idle row, else its own.
 function TileAnimLayers.row(world, layer, row)
-  if layer and layer.kind == TileAnimLayers.KIND and layer.gate then
+  if not (layer and layer.kind == TileAnimLayers.KIND) then return row end
+  if layer.gate then
     local open = TileAnimLayers.GATES[layer.gate]
     if not (open and open(world)) then return layer.frames end
   end
-  return row
+  return layer.fast and TileAnimLayers.fastRow(world) or row
 end
 
 -- PR 3: the 2D map border.  The engine animates a border block's water

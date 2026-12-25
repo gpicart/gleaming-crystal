@@ -121,7 +121,9 @@ local Convert = {}
 -- v67: the labs' healing machine ($42-$57, lab_heal_machine) and back
 --      bookcases (lab_bookcase, _plinth) and Oak's table (oak_table) as
 --      the cart's own props.
-Convert.VERSION = 67
+-- v68: Polished 3.3.0: its tile animations (TileAnims.lua), several tiles a
+--      row and in both VRAM banks, and `fast` layers.
+Convert.VERSION = 68
 Convert.MARKER = "cart-convert.complete"
 
 function Convert.markerText(cache)

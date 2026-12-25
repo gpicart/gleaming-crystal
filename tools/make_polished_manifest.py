@@ -649,7 +649,8 @@ STAGE_SYMBOLS = {
         "PokeCenterPalette", "MartPalette", "MartBluePalette",
         "DarknessBGPalette", "OvercastBGPalette", "GenericMart_BlockData",
         "MapObjectPals", "SingleObjectPals", "DarknessOBPalette", "OvercastOBPalette",
-        "PokeCenterSpecialCase", "MartSpecialCase",
+        "PokeCenterSpecialCase", "MartSpecialCase", "MagnetTrainSpecialCase",
+        "HiddenGrottoSpecialCase", "HiddenGrottoPalette", "wBGPals1", "CoastSandTileGFX",
         "MapGroupRoofs", "MapGroupRoofGFX", "NewBarkRoofGFX",
         "NewBarkTown_MapAttributes", "SpriteHeaders",
         # The tileset animation programs' functions, bank $3f

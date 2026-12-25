@@ -58,8 +58,8 @@ eq(table.concat(bottom, ","), "5,7,7,6,6,7,7,6,6,7,7,6,6,7,7,6,6,7,7,5",
   "the bottom row's tiles ($f8, $fa $fa, $f9 $f9...)")
 eq(Banner.nameOffset(#"Route 29"), 5, "an eight-letter name starts five tiles in")
 eq(Banner.nameOffset(18), 0, "eighteen letters fill the row")
-eq(Banner.frameLabel(1), "Signs", "SIGN_WOOD's frame")
-eq(Banner.frameLabel(5), "Signs+512", "SIGN_ROUTE's frame")
+eq(Banner.frameLabel("SIGN_WOOD"), "WoodSignGFX", "SIGN_WOOD's frame")
+eq(Banner.frameLabel("SIGN_ROUTE"), "RouteSignGFX", "SIGN_ROUTE's frame")
 
 -- The moves' descriptions.
 local moves = { DIG = { id = "DIG" }, CUT = { id = "CUT", description = "old" } }

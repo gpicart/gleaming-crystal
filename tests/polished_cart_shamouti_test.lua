@@ -53,13 +53,11 @@ eq(Region.surfSong("kanto"), "Music_SurfingRBY", "Kanto's surf")
 eq(Region.surfSong("orange"), "Music_SurfRSE", "the islands' surf")
 eq(Region.surfSong("johto"), "Music_Surf", "Johto's surf")
 
--- PokeCenterSpecialCase: slot 7 from 4 (Kanto), 6 (Snowtop), 2 (Johto).
-local seven = { "p1", "p2", "p3", "p4", "p5", "p6", "p7" }
-eq(Region.pokeCenterSeven(seven, "kanto")[7], "p4", "Kanto's floor is the water's")
-eq(Region.pokeCenterSeven(seven, "johto", true)[7], "p6", "Snowtop's is brown")
-eq(Region.pokeCenterSeven(seven, "johto")[7], "p2", "Johto's is red")
-eq(Region.pokeCenterSeven(seven, "orange"), seven, "the islands' unchanged")
-eq(seven[7], "p7", "the palettes themselves untouched")
+-- PokeCenterSpecialCase: the floor from slot 4 (Kanto), 6 (Snowtop), 2 (Johto).
+eq(Region.pokeCenterFloor("kanto"), 4, "Kanto's floor is the water's")
+eq(Region.pokeCenterFloor("johto", true), 6, "Snowtop's is brown")
+eq(Region.pokeCenterFloor("johto"), 2, "Johto's is red")
+eq(Region.pokeCenterFloor("orange"), nil, "the islands' unchanged")
 
 -- The trendy phrase: InitName's "Nothing" for an empty entry.
 eq(Islands.phrase("Crys"), "Crys", "a phrase kept")

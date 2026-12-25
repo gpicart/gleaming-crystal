@@ -44,7 +44,8 @@ run({ op = "toggleevent", event = 700, args = { 188, 2 } })
 check(not events:get(700) and vm.scriptVar == 0, "a set one is cleared: FALSE")
 
 -- nooryes.
-local rows = { ["52:4000"] = { { op = "writetext" }, { op = "nooryes" }, { op = "end" } }, movements = { a = { 1, 2 } } }
+local rows = { ["52:4000"] = { { op = "writetext" }, { op = "nooryes" }, { op = "end" } },
+  movements = { a = { 1, 2 } } }
 eq(NewCommands.translate(rows), 1, "one nooryes")
 local ask = rows["52:4000"][2]
 eq(ask.op, "yesorno", "read as a yesorno, so its question stays on screen")
@@ -159,7 +160,8 @@ NewSpecials.askQuantity = realAsk
 
 -- The happiness rater.
 local buffer
-local rated = { cartMintTeaMon = { species = "MAREEP", happiness = 220 }, setStringBuffer = function(_, v) buffer = v end,
+local rated = { cartMintTeaMon = { species = "MAREEP", happiness = 220 },
+  setStringBuffer = function(_, v) buffer = v end,
   specials = { world = { game = { data = { pokemon = { MAREEP = { name = "Mareep" } } } } } } }
 H.GetSelectedPokemonHappiness(rated)
 check(rated.scriptVar == 220 and buffer == "Mareep", "the chosen mon's happiness and species")

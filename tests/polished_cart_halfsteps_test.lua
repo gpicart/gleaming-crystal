@@ -25,7 +25,8 @@ end
 local player = mover(Player, { fixedFacing = true })
 local cart = mover(NPC)
 local squeaks = 0
-local world = setmetatable({ vm = { mem = { [RAM.wFollowInSync] = 1 } }, followState = { leader = player, follower = cart },
+local world = setmetatable({ vm = { mem = { [RAM.wFollowInSync] = 1 } },
+  followState = { leader = player, follower = cart },
   playSfxNamed = function() squeaks = squeaks + 1 end,
   objectEntity = function() return player end }, { __index = World })
 

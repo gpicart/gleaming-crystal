@@ -17,6 +17,7 @@
 local ROOT = (debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or "cart/runtime")
   :gsub("^%./", ""):gsub("[/\\]", ".") .. "."
 local Patch = require(ROOT .. "Patch")
+local MapPalettes = require(ROOT .. "MapPalettes")
 local MonIconObjects = {}
 
 MonIconObjects.SPRITE = "SPRITE_MON_ICON"
@@ -30,16 +31,27 @@ function MonIconObjects.speciesByIndex(pokemon)
   return out
 end
 
+-- Sets the icon colours of a species (or of its shiny) on a sprite def.
+function MonIconObjects.paint(def, polished, species, shiny)
+  local form = shiny and 2 or 1
+  local darks = polished.owPals and polished.owPals[species]
+  local lights = polished.owLights and polished.owLights[species]
+  local dark = darks and (darks[form] or darks[1])
+  local name = dark and polished.owOrder and polished.owOrder[dark + 1]
+  if not name then return end
+  def.paletteId, def.palette = MapPalettes.monPaletteId(dark, lights and lights[form]), name
+end
+
 -- The sprite def for an object, or nil.  `build(species)` is
 -- World:breedmonSpriteDef.
 --
 -- The picture and the colours are Polished's.  GetMonSprite
 -- loads the species' own icon (icons.lua's `icon`, two frames; the engine's
 -- breedmon sprite is Crystal's family icon, ICON_MONSTER for Ampharos) and
--- _GetSpritePalette answers GetOverworldMonIconPalette: the species' PAL_OW_*
--- from OverworldMonIconColors (its high nybble; the low one is the shiny's),
--- not the object_event's palette byte.  `polished` is { icons = icons.lua,
--- owPals = summary_ui's overworldIconPals, owOrder = constants'
+-- _GetSpritePalette answers GetOverworldMonIconPalette: the species' two
+-- PAL_OW_* from OverworldMonIconColors, not the object_event's palette byte.
+-- `polished` is { icons = icons.lua, owPals and owLights = summary_ui's
+-- overworldIconPals and overworldIconLights, owOrder = constants'
 -- owPaletteOrder, assetPath = cache:assetPath }.
 function MonIconObjects.spriteFor(obj, byIndex, build, polished)
   if not (obj and obj.sprite == MonIconObjects.SPRITE and obj.monIcon) then return nil end
@@ -58,10 +70,7 @@ function MonIconObjects.spriteFor(obj, byIndex, build, polished)
     def.image = polished.assetPath(entry.icon)
     def.icon = nil
   end
-  local pal = polished.owPals and polished.owPals[species]
-  if pal and pal[1] and polished.owOrder and polished.owOrder[pal[1] + 1] then
-    def.paletteId, def.palette = pal[1], polished.owOrder[pal[1] + 1]
-  end
+  MonIconObjects.paint(def, polished, species, false)
   return def
 end
 
@@ -111,7 +120,7 @@ end
 
 -- FlyFunction_InitGFX's GetSpeciesIcon and TownMapMon: the sprite def of a
 -- party mon's own icon (Polished's, every species and form) in its own
--- overworld colours (the low nybble for a shiny).  The engine builds it from
+-- overworld colours (its shiny ones for a shiny).  The engine builds it from
 -- Crystal's 251 family icons, so a mon Polished added had no bird: Fly cut
 -- straight to the fade (gpicart's playtest, 2026-11-25).  nil without one.
 function MonIconObjects.monDef(mon, id, polished)
@@ -120,12 +129,8 @@ function MonIconObjects.monDef(mon, id, polished)
   if not (entry and entry.icon and polished.assetPath) then return nil end
   local def = MonIconObjects.baseDef(mon.species, id)
   def.image = polished.assetPath(entry.icon)
-  local pal = not mon.isEgg and polished.owPals and polished.owPals[mon.species]
   local shiny = mon.shiny == true or (type(mon.dvs) == "table" and mon.dvs.shiny == true)
-  local index = pal and ((shiny and pal[2]) or pal[1])
-  if index and polished.owOrder and polished.owOrder[index + 1] then
-    def.paletteId, def.palette = index, polished.owOrder[index + 1]
-  end
+  if not mon.isEgg then MonIconObjects.paint(def, polished, mon.species, shiny) end
   return def
 end
 
@@ -211,7 +216,8 @@ function MonIconObjects.apply(_mod, Log, cache)
       return ok and v or nil
     end
     polished.icons = load("icons")
-    polished.owPals = (load("summary_ui") or {}).overworldIconPals
+    local ui = load("summary_ui") or {}
+    polished.owPals, polished.owLights = ui.overworldIconPals, ui.overworldIconLights
     polished.owOrder = (load("constants") or {}).owPaletteOrder
     polished.assetPath = function(p) return cache:assetPath(p) end
   end

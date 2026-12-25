@@ -16,13 +16,10 @@ love = require("tests.love_stub")
 local Json = require("src.link.Json")
 local Extractor = require("src.polished.Extractor")
 
-local file = assert(io.open("tools/rom_manifest_polishedcrystal.json", "r"))
+local file = assert(io.open("tools/rom_manifest_polishedcrystal_3_3_0.json", "r"))
 local manifest = assert(Json.decode(file:read("*a")))
 file:close()
 local consts = manifest.constants
--- Object events are v3.3.0's already; the rest of this suite still reads
--- v3.2.3's manifest (docs/dev/polished-3-3-0-plan.md, PR 3).
-consts.world.objectEventSize = 12
 local symbols = manifest.symbols
 
 -- ------- building the image
@@ -51,7 +48,7 @@ local headers, attributes = 0x6000, 0x6000
 put(pointers[1], pointers[2] + (town.group - 1) * 2, { word(headers) })
 put(pointers[1], headers + (town.map - 1) * 7, {
   1,             -- tileset id 1
-  0x21,          -- sign 2, environment 1 (TOWN)
+  0x20,          -- sign 2, environment 0 (TOWN)
   word(attributes),
   0x05, 0x07,    -- landmark, music
   0x1b,          -- phone nibble 1 (no service), palette 3 | IN_DARKNESS
@@ -82,7 +79,7 @@ local spriteRival = index(consts.spriteOrder, "SPRITE_RIVAL") - 1
 local monIcon = consts.world.spriteMonIcon
 local header = {
   1, word(0x4321),                          -- scene 0
-  1, 5, word(0x4444),                       -- callback MAPCALLBACK_NEWMAP
+  1, 1, word(0x4444),                       -- callback MAPCALLBACK_NEWMAP
   1, 3, 6, 1, town.group, town.map,          -- warp at x 6, y 3
   1, 0, 8, 1, word(0x4567),                 -- coord event at x 1, y 8
   4,
@@ -101,14 +98,16 @@ local header = {
 put(FREE, events, header)
 put(FREE, conditional, { word(0x0123) })
 
--- One special palette rule per selector kind that carries an operand, and
--- the end byte.
+-- One special palette rule per selector and the end byte.  After the
+-- operand, one byte: type << 6 | first slot << 3 | count - 1.
 local special = symbols.SpecialBGPalettes
 local pokeCenter = symbols.PokeCenterSpecialCase
 put(special[1], special[2], {
-  3, 14, 3, word(pokeCenter[2]),             -- tileset 14: routine
-  1, town.group, town.map, 1, word(0x7000),  -- map: seven palettes
-  2, 0x26, 2, word(0x7100),                  -- landmark: by time of day
+  3, 14, 0xc0, word(pokeCenter[2]),          -- tileset 14: routine
+  1, town.group, town.map, 0x06, word(0x7000), -- map: seven palettes
+  2, 0x26, 0x59, word(0x7100),               -- landmark: slots 4-5, by time of day
+  4, 0x88, word(0x7200),                     -- overcast: slot 2, by time and weather
+  5, 0x18, word(symbols.wBGPals1[2] + 16),   -- darkness: slot 4 copies slot 3
   0,
 })
 
@@ -213,7 +212,7 @@ eq(map.objectEventsAddr, events + headerLength - 2 * consts.world.objectEventSiz
 
 local palettes = written["data/generated/palettes.lua"] or {}
 local rules = palettes.special or {}
-eq(#rules, 3, "the rules end at the zero byte")
+eq(#rules, 5, "the rules end at the zero byte")
 eq(rules[1] and rules[1].routine, "PokeCenterSpecialCase", "a routine rule names its routine")
 eq(rules[1] and rules[1].tileset, consts.tilesetOrder[14], "tileset selector")
 eq(rules[2] and rules[2].mapId, "NEW_BARK_TOWN", "map selector")
@@ -221,7 +220,11 @@ eq(#((palettes.specialSources or {})[rules[2] and rules[2].source or ""] or {}),
   "a single rule loads seven palettes")
 eq(rules[3] and rules[3].landmark, 0x26, "landmark selector")
 local byTime = (palettes.specialSources or {})[rules[3] and rules[3].source or ""] or {}
-eq(byTime.EVE and #byTime.EVE, 7, "a time-of-day rule has seven palettes per time")
+eq(byTime.EVE and #byTime.EVE, 2, "a time-of-day rule has its count of palettes per time")
+eq(rules[3] and rules[3].first, 4, "and lays them from its first slot, 1-based")
+eq(rules[4] and rules[4].type, "timeWeather", "type from the top two bits")
+eq(rules[5] and rules[5].selector, "darkness", "a selector with no operand")
+eq(rules[5] and rules[5].copyOf, 3, "a word in wBGPals1 copies another slot")
 
 local sheet = (written["data/generated/sprites.lua"] or {}).SPRITE_CHRIS or {}
 eq(sheet.frames, 6, "a 384-byte sheet is six frames")

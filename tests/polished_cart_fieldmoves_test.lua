@@ -124,9 +124,9 @@ eq(MapPalettes.darkness({ inDarkness = true }, false), "DARK", "an IN_DARKNESS m
 eq(MapPalettes.darkness({ inDarkness = true }, true), nil, "until Flash")
 eq(MapPalettes.darkness({ palette = "PALETTE_NITE" }, false), nil, "a plain cave is not")
 local pal = {
-  special = { { selector = "darkness", type = "single", source = "dark" } },
+  special = { { selector = "darkness", type = "single", first = 1, count = 7, source = "dark" } },
   specialSources = { dark = { { { 1, 1, 2 } }, {}, {}, {}, {}, {}, {} } },
-  environments = { CAVE = { NITE = { 1, 1, 1, 1, 1, 1, 1 } } },
+  environments = { CAVE = { DAY = { 1, 1, 1, 1, 1, 1, 1 } } },
   bg = { { { 9, 9, 9 } }, [8] = { { 0, 0, 0 } } },
   objects = { NITE = { "nite" } }, singleObjects = { "single" },
   darknessObjects = { "dark1", "dark2" },
@@ -136,7 +136,8 @@ eq(MapPalettes.specialRule(pal, { environment = "CAVE" }, "NITE"), nil, "and not
 eq(MapPalettes.bgSet(pal, { environment = "CAVE" }, "DARK")[1][1][3], 2, "the dark BG palettes")
 local objs = MapPalettes.objectSet(pal, "DARK")
 eq(objs[1] .. objs[2], "dark1dark2", "DarknessOBPalette for the sprites")
-eq(objs[3], pal.currentBg[1], "then the COPY_BG ones")
+eq(objs[3], "single", "then the single ones, the same in the dark")
+eq(objs[4], pal.currentBg[1], "and the COPY_BG ones")
 
 -- The questions skipped after the first use.
 for _, a in ipairs({ "surf", "cut", "rocksmash", "headbutt", "whirlpool", "waterfall" }) do

@@ -520,7 +520,7 @@ eq(spr.SPRITE_CART_FRUIT_PICKED.image, "assets/generated/sprites/cart_fruit_pick
 eq(fruitMaps.ROUTE_29.objects[2].sprite, "SPRITE_BALL_CUT_FRUIT", "an item ball keeps the ball")
 eq(FruitTrees.wanted(fruitObj, true), "SPRITE_CART_FRUIT_PICKED", "a picked tree is bare")
 eq(FruitTrees.apply(spr, fruitMaps), 0, "running it twice changes nothing")
-eq(spr.SPRITE_CART_FRUIT_SOIL.paletteId, 3, "the garden's soft soil wears the brown palette")
+eq(spr.SPRITE_CART_FRUIT_SOIL.paletteId, 4, "the garden's soft soil wears the brown palette")
 -- The soft soil sheet: the mound in the source's shades, at each frame's bottom.
 local function fakeImage(w2, h)
   local px = {}
