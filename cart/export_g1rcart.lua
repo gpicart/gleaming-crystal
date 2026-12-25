@@ -1,10 +1,13 @@
 -- Writes gleaming_crystal.g1rcart: the launcher's cartridge, the game as it is
--- tested (docs/dev/full-cart-plan.md).  It pins two mods: Gmarc's Gen 2 Voxel
--- Mod at the Release tools/voxel_mod.sh names (version, repository, zip
--- sha256), loaded first and on by default, and Gleaming Crystal at the version
--- in cart/manifest.json.  The seal is sealed+: the launcher refuses any other
--- version of either and runs no other mod, and the player may still switch
--- each pin (the 3D) off and on.
+-- tested (docs/dev/full-cart-plan.md).  It pins one mod, Gleaming Crystal, at
+-- the version in cart/manifest.json.  The seal is sealed+: the launcher refuses
+-- any other version of it and runs no other mod.  The 1.x cartridge also
+-- pinned Gmarc's Gen 2 Voxel Mod; 2.0 has no 3D (docs/dev/voxel-off.md).
+--
+-- The cartridge's id is not the mod's: the launcher keeps a cartridge's saves
+-- in saves/cart_<id>, and a 1.x save cannot go on in 2.0 (Polished 3.2.3's
+-- maps and flags are not 3.3.0's), so 2.0 has a folder of its own and the
+-- 1.x cartridge keeps its saves.
 --
 -- Run from a gen1recomp checkout (it uses the engine's own CartManifest, so
 -- the file is exactly what the launcher reads back):
@@ -16,8 +19,7 @@
 -- so the cartridge cannot be published.  With --github the pin names the
 -- public repository whose Release v<version> carries the mod's zip, and the
 -- zip's sha256 (tools/release.sh prints it): the launcher downloads that zip
--- and refuses it if the hash differs.  That is the cartridge to publish.  The
--- Voxel Mod's pin is always `github`: his Release is public.
+-- and refuses it if the hash differs.  That is the cartridge to publish.
 --
 -- --cart-json also writes the same cart as cartkit's cart.json (the engine's
 -- tools/cartkit.py), which with the label art beside it is the Lua-free cart
@@ -57,21 +59,6 @@ local f = assert(io.open(here .. "/manifest.json", "rb"))
 local mod = assert(Json.decode(f:read("*a")))
 f:close()
 
--- The Voxel Mod's pin lives in tools/voxel_mod.sh, nowhere else.
-f = assert(io.open(here .. "/../tools/voxel_mod.sh", "rb"))
-local script = f:read("*a")
-f:close()
-local function shellValue(name)
-  return assert(script:match("\n" .. name .. '="([^"$]+)"'), name .. " not found in tools/voxel_mod.sh")
-end
-local voxel = {
-  id = shellValue("VOXEL_ID"),
-  source = "github",
-  repo = shellValue("VOXEL_REPO"),
-  version = shellValue("VOXEL_VERSION"),
-  sha256 = shellValue("VOXEL_SHA256"):lower(),
-}
-
 -- The label art: its name in the cart, and the PNG's bytes for the .g1rcart.
 local LABEL = "label.png"
 f = assert(io.open(here .. "/" .. LABEL, "rb"))
@@ -79,11 +66,11 @@ local labelBytes = f:read("*a")
 f:close()
 
 local cart = {
-  id = "gleaming_crystal",
-  title = "Gleaming Crystal",
+  id = "gleaming_crystal_2",
+  title = "Gleaming Crystal 2",
   version = mod.version,
   author = "gpicart",
-  summary = "Polished Crystal 3.2.3 on the Crystal engine, from your own ROM, in 3D with Gmarc's Voxel Mod",
+  summary = "Polished Crystal 3.3.0 on the Crystal engine, from your own ROM, with new rivals, islands and screens",
   shell = "#5b3f8c",
   -- Glitter in the shell and a holographic sweep over the label, as the
   -- launcher's own Crystal cartridge has.
@@ -92,19 +79,16 @@ local cart = {
   base = "crystal",
   -- The engine versions the mod runs on (its own game_version).
   engine = mod.game_version,
-  -- sealed+: both versions fixed, no other mod, each pin switchable by the
-  -- player (the 3D off for a slow machine).  Whoever wants other mods takes
-  -- the zip alone (docs/install.md).
+  -- sealed+: the version fixed and no other mod.  Whoever wants other mods
+  -- takes the zip alone (docs/install.md).
   seal = "sealed+",
   repo = github and github.repo or nil,
   mods = {
-    voxel,
     github
       and { id = mod.id, source = "github", repo = github.repo, version = mod.version, sha256 = github.sha256 }
       or { id = mod.id, source = "local", version = mod.version },
   },
-  -- The Voxel Mod first, as the mod loads beside it today.
-  load_order = { voxel.id, mod.id },
+  load_order = { mod.id },
 }
 local parsed = assert(CartManifest.parse(cart))
 parsed.labelArt = assert(CartManifest.parseLabelArt({
@@ -119,9 +103,9 @@ assert(CartManifest.labelArtBytes(back) == labelBytes, "the label art does not r
 local w = assert(io.open(out, "wb"))
 w:write(text)
 w:close()
-print(("wrote %s: %s %s, %s, pins %s %s (%s) and %s %s, hash %s"):format(out, parsed.id,
+print(("wrote %s: %s %s, %s, pins %s %s (%s), hash %s"):format(out, parsed.id,
   parsed.version, parsed.seal, mod.id, mod.version, github and "github" or "local",
-  voxel.id, voxel.version, CartManifest.hash(parsed)))
+  CartManifest.hash(parsed)))
 
 -- cart.json, in cartkit's key order (tools/cartkit.py CART_KEYS), two-space
 -- indented: the same cart, for the mod index's cart bundle.

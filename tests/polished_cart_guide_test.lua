@@ -51,8 +51,8 @@ for i, e in ipairs(Guide.ENTRIES) do
   for _, k in ipairs({ "text", "where", "opens" }) do
     check(type(e[k]) == "string" and #e[k] > 0, label .. ": " .. k)
   end
-  local polished = e.cat == "Special trainers" or e.cat == "Legendaries"
-  check(polished or e.module, label .. ": a module outside Special trainers and Legendaries")
+  local polished = e.polished or e.cat == "Special trainers" or e.cat == "Legendaries"
+  check(polished or e.module, label .. ": a module, unless it is Polished's own")
   if e.module then
     local ok, m = pcall(require, "cart.runtime." .. e.module)
     check(ok and type(m) == "table", label .. ": module " .. e.module .. " exists")
@@ -127,7 +127,7 @@ eq(pc2[2].id, "cart_guide", "last without TURN OFF")
 local special, legend = catOf(catsOn, "Special trainers"), catOf(catsOn, "Legendaries")
 eq(special and special.count, 13, "thirteen special trainers")
 eq(legend and legend.count, 10, "ten Legendaries entries")
-eq(catOf(catsOn, "Places").count, 12, "Places keeps twelve")
+eq(catOf(catsOn, "Places").count, 15, "Places: twelve, and three that came with 3.3.0")
 check(not rowOf(catsOn, "Johto trainers") and not rowOf(catsOn, "Kanto trainers"), "the two trainers' entries are gone")
 for _, t in ipairs({ "Steven", "Lorelei", "Valerie", "Rei", "Cynthia", "Agatha", "Kukui", "Bill", "Maylene",
   "Flannery", "Victor", "Imakuni", "Larry" }) do

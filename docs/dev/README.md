@@ -18,6 +18,8 @@ The notes kept here are the ones a reader of the code needs:
 - [audit.md](audit.md): the check that the repository holds no launcher, no
   ROM data and no Polished text.
 - [releasing.md](releasing.md): how a version goes from `main` to a Release.
+- [voxel-off.md](voxel-off.md): why 2.0 has no 3D view, what keeps it off and
+  how to turn it on again.
 - [economy.md](economy.md): every price and prize of the mod's extras.
 
 ## The features' plans

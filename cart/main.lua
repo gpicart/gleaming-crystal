@@ -1386,6 +1386,7 @@ return function(mod)
   row("ui.TitleView.apply", function()
     require(runtime .. "ui.TitleView").apply(mod, cache, Log, {
       Autosave = require(runtime .. "Autosave"), Ask = require(runtime .. "ui.Ask"),
+      SaveGuard = require(runtime .. "SaveGuard"),
     })
   end)
   row("Retry.apply", function()

@@ -10,12 +10,13 @@
 --     in rows of three; a grey line under them when a newer autosave exists;
 --   * continues on one press (decision 5): Continue loads the game, without
 --     the engine's second panel, and asks about a newer autosave on that same
---     press (Autosave.continueOffer);
+--     press (Autosave.continueOffer).  A save from Gleaming 1.x is not
+--     loaded: a notice says it needs a new game (SaveGuard.oldLine);
 --   * moves the cursor with left and right too, on a row of buttons (the
 --     same steps as up and down: the engine's list is not changed).
 --
 -- With no save the card is not drawn and New Game is the lit button.  The
--- cart's version ("v1.0.0", the manifest's) sits small and grey in the
+-- cart's version ("v2.0.0", the manifest's) sits small and grey in the
 -- bottom right corner, as Polished prints its own on its title screen
 -- (gpicart: on screen once the game is public).
 --
@@ -147,7 +148,14 @@ function TitleView.fileView(menu, Save)
   return menu.cartFileView or nil
 end
 
--- deps: Autosave (its continueOffer and newerFor), Ask.
+-- CONTINUE on a 1.x save: the notice, and true (nothing is loaded).
+function TitleView.refuseOld(menu, SaveGuard, Ask, eachMon)
+  if not (SaveGuard and Ask and SaveGuard.oldLine(menu.save, eachMon)) then return false end
+  Ask.tell(menu.game, SaveGuard.OLD_LINE_TEXT)
+  return true
+end
+
+-- deps: Autosave (its continueOffer and newerFor), Ask, SaveGuard.
 function TitleView.apply(mod, cache, Log, deps)
   deps = deps or {}
   local okM, MainMenu = Patch.require("src.ui.gen2.MainMenu")
@@ -158,12 +166,14 @@ function TitleView.apply(mod, cache, Log, deps)
   local Chrome = require("src.ui.gen2.Chrome")
   local Save = require("src.core.gen2.Save")
   local Party = require(ROOT .. "ui.Party")
+  local Mon = require("src.battle.gen2.Mon")
   local Autosave = deps.Autosave
   local party
 
   local choose = Patch.original(MainMenu, "choose")
   Patch.wrap(MainMenu, "choose", function(self, value, ...)
     if value ~= "continue" then return choose(self, value, ...) end
+    if TitleView.refuseOld(self, deps.SaveGuard, deps.Ask, Mon.eachSaveMon) then return end
     if Autosave and Autosave.continueOffer(self, deps.Ask) then return end
     if self.onContinue then self.onContinue(self.save) end
   end)

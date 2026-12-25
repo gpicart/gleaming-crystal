@@ -45,7 +45,8 @@
 # and suspects_lib are libraries the drivers load, not drivers; newbark needs
 # POKEPORT_BOOT_CINEMA=1 and an identity with no Crystal save (see its
 # header); voxelsuspects reads voxelaudit's tsv (scripts/test.sh --audits).
-# Name them to run them.
+# The other voxel* drivers are left out too while the 3D is off
+# (docs/dev/voxel-off.md).  Name them to run them.
 # With drivers named, only those run.  A story driver then starts from the
 # last batch's save of its start (CHECKPOINT_DIR), unless --fresh, which
 # plays the first of them from the beginning again (cherrygrove always
@@ -83,7 +84,7 @@ while [ $# -gt 0 ]; do
     --no-retry) RETRY=0 ;;
     --options) export DRIVER_OPTIONS="$2"; shift ;;
     --part) PART="$2"; shift ;;
-    -h|--help) sed -n '2,66p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,67p' "$0"; exit 0 ;;
     *) NAMED+=("$1") ;;
   esac
   shift
@@ -185,6 +186,8 @@ is_story() { local d; for d in "${STORY[@]}"; do [ "$d" = "$1" ] && return 0; do
 
 # The story drivers asked for, in chain order, and the rest.
 CHAIN=() OTHERS=()
+VOXEL_ON=0
+grep -q '^Voxel.ENABLED = true' "$ROOT/cart/runtime/compat/Voxel.lua" && VOXEL_ON=1
 if [ ${#NAMED[@]} -eq 0 ]; then
   CHAIN=("${STORY[@]}")
   for f in "$ROOT"/cart/tests/drivers/*.lua; do
@@ -192,6 +195,7 @@ if [ ${#NAMED[@]} -eq 0 ]; then
     # suspects_lib is a library, and voxelsuspects reads voxelaudit's tsv
     # (scripts/test.sh --audits runs the two together).
     case "$d" in lib|walking|route|checks|newbark|kanto|profile|balance|walkdiag|suspects_lib|voxelsuspects) continue ;; esac
+    [[ "$VOXEL_ON" = 0 && "$d" == voxel* ]] && continue
     is_story "$d" || OTHERS+=("$d")
   done
 else

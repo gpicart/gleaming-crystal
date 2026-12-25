@@ -6,7 +6,8 @@
 -- (Textbox at (0,12), 18x4 inside), and YesNoBox's 6x5 box at (14,7) with
 -- YES and NO, the cursor on YES.  A answers the row under the cursor, B is
 -- NO (YesNoMenuHeader has no STATICMENU_DISABLE_B).  The screen is opaque
--- and white behind the boxes.
+-- and white behind the boxes.  Ask.tell is the text box alone, over the
+-- screen it was called from: A or B closes it.
 local Ask = {}
 Ask.__index = Ask
 Ask.isOpaque = true
@@ -15,13 +16,16 @@ function Ask:wantsFillScale() return true end
 function Ask:drawsWidescreen() return true end
 
 -- opts: text (lines split by "\n", at most four of eighteen columns),
--- onAnswer(yes), delay (frames before input is read, default 20).
+-- onAnswer(yes), delay (frames before input is read, default 20), notice (no
+-- YES and NO: any answer closes it).
 function Ask.new(game, opts)
   opts = opts or {}
   local self = setmetatable({}, Ask)
   self.game = game
   self.text = opts.text or ""
   self.onAnswer = opts.onAnswer
+  self.notice = opts.notice
+  self.isOpaque = not opts.notice
   self.index = 1
   self.delay = opts.delay or 20
   self.screenId = "GleamingAsk"
@@ -51,6 +55,7 @@ end
 
 -- One input step: answers true (YES), false (NO) or nil (still asking).
 function Ask.step(state, pressed)
+  if state.notice then return (pressed("a") or pressed("b")) and true or nil end
   if pressed("up") or pressed("down") then
     state.index = state.index == 1 and 2 or 1
     return nil
@@ -79,7 +84,7 @@ end
 function Ask:drawPanel()
   local Chrome = require("src.ui.gen2.Chrome")
   local Strings = require("src.core.Strings")
-  Chrome.clear()
+  if not self.notice then Chrome.clear() end
   Chrome.textbox(0, 12, 18, 4)
   -- Two lines on the text box's rows 14 and 16, as the ROM prints; three
   -- or four on every row.
@@ -87,6 +92,7 @@ function Ask:drawPanel()
   for i, line in ipairs(lines) do
     Chrome.print(line, 1, #lines <= 2 and (12 + i * 2) or (12 + i))
   end
+  if self.notice then return end
   Chrome.box(14, 7, 6, 5)
   Chrome.print(Strings("YES"), 16, 8)
   Chrome.print(Strings("NO"), 16, 10)
@@ -100,7 +106,7 @@ end
 function Ask:drawWidescreen(winW, winH)
   local Chrome = require("src.ui.gen2.Chrome")
   local G = love.graphics
-  Chrome.letterbox(winW, winH, 1, 1, 1)
+  if not self.notice then Chrome.letterbox(winW, winH, 1, 1, 1) end
   local scale = Chrome.fitScale(winW, winH)
   G.push()
   G.translate(Chrome.fitOrigin(winW, winH, scale))
@@ -112,6 +118,13 @@ end
 -- Pushes the question over whatever is up.
 function Ask.push(game, text, onAnswer)
   local ask = Ask.new(game, { text = text, onAnswer = onAnswer })
+  game.stack:push(ask)
+  return ask
+end
+
+-- Pushes a notice: the text alone.
+function Ask.tell(game, text, onClose)
+  local ask = Ask.new(game, { text = text, onAnswer = onClose, notice = true })
   game.stack:push(ask)
   return ask
 end

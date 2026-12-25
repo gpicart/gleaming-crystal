@@ -6,21 +6,22 @@ twice, once the public repository exists (`docs/dev/full-cart-plan.md`, PR 2):
 
 - `mods/gpicart@gleaming_crystal/`: the mod alone, the Release's
   `gleaming_crystal-<version>.zip`.
-- `carts/gpicart@gleaming_crystal/`: the sealed+ cart, pinning Gmarc's Gen 2
-  Voxel Mod and the mod.
+- `carts/gpicart@gleaming_crystal_2/`: the sealed+ cart, pinning the mod.  Its
+  id is not 1.x's (`gleaming_crystal`), so the launcher keeps 2.0's saves apart
+  and never updates a 1.x cartridge into a game its save cannot play.
 
 This folder holds what does not change between releases: each entry's fixed
 `meta.json` fields and its `description.md`. `tools/release.sh` writes the
 two finished entries into `<out>/index-listing/`, adding the release's
 values: for the mod, `version`, `api`, `game_version`, `profile` and
-`permissions` from `cart/manifest.json`; for the cart, `summary`, `version`,
-`base`, `seal`, `shell`, `mods` (with the zip's sha256) and `load_order` from
+`permissions` from `cart/manifest.json`; for the cart, `id`, `title`,
+`summary`, `version`, `base`, `seal`, `shell`, `mods` (with the zip's sha256) and `load_order` from
 the cart, and `game_version` from its `engine`. The pull request to the index
 is sent by hand (`docs/dev/releasing.md`).
 
 ## Why the cart entry has a downloadURL
 
-The mod and the cart share the id `gleaming_crystal` and the repository. The
+The mod and the cart share the repository and its Release. The
 index's Lua scan (`scripts/scan-lua.mjs`) opens the zip a cart entry resolves
 to and fails on any `.lua`; with only `github` set it would pick the mod's
 zip, which is code. `downloadURL` comes first in that lookup, so the cart

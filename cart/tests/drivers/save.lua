@@ -8,7 +8,8 @@
 -- "Saving...", then the green "Saved" pill, and no "overwrite?" question
 -- although a file exists.  The main menu: the card lit with "A Play", New
 -- Game lit, one press continues to where SAVE was.  Then the menu with no
--- save: no card, New Game lit.  Captures go to SHOT_DIR.
+-- save: no card, New Game lit; and a 1.x save, which is refused with a
+-- notice.  Captures go to SHOT_DIR.
 local L = dofile(os.getenv("POLISHED_CART_DIR") .. "/tests/drivers/lib.lua")
 local Mon = require("src.battle.gen2.Mon")
 local Save = require("src.core.gen2.Save")
@@ -113,6 +114,24 @@ return function(game)
   game.stack:clear()
   local onDisk = Save.load()
   L.check(onDisk and onDisk.position and onDisk.position.map == savedMap, "the file on disk is the one saved")
+
+  -- 4. A save of Gleaming 1.x: the notice, the menu again, the file untouched.
+  onDisk.gleamingCart = { v = 1 }
+  L.check(Save.save(onDisk), "a 1.x save on disk")
+  game:showMainMenu()
+  L.U.wait(20)
+  local old = game.stack:top()
+  L.check(getmetatable(old) == MainMenu, "the main menu over a 1.x save")
+  L.U.tap(game, "a")
+  L.U.wait(30)
+  local notice = game.stack:top()
+  L.check(notice and notice.screenId == "GleamingAsk" and notice.notice, "a notice, not the game")
+  shot(game, "8-old-save")
+  L.U.tap(game, "a")
+  L.U.wait(10)
+  L.check(game.stack:top() == old, "back on the menu")
+  local after = Save.load()
+  L.check(after and after.gleamingCart and after.gleamingCart.v == 1, "the 1.x save is as it was")
 
   L.pass("the save screen and the main menu")
 end
