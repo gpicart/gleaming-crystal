@@ -54,7 +54,8 @@ function Image:build()
 end
 
 -- What every Polished run needs to get past the font stage: BattleExtrasGFX
--- as 512 zeros in Polished LZ (111 011 01 $ff) and the end byte.
+-- as 512 zeros (more than its 29 tiles) in Polished LZ (111 011 01 $ff) and
+-- the end byte.
 function Image:plantFontStage(symbols)
   local battle = symbols.BattleExtrasGFX
   self:put(battle[1], battle[2], { 0xed, 0xff, 0xff })

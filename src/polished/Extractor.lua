@@ -268,10 +268,9 @@ function Extractor:extractFont()
   end
   self:save(inkFrom1bpp(frames, NUM_FRAMES * FRAME_TILES, FRAME_TILES), "fonts/frames.png")
 
-  -- _LoadFontsBattleExtra: BattleExtrasGFX is LZ3-compressed 2bpp, 32 tiles
-  -- from BATTLEEXTRA_GFX_START ($5f): gender signs, HP and EXP bars.
-  local battle = self:decompressLz3Symbol("BattleExtrasGFX")
-  self:save(inkFrom2bpp(battle, BATTLE_EXTRA_TILES), "fonts/font_battle_extra.png")
+  -- _LoadFontsBattleExtra: 32 tiles from BATTLEEXTRA_GFX_START ($5f), the
+  -- gender signs, the shiny star, and the HP and EXP bars (Graphics.lua).
+  self:save(inkFrom2bpp(self:battleExtraBytes(), BATTLE_EXTRA_TILES), "fonts/font_battle_extra.png")
   self:tick("Fonts", #FONT_NAMES + 2, #FONT_NAMES + 2)
 
   -- SignPals (engine/events/map_name_sign.asm): one palette per SIGN_*, the
@@ -288,7 +287,7 @@ function Extractor:extractFont()
   local data = {
     generation = 2,
     engine = "polished",
-    source = "ROM:FontTiles, FontCommon, Frames, BattleExtrasGFX, SignPals",
+    source = "ROM:FontTiles, FontCommon, Frames, ShinyIconGFX, BattleExtrasGFX, SignPals",
     signPals = signPals,
     image = "assets/generated/fonts/font.png",
     fonts = images,

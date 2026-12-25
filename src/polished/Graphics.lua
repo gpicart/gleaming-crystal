@@ -31,8 +31,46 @@ local function sortedKeys(map)
   return keys
 end
 
--- The bytes of one catalogue entry.
+-- A 1bpp tile as a 2bpp one of a single shade: Copy1bppTileAsDark clears the
+-- low plane (colour 2), Copy1bppTileAsLight the high one (colour 1).
+local function shadedTile(rows, dark)
+  local out = {}
+  for _, row in ipairs(rows) do
+    out[#out + 1] = dark and 0 or row
+    out[#out + 1] = dark and row or 0
+  end
+  return out
+end
+
+-- The 32 tiles _LoadFontsBattleExtra leaves at BATTLEEXTRA_GFX_START
+-- (engine/gfx/load_font.asm): a dark male sign, a light female sign and the
+-- shiny star (CopyColoredMaleFemaleShinyTiles), then BattleExtrasGFX's 29.
+-- The signs are the chosen font's; the sheet has FontNormal's.
+local BATTLE_EXTRA_TILES = 32
+local FONT_BASE, MALE, FEMALE = 0x80, 0xbe, 0xbf
+
+function Graphics:battleExtraBytes()
+  local font, star = self:symbol("FontNormal"), self:symbol("ShinyIconGFX")
+  local function sign(char, dark)
+    return shadedTile(self.rom:bytes(font.bank, font.address + (char - FONT_BASE) * 8, 8), dark)
+  end
+  local parts = {
+    sign(MALE, true), sign(FEMALE, false),
+    self.rom:bytes(star.bank, star.address, 16),
+    self:decompressLz3Symbol("BattleExtrasGFX"),
+  }
+  local out = {}
+  for _, part in ipairs(parts) do
+    for _, byte in ipairs(part) do out[#out + 1] = byte end
+  end
+  for i = #out, BATTLE_EXTRA_TILES * 16 + 1, -1 do out[i] = nil end
+  return out
+end
+
+-- The bytes of one catalogue entry.  BattleExtrasGFX comes as the screens
+-- see it in VRAM, with the three tiles the game puts before it.
 function Graphics:graphicBytes(entry)
+  if entry.label == "BattleExtrasGFX" then return self:battleExtraBytes() end
   local at = self:symbol(entry.label)
   if entry.lz then return self:lzAt(at.bank, at.address + (entry.offset or 0)) end
   if (entry.size or 0) == 0 then return {} end

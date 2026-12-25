@@ -10,7 +10,8 @@
 -- and accuracy, and the PP.
 --
 -- Everything drawn here is the player's ROM: the tiles are BattleExtrasGFX
--- (vTiles2 $5f..$7e, constants/charmap.asm), StatusIconGFX and
+-- (vTiles2 $5f..$7e, constants/charmap.asm; the cache's sheet starts with
+-- the gender signs and the star the game loads before it), StatusIconGFX and
 -- EnemyStatusIconGFX, TypeIconGFX and CategoryIconGFX, the weather icons,
 -- all from the cache's menu_gfx catalogue; the colours are the cache's
 -- battle_ui.lua (HPBarInteriorPals, GenderAndExpBarPals, StatusIconPals,
