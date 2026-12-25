@@ -18,7 +18,7 @@ local Json = require("src.link.Json")
 local Extractor = require("src.polished.Extractor")
 local Image = require("tests.polished_rom_image")
 
-local file = assert(io.open("tools/rom_manifest_polishedcrystal.json", "r"))
+local file = assert(io.open("tools/rom_manifest_polishedcrystal_3_3_0.json", "r"))
 local manifest = assert(Json.decode(file:read("*a")))
 file:close()
 local consts, symbols = manifest.constants, manifest.symbols
@@ -198,7 +198,7 @@ putAt("ItemAttributes", (potion - 1) * IA.size, {
 })
 putAt("ItemDescriptions", (potion - 1) * 2, { word(0x7300) })
 rom:put(symbols.ItemDescriptions[1], 0x7300, { B, A, h.done })
-putAt("KeyItemAttributes", 0, { 1, value(menu, "ITEMMENU_CLOSE") * 16 })
+putAt("KeyItemAttributes", 0, { 0x80, value(menu, "ITEMMENU_CLOSE") * 16 })
 
 -- ------- marts: a TM shelf and a plain one, opened by scripts
 

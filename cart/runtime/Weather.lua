@@ -33,7 +33,7 @@ Weather.SCREEN_W, Weather.SCREEN_H = 160, 144
 Weather.HIDDEN = 160 -- OAM_YCOORD_HIDDEN
 Weather.COOLDOWN = 32
 Weather.DROP, Weather.SPLASH = 1, 2
-Weather.RAIN_PALETTE = 19 -- PAL_OW_RAIN in objectPaletteOrder (1-based)
+Weather.RAIN_PALETTE = 26 -- PAL_OW_RAIN in objectPaletteOrder (1-based)
 
 -- A new simulation.  `random(n)` answers 0..n-1 (RandomRange); `byte()`
 -- answers 0..255 (Random).

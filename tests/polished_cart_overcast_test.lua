@@ -70,11 +70,11 @@ for i = 1, 44 do bg[i] = pal4(i) end
 local idx = 0
 local pal = {
   bg = bg, environments = { TOWN = { DAY = { 1, 2, 3, 4, 5, 6, 7 } } },
-  special = { { selector = "overcast", source = "oc", type = "timeOfDay" } },
+  special = { { selector = "overcast", source = "oc", type = "timeOfDay", first = 1, count = 7 } },
   specialSources = { oc = { DAY = overcastSeven } },
-  roofEnvironments = { "TOWN" }, roofSlot = 7, roofSkipTileset = "TILESET_SNOWTOP_MOUNTAIN",
+  roofEnvironments = { "TOWN" }, roofSlot = 7, roofSkipTilesets = { TILESET_SNOWTOP_MOUNTAIN = true },
   roofs = { [8] = { mornDay = { { 1, 1, 1 }, { 2, 2, 2 } } } },
-  overcastRoofs = { [0] = { mornDay = { { 50, 50, 50 }, { 60, 60, 60 } } } },
+  overcastRoofs = { [8] = { mornDay = { { 50, 50, 50 }, { 60, 60, 60 } } } },
   objects = { DAY = { pal4(10), pal4(11) } },
   overcastObjects = { DAY = { pal4(20), pal4(21) } },
   overcastIndex = function() return idx end,
@@ -86,12 +86,11 @@ check(MapPalettes.objectSet(pal, "DAY")[1][1][1] == 10, "clear: the time-of-day 
 idx = Overcast.AZALEA
 set = MapPalettes.bgSet(pal, mapDef, "DAY")
 check(set[1][1][1] == 101, "overcast: PAL_FOR_OVERCAST's colours")
-check(set[7][2][1] == 50 and set[7][3][1] == 60, "overcast: OvercastRoofPals")
+check(set[7][2][1] == 50 and set[7][3][1] == 60, "overcast: the group's pair of OvercastRoofPals")
 check(MapPalettes.objectSet(pal, "DAY")[1][1][1] == 20, "overcast: OvercastOBPalette")
-mapDef.environment = "ROUTE"
-pal.roofEnvironments = { "TOWN" }
+mapDef.environment = "INDOOR"
 set = MapPalettes.bgSet(pal, mapDef, "DAY")
-check(set[7][2][1] == 50, "the overcast roofs on any environment")
+check(set[7][2][1] == 107, "no overcast roof on an indoor environment either")
 
 -- The rain.
 local seq = 0

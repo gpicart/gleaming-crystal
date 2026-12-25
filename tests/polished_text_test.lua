@@ -137,14 +137,18 @@ eq(list(Lz.decompress({ 0x21, 7, 0xff })), "7,7,7", "iterate: one byte, then n+1
 eq(list(Lz.decompress({ 0x41, 1, 2, 0xff })), "1,2,1,2",
   "alternate: two bytes, then n+1 copied from where they start")
 eq(list(Lz.decompress({ 0x61, 0xff })), "0,0", "zero: n+1 zeros")
-eq(list(Lz.decompress({ 0x01, 1, 2, 0x81, 0x81, 0xff })), "1,2,1,2",
-  "copy: a 7-bit lookback")
+eq(list(Lz.decompress({ 0x01, 1, 2, 0x81, 0xfe, 0xff })), "1,2,1,2",
+  "copy: a signed step back from the next output byte")
 eq(list(Lz.decompress({ 0x01, 1, 2, 0x80, 0x00, 0x00, 0xff })), "1,2,1",
   "copy: a 15-bit offset from the start")
-eq(list(Lz.decompress({ 0x00, 0x80, 0xa0, 0x80, 0xff })), "128,1",
+eq(list(Lz.decompress({ 0x00, 0x80, 0xa0, 0xff, 0xff })), "128,1",
   "copy flipped reverses each byte's bits")
-eq(list(Lz.decompress({ 0x01, 1, 2, 0xc1, 0x80, 0xff })), "1,2,2,1",
+eq(list(Lz.decompress({ 0x01, 1, 2, 0xc1, 0xff, 0xff })), "1,2,2,1",
   "copy reversed walks backwards")
+eq(list(Lz.decompress({ 0xfc, 2, 0x12, 0x30, 0xff })), "16,32,48",
+  "packed high nibbles, an odd count leaves the last one unread")
+eq(list(Lz.decompress({ 0xfd, 1, 0x1f, 0xff })), "255,252", "packed common bytes")
+eq(list(Lz.decompress({ 0xfe, 1, 0x12, 0xff })), "1,2", "packed low nibbles")
 local long = Lz.decompress({ 0xed, 0x00, 0xff }) -- 111 011 01: zero, count 0x100 + 1
 eq(#long, 0x101, "a long count keeps bit 0 of its high bits")
 local ok2 = pcall(Lz.decompress, { 0x02, 1 })

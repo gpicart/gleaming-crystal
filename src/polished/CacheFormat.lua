@@ -86,7 +86,12 @@ local CacheFormat = {}
 --     with nine more labels in the manifest.
 -- v40 (tile animations plan, PR 3): the spinner's and Ilex's trees' frames
 --     on their rows, with five more labels in the manifest.
-CacheFormat.VERSION = 40
+-- v41 (Polished 3.3.0 plan, PR 3): 3.3.0's maps and graphics.  Special BG
+--     palettes name the slots they go over (palettes.lua), animation rows
+--     keep what they write (tilesets.lua `writes`), grass has one rate and
+--     fishing no time-of-day row (encounters.lua), and a trainer's palette
+--     goes by class (trainers.lua).
+CacheFormat.VERSION = 41
 CacheFormat.MARKER_FORMAT = "rom-cache-v" .. CacheFormat.VERSION .. "-polished:"
 
 -- { key, label shown in the progress bar, extractor method, files }

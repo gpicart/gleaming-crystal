@@ -6,7 +6,7 @@
 -- at hand.  The cache keeps Crystal's file names and table shapes where the
 -- data is the same (maps.lua, tilesets.lua, palettes.lua, roofs.lua,
 -- sprites.lua) and adds fields where Polished differs.  What differs, checked
--- against polishedcrystal v3.2.3:
+-- against polishedcrystal v3.3.0:
 --
 --   * Map headers are 7 bytes with no bank (data/maps/maps.asm `map`):
 --     tileset, sign|environment, dw attributes, landmark, music,
@@ -17,10 +17,12 @@
 --     coord events (5), bg events (5) and objects (12), each list counted.
 --   * Tilesets rows are 18 bytes, 1-based (LoadMapTileset `dec a`): one bank
 --     for the LZ Meta, Coll and Attr, then three far LZ graphics pointers.
---     The palette is per block tile (Attr), not per tile id.
+--     The palette is per block tile (Attr), not per tile id.  Every tileset
+--     shares the coast's sand edges, bank 1 tiles $f0-$f6.
 --   * Outdoor tilesets take tiles $0a-$12 from the map group's roof.
---   * Environment colours are relative offsets (`dr`), four times of day
---     (morn, day, nite, eve), and SpecialBGPalettes rules win over them.
+--   * Environments count from 0 (TOWN).  Their colours are relative offsets
+--     (`dr`), four times of day (morn, day, nite, eve), and the first
+--     SpecialBGPalettes rule that matches goes over some of them.
 --   * SpriteHeaders rows are 4 bytes and every sheet is LZ.
 --
 -- Neutral, like the rest of src/polished: no Crystal-path imports.
@@ -35,16 +37,17 @@ local World = {}
 local DAYTIMES = { "MORN", "DAY", "NITE", "EVE" }
 local PALETTE_SIZE = 8         -- four RGB555 colours
 local BG_PALETTES = 0x2c       -- TilesetBGPalette ("Valid indices: $00 - $2b")
-local ENV_SLOTS = 8            -- EnvironmentColorsPointers: unused slot + 7
 local ENV_ROW_PALETTES = 7     -- LoadMapPals copies 7; the 8th is the text's
 local ROOF_PAIR_BYTES = 4      -- two colours, PAL_BG_ROOF colours 1 and 2
-local OVERCAST_ROOF_ROWS = 3   -- Azalea, Lake of Rage, Goldenrod
-local SPECIAL_PAL_PALETTES = 7 -- LoadSevenBGPalettes
-local MART_BLUE_SLOT = 2       -- MartSpecialCase: PAL_BG_GREEN
+local POKECENTER_PALETTES = 4  -- PokeCenterSpecialCase: WATER to ROOF
+local MART_BLUE_SLOT = 3       -- MartSpecialCase: PAL_BG_GREEN, 1-based
 local SHEET_WIDTH = 128        -- tileset sheets: 16 tiles a row
 local SHEET_TILES = 512        -- two VRAM banks of 256 tile ids
+local BANK_1 = 256             -- the sheet index of VRAM bank 1's tile 0
 local GFX_TILES = 0x7f         -- _DoLoadTilesetGFX: c = $7f
 local GFX2_FIRST_ID = 0x80     -- GFX2 goes to vTiles4, ids $80-$fe
+local COAST_SAND_ID = 0xf0     -- _LoadCoastSandGFX: COAST_SAND_TILE
+local COAST_SAND_TILES = 7     -- NUM_COAST_SAND_TILES
 local ROOF_FIRST_TILE = 0x0a   -- LoadMapGroupRoof: vTiles2 tile $0a
 local BLOCK_TILES = 16
 local COLLISION_BYTES = 4
@@ -84,195 +87,225 @@ end
 
 -- ---------------------------------------------------------------- palettes
 
--- One SpecialBGPalettes rule (data/maps/palettes.asm, engine/tilesets/
--- tileset_palettes.asm LoadSpecialMapPalette): a selector with its operand,
--- a type, and a word in the table's bank.  The first rule that matches wins.
+-- A SpecialBGPalettes rule (engine/tilesets/tileset_palettes.asm
+-- LoadSpecialMapPalette, data/maps/palettes.asm `special_bg_pal`): a selector
+-- with its operand, one packed byte (type << 6 | first slot << 3 | count - 1)
+-- and a word.  The first rule that matches wins, and its palettes go over the
+-- environment's on `count` slots from the first one.
 local SELECTORS = { "map", "landmark", "tileset", "overcast", "darkness" }
-local SPECIAL_TYPES = { "single", "timeOfDay", "routine" }
-local SPECIAL_ROUTINES = { "PokeCenterSpecialCase", "MartSpecialCase" }
+local SPECIAL_TYPES = { [0] = "single", "timeOfDay", "timeWeather", "routine" }
+local SPECIAL_ROUTINES = {
+  "PokeCenterSpecialCase", "MartSpecialCase", "MagnetTrainSpecialCase", "HiddenGrottoSpecialCase",
+}
+local MAX_SPECIAL_RULES = 255
+
+-- The selector's operand, onto `rule`; returns the address past it.
+function World:readSpecialSelector(rule, bank, cursor)
+  local selector = self.rom:byte(bank, cursor)
+  rule.selector = SELECTORS[selector] or selector
+  cursor = cursor + 1
+  if rule.selector == "map" then
+    rule.group = self.rom:byte(bank, cursor)
+    rule.map = self.rom:byte(bank, cursor + 1)
+    rule.mapId = self:mapIdName(rule.group, rule.map)
+    return cursor + 2
+  elseif rule.selector == "landmark" then
+    rule.landmark = self.rom:byte(bank, cursor)
+    return cursor + 1
+  elseif rule.selector == "tileset" then
+    rule.tilesetId = self.rom:byte(bank, cursor)
+    rule.tileset = nameOf(self.manifest.constants.tilesetOrder, rule.tilesetId)
+    return cursor + 1
+  end
+  return cursor
+end
+
+-- One period after another, `count` palettes each.
+function World:palettesByTime(bank, address, count)
+  local out = {}
+  for day, time in ipairs(DAYTIMES) do
+    out[time] = self:palettes(bank, address + (day - 1) * count * PALETTE_SIZE, count)
+  end
+  return out
+end
+
+-- What a rule's word points at: a list of palettes, one list per period, or
+-- (`timeWeather`) the four periods and then the four overcast ones.
+function World:readSpecialSource(kind, bank, address, count)
+  if kind == "single" then return self:palettes(bank, address, count) end
+  local out = self:palettesByTime(bank, address, count)
+  if kind == "timeWeather" then
+    out.overcast = self:palettesByTime(bank, address + #DAYTIMES * count * PALETTE_SIZE, count)
+  end
+  return out
+end
+
+-- The names of the routines a `routine` rule can call, by address.
+function World:specialRoutines()
+  local out = {}
+  for _, label in ipairs(SPECIAL_ROUTINES) do
+    local at = self.symbols[label]
+    if at then out[at[2]] = label end
+  end
+  return out
+end
+
+-- The word of a rule: a routine, another BG slot of the same map
+-- (`wBGPals1 palette PAL_BG_*`, a copy) or palettes in the table's bank.
+function World:resolveSpecialSource(rule, bank, source, routines, sources)
+  local wram = self.symbols.wBGPals1
+  if rule.type == "routine" then
+    rule.routine = routines[source] or hex(bank, source)
+  elseif wram and source >= wram[2] then
+    rule.copyOf = math.floor((source - wram[2]) / PALETTE_SIZE) + 1
+  elseif inWindow(bank, source) then
+    -- One address can serve rules of several shapes (NavelRockPalette).
+    local key = ("%s:%s:%d"):format(hex(bank, source), rule.type, rule.count)
+    sources[key] = sources[key] or self:readSpecialSource(rule.type, bank, source, rule.count)
+    rule.source = key
+  end
+end
 
 function World:readSpecialPalettes(sources)
-  local consts = self.manifest.constants
   local at = self:symbol("SpecialBGPalettes")
-  local routines = {}
-  for _, label in ipairs(SPECIAL_ROUTINES) do
-    local s = self.symbols[label]
-    if s then routines[s[2]] = label end
-  end
+  local routines = self:specialRoutines()
   local rules, cursor = {}, at.address
-  for _ = 1, 255 do
-    local selector = self.rom:byte(at.bank, cursor)
-    if selector == 0 then break end
-    local rule = { selector = SELECTORS[selector] or selector }
-    cursor = cursor + 1
-    if selector == 1 then
-      rule.group = self.rom:byte(at.bank, cursor)
-      rule.map = self.rom:byte(at.bank, cursor + 1)
-      rule.mapId = self:mapIdName(rule.group, rule.map)
-      cursor = cursor + 2
-    elseif selector == 2 then
-      rule.landmark = self.rom:byte(at.bank, cursor)
-      cursor = cursor + 1
-    elseif selector == 3 then
-      rule.tilesetId = self.rom:byte(at.bank, cursor)
-      rule.tileset = nameOf(consts.tilesetOrder, rule.tilesetId)
-      cursor = cursor + 1
-    end
-    local kind = self.rom:byte(at.bank, cursor)
-    local source = self.rom:word(at.bank, cursor + 1)
+  while #rules < MAX_SPECIAL_RULES and self.rom:byte(at.bank, cursor) ~= 0 do
+    local rule = {}
+    cursor = self:readSpecialSelector(rule, at.bank, cursor)
+    local packed = self.rom:byte(at.bank, cursor)
+    rule.type = SPECIAL_TYPES[math.floor(packed / 0x40)]
+    rule.first = math.floor(packed / 8) % 8 + 1 -- 1-based BG slot
+    rule.count = packed % 8 + 1
+    self:resolveSpecialSource(rule, at.bank, self.rom:word(at.bank, cursor + 1), routines, sources)
     cursor = cursor + 3
-    rule.type = SPECIAL_TYPES[kind] or kind
-    if kind == 3 then
-      rule.routine = routines[source] or hex(at.bank, source)
-    elseif inWindow(at.bank, source) then
-      local key = hex(at.bank, source)
-      if not sources[key] then
-        if kind == 1 then
-          sources[key] = self:palettes(at.bank, source, SPECIAL_PAL_PALETTES)
-        else
-          local byTime = {}
-          for day, name in ipairs(DAYTIMES) do
-            byTime[name] = self:palettes(at.bank,
-              source + (day - 1) * 8 * PALETTE_SIZE, SPECIAL_PAL_PALETTES)
-          end
-          sources[key] = byTime
-        end
-      end
-      rule.source = key
-    end
     rules[#rules + 1] = rule
   end
   return rules
 end
 
+-- environment -> time of day -> 7 pool indices, 1-based into `bg`.  Each
+-- slot is a `dr`: a byte offset from the slot's own address.
+function World:readEnvironmentColors()
+  local at = self:symbol("EnvironmentColorsPointers")
+  local out = {}
+  for slot, name in ipairs(self.manifest.constants.environmentOrder) do
+    local entry = at.address + slot - 1
+    local row = entry + self.rom:byte(at.bank, entry)
+    local byTime = {}
+    for day, time in ipairs(DAYTIMES) do
+      local indices = {}
+      for i = 0, ENV_ROW_PALETTES - 1 do
+        indices[i + 1] = self.rom:byte(at.bank, row + (day - 1) * 8 + i) + 1
+      end
+      byTime[time] = indices
+    end
+    out[name] = byTime
+  end
+  return out
+end
+
+-- Roof colour pairs: one row per map group (group 0 included), morn/day,
+-- nite and eve.
+function World:readRoofPalettes(label)
+  local at = self:symbol(label)
+  local out = {}
+  for group = 0, self.manifest.constants.world.numMapGroups do
+    local base = at.address + group * ROOF_PAIR_BYTES * 3
+    out[group] = {
+      mornDay = self:colors(at.bank, base, 2),
+      nite = self:colors(at.bank, base + ROOF_PAIR_BYTES, 2),
+      eve = self:colors(at.bank, base + ROOF_PAIR_BYTES * 2, 2),
+    }
+  end
+  return out
+end
+
+function World:labelPalettes(label, count)
+  local at = self:symbol(label)
+  return self:palettes(at.bank, at.address, count)
+end
+
+-- The colours the special routines load.
+function World:readRoutinePalettes(data)
+  local grotto = self:labelPalettes("HiddenGrottoPalette", ENV_ROW_PALETTES * 2)
+  local genericMart = self:symbol("GenericMart_BlockData")
+  data.pokeCenter = self:labelPalettes("PokeCenterPalette", POKECENTER_PALETTES)
+  data.mart = self:labelPalettes("MartPalette", 1)
+  data.martBlue = self:labelPalettes("MartBluePalette", 1)[1]
+  data.martBlueSlot = MART_BLUE_SLOT
+  data.genericMartBlocks = { bank = genericMart.bank, address = genericMart.address }
+  data.hiddenGrotto = {
+    day = { unpack(grotto, 1, ENV_ROW_PALETTES) },
+    nite = { unpack(grotto, ENV_ROW_PALETTES + 1) },
+  }
+  -- The map the grotto was entered from: the BG slot whose colours the
+  -- leaves (PAL_BG_GREEN) and the roof slot take.
+  data.hiddenGrottoCopies = { BELLCHIME_TRAIL = 2, CHERRYGROVE_BAY = 1, YELLOW_FOREST = 4 }
+end
+
+-- Object palettes (engine/gfx/sprite_palettes.asm LookupOBPalette): the
+-- time-of-day sets are time-major, NUM_OW_TIME_OF_DAY_PALS rows per time;
+-- single-object palettes follow them in the id space, whatever the weather.
+function World:readObjectPalettes(data)
+  local function byTime(label, count)
+    local at = self:symbol(label)
+    return self:palettesByTime(at.bank, at.address, count)
+  end
+  local consts = self.manifest.constants
+  local timed = consts.world.owTimeOfDayPals
+  data.objects = byTime("MapObjectPals", timed)
+  data.overcastObjects = byTime("OvercastOBPalette", timed)
+  data.darknessObjects = self:labelPalettes("DarknessOBPalette", timed)
+  data.singleObjects = self:labelPalettes("SingleObjectPals", consts.world.owIndividualPals)
+  data.timeOfDayObjectPalettes = timed
+  data.objectPaletteOrder = consts.owPaletteOrder
+end
+
 function World:extractPalettes()
   self:beginStage("Palettes")
-  local consts = self.manifest.constants
-  local world = consts.world
-  local steps = 5
-
-  -- The pool every environment row indexes.
-  local bgAt = self:symbol("TilesetBGPalette")
-  local bg = self:palettes(bgAt.bank, bgAt.address, BG_PALETTES)
-
-  -- environment -> time of day -> 7 pool indices, 1-based into `bg`.  Each
-  -- slot is a `dr`: a byte offset from the slot's own address.
-  local envAt = self:symbol("EnvironmentColorsPointers")
-  local environments = {}
-  for slot = 1, ENV_SLOTS - 1 do
-    local name = nameOf(consts.environmentOrder, slot)
-    local entry = envAt.address + slot
-    local row = entry + self.rom:byte(envAt.bank, entry)
-    if name and inWindow(envAt.bank, row) then
-      local byTime = {}
-      for day, time in ipairs(DAYTIMES) do
-        local indices = {}
-        for i = 0, ENV_ROW_PALETTES - 1 do
-          indices[i + 1] = self.rom:byte(envAt.bank, row + (day - 1) * 8 + i) + 1
-        end
-        byTime[time] = indices
-      end
-      environments[name] = byTime
-    end
-  end
-  self:tick("Palettes", 1, steps)
-
-  -- Roof colour pairs: one row per map group (group 0 included), morn/day,
-  -- nite and eve; the overcast table has one row per overcast index - 1.
-  local function roofRows(label, count)
-    local at = self:symbol(label)
-    local rows = {}
-    for row = 0, count - 1 do
-      local base = at.address + row * ROOF_PAIR_BYTES * 3
-      rows[row] = {
-        mornDay = self:colors(at.bank, base, 2),
-        nite = self:colors(at.bank, base + ROOF_PAIR_BYTES, 2),
-        eve = self:colors(at.bank, base + ROOF_PAIR_BYTES * 2, 2),
-      }
-    end
-    return rows
-  end
-  local roofs = roofRows("RoofPals", world.numMapGroups + 1)
-  local overcastRoofs = roofRows("OvercastRoofPals", OVERCAST_ROOF_ROWS)
-  self:tick("Palettes", 2, steps)
-
   local sources = {}
-  local special = self:readSpecialPalettes(sources)
-  local function seven(label)
-    local at = self:symbol(label)
-    return self:palettes(at.bank, at.address, SPECIAL_PAL_PALETTES)
-  end
-  local martBlue = self:symbol("MartBluePalette")
-  local genericMart = self:symbol("GenericMart_BlockData")
-  self:tick("Palettes", 3, steps)
-
-  -- Object palettes (engine/gfx/sprite_palettes.asm): the time-of-day sets
-  -- are time-major, NUM_OW_TIME_OF_DAY_PALS rows per time; single-object
-  -- palettes follow them in the id space; darkness has one of each.
-  local tod, single = world.owTimeOfDayPals, world.owIndividualPals
-  local function byTime(label)
-    local at = self:symbol(label)
-    local out = {}
-    for day, time in ipairs(DAYTIMES) do
-      out[time] = self:palettes(at.bank, at.address + (day - 1) * tod * PALETTE_SIZE, tod)
-    end
-    return out
-  end
-  local singleAt = self:symbol("SingleObjectPals")
-  local darkAt = self:symbol("DarknessOBPalette")
-  local objects = byTime("MapObjectPals")
-  local overcastObjects = byTime("OvercastOBPalette")
-  local singleObjects = self:palettes(singleAt.bank, singleAt.address, single)
-  local darknessObjects = self:palettes(darkAt.bank, darkAt.address, tod + single)
-  self:tick("Palettes", 4, steps)
-
   local data = {
     generation = 2,
     engine = "polished",
     source = "ROM:TilesetBGPalette/EnvironmentColorsPointers/SpecialBGPalettes/"
       .. "RoofPals/MapObjectPals",
     daytimes = { DAYTIMES[1], DAYTIMES[2], DAYTIMES[3], DAYTIMES[4] },
-    roofSlot = 7, -- PAL_BG_ROOF + 1; the pair goes over its colours 1 and 2
-    bg = bg,
-    environments = environments,
-    roofs = roofs,
-    overcastRoofs = overcastRoofs,
-    -- LoadMapPals puts the group's pair on TOWN, ROUTE and ISOLATED maps
-    -- (roof drawing or not) and never on the snowtop tileset; an overcast
-    -- map takes overcastRoofs[index - 1] instead.
+    -- The pool every environment row indexes.
+    bg = self:labelPalettes("TilesetBGPalette", BG_PALETTES),
+    environments = self:readEnvironmentColors(),
+    -- LoadMapPals puts the map group's pair over colours 1 and 2 of the roof
+    -- slot (PAL_BG_ROOF + 1) on TOWN, ROUTE and ISOLATED maps, roof drawing or
+    -- not, except on three tilesets; an overcast map takes overcastRoofs'.
+    roofSlot = 7,
+    roofs = self:readRoofPalettes("RoofPals"),
+    overcastRoofs = self:readRoofPalettes("OvercastRoofPals"),
     roofEnvironments = { "TOWN", "ROUTE", "ISOLATED" },
-    roofSkipTileset = nameOf(consts.tilesetOrder, world.snowtopTileset),
-    -- Checked before the environment, first match wins.  `source` keys
-    -- specialSources; a `routine` rule names the code that picks palettes
-    -- (PokeCenterSpecialCase: pokeCenter, then a region floor colour over
-    -- the roof slot; MartSpecialCase: mart, then martBlue over slot 2 when
-    -- the map uses genericMartBlocks).
-    special = special,
+    roofSkipTilesets = {
+      TILESET_SNOWTOP_MOUNTAIN = true, TILESET_FOREST = true, TILESET_FARAWAY_ISLAND = true,
+    },
+    -- Laid over the environment's, first match wins.  `source` keys
+    -- specialSources, `copyOf` is another BG slot, and `routine` names the
+    -- code that picks the colours (readRoutinePalettes).
+    special = self:readSpecialPalettes(sources),
     specialSources = sources,
-    pokeCenter = seven("PokeCenterPalette"),
-    mart = seven("MartPalette"),
-    martBlue = self:colors(martBlue.bank, martBlue.address, 4),
-    martBlueSlot = MART_BLUE_SLOT + 1,
-    genericMartBlocks = { bank = genericMart.bank, address = genericMart.address },
-    objects = objects,
-    overcastObjects = overcastObjects,
-    singleObjects = singleObjects,
-    darknessObjects = darknessObjects,
-    timeOfDayObjectPalettes = tod,
-    objectPaletteOrder = consts.owPaletteOrder,
   }
+  self:tick("Palettes", 1, 2)
+  self:readRoutinePalettes(data)
+  self:readObjectPalettes(data)
   self:write("palettes", data)
-  self:tick("Palettes", steps, steps)
+  self:tick("Palettes", 2, 2)
   return data
 end
 
 -- ---------------------------------------------------------------- tilesets
 
--- Copies up to `limit` tiles of decompressed 2bpp into the sheet at `first`.
-local function placeTiles(sheet, pixels, first, limit, skipFrom, skipTo)
+-- Copies up to `limit` tiles of decompressed 2bpp into the sheet at `first`,
+-- but for the tiles `skip` = { first, last } names.
+local function placeTiles(sheet, pixels, first, limit, skip)
   local tiles = math.min(limit, math.floor(#pixels / 16))
   for tile = 0, tiles - 1 do
-    if not (skipFrom and tile >= skipFrom and tile <= skipTo) then
+    if not (skip and tile >= skip[1] and tile <= skip[2]) then
       for i = 1, 16 do sheet[(first + tile) * 16 + i] = pixels[tile * 16 + i] end
     end
   end
@@ -295,77 +328,100 @@ function World:readFarGfx(bank, address)
   return self:lzAt(bank, address)
 end
 
+-- Tilesets' row n (0-based): the bank of Meta, Coll and Attr and their
+-- pointers, the three far graphics pointers and the animation program.
+function World:readTilesetRow(index)
+  local at = self:symbol("Tilesets")
+  local rom, bank = self.rom, at.bank
+  local row = at.address + index * self.manifest.constants.world.tilesetLength
+  local gfx = {}
+  for g = 1, 3 do
+    local far = row + 7 + (g - 1) * 3
+    gfx[g] = { bank = rom:byte(bank, far), address = rom:word(bank, far + 1) }
+  end
+  return {
+    bank = rom:byte(bank, row),
+    meta = rom:word(bank, row + 1),
+    collision = rom:word(bank, row + 3),
+    attributes = rom:word(bank, row + 5),
+    gfx = gfx,
+    anim = rom:word(bank, row + 16),
+  }
+end
+
+-- The sheet is VRAM as LoadTilesetGFX leaves it: index = bank * 256 + tile
+-- id.  GFX0 -> bank 0 ids $00-$7e, GFX1 -> bank 1 ids $00-$7e, GFX2 -> bank 1
+-- ids $80-$fe, and the coast's sand edges over bank 1 ids $f0-$f6 of every
+-- tileset; bank 0 $80-$ff is the font.  `outdoor` tilesets leave $0a-$12 to
+-- the map group's roof.
+function World:tilesetSheet(gfx, outdoor)
+  local sheet = {}
+  for i = 1, SHEET_TILES * 16 do sheet[i] = 0 end
+  local roofLast = ROOF_FIRST_TILE + self.manifest.constants.world.roofLength - 1
+  local function place(source, first, skip)
+    placeTiles(sheet, self:readFarGfx(source.bank, source.address), first, GFX_TILES, skip)
+  end
+  place(gfx[1], 0, outdoor and { ROOF_FIRST_TILE, roofLast } or nil)
+  place(gfx[2], BANK_1)
+  place(gfx[3], BANK_1 + GFX2_FIRST_ID)
+  placeTiles(sheet, self:coastSand(), BANK_1 + COAST_SAND_ID, COAST_SAND_TILES)
+  return sheet
+end
+
+function World:coastSand()
+  local at = self:symbol("CoastSandTileGFX")
+  self.coastSandTiles = self.coastSandTiles or self:readFarGfx(at.bank, at.address)
+  return self.coastSandTiles
+end
+
+-- A tileset's blocks: tiles, attributes and collision, a row each.
+function World:readTilesetBlocks(row)
+  if not inWindow(row.bank, row.meta) then return {}, {}, {} end
+  return rows(self:lzAt(row.bank, row.meta), BLOCK_TILES),
+    rows(self:lzAt(row.bank, row.attributes), BLOCK_TILES),
+    rows(self:lzAt(row.bank, row.collision), COLLISION_BYTES)
+end
+
+function World:readTileset(id, name, animStrips)
+  local world = self.manifest.constants.world
+  local row = self:readTilesetRow(id - 1)
+  local outdoor = id < world.noRoofTilesets
+  local sheet = self:tilesetSheet(row.gfx, outdoor)
+  local base = name:lower():gsub("^tileset_", "")
+  local height = SHEET_TILES / (SHEET_WIDTH / 8) * 8
+  self:write2bpp(sheet, SHEET_WIDTH, height, "tilesets/" .. base .. ".png")
+  local blocks, attributes, collision = self:readTilesetBlocks(row)
+  local animated = row.anim ~= 0
+  return {
+    id = name,
+    index = id,
+    generation = 2,
+    engine = "polished",
+    source = ("ROM:Tilesets[%d]"):format(id - 1),
+    image = "assets/generated/tilesets/" .. base .. ".png",
+    imageWidth = SHEET_WIDTH, imageHeight = height,
+    tilesPerRow = SHEET_WIDTH / 8,
+    -- A block's tile i draws sheet tile (bank * 256 + blocks[b][i]), where
+    -- bank is bit 3 of attributes[b][i]; bits 0-2 are its BG palette slot
+    -- and bits 5-7 x flip, y flip and priority, as on the GBC.
+    blocks = blocks,
+    attributes = attributes,
+    collision = collision,
+    roofTiles = outdoor and { first = ROOF_FIRST_TILE, count = world.roofLength } or nil,
+    -- The animation program (bank of _AnimateTileset), and its rows.
+    animAddress = animated and row.anim or nil,
+    animProgram = animated and self:readTilesetAnim(row.anim,
+      { strips = animStrips, sheet = sheet, tileset = base }) or nil,
+    data = { bank = row.bank, meta = row.meta, collision = row.collision, attributes = row.attributes },
+  }
+end
+
 function World:extractTilesets()
   self:beginStage("Tilesets")
-  local consts = self.manifest.constants
-  local world = consts.world
-  local order = consts.tilesetOrder
-  local at = self:symbol("Tilesets")
-  local length = world.tilesetLength
-  local out = {}
-  local animAt = self.symbols.DoneTileAnimation
-  local animBank = animAt and animAt[1]
-  local animStrips = {}
+  local order = self.manifest.constants.tilesetOrder
+  local out, animStrips = {}, {}
   for id, name in ipairs(order) do
-    local row = at.address + (id - 1) * length
-    local dataBank = self.rom:byte(at.bank, row)
-    local meta = self.rom:word(at.bank, row + 1)
-    local coll = self.rom:word(at.bank, row + 3)
-    local attr = self.rom:word(at.bank, row + 5)
-    local gfx = {}
-    for g = 0, 2 do
-      gfx[g] = {
-        bank = self.rom:byte(at.bank, row + 7 + g * 3),
-        address = self.rom:word(at.bank, row + 8 + g * 3),
-      }
-    end
-    local anim = self.rom:word(at.bank, row + 16)
-
-    -- The sheet is VRAM as LoadTilesetGFX leaves it: index = bank * 256 +
-    -- tile id.  GFX0 -> bank 0 ids $00-$7e, GFX1 -> bank 1 ids $00-$7e,
-    -- GFX2 -> bank 1 ids $80-$fe; bank 0 $80-$ff is the font.  Outdoor
-    -- tilesets leave $0a-$12 to the map group's roof.
-    local outdoor = id < world.noRoofTilesets
-    local sheet = {}
-    for i = 1, SHEET_TILES * 16 do sheet[i] = 0 end
-    local roofLast = ROOF_FIRST_TILE + world.roofLength - 1
-    placeTiles(sheet, self:readFarGfx(gfx[0].bank, gfx[0].address), 0, GFX_TILES,
-      outdoor and ROOF_FIRST_TILE or nil, outdoor and roofLast or nil)
-    placeTiles(sheet, self:readFarGfx(gfx[1].bank, gfx[1].address), 256, GFX_TILES)
-    placeTiles(sheet, self:readFarGfx(gfx[2].bank, gfx[2].address),
-      256 + GFX2_FIRST_ID, GFX_TILES)
-    local base = name:lower():gsub("^tileset_", "")
-    local height = SHEET_TILES / (SHEET_WIDTH / 8) * 8
-    self:write2bpp(sheet, SHEET_WIDTH, height, "tilesets/" .. base .. ".png")
-
-    local blocks, attributes, collision = {}, {}, {}
-    if inWindow(dataBank, meta) then
-      blocks = rows(self:lzAt(dataBank, meta), BLOCK_TILES)
-      attributes = rows(self:lzAt(dataBank, attr), BLOCK_TILES)
-      collision = rows(self:lzAt(dataBank, coll), COLLISION_BYTES)
-    end
-
-    out[name] = {
-      id = name,
-      index = id,
-      generation = 2,
-      engine = "polished",
-      source = ("ROM:Tilesets[%d]"):format(id - 1),
-      image = "assets/generated/tilesets/" .. base .. ".png",
-      imageWidth = SHEET_WIDTH, imageHeight = height,
-      tilesPerRow = SHEET_WIDTH / 8,
-      -- A block's tile i draws sheet tile (bank * 256 + blocks[b][i]), where
-      -- bank is bit 3 of attributes[b][i]; bits 0-2 are its BG palette slot
-      -- and bits 5-7 x flip, y flip and priority, as on the GBC.
-      blocks = blocks,
-      attributes = attributes,
-      collision = collision,
-      roofTiles = outdoor and { first = ROOF_FIRST_TILE, count = world.roofLength } or nil,
-      -- The animation program (bank of _AnimateTileset), and its rows.
-      animAddress = anim ~= 0 and anim or nil,
-      animProgram = anim ~= 0 and animBank and self:readTilesetAnim(animBank, anim, animStrips) or nil,
-      data = { bank = dataBank, meta = meta, collision = coll, attributes = attr },
-    }
+    out[name] = self:readTileset(id, name, animStrips)
     self:tick("Tilesets", id, #order)
   end
   self:write("tilesets", out)
@@ -373,114 +429,151 @@ function World:extractTilesets()
 end
 
 -- The functions a tileset animation row can name (engine/tilesets/
--- tileset_anims.asm: `dw argument, function`, all in _AnimateTileset's bank),
--- reverse-mapped by address (docs/dev/tile-anims-plan.md).
-local ANIM_FUNCTIONS = {
-  "DoneTileAnimation", "StandingTileFrame", "StandingTileFrame8", "DoNothing",
-  "ScrollTileRightLeft", "ScrollTileRight", "ScrollTileLeft", "ScrollTileUp", "ScrollTileDown",
-  "WriteTileToBuffer", "ReadTileFromBuffer",
-  "AnimateWaterTile", "AnimateKantoWaterTile", "AnimateFarawayWaterTile",
-  "AnimateRainPuddleTile", "AnimateRainWaterTile", "AnimateFlowerTile", "AnimateKantoFlowerTile",
-  "AnimateWhirlpoolTile", "AnimateTowerPillarTile", "AnimateTinyWaterTile", "AnimateFountain",
-  "AnimateLCDTile", "SpinnerAnimation",
-  "LavaBubbleAnim1", "LavaBubbleAnim2", "LavaBubbleAnim3", "LavaBubbleAnim4",
-  "ForestTreeLeftAnimation", "ForestTreeRightAnimation",
-  "ForestTreeLeftAnimation2", "ForestTreeRightAnimation2",
-  "ForestTree2LeftAnimation", "ForestTree2RightAnimation",
-  "ForestTree2LeftAnimation2", "ForestTree2RightAnimation2",
-  "FlickeringCaveEntrancePalette",
+-- tileset_anims.asm, all in _AnimateTileset's bank), reverse-mapped by
+-- address (docs/dev/tile-anims-plan.md).
+local ANIM_CLOCK = {
+  "DoneTileAnimation", "StandingTileFrame", "StandingTileFrame8",
+  "ScrollFourTilesUpDownLeftRight", "FlickeringCaveEntrancePalette", "CycleJudgeMachinePalette",
 }
 local ANIM_MAX_ROWS = 64
-local VTILES2 = 0x9000
+local VTILES1, VTILES2 = 0x8800, 0x9000
 
--- The routines that copy frames into a tile (PR 2): where their frames are
--- and how many, and the tile they write when the row's argument does not
--- name it.  `pointer` routines take a `dw vTiles2 tile, frames` pair in the
--- bank instead (WhirlpoolFrames1, FarawayWaterFrames1, TinyWaterTileFrames,
--- TowerPillarTilePointer1, ...).
+-- The routines that write frames over tiles.  Each writes `tiles` tiles from
+-- the row's own on, out of `count` frames of as many tiles, one frame after
+-- another: from the ROM (`label`), or from still tiles of the tileset itself
+-- (`from`, a sheet index).  `offsets` are the frames' byte offsets where they
+-- do not follow one another.
 local ANIM_FRAMES = {
-  AnimateWaterTile = { label = "AnimateWaterTile.WaterTileFrames", count = 4 },
-  AnimateKantoWaterTile = { label = "AnimateKantoWaterTile.KantoWaterTileFrames", count = 4 },
-  AnimateRainPuddleTile = { label = "AnimateRainPuddleTile.RainPuddleTileFrames", count = 8 },
-  AnimateRainWaterTile = { label = "AnimateRainWaterTile.RainWaterTileFrames", count = 8 },
-  AnimateFountain = { label = "AnimateFountain.FountainTile1", count = 5 },
-  AnimateFlowerTile = { label = "AnimateFlowerTile.FlowerTileFrames", count = 2, tile = 0x03 },
-  AnimateKantoFlowerTile = { label = "AnimateKantoFlowerTile.KantoFlowerTileFrames", count = 4, tile = 0x03 },
-  AnimateLCDTile = { label = "AnimateLCDTile.LCDTileFrames", count = 8, tile = 0x5e },
-  LavaBubbleAnim1 = { label = "LavaBubbleFrames", count = 4, tile = 0x5b },
-  LavaBubbleAnim2 = { label = "LavaBubbleFrames", count = 4, tile = 0x38 },
-  LavaBubbleAnim3 = { label = "LavaBubbleFrames", count = 4, tile = 0x3d },
-  LavaBubbleAnim4 = { label = "LavaBubbleFrames", count = 4, tile = 0x3c },
-  AnimateWhirlpoolTile = { pointer = true, count = 4 },
-  AnimateFarawayWaterTile = { pointer = true, count = 8 },
-  AnimateTinyWaterTile = { pointer = true, count = 2 },
-  AnimateTowerPillarTile = { pointer = true, count = 5 },
-  -- PR 3: the gated ones (the cart reads their gates, TileAnims.GATE).
-  SpinnerAnimation = { label = "SpinnerAnimation.SpinnerTileFrames", count = 2, tile = 0x50 },
-  ForestTreeLeftAnimation = { label = "ForestTreeLeftFrames", count = 2, tile = 0x50 },
-  ForestTreeLeftAnimation2 = { label = "ForestTreeLeftFrames", count = 2, tile = 0x50 },
-  ForestTreeRightAnimation = { label = "ForestTreeRightFrames", count = 2, tile = 0x53 },
-  ForestTreeRightAnimation2 = { label = "ForestTreeRightFrames", count = 2, tile = 0x53 },
-  ForestTree2LeftAnimation = { label = "ForestTree2LeftFrames", count = 2, tile = 0x5c },
-  ForestTree2LeftAnimation2 = { label = "ForestTree2LeftFrames", count = 2, tile = 0x5c },
-  ForestTree2RightAnimation = { label = "ForestTree2RightFrames", count = 2, tile = 0x5f },
-  ForestTree2RightAnimation2 = { label = "ForestTree2RightFrames", count = 2, tile = 0x5f },
+  AnimateFountainTile = { tiles = 1, count = 5, label = "AnimateFountainTile.FountainTileFrames" },
+  AnimateWaterTile = { tiles = 1, count = 4, label = "AnimateWaterTile.WaterTileFrames" },
+  AnimateCaveWaterTile = { tiles = 1, count = 4, label = "AnimateCaveWaterTile.CaveWaterTileFrames" },
+  AnimateRockTiles = { tiles = 3, count = 4, label = "AnimateRockTiles.RockTileFrames" },
+  AnimateBuoyTiles = { tiles = 4, count = 4, label = "AnimateBuoyTiles.BuoyTileFrames" },
+  AnimateKantoBuoyTiles = { tiles = 4, count = 8, label = "AnimateKantoBuoyTiles.KantoBuoyTileFrames" },
+  AnimateRainTiles = { tiles = 2, count = 8, label = "AnimateRainTiles.RainTileFrames" },
+  AnimateKantoWaterTile = { tiles = 1, count = 8, label = "AnimateKantoWaterTile.KantoWaterTileFrames" },
+  AnimateFarawayWaterTiles = { tiles = 2, count = 8, label = "AnimateFarawayWaterTiles.FarawayWaterTileFrames" },
+  AnimateSpinnerTile = { tiles = 1, count = 2, from = 0x08 },
+  AnimateTurbineTiles = { tiles = 4, count = 2, label = "AnimateTurbineTiles.TurbineTileFrames" },
+  AnimateForestTreeTiles = { tiles = 4, count = 2, from = 0x144 },
+  AnimateFlowerTile = { tiles = 1, count = 2, label = "AnimateFlowerTile.FlowerTileFrames" },
+  AnimateKantoFlowerTile = { tiles = 1, count = 4, label = "AnimateKantoFlowerTile.KantoFlowerTileFrames" },
+  AnimateLavaBubbleTile1 = { tiles = 1, count = 4, label = "_FinishAnimateLavaBubbleTile.LavaBubbleFrames" },
+  AnimateLavaBubbleTile2 = { tiles = 1, count = 4, label = "_FinishAnimateLavaBubbleTile.LavaBubbleFrames" },
+  AnimateBigStarTile1 = { tiles = 1, count = 4, from = 0x145 },
+  AnimateBigStarTile2 = { tiles = 1, count = 4, from = 0x145 },
+  AnimateSmallStarsTile1 = { tiles = 1, count = 4, from = 0x149 },
+  AnimateSmallStarsTile2 = { tiles = 1, count = 4, from = 0x149 },
+  AnimateDoubleStarTile = { tiles = 1, count = 2, from = 0x14d },
+  AnimateWaterBubbleTiles = { tiles = 2, count = 8, from = 0x18b },
+  AnimateTowerPillarTiles1 = { tiles = 4, count = 5, from = 0x12d },
+  AnimateTowerPillarTiles2 = { tiles = 3, count = 5, from = 0x141 },
+  AnimateTowerPillarTiles3 = { tiles = 3, count = 5, from = 0x151 },
+  AnimateTowerPillarTiles4 = { tiles = 3, count = 5, from = 0x161 },
+  AnimateWhirlpoolTiles = { tiles = 4, count = 4, label = "AnimateWhirlpoolTiles.WhirlpoolTileFrames" },
+  AnimateTinyWaterTiles = { tiles = 4, count = 2, from = 0x14a },
+  AnimateTinyRockTiles = { tiles = 4, count = 2, from = 0x152 },
+  AnimateLCDTile = { tiles = 1, count = 8, from = 0x120 },
+  AnimateWaterfallTiles = { tiles = 2, count = 4, label = "AnimateWaterfallTiles.WaterfallTileFrames" },
+  AnimateGameCornerTiles = { tiles = 4, count = 2, label = "AnimateGameCornerTiles.GameCornerTileFrames" },
+  AnimateFlagTiles1 = { tiles = 2, count = 2, from = 0x1ce },
+  AnimateFlagTiles2 = { tiles = 2, count = 2, from = 0x1d2 },
+  AnimateFireTiles = { tiles = 2, count = 4, from = 0x77 },
+  AnimateTorchTile = { tiles = 1, count = 2, from = 0x111 },
+  AnimateLampLightTiles = { tiles = 1, count = 2, from = 0x66 },
+  -- The noise on the Judge Machine's screen: any even byte offset of 32, by
+  -- the divider register.  Eight of them stand for the noise.
+  AnimateJudgeMachineTiles = { tiles = 2, count = 8, from = 0x15c,
+    offsets = { 0, 22, 44, 10, 60, 34, 52, 16 } },
+  AnimateTubeLightTiles = { tiles = 4, count = 2, from = 0x48 },
 }
 
--- One routine's frames as an 8 x (count * 8) strip, written once per
--- address however many tilesets use it.
-function World:animStrip(strips, bank, address, count)
-  local key = ("%02x_%04x"):format(bank, address)
+-- The bytes a routine's frames start at: a reader of `n` bytes from an
+-- offset, and the name their strips go by.  nil when they are not there.
+function World:animFrameSource(spec, bank, build)
+  if spec.from then
+    local base = spec.from * 16
+    return function(offset, n)
+      local out = {}
+      for i = 1, n do out[i] = build.sheet[base + offset + i] or 0 end
+      return out
+    end, ("%s_%03x"):format(build.tileset, spec.from)
+  end
+  local at = self.symbols[spec.label]
+  if not (at and at[1] == bank and inWindow(bank, at[2])) then return nil end
+  return function(offset, n) return self.rom:bytes(bank, at[2] + offset, n) end,
+    ("polished_%02x_%04x"):format(bank, at[2])
+end
+
+-- One written tile's frames as an 8 x (count * 8) strip, saved once however
+-- many rows and tilesets copy it.
+function World:animStrip(strips, read, name, spec, tile)
+  local key = name .. "_" .. tile
   if not strips[key] then
-    local rel = "tilesets/anim/polished_" .. key .. ".png"
-    self:write2bpp(self.rom:bytes(bank, address, count * 16), 8, count * 8, rel)
+    local bytes = {}
+    for frame = 0, spec.count - 1 do
+      local offset = spec.offsets and spec.offsets[frame + 1] or frame * spec.tiles * 16
+      for _, b in ipairs(read(offset + tile * 16, 16)) do bytes[#bytes + 1] = b end
+    end
+    local rel = "tilesets/anim/" .. key .. ".png"
+    self:write2bpp(bytes, 8, spec.count * 8, rel)
     strips[key] = "assets/generated/" .. rel
   end
   return strips[key]
 end
 
--- The tile a row writes and the strip it copies from, on the row.
-function World:resolveAnimRow(row, bank, strips)
+-- The tiles a row writes and the strips their frames come from, on the row:
+-- `writes` = { { dest = sheet index, strip, count } ... }.
+function World:resolveAnimRow(row, bank, build)
   local spec = row.func and ANIM_FRAMES[row.func]
-  if not spec then return end
-  local tile, at = row.tile or spec.tile
-  if spec.pointer then
-    if not inWindow(bank, row.arg) then return end
-    local dest = self.rom:word(bank, row.arg)
-    if dest < VTILES2 or dest >= VTILES2 + 0x800 then return end
-    tile, at = math.floor((dest - VTILES2) / 16), self.rom:word(bank, row.arg + 2)
-  else
-    local sym = self.symbols[spec.label]
-    at = sym and sym[1] == bank and sym[2]
+  if not (spec and row.tile) then return end
+  local read, name = self:animFrameSource(spec, bank, build)
+  if not read then return end
+  row.writes = {}
+  for tile = 0, spec.tiles - 1 do
+    row.writes[tile + 1] = { dest = row.tile + tile, count = spec.count,
+      strip = self:animStrip(build.strips, read, name, spec, tile) }
   end
-  if not (tile and at and inWindow(bank, at)) then return end
-  row.dest, row.count = tile, spec.count
-  row.strip = self:animStrip(strips, bank, at, spec.count)
+end
+
+-- The sheet index a row's argument names (`tileframe`): a vTiles2 or vTiles1
+-- address with the VRAM bank in its low bit.
+local function animTile(arg)
+  if arg < VTILES1 or arg >= VTILES2 + 0x800 then return nil end
+  local id = math.floor((arg - VTILES2) / 16)
+  if id < 0 then id = id + 0x100 end
+  return arg % 2 * BANK_1 + id
+end
+
+function World:animFunctionNames(bank)
+  local out = {}
+  local function add(name)
+    local at = self.symbols[name]
+    if at and at[1] == bank then out[at[2]] = name end
+  end
+  for _, name in ipairs(ANIM_CLOCK) do add(name) end
+  for name in pairs(ANIM_FRAMES) do add(name) end
+  return out
 end
 
 -- One tileset's program as the ROM has it: _AnimateTileset runs one row a
 -- frame and DoneTileAnimation starts it over, so the row count is a pass.
--- Each row: the function's name (or nil when the address is not one of
--- ANIM_FUNCTIONS), the raw argument, and the vTiles2 tile the argument names
--- when it names one.  Interpreting it is the cart's (runtime/TileAnims.lua).
-function World:readTilesetAnim(bank, address, strips)
-  if not (address and inWindow(bank, address)) then return nil end
-  local byAddress = {}
-  for _, name in ipairs(ANIM_FUNCTIONS) do
-    local at = self.symbols[name]
-    if at and at[1] == bank then byAddress[at[2]] = name end
-  end
+-- Each row: the function's name (nil for home's DoNothing), the raw argument
+-- and the tile it names, as a sheet index.  Interpreting it is the cart's
+-- (runtime/TileAnims.lua).  `build` (optional) = { strips, sheet, tileset }
+-- resolves the frames too.
+function World:readTilesetAnim(address, build)
+  local bank = self.symbols.DoneTileAnimation[1]
+  if not inWindow(bank, address) then return nil end
+  local names = self:animFunctionNames(bank)
   local program = {}
-  for index = 0, ANIM_MAX_ROWS - 1 do
-    local at = address + index * 4
+  for at = address, address + (ANIM_MAX_ROWS - 1) * 4, 4 do
     if at + 3 >= 0x8000 then return nil end
     local arg = self.rom:word(bank, at)
-    local name = byAddress[self.rom:word(bank, at + 2)]
-    local row = { func = name, arg = arg }
-    if arg >= VTILES2 and arg < VTILES2 + 0x800 then row.tile = math.floor((arg - VTILES2) / 16) end
-    if strips then self:resolveAnimRow(row, bank, strips) end
+    local row = { func = names[self.rom:word(bank, at + 2)], arg = arg, tile = animTile(arg) }
+    if build then self:resolveAnimRow(row, bank, build) end
     program[#program + 1] = row
-    if name == "DoneTileAnimation" then return { rows = program } end
+    if row.func == "DoneTileAnimation" then return { rows = program } end
   end
   return nil
 end
@@ -739,7 +832,7 @@ function World:extractMaps()
         borderBlock = self.rom:byte(bank, at),
         tileset = nameOf(consts.tilesetOrder, header.tileset) or header.tileset,
         tilesetId = header.tileset,
-        environment = nameOf(consts.environmentOrder, header.environment) or header.environment,
+        environment = nameOf(consts.environmentOrder, header.environment + 1) or header.environment,
         environmentId = header.environment,
         sign = nameOf(consts.signOrder, header.sign + 1) or header.sign,
         landmark = header.landmark,

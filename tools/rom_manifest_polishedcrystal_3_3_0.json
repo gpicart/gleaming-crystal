@@ -26327,6 +26327,10 @@
       30,
       21498
     ],
+    "CoastSandTileGFX": [
+      121,
+      23827
+    ],
     "CoinCaseIcon": [
       119,
       27276
@@ -27991,9 +27995,17 @@
       17,
       17865
     ],
+    "HiddenGrottoPalette": [
+      14,
+      23746
+    ],
     "HiddenGrottoPokemonIndexes": [
       17,
       17855
+    ],
+    "HiddenGrottoSpecialCase": [
+      14,
+      22274
     ],
     "HiddenGrottoText": [
       74,
@@ -28854,6 +28866,10 @@
     "MagnetIcon": [
       119,
       32392
+    ],
+    "MagnetTrainSpecialCase": [
+      14,
+      22264
     ],
     "MagnetonFootprint": [
       30,
@@ -36306,6 +36322,10 @@
     "_YourMonHasGrownText": [
       121,
       28218
+    ],
+    "wBGPals1": [
+      5,
+      56576
     ],
     "wOverworldMapBlocks": [
       0,

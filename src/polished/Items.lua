@@ -1,6 +1,6 @@
 -- Polished Crystal's items and marts (docs/dev/phase1-plan.md, PR 5).
 -- A mixin, like World.lua: Extractor.lua copies these methods onto itself.
--- What differs from Crystal, checked against polishedcrystal v3.2.3:
+-- What differs from Crystal, checked against polishedcrystal v3.3.0:
 --
 --   * Items, key items, machines and Exp. Candies are separate id spaces
 --     with their own tables (constants/item_constants.asm).  items.lua keeps
@@ -8,7 +8,8 @@
 --     others under keyItems, machines and candies.
 --   * ItemAttributes rows are 6 bytes, the first row is item 1: dw price,
 --     held effect, parameter, pocket, then field|battle menu nibbles.
---     KeyItemAttributes rows are 2 bytes: selectable, then the menus.
+--     KeyItemAttributes rows are 2 bytes: the effect with
+--     KEYITEM_SELECTABLE in bit 7, then the menus.
 --   * Descriptions are `dw` tables in the text's bank, one per id space.
 --   * Machines are not items: TMHMMoves maps a machine number to its move.
 --   * A mart's shelf layout depends on the dialog that opens it, which the
@@ -24,6 +25,7 @@ local Items = {}
 
 local END = 0xff
 local MAX_SHELF = 32
+local KEYITEM_SELECTABLE = 0x80
 
 local function nameAt(list, value)
   return list and list[value + 1] or nil
@@ -102,7 +104,7 @@ function Items:extractItems(results)
       id = item,
       index = id,
       name = names.keyItems and names.keyItems[id],
-      selectable = self.rom:byte(keyAttrs.bank, row + K.permissions) ~= 0,
+      selectable = self.rom:byte(keyAttrs.bank, row + K.permissions) >= KEYITEM_SELECTABLE,
       fieldMenu = field,
       battleMenu = battle,
       description = keyDescriptions[id],

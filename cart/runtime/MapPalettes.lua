@@ -11,38 +11,36 @@
 --
 -- How Polished picks the eight BG palettes of a map (LoadMapPals, from the
 -- facts file and the cache's palettes.lua):
---   1. SpecialBGPalettes, first matching rule wins: by map, by landmark or by
---      tileset.  `single` is seven palettes, `timeOfDay` seven per period,
---      `routine` the Pokemon Center's or the Mart's seven.
---   2. Otherwise the environment's row for the period: seven indices into
---      the 44-row pool.
---   3. Slot 8 is the text palette, the same in every set.
---   4. On TOWN, ROUTE and ISOLATED maps (never on the snowtop tileset) the
+--   1. The environment's row for the period: seven indices into the pool.
+--      Slot 8 is the text palette, the same in every set.
+--   2. SpecialBGPalettes goes over some of those slots, first matching rule
+--      wins: by map, by landmark or by tileset.  `single` is one set,
+--      `timeOfDay` one per period, `timeWeather` one per period and another
+--      four for overcast, `copyOf` another slot of the same map, `routine`
+--      the Pokemon Center's, the Mart's, the Magnet Train's or the hidden
+--      grottoes' (ROUTINES).
+--   3. On TOWN, ROUTE and ISOLATED maps, but for the roofSkipTilesets, the
 --      map group's roof pair for the period replaces colours 1 and 2 of the
 --      roof slot.
 -- Overcast: `pal.overcastIndex(mapDef)` (Overcast.lua)
 -- answers GetOvercastIndex; on an overcast map the PAL_FOR_OVERCAST rule
--- matches, the roofs come from OvercastRoofPals (by the index, on any
--- environment) and the 20 time-of-day sprite palettes from
--- OvercastOBPalette.
+-- matches, the roofs come from OvercastRoofPals and the time-of-day sprite
+-- palettes from OvercastOBPalette.
 -- Darkness: a map header's IN_DARKNESS bit (the cache's
 -- `inDarkness`) makes ReplaceTimeOfDayPals pick DARKNESS_PALSET until Flash
 -- is used (wStatusFlags bit 2); then the map's own palette (PALETTE_NITE in
 -- Dark Cave) applies.  The engine knows darkness only as PALETTE_DARK, so the
 -- cart wraps Palettes.daytimeFor to answer "DARK" there; the "darkness"
--- SpecialBGPalettes rule matches in that period, and the sprites take
--- DarknessOBPalette (the cache's darknessObjects, the 20 time-of-day and the
--- 16 single palettes in one block).
--- Not done yet, and listed in cart-seams.md: the Pokemon
--- Center's region floor colour and the Mart's blue palette (none is on the
--- New Bark maps).  The eight PAL_OW_COPY_BG_*
--- object palettes copy the map's BG palettes (objectSet).
+-- SpecialBGPalettes rule matches in that period, and the time-of-day sprite
+-- palettes come from DarknessOBPalette.
 --
 -- Sprites: Palettes.spritePalette indexes objectSet with a sprite's or an
 -- object_event's 0-based palette id.  Polished's ids run over
--- objectPaletteOrder: the 20 time-of-day palettes, then the 16 single ones,
--- then the COPY_BG ones; objectSet lays them out in that order, and the
+-- objectPaletteOrder: the time-of-day palettes, then the single ones, then
+-- the COPY_BG ones; objectSet lays them out in that order, and the
 -- wrapped Palettes.objectPaletteId reads the object's id from the cache.
+-- Past them, ids from MON_PALETTES on are a Pokemon icon's two colours
+-- (monPaletteId).
 --
 -- The clock: Polished has four periods (MORN from 5, DAY from 9, EVE from
 -- 17, NITE from 21) where Crystal has three (4, 10, 18).  The cart wraps
@@ -55,6 +53,7 @@ local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/
 local MapPalettes = {}
 
 MapPalettes.TEXT_ROW = 8 -- the pool's text row; every period's 8th row is the same
+MapPalettes.GREEN_SLOT = 3 -- PAL_BG_GREEN, 1-based
 MapPalettes.HOURS = { MORN = 5, DAY = 9, EVE = 17, NITE = 21 }
 
 local function copy4(pal)
@@ -117,96 +116,180 @@ function MapPalettes.specialRule(pal, mapDef, daytime)
   return nil
 end
 
--- The seven palettes a special rule loads, or nil.
-local function specialSeven(pal, rule, daytime)
-  if rule.type == "single" then
-    return pal.specialSources[rule.source]
-  elseif rule.type == "timeOfDay" then
-    local byTime = pal.specialSources[rule.source]
-    return byTime and (byTime[daytime] or byTime.DAY)
-  elseif rule.type == "routine" then
-    if rule.routine == "PokeCenterSpecialCase" then return pal.pokeCenter end
-    if rule.routine == "MartSpecialCase" then return pal.mart end
+-- The BG slot whose colours the Pokemon Center's floor (the roof slot) takes
+-- on this map, or nil for its own; Region.lua answers it by region.
+function MapPalettes.pokeCenterFloor(_mapDef) return nil end
+
+-- The map a hidden grotto was entered from; Grottoes.lua answers it.
+function MapPalettes.grottoEntrance() return nil end
+
+-- Copies `palettes` over the slots from `first` on; slot 8 is the text's.
+local function lay(set, first, palettes)
+  for i, colors in ipairs(palettes or {}) do
+    local slot = first + i - 1
+    if slot < MapPalettes.TEXT_ROW then set[slot] = copy4(colors) end
   end
-  return nil
+end
+
+-- The routines of LoadSpecialMapPalette (engine/tilesets/tileset_palettes.asm),
+-- each on the set the environment filled.
+local ROUTINES = {}
+
+function ROUTINES.PokeCenterSpecialCase(pal, set, rule, mapDef)
+  lay(set, rule.first, pal.pokeCenter)
+  local floor = MapPalettes.pokeCenterFloor(mapDef)
+  if floor then set[pal.roofSlot] = copy4(set[floor]) end
+end
+
+function ROUTINES.MartSpecialCase(pal, set, rule, mapDef)
+  lay(set, rule.first, pal.mart)
+  local blocks, generic = mapDef.blockdata, pal.genericMartBlocks
+  if blocks and generic and blocks.bank == generic.bank and blocks.address == generic.address then
+    set[pal.martBlueSlot] = copy4(pal.martBlue)
+  end
+end
+
+-- The ride's own scene is a TOWN and keeps the environment's colours.
+function ROUTINES.MagnetTrainSpecialCase(pal, set, rule, mapDef)
+  if mapDef.environment ~= "TOWN" then lay(set, rule.first, pal.mart) end
+end
+
+function ROUTINES.HiddenGrottoSpecialCase(pal, set, rule, _mapDef, daytime)
+  lay(set, rule.first, daytime == "NITE" and pal.hiddenGrotto.nite or pal.hiddenGrotto.day)
+  local from = pal.hiddenGrottoCopies[MapPalettes.grottoEntrance() or ""]
+  if not from then return end
+  local leaves, roof = copy4(set[from]), set[pal.roofSlot]
+  set[MapPalettes.GREEN_SLOT] = leaves
+  for color = 2, 4 do roof[color] = leaves[color] end
+end
+
+-- What a rule's `source` gives for the period, the overcast one if it has it.
+local function rulePalettes(pal, rule, mapDef, daytime)
+  local source = pal.specialSources[rule.source]
+  if not source or rule.type == "single" then return source end
+  if source.overcast and MapPalettes.overcast(pal, mapDef) ~= 0 then source = source.overcast end
+  return source[daytime] or source.DAY
+end
+
+-- Lays the first special rule that matches over the environment's colours.
+function MapPalettes.applySpecial(pal, set, mapDef, daytime)
+  local rule = MapPalettes.specialRule(pal, mapDef, daytime)
+  if not rule then return end
+  if rule.routine then
+    local routine = ROUTINES[rule.routine]
+    if routine then routine(pal, set, rule, mapDef, daytime) end
+  elseif rule.copyOf then
+    set[rule.first] = copy4(set[rule.copyOf])
+  else
+    lay(set, rule.first, rulePalettes(pal, rule, mapDef, daytime))
+  end
 end
 
 local function roofApplies(pal, mapDef)
-  if baseTileset(mapDef) == pal.roofSkipTileset then return false end
+  if (pal.roofSkipTilesets or {})[baseTileset(mapDef)] then return false end
   for _, env in ipairs(pal.roofEnvironments or {}) do
     if env == mapDef.environment then return true end
   end
   return false
 end
 
--- The eight BG palettes for this map and period, { {r,g,b} x4 } x8.
-function MapPalettes.bgSet(pal, mapDef, daytime)
-  mapDef = mapDef or {}
-  local set = {}
-  local rule = MapPalettes.specialRule(pal, mapDef, daytime)
-  local seven = rule and specialSeven(pal, rule, daytime)
-  if seven then
-    for slot = 1, 7 do set[slot] = copy4(seven[slot]) end
-  else
-    local row = pal.environments[mapDef.environment] or pal.environments.TOWN
-    local indices = row and (row[daytime] or row.DAY)
-    if not indices then return nil end
-    for slot = 1, 7 do set[slot] = copy4(pal.bg[indices[slot]]) end
-  end
-  set[8] = copy4(pal.bg[MapPalettes.TEXT_ROW])
+-- The map group's roof colours for the period, over the roof slot's two.
+function MapPalettes.applyRoof(pal, set, mapDef, daytime)
+  if daytime == "DARK" or not roofApplies(pal, mapDef) then return end
+  local roofs = MapPalettes.overcast(pal, mapDef) ~= 0 and pal.overcastRoofs or pal.roofs
+  local roof = roofs and roofs[mapDef.group]
+  local pair = roof and ((daytime == "EVE" and roof.eve)
+    or (daytime == "NITE" and roof.nite) or roof.mornDay)
+  local slot = set[pal.roofSlot]
+  if not (pair and pair[1] and pair[2] and slot) then return end
+  slot[2] = { pair[1][1], pair[1][2], pair[1][3] }
+  slot[3] = { pair[2][1], pair[2][2], pair[2][3] }
+end
 
-  -- Overcast maps have their own roof table, on any environment (but not
-  -- on the snowtop tileset, which keeps no roof at all).
-  local overcast = MapPalettes.overcast(pal, mapDef)
-  local overcastRoof = overcast ~= 0 and daytime ~= "DARK" and baseTileset(mapDef) ~= pal.roofSkipTileset
-    and pal.overcastRoofs and pal.overcastRoofs[overcast - 1]
-  if daytime ~= "DARK" and (overcastRoof or roofApplies(pal, mapDef)) then
-    local roof = overcastRoof or (pal.roofs and pal.roofs[mapDef.group])
-    local pair = roof and ((daytime == "EVE" and roof.eve)
-      or (daytime == "NITE" and roof.nite) or roof.mornDay)
-    local slot = set[pal.roofSlot or 7]
-    if pair and pair[1] and pair[2] and slot then
-      slot[2] = { pair[1][1], pair[1][2], pair[1][3] }
-      slot[3] = { pair[2][1], pair[2][2], pair[2][3] }
-    end
-  end
-  -- The COPY_BG object palettes follow the map's (objectSet); the table
-  -- only changes when a colour does, so sprite images baked from it stay.
+-- The COPY_BG object palettes follow the map's (objectSet); the table
+-- only changes when a colour does, so sprite images baked from it stay.
+local function rememberBg(pal, set)
   local parts = {}
   for _, row in ipairs(set) do
     for _, c in ipairs(row) do parts[#parts + 1] = table.concat(c, ",") end
   end
   local sig = table.concat(parts, ";")
   if sig ~= pal.currentBgSig then pal.currentBg, pal.currentBgSig = set, sig end
+end
+
+-- The eight BG palettes for this map and period, { {r,g,b} x4 } x8.
+function MapPalettes.bgSet(pal, mapDef, daytime)
+  mapDef = mapDef or {}
+  local row = pal.environments[mapDef.environment] or pal.environments.TOWN
+  local indices = row and (row[daytime] or row.DAY)
+  if not indices then return nil end
+  local set = {}
+  for slot = 1, 7 do set[slot] = copy4(pal.bg[indices[slot]]) end
+  set[8] = copy4(pal.bg[MapPalettes.TEXT_ROW])
+  MapPalettes.applySpecial(pal, set, mapDef, daytime)
+  MapPalettes.applyRoof(pal, set, mapDef, daytime)
+  rememberBg(pal, set)
   return set
 end
 
--- The OBJ palettes for the period: the time-of-day ones, then the single
--- ones, in the id order sprites' paletteId uses (objectPaletteOrder).
--- Then the eight PAL_OW_COPY_BG_* ones: the map's own BG palettes in slot
--- order (GRAY, RED, GREEN, WATER, YELLOW, BROWN, ROOF, TEXT), from the last
--- bgSet, so a cut tree (COPY_BG_GREEN) wears the trees' colours.
+-- A Pokemon's icon on the map has two colours (OverworldMonIconColors): the
+-- palette `dark`, with colour 1 from colour 2 of the palette `light`
+-- (CopyMonIconLightColor).  Its id is past every PAL_OW_* one.
+MapPalettes.MON_PALETTES = 256
+function MapPalettes.monPaletteId(dark, light)
+  if not light then return dark end
+  return MapPalettes.MON_PALETTES + light * 16 + dark
+end
+
+-- An object set's missing index: a monPaletteId's palette, kept once made.
+local MON_PALETTE_ROWS = {
+  __index = function(set, index)
+    local pair = type(index) == "number" and index - 1 - MapPalettes.MON_PALETTES or -1
+    if pair < 0 then return nil end
+    local dark, light = rawget(set, pair % 16 + 1), rawget(set, math.floor(pair / 16) + 1)
+    if not (dark and light) then return nil end
+    local row = { dark[1], light[3], dark[3], dark[4] }
+    rawset(set, index, row)
+    return row
+  end,
+}
+
+-- The PAL_OW_COPY_BG_* palettes: the map's own BG palettes in slot order
+-- (GRAY, RED, GREEN, WATER, YELLOW, BROWN, ROOF, TEXT), from the last bgSet,
+-- so a cut tree (COPY_BG_GREEN) wears the trees' colours; then WHITE and
+-- GRASS, GRAY's and GREEN's with the lightest colour twice.
+local function addCopies(set, bg)
+  if not bg then return end
+  for slot = 1, 8 do set[#set + 1] = bg[slot] end
+  for _, slot in ipairs({ 1, MapPalettes.GREEN_SLOT }) do
+    local c = bg[slot]
+    set[#set + 1] = { c[1], c[1], c[2], c[3] }
+  end
+end
+
+-- The time-of-day object palettes: in the dark, under an overcast sky, or
+-- the period's.
+local function timedObjects(pal, period, overcast)
+  if period == "DARK" and pal.darknessObjects then return pal.darknessObjects end
+  local source = overcast and pal.overcastObjects or pal.objects
+  return source and (source[period] or source.DAY)
+end
+
+-- The OBJ palettes for the period, in the id order sprites' paletteId uses
+-- (objectPaletteOrder): the time-of-day ones, the single ones, the copies.
 function MapPalettes.objectSet(pal, daytime)
   pal.objectSets = pal.objectSets or {}
   local period = daytime or "DAY"
-  -- On an overcast map the 20 time-of-day palettes are OvercastOBPalette's.
-  local overcast = MapPalettes.overcast(pal, nil) ~= 0 and pal.overcastObjects
+  local overcast = MapPalettes.overcast(pal, nil) ~= 0
   local key = overcast and (period .. "/overcast") or period
   local set = pal.objectSets[key]
   if set and set.bg == pal.currentBg then return set end
-  local dark = period == "DARK" and pal.darknessObjects
-  local source = overcast or pal.objects
-  local timed = dark or (source and (source[period] or source.DAY))
+  local timed = timedObjects(pal, period, overcast)
   if not timed then return nil end
-  set = { bg = pal.currentBg }
+  set = setmetatable({ bg = pal.currentBg }, MON_PALETTE_ROWS)
   for i, p in ipairs(timed) do set[i] = p end
-  if not dark then
-    for _, p in ipairs(pal.singleObjects or {}) do set[#set + 1] = p end
-  end
-  for slot = 1, 8 do
-    if not (pal.currentBg and pal.currentBg[slot]) then break end
-    set[#set + 1] = pal.currentBg[slot]
-  end
+  for _, p in ipairs(pal.singleObjects or {}) do set[#set + 1] = p end
+  addCopies(set, pal.currentBg)
   pal.objectSets[key] = set
   return set
 end

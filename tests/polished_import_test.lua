@@ -200,7 +200,7 @@ eq(sum.tmIcon, "TMHMIcon", "the TM icon label")
 check(sum.tmColors.FIRE and #sum.tmColors.FIRE == 2, "the Fire type's TM colours")
 check(sum.smearglePaint and #sum.smearglePaint.normal == 16 and #sum.smearglePaint.shiny == 16,
   "Smeargle's 16 paints, normal and shiny")
-eq(sum.overworldIconPals.EKANS and sum.overworldIconPals.EKANS[1], 4, "Ekans walks the map in PAL_OW_PURPLE")
+eq(sum.overworldIconPals.EKANS and sum.overworldIconPals.EKANS[1], 3, "Ekans walks the map in PAL_OW_PURPLE")
 local grottoes = encounters.hiddenGrottoes
 eq(grottoes and #grottoes.grottoes, 22, "22 hidden grottoes")
 local r32 = grottoes and grottoes.grottoes[1]

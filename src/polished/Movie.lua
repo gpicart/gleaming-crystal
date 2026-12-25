@@ -7,9 +7,9 @@
 --     through src/import/CrystalMovie.lua, reading through a view of this
 --     extractor that renames labels: the intro's tilemaps, attrmaps and
 --     palettes keep the older disassembly's names (IntroTilemap001,
---     Palette_365ad), and Scene 20's two palettes are one.  CopyrightGFX is
---     compressed, and the title's copyright line starts a column further
---     right; CrystalMovie takes both as options.
+--     Palette_365ad), and Scene 20's two palettes are one.  The title's
+--     pictures are laid out Polished's own way: TitleScreen.lua paints them
+--     over CrystalMovie's.
 --   * Credits are Polished's own: two sequences of border scenes, eight
 --     palette sets of three palettes, the CreditsScript commands and the
 --     strings.  The graphics are in the catalogue (menu_gfx.lua).
@@ -19,7 +19,9 @@
 
 local CrystalMovie = require("src.import.CrystalMovie")
 local Rom = require("src.import.Rom")
-local ImageWriter = require("src.import.ImageWriter")
+-- Loaded as a package of the engine's or of the cart's, or by path in tests.
+local PACKAGE = (... or "src.polished.Movie"):match("^(.-)[^%.]+$") or ""
+local TitleScreen = require(PACKAGE .. "TitleScreen")
 
 local Movie = {}
 
@@ -37,45 +39,38 @@ local INTRO_LABELS = {
   IntroSuicunePalette = "Palette_e77dd",
   IntroSuicuneClosePalette = "Palette_e6d6d",
   IntroCrystalUnownsPalette = "Palette_e679d",
-  ["Intro_Scene20_AppearUnown.pal1"] = "Intro_Scene20_AppearUnown.pal",
-  ["Intro_Scene20_AppearUnown.pal2"] = "Intro_Scene20_AppearUnown.pal",
+  ["Intro_Scene20_AppearUnown.pal1"] = "Scene_UnownsAroundSuicune_AppearUnown.pal",
+  ["Intro_Scene20_AppearUnown.pal2"] = "Scene_UnownsAroundSuicune_AppearUnown.pal",
+  ["Intro_Scene24_ApplyPaletteFade.FadePals"] = "Scene_FadeToWhite_ApplyPaletteFade.FadePals",
 }
-local COPYRIGHT_TILES = 29     -- $1d tiles (engine/menus/intro_menu.asm Copyright)
 local TILE_BYTES = 16
 local CREDITS_SCENES = 8       -- four for each sequence
 local CREDITS_PALETTES = 3     -- per scene, 24 bytes
 local CREDITS_MAX = 1024
 local CRY_ROW = 5              -- mon_cry: db index, dw pitch, length
 
+-- Graphics CrystalMovie would lay out Crystal's way: it gets no tiles for
+-- them, and TitleScreen paints those pictures.
+local OWN_LAYOUT = { TitleSuicuneGFX = true, TitleLogoGFX = true }
+
 -- What CrystalMovie reads through: this extractor with the intro's labels
 -- renamed.  Writes (stage counters) land on the extractor itself.
 function Movie:movieView()
   local base = self
   local view = {
-    titleCopyrightColumn = 4,
     symbol = function(_, label) return base:symbol(INTRO_LABELS[label] or label) end,
     decompressLz3Symbol = function(_, label)
+      if OWN_LAYOUT[label] then return {} end
       return base:decompressLz3Symbol(INTRO_LABELS[label] or label)
     end,
     copyrightTiles = function()
       local tiles = base:decompressLz3Symbol("CopyrightGFX")
-      while #tiles > COPYRIGHT_TILES * TILE_BYTES do table.remove(tiles) end
+      while #tiles > TitleScreen.COPYRIGHT_TILES * TILE_BYTES do table.remove(tiles) end
       return tiles
     end,
   }
   return setmetatable(view, { __index = base, __newindex = base })
 end
-
--- CopyrightString's three lines at hlcoord 2, 7, on Copyright's
--- PREDEFPAL_GAMEFREAK_LOGO_BG (engine/menus/intro_menu.asm Copyright).
--- Polished's `<NEXT>` goes down two rows (Crystal's lines are one apart),
--- so the lines are on rows 7, 9 and 11, as on the ROM.
-local COPYRIGHT_LINES = {
-  { 0x60, 0x61, 0x62, 0x63, 0x64, 0x65, 0x66, 0x67, 0x68, 0x69, 0x6a, 0x6b, 0x6c },
-  { 0x60, 0x61, 0x62, 0x63, 0x64, 0x65, 0x66, 0x6d, 0x6e, 0x6f, 0x70, 0x71, 0x72, 0x7a, 0x7b, 0x7c },
-  { 0x60, 0x61, 0x62, 0x63, 0x64, 0x65, 0x66, 0x73, 0x74, 0x75, 0x76, 0x77, 0x78, 0x79, 0x7a, 0x7b, 0x7c },
-}
-local COPYRIGHT_BG = { { 0, 0, 0 }, { 66, 90, 90 }, { 173, 173, 173 }, { 255, 255, 255 } }
 
 -- The copyright's tiles and splash card again, from the decompressed
 -- CopyrightGFX: the engine's CrystalMovie reads Crystal's uncompressed
@@ -83,63 +78,63 @@ local COPYRIGHT_BG = { { 0, 0, 0 }, { 66, 90, 90 }, { 173, 173, 173 }, { 255, 25
 -- (the card came out as noise).
 function Movie:rewriteCopyright()
   local raw = self:movieView().copyrightTiles()
-  if #raw < COPYRIGHT_TILES * TILE_BYTES then return false end
-  self:write2bpp(raw, COPYRIGHT_TILES * 8, 8, "title/copyright.png")
+  local tiles = TitleScreen.COPYRIGHT_TILES
+  if #raw < tiles * TILE_BYTES then return false end
+  self:write2bpp(raw, tiles * 8, 8, "title/copyright.png")
   if not (love and love.image) then return true end
-  local splash = ImageWriter.blank(160, 144, 0, 0, 0, 1)
-  for row, line in ipairs(COPYRIGHT_LINES) do
-    for column, id in ipairs(line) do
-      local tile = (id - 0x60) * TILE_BYTES
-      for y = 0, 7 do
-        local low, high = raw[tile + y * 2 + 1], raw[tile + y * 2 + 2]
-        for x = 0, 7 do
-          local bit = 7 - x
-          local shade = math.floor(high / 2 ^ bit) % 2 * 2 + math.floor(low / 2 ^ bit) % 2
-          -- Shade n is the predef's colour n (the engine's colorize of a
-          -- decoded tile); shade 0 is the card's backdrop.
-          if shade ~= 0 then
-            local c = COPYRIGHT_BG[shade + 1]
-            splash:setPixel((1 + column) * 8 + x, (5 + row * 2) * 8 + y, c[1] / 255, c[2] / 255, c[3] / 255, 1)
-          end
-        end
-      end
-    end
-  end
-  self:save(splash, "title/copyright_splash.png")
+  self:save(TitleScreen.copyrightCard(raw), "title/copyright_splash.png")
   return true
+end
+
+-- `count` colours at a label, or nil when the manifest lacks it.
+function Movie:colorsAt(label, count)
+  local ok, at = pcall(self.symbol, self, label)
+  if ok and at then return self:colors(at.bank, at.address, count) end
+end
+
+-- The naming screen's colours (_CGB_NamingScreen): the standard Bill's PC
+-- theme (text, background, border, window), the eight OBJ palettes the
+-- cursor and the player's icon take, and the gender icons' red and blue.
+function Movie:readNamingColors()
+  local naming = {
+    theme = self:colorsAt("GetBillsPCThemePalette.ThemePals", 4),
+    objects = self:colorsAt("PokegearOBPals", 32),
+    gender = self:colorsAt("GenderAndExpBarPals", 2),
+  }
+  return next(naming) and naming or nil
+end
+
+-- The play style screen (SetInitialOptions, phase 12): its blue and
+-- select/start palettes, and the descriptions SELECT prints.
+local INITIAL_OPTION_TEXTS = {
+  Natures = "InitialOptionDescriptions.Natures",
+  EVs = "InitialOptionDescriptions.EVs",
+  Experience = "InitialOptionDescriptions.Experience",
+  PerfectIVs = "InitialOptionDescriptions.PerfectIVs",
+}
+
+function Movie:readInitialOptions()
+  local colors = self:colorsAt("SetInitialOptions.BGPalettes", 8)
+  if not colors then return nil end
+  local texts = {}
+  for key, label in pairs(INITIAL_OPTION_TEXTS) do
+    local ok, at = pcall(self.symbol, self, label)
+    if ok and at then texts[key] = self.text:text(at.bank, at.address) end
+  end
+  return { colors = colors, texts = texts }
 end
 
 function Movie:extractTitle()
   local data = CrystalMovie.extractTitle(self:movieView())
+  TitleScreen.write(self, data)
   self:rewriteCopyright()
   data.engine = "polished"
   -- The new game's gradient over the top three rows (InitIntroGradient's
   -- tiles in gfx/new_game/intro_gradient.png, IntroGradientPalette's four
   -- colours from _CGB_IntroPals and _CGB_IntroGenderPals).
-  local ok, at = pcall(self.symbol, self, "IntroGradientPalette")
-  if ok and at then data.introGradient = self:colors(at.bank, at.address, 4) end
-  -- The naming screen's colours (_CGB_NamingScreen): the standard Bill's PC
-  -- theme (text, background, border, window), the eight OBJ palettes the
-  -- cursor and the player's icon take (PokegearOBPals), and the gender
-  -- icons' red and blue (GenderAndExpBarPals).
-  local naming = {}
-  for key, spec in pairs({ theme = { "GetBillsPCThemePalette.ThemePals", 4 },
-      objects = { "PokegearOBPals", 32 }, gender = { "GenderAndExpBarPals", 2 } }) do
-    local found, where = pcall(self.symbol, self, spec[1])
-    if found and where then naming[key] = self:colors(where.bank, where.address, spec[2]) end
-  end
-  if next(naming) then data.naming = naming end
-  -- The play style screen (SetInitialOptions, phase 12): its blue and
-  -- select/start palettes, and the descriptions SELECT prints.
-  local found, pals = pcall(self.symbol, self, "SetInitialOptions.BGPalettes")
-  if found and pals then
-    local init = { colors = self:colors(pals.bank, pals.address, 8), texts = {} }
-    for _, key in ipairs({ "Natures", "EVs", "Experience", "PerfectIVs", "NextPage", "PrevPage" }) do
-      local ok2, at2 = pcall(self.symbol, self, "InitialOptionDescriptions.InitialOptionDesc_" .. key)
-      if ok2 and at2 then init.texts[key] = self.text:text(at2.bank, at2.address) end
-    end
-    data.initOptions = init
-  end
+  data.introGradient = self:colorsAt("IntroGradientPalette", 4)
+  data.naming = self:readNamingColors()
+  data.initOptions = self:readInitialOptions()
   self:write("title", data)
   return data
 end

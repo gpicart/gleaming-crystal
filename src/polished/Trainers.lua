@@ -3,7 +3,7 @@
 -- trainers.lua keeps Crystal's `classes[CLASS] = { id, index, name,
 -- encounterMusic, baseMoney, attributes, items, trainers }` and adds what
 -- Polished has on top.  What differs, checked against polishedcrystal
--- v3.2.3 (data/trainers/*.asm, engine/battle/read_trainer_party.asm):
+-- v3.3.0 (data/trainers/*.asm, engine/battle/read_trainer_party.asm):
 --
 --   * TrainerGroups rows are `dba` (bank, address); one class (Inver) points
 --     at WRAM, where its party is built at run time, and has no parties.
@@ -14,14 +14,14 @@
 --     species and form (bit 7 is the gender), then by flag an item, a DV
 --     spread index, a personality byte (shiny, ability, nature), a nickname,
 --     an EV spread index and four moves.  Spreads index DVSpreads (three
---     bytes, two DVs each) and EVSpreads (six bytes).
+--     bytes, two DVs each) and EVSpreads (five bytes, packed).
 --   * A level above MAX_LEVEL is LEVEL_FROM_BADGES + N, as in the wild.
 --   * Per class: TrainerClassAttributes (items, base money, AI layers and
 --     item/switch flags), TrainerClassDVsAndPersonality (EVs, DVs and the
 --     gender of the class), TrainerEncounterMusic (row 0 is TRAINER_NONE),
 --     TrainerPicPointers (from class 1, up to NUM_TRAINER_CLASS_PICS) and
---     TrainerPalettes (from TRAINERPAL value 1, including palettes that
---     belong to no class).
+--     TrainerPalettes (from class 1 too).  CustomTrainerPalettes, right
+--     after it, is for single trainers (TRAINERPAL_*, from 1).
 
 local ImageWriter = require("src.import.ImageWriter")
 
@@ -30,6 +30,7 @@ local Trainers = {}
 local PIC_TILES = 7          -- GetTrainerPic: always 7x7
 local CLASS_DVS_ROW = 5      -- TrainerClassDVsAndPersonality: EVs, 3 DV bytes, gender
 local PALETTE_ROW = 4        -- two colours
+local EV_SPREAD_ROW = 5
 local STATS = { "hp", "atk", "def", "spe", "sat", "sdf" }
 
 local function inWindow(bank, address)
@@ -57,6 +58,20 @@ local function dvs(bytes)
     out[stat] = (i % 2 == 1) and math.floor(byte / 16) or byte % 16
   end
   return out
+end
+
+-- An EVSpreads row (engine/battle/read_trainer_party.asm): EVs are multiples
+-- of 4, so each of the six fits in six bits.  The first three bytes hold HP, Attack
+-- and Defense in their low six bits and Speed's six in their top pairs, highest
+-- first; the Specials are plain bytes.
+local function packedEvs(row)
+  local function low(byte) return byte % 0x40 * 4 end
+  local function top(byte) return math.floor(byte / 0x40) end
+  return {
+    hp = low(row[1]), atk = low(row[2]), def = low(row[3]),
+    spe = (top(row[1]) * 16 + top(row[2]) * 4 + top(row[3])) * 4,
+    sat = row[4], sdf = row[5],
+  }
 end
 
 function Trainers:readSpread(label, index, width)
@@ -124,9 +139,7 @@ function Trainers:readParty(bank, address)
     end
     if has(bits.evs) then
       local index = self.rom:byte(bank, pc)
-      local raw = self:readSpread("EVSpreads", index, layout.numStats)
-      mon.evs, mon.evSpread = {}, index
-      for i, stat in ipairs(STATS) do mon.evs[stat] = raw[i] end
+      mon.evs, mon.evSpread = packedEvs(self:readSpread("EVSpreads", index, EV_SPREAD_ROW)), index
       pc = pc + 1
     end
     if has(bits.moves) then
@@ -142,7 +155,7 @@ function Trainers:readParty(bank, address)
   end
   return {
     name = name,
-    flags = bitNames(flags, { "NORMAL", "ITEM", "EVS", "DVS", "PERSONALITY", "NICKNAME", "MOVES" }),
+    flags = bitNames(flags, { "ITEM", "EVS", "DVS", "PERSONALITY", "NICKNAME", "MOVES" }),
     flagsRaw = flags,
     party = party,
     size = size,
@@ -172,6 +185,23 @@ function Trainers:readTrainerPic(classIndex, name, stats)
   stats.lastPicError = tostring(err)
 end
 
+-- The pics' colours, by class and by the name of a single trainer's own.
+function Trainers:readTrainerPalettes()
+  local consts = self.manifest.constants
+  local layout = consts.trainerLayout
+  local at = self:symbol("TrainerPalettes")
+  local out = {}
+  local function read(order, count, firstRow)
+    for value = 1, count do
+      out[order[value + 1]] =
+        self:colors(at.bank, at.address + (firstRow + value - 1) * PALETTE_ROW, 2)
+    end
+  end
+  read(consts.trainerClassOrder, layout.numTrainerClassPics, 0)
+  read(consts.trainerPalOrder, layout.numTrainerPals, layout.numTrainerClassPics)
+  return out
+end
+
 function Trainers:extractTrainers(results)
   self:beginStage("Trainers")
   local consts = self.manifest.constants
@@ -183,13 +213,7 @@ function Trainers:extractTrainers(results)
   local members = consts.trainerClassMembers
   local stats = { classes = 0, parties = 0, mons = 0, pics = 0, picFailures = 0, inconsistent = 0 }
 
-  local palAt = self:symbol("TrainerPalettes")
-  local palettes = {}
-  for value = 1, layout.numTrainerPals do
-    palettes[consts.trainerPalOrder[value + 1]] =
-      self:colors(palAt.bank, palAt.address + (value - 1) * PALETTE_ROW, 2)
-  end
-
+  local palettes = self:readTrainerPalettes()
   local groups = self:symbol("TrainerGroups")
   local attrs = self:symbol("TrainerClassAttributes")
   local classDvs = self:symbol("TrainerClassDVsAndPersonality")

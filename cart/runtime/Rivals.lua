@@ -102,7 +102,7 @@ Rivals.OPPOSITE = { down = "up", up = "down", left = "right", right = "left" }
 Rivals.MAX_LINE = 18
 -- The PAL_OW_ rows a rival's map sprite may take (Polished's numbers, as the
 -- maps' objects carry them).
-Rivals.PAL_OW = { PAL_OW_RED = 0, PAL_OW_BLUE = 1, PAL_OW_GREEN = 2, PAL_OW_BROWN = 3, PAL_OW_PURPLE = 4 }
+Rivals.PAL_OW = { PAL_OW_RED = 0, PAL_OW_BLUE = 1, PAL_OW_GREEN = 2, PAL_OW_PURPLE = 3, PAL_OW_BROWN = 4 }
 
 Rivals.state = {}
 

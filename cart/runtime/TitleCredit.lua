@@ -1,15 +1,15 @@
 -- The title screen's credit lines (gpicart, 2026-11-17).
 --
 -- Polished's title prints one line on the window band at the bottom,
--- "(c)2025 RANGI42 v3.2.3" (13 tiles of TitleLogoGFX on row 17,
--- engine/movie/title.asm "Draw copyright text").  The cart adds a second
+-- "(c)2026 RANGI42 v3.3.0" (TitleVersionGFX, a row of 20 tiles on the
+-- window, engine/movie/title.asm).  The cart adds a second
 -- line under it, Gleaming Crystal's own credit, and keeps Rangi42's first:
 --
 --   * Rangi42's line moves up one row (16) and the cart's goes on row 17.
 --   * The band (the pal-7 window, `entrance.hideBelow`) starts a row higher,
 --     at 128, so both lines sit on it.
---   * Suicune runs one row higher (suicuneY 96 -> 88): the band covered its
---     last row before and covers the same row now, so as much of it shows.
+--   * Suicune runs one row higher (suicuneY 80 -> 72), against the logo: its last
+--     row ended where the band started and still does, so all of it shows.
 --
 -- The new line is drawn in the version strip's own 5-pixel font (the
 -- RANGI42 letters are copied from it; the rest are drawn in the same
@@ -19,7 +19,7 @@
 -- own, built from the cached ones when the title first draws them.
 --
 -- The logo's wordmark reads GLEAMING CRYSTAL (gpicart, 2026-11-17): "POLISHED"
--- is a strip of 8 letters on the logo's row 9, white strokes in a pink
+-- is a strip of 8 letters on the logo's last row, white strokes in a pink
 -- outline; "GLEAMING" has 8 letters too and is drawn in the same strokes
 -- (L, E, I and A as Polished's; G, M and N new), right-aligned where
 -- POLISHED ended.  On the colour screen its letters fade from white to gold
@@ -52,7 +52,7 @@ TitleCredit.GLYPHS = {
   Y = { "##.##", "##.##", "+####", "...##", "####+" },
   [" "] = { "..", "..", "..", "..", ".." },
   -- The version (gpicart, 2026-12-07: "GLEAMING v1.0.0 BY GPICART"), a
-  -- lower-case v as Rangi42's "v3.2.3", the digits and the dot, in the
+  -- lower-case v as Rangi42's "v3.3.0", the digits and the dot, in the
   -- same strokes.
   v = { ".....", "##.##", "##.##", ".###.", "..#.." },
   ["."] = { "..", "..", "..", "..", "##" },
@@ -70,7 +70,7 @@ TitleCredit.GLYPHS = {
 
 -- The wordmark: 6 rows inside a 1-pixel outline, '.' a stroke, '#' outline.
 TitleCredit.WORD = "GLEAMING"
-TitleCredit.WORD_Y = 72          -- logo row 9 on the screen
+TitleCredit.WORD_Y = 64          -- the logo's last row on the screen
 TitleCredit.WORD_RIGHT = 84      -- POLISHED's last outline column
 TitleCredit.WORD_CLEAR = { 37, 85 }
 TitleCredit.WORD_GLYPHS = {
@@ -261,7 +261,7 @@ function TitleCredit.apply(title, Assets, version)
     end
   end
   if type(title.entrance) == "table" then title.entrance.hideBelow = TitleCredit.BAND_TOP end
-  title.suicuneY = (tonumber(title.suicuneY) or 96) - TitleCredit.MOVE_UP
+  title.suicuneY = (tonumber(title.suicuneY) or 80) - TitleCredit.MOVE_UP
   title.gleamingCredit = true
   return true
 end
@@ -271,7 +271,7 @@ end
 TitleCredit.PERIOD = 300
 TitleCredit.SPEED = 1.5
 TitleCredit.BAND = 4
-TitleCredit.SPARKLE = { 86, 71 }
+TitleCredit.SPARKLE = { 86, 63 }
 TitleCredit.SPARKLE_FRAMES = 24
 
 -- What the glint draws at `frame` of its period: { x, y, shade } with

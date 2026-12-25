@@ -1,4 +1,4 @@
--- Polished Crystal 3.2.3 extractor (phase 1, docs/dev/phase1-plan.md).
+-- Polished Crystal 3.3.0 extractor (phase 1, docs/dev/phase1-plan.md).
 --
 -- Same shape as src/import/RomExtractorGen2.lua -- new(rom, manifest,
 -- progress, sha1) and run() -- and built on it: the instance inherits Gold /
@@ -11,7 +11,7 @@
 -- Inherited primitives and their edition branches.  RomExtractorGen2 picks
 -- Crystal's behaviour with `self.edition == "crystal"`; this sets
 -- `edition = "polished"`, so every such branch takes GOLD's path.  The ones
--- that matter, checked against polishedcrystal v3.2.3:
+-- that matter, checked against polishedcrystal v3.3.0:
 --   * picBank / palMapBank: not used.  Polished reads pics through
 --     PokemonPicPointers (`dbas`, real banks) and tileset palette maps
 --     through its own Tilesets rows; the stages here never call them.

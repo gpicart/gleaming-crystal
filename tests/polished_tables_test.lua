@@ -2,8 +2,7 @@
 -- Encounters.lua, Trainers.lua and Dex.lua, plus the phone and decoration
 -- tables of Scripts.lua.  ROM-free: a blank image with hand-built rows in
 -- Polished's layouts -- grass and water records with a form and a
--- badge-relative level, a fish group with the time-of-day fish decoded from
--- code, trees, the bug contest, roamers read out of InitRoamMons; a trainer
+-- badge-relative level, a fish group, trees, the bug contest, roamers read out of InitRoamMons; a trainer
 -- class whose party sets every TRNTYPE flag; a Pokedex entry with its body
 -- data; party icons and minis; landmarks and spawns; phone contacts, a
 -- special call and the decoration scripts.  The numbers are made up; only the
@@ -21,7 +20,7 @@ local Extractor = require("src.polished.Extractor")
 local Opcodes = require("src.polished.Opcodes")
 local Image = require("tests.polished_rom_image")
 
-local file = assert(io.open("tools/rom_manifest_polishedcrystal.json", "r"))
+local file = assert(io.open("tools/rom_manifest_polishedcrystal_3_3_0.json", "r"))
 local manifest = assert(Json.decode(file:read("*a")))
 file:close()
 local consts, symbols = manifest.constants, manifest.symbols
@@ -76,8 +75,8 @@ for _, label in ipairs({ "KantoGrassWildMons", "OrangeGrassWildMons", "JohtoWate
   putAt(label, 0, { 0xff })
 end
 
--- Grass: map, three rates, then seven slots per time of day.
-local grass = { town.group, town.map, 10, 20, 30 }
+-- Grass: map, one rate, then seven slots per time of day.
+local grass = { town.group, town.map, 10 }
 for t = 1, 3 do
   for slot = 1, wild.numGrassMon do
     if t == 1 and slot == 1 then
@@ -99,14 +98,11 @@ local badgeLevels = {}
 for i = 0, wild.numBadges do badgeLevels[i + 1] = 5 + i * 3 end
 putAt("BadgeBaseLevels", 0, badgeLevels)
 
--- Fishing: group 0 (Shore) with one rod list shared by all three rods; the
--- 100% row has species 0, the time-of-day fish.
+-- Fishing: group 0 (Shore) with one rod list shared by all three rods.
 local fishBank = bankOf("FishGroups")
 local ROD = 0x7e00
-rom:put(fishBank, ROD, { 0x80, dp("MAGIKARP"), 10, 0xff, 0, 0, 15 })
+rom:put(fishBank, ROD, { 0x80, dp("MAGIKARP"), 10, 0xff, dp("CORSOLA"), 15 })
 putAt("FishGroups", 0, { 50, 70, word(ROD), word(ROD), word(ROD) })
-local staryu, corsola = speciesId("STARYU"), speciesId("CORSOLA")
-putAt("Fish.TimeEncounter", 0, { 0xfe, 2, 0x9f, 0xe6, (corsola - staryu) % 256, 0xc6, staryu })
 putAt("FishItems", 0, { itemId("POTION"), itemId("LEFTOVERS"), 0 })
 putAt("FishMonMaps", 0, { town.group, town.map, 0, 0xff })
 
@@ -166,7 +162,9 @@ local second = party({ B }, 0, { 5, dp("SENTRET") })
 local after = rom:put(FREE, PARTY, first)
 rom:put(FREE, after, second)
 putAt("DVSpreads", 3, { 0xfe, 0xdc, 0xba })
-putAt("EVSpreads", 2 * tl.numStats, { 252, 0, 4, 0, 252, 0 })
+-- Five bytes a row: HP 252, Defense 4, Speed 200 (50 = 11 00 10 in the top
+-- pairs of the first three) and the Specials whole.
+putAt("EVSpreads", 2 * 5, { 0xc0 + 63, 0x00, 0x80 + 1, 252, 8 })
 
 local attributes = {}
 for i = 1, tl.attributesSize do attributes[i] = 0 end
@@ -182,9 +180,8 @@ putAt("TrainerClassDVsAndPersonality", (falkner - 1) * 5, { 32, 0xff, 0xee, 0xdd
 putAt("TrainerEncounterMusic", falkner, { 3 })
 putAt("TrainerPicPointers", (falkner - 1) * 3, { FREE, word(0x6000) })
 rom:put(FREE, 0x6000, ZEROS)
-local falknerPal = value(consts.trainerPalOrder, "FALKNER")
 local function rgb(r, g, b) return word(r + g * 32 + b * 1024) end
-putAt("TrainerPalettes", (falknerPal - 1) * 4, { rgb(31, 0, 0), rgb(0, 0, 31) })
+putAt("TrainerPalettes", (falkner - 1) * 4, { rgb(31, 0, 0), rgb(0, 0, 31) })
 
 -- =============================================================== pokedex, icons, landmarks
 
@@ -246,7 +243,7 @@ check(ok, "the planted ROM runs to the end: " .. tostring(err))
 local enc = written["data/generated/encounters.lua"] or {}
 local g = (enc.grass or {}).NEW_BARK_TOWN or { rates = {}, slots = {} }
 eq(g.rates.MORN, 10, "morning rate")
-eq(g.rates.NITE, 30, "night rate")
+eq(g.rates.NITE, 10, "the same rate at night")
 local morn = g.slots.MORN or {}
 eq(#morn, wild.numGrassMon, "seven slots per time of day")
 eq(morn[1] and morn[1].species, "PIDGEY", "first morning slot")
@@ -271,11 +268,7 @@ eq(shore.chance, 50, "bite chance")
 eq(shore.itemChance, 70, "item chance")
 eq(#shore.old, 2, "a rod list ends at its 100% row")
 eq(shore.old[1] and shore.old[1].species, "MAGIKARP", "rod species")
-local timeRow = shore.old[2] or {}
-eq(timeRow.timeOfDay, true, "species 0 is the time-of-day fish")
-eq(timeRow.day, "CORSOLA", "decoded from the code: day")
-eq(timeRow.night, "STARYU", "and night")
-eq(enc.timeFish and enc.timeFish.before, 2, "the time compared against")
+eq(shore.old[2] and shore.old[2].species, "CORSOLA", "the 100% row's own species")
 eq(enc.fishItems and enc.fishItems.old, "POTION", "old rod item")
 eq(enc.fishItems and enc.fishItems.good, "LEFTOVERS", "good rod item")
 eq(enc.fishMaps and enc.fishMaps.NEW_BARK_TOWN, "FISHGROUP_SHORE", "FishMonMaps names the group")
@@ -318,7 +311,7 @@ eq(class.gender, "FEMALE", "class gender")
 eq(class.encounterMusic, consts.musicOrder[4], "music: row 0 is TRAINER_NONE")
 check(class.pic ~= nil and written[class.pic] ~= nil, "pic written")
 local pal = class.palette or {}
-eq(pal[1] and pal[1][1], 255, "palette from TRAINERPAL value 1")
+eq(pal[1] and pal[1][1], 255, "palettes go by class, from 1")
 eq(pal[2] and pal[2][3], 255, "two colours")
 eq(#class.trainers, consts.trainerPartyCounts.FALKNER, "party count from the manifest")
 
@@ -341,6 +334,8 @@ eq(m1.gender, "FEMALE", "gender from the dp high bit")
 eq(m1.nickname, "A", "nickname")
 eq(m1.evs and m1.evs.hp, 252, "EV spread")
 eq(m1.evs and m1.evs.def, 4, "EV spread, third stat")
+eq(m1.evs and m1.evs.spe, 200, "Speed out of the first three bytes' top pairs")
+eq(m1.evs and m1.evs.sdf, 8, "the Specials are plain bytes")
 eq(m1.moves and #m1.moves, 2, "zero moves are none")
 eq(m1.moves and m1.moves[2], "KARATE_CHOP", "moves")
 local m2 = p1.party[2] or {}
