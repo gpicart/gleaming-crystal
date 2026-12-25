@@ -28,7 +28,7 @@ do
   for _, row in ipairs(Playlists.CHILL) do both[row[1]] = true end
   for _, row in ipairs(Playlists.BATTLE) do check(not both[row[1]], "on one list only: " .. row[1]) end
 end
-eq(Playlists.title("Music_Megalovania"), "Megalovania", "a title by label")
+eq(Playlists.title("Music_FinalPokemonBW"), "Final Pokémon", "a title by label")
 eq(Playlists.of("chill"), Playlists.CHILL, "the chill list")
 eq(Playlists.of("nope"), nil, "no list")
 

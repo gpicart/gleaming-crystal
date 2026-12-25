@@ -104,6 +104,7 @@ run "Cart: the Radio Tower 3F woman no longer gives GBC Sounds" "$LUA" tests/pol
 run "Cart: the 3D suspects' filter and grouping (auto-audits PR 3)" "$LUA" tests/polished_cart_voxel_suspects_test.lua
 run "Cart: trainers" "$LUA" tests/polished_cart_trainers_test.lua
 run "Cart: song translator and audio wiring" "$LUA" tests/polished_cart_audio_test.lua
+run "Cart: songs, effects and cries tables (Polished 3.3.0)" "$LUA" tests/polished_audio_tables_test.lua
 run "Cart: Polished's stats, natures, EVs and personality" "$LUA" tests/polished_cart_stats_test.lua
 run "Cart: a Transform survives the party menu and the summary in battle" "$LUA" tests/polished_cart_transform_refresh_test.lua
 run "Cart: Polished's damage, criticals, accuracy and statuses" "$LUA" tests/polished_cart_rules_test.lua

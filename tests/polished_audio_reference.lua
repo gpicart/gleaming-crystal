@@ -2,7 +2,7 @@
 --
 -- It is the other half of the differential test: the engine's synthesizer
 -- (ChipSynth, gen1recomp src/core/ChipSynth.lua) decodes Crystal's dialect,
--- and this decodes Polished's, written from polishedcrystal v3.2.3
+-- and this decodes Polished's, written from polishedcrystal v3.3.0
 -- audio/engine.asm (MusicCommands and the Music_* handlers) and
 -- macros/scripts/audio.asm.  It does not use cart/runtime/audio/Translate.lua.
 --
@@ -49,7 +49,7 @@ function Reference.channelClass(Channel)
       local command = self:byte()
 
       if command < 0xD0 and self.sfx and not self.executeMusic then
-        -- ParseSFXOrRest: length, intensity, frequency (lo, hi; one byte on
+        -- ParseSFXOrCry: length, intensity, frequency (lo, hi; one byte on
         -- the noise channel)
         local ticks = self:durationTicksGen2(command)
         local packed = self:byte()
@@ -103,9 +103,9 @@ function Reference.channelClass(Channel)
         if not self.noise then self:intensity(self:byte()) end
       elseif command == 0xDD then -- Music_ForceOctave
         self.transposition = self:byte()
-      elseif command == 0xDE then -- Music_Tempo: GetMusicWord, little-endian
-        local low, high = self:byte(), self:byte()
-        if not self.engine.tempoLocked then self.engine.tempo = high * 0x100 + low end
+      elseif command == 0xDE then -- Music_Tempo: one byte, TEMPO_OFFSET (50) below
+        local tempo = self:byte() + 50
+        if not self.engine.tempoLocked then self.engine.tempo = tempo end
         self.durationModifier = 0
       elseif command == 0xDF then -- Music_Intensity
         self:intensity(self:byte())
@@ -145,10 +145,9 @@ function Reference.channelClass(Channel)
         end
       elseif command == 0xE6 then -- Music_Volume
         self:byte()
-      elseif command == 0xE7 then -- Music_Tone: GetMusicWord, little-endian
-        local low, high = self:byte(), self:byte()
-        local value = high * 0x100 + low
-        if value >= 0x8000 then value = value - 0x10000 end
+      elseif command == 0xE7 then -- Music_PitchOffset: bit 7 says a low byte follows
+        local value = self:byte()
+        if value >= 0x80 then value = (value - 0x80) * 0x100 + self:byte() end
         self.pitchOffset = value
       elseif command == 0xE8 then -- Music_TempoRelative
         local adj = self:byte()
@@ -177,7 +176,9 @@ function Reference.channelClass(Channel)
       elseif command == 0xFC then -- Music_JumpChannel
         self.address = self:word()
       elseif command == 0xFD then -- Music_LoopChannel
-        local count, target = self:byte(), self:word()
+        local count = self:byte()
+        local target = self.address + 1
+        target = target - self:byte() -- a distance back from the next command
         if count == 0 then
           if self.allowLoops then self.address = target else
             self.ended = true

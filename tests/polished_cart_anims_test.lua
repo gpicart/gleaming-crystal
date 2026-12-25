@@ -43,7 +43,7 @@ do
     local spec = BattleAnims.COMMANDS[op]
     list[#list + 1] = op
     for _ = 1, spec[2] do list[#list + 1] = 0x00 end
-    sizes[#sizes + 1] = { op = op, name = spec[1], args = spec[2] - (spec[3] and 1 or 0) }
+    sizes[#sizes + 1] = { op = op, name = spec[1], args = spec[3] or spec[2] }
   end
   local retAt = 0x4000 + #list
   -- Patch every branch to point at the final ret.
@@ -51,8 +51,13 @@ do
   for _, op in ipairs(ops) do
     local spec = BattleAnims.COMMANDS[op]
     if spec[3] then
-      list[at + spec[3]] = retAt % 256
-      list[at + spec[3] + 1] = math.floor(retAt / 256)
+      local slot = at + spec[3]
+      if spec[1] == "call" then
+        list[slot], list[slot + 1] = retAt % 256, math.floor(retAt / 256)
+      else
+        list[slot] = retAt - (0x4000 + slot - 1)
+        check(list[slot] < 0x80, spec[1] .. " reaches the ret forwards")
+      end
     end
     at = at + 1 + spec[2]
   end
@@ -77,9 +82,9 @@ do
   eq(rows[2][2], 8, "a wait carries its length")
   eq(rows[3][1], "wait", "$ce is still a wait")
   eq(rows[3][2], 0xce, "$ce waits $ce frames")
-  pool, _, key = read({ 0xcf, 0x04, 0x40, 0xff, 0xff })
+  pool, _, key = read({ 0xcf, 0x03, 0xff, 0xff, 0xff })
   eq(pool[key][1][1], "statloop", "$cf is anim_statloop, not a wait")
-  eq(pool[key][1][2], "4004", "statloop's address is a pool key")
+  eq(pool[key][1][2], "4004", "statloop's distance is from its own byte")
 end
 
 -- hiobj: the object id is $100 + the byte; anim_obj stays below $100.
@@ -97,11 +102,11 @@ end
 -- The renamed commands keep Crystal's names; the new ones their own.
 do
   local pool, _, key = read({
-    0xf8, 0x01, 0x10, 0x40, -- jumpif $1, $4010
-    0xfb, 0x02, 0x10, 0x40, -- jumpvar $2, $4010
-    0xee, 0x04, 0x10, 0x40, -- jumpand $4, $4010
-    0xf4,                   -- clearsprites
-    0xe2, 0xe7,             -- checkcriticalcapture, clearopponenthud
+    0xf8, 0x01, 0x0e, -- jumpif $1, $4010
+    0xfb, 0x02, 0x0b, -- jumpvar $2, $4010
+    0xee, 0x04, 0x08, -- jumpand $4, $4010
+    0xf4,             -- clearsprites
+    0xe2, 0xe7,       -- checkcriticalcapture, clearopponenthud
     0xff,
   })
   local rows = pool[key]
@@ -109,7 +114,9 @@ do
   eq(rows[1][2], 1, "jumpif's value")
   eq(rows[1][3], "4010", "jumpif's target")
   eq(rows[2][1], "if_var_equal", "anim_jumpvar is if_var_equal")
+  eq(rows[2][3], "4010", "jumpvar's target")
   eq(rows[3][1], "if_param_and", "anim_jumpand is if_param_and")
+  eq(rows[3][3], "4010", "jumpand's target")
   eq(rows[4][1], "keepsprites", "anim_clearsprites sets the keep-sprites flag")
   eq(rows[5][1], "checkcriticalcapture", "$e2 is checkcriticalcapture in Polished")
   eq(rows[6][1], "clearopponenthud", "$e7 is clearopponenthud")
@@ -117,15 +124,24 @@ end
 
 -- A jump ends a run; its target is walked as its own script.
 do
-  local pool, order, key = read({ 0xfc, 0x04, 0x40, 0x00, 0x01, 0xff })
+  local pool, order, key = read({ 0xfc, 0x03, 0x00, 0x00, 0x01, 0xff })
   eq(#pool[key], 1, "nothing after an unconditional jump is read")
   eq(order[2], "4004", "the jump's target is walked next")
   eq(pool["4004"][1][2], 1, "the target's first row")
 end
 
--- A self-loop terminates (the key is claimed before the walk).
+-- anim_call is the one branch that keeps a two-byte address.
 do
-  local pool, _, key = read({ 0x01, 0xfd, 0x03, 0x00, 0x40, 0xff })
+  local pool, _, key = read({ 0xfe, 0x05, 0x40, 0x02, 0xff, 0x01, 0xff })
+  eq(pool[key][1][2], "4005", "anim_call's address")
+  eq(pool[key][2][2], 2, "the command after it")
+  eq(pool["4005"][1][2], 1, "and its target's first row")
+end
+
+-- A self-loop terminates (the key is claimed before the walk); its distance
+-- is negative.
+do
+  local pool, _, key = read({ 0x01, 0xfd, 0x03, 0xfd, 0xff })
   eq(pool[key][2][1], "loop", "anim_loop")
   eq(pool[key][2][3], "4000", "the loop names its own start")
 end
@@ -356,10 +372,10 @@ local function struct(fields)
   return st
 end
 local pool = { framesetIds = { BATTLEANIMFRAMESET_22 = 0x22, BATTLEANIMFRAMESET_57 = 0x57,
-  BATTLEANIMFRAMESET_58 = 0x58 } }
+  BATTLEANIMFRAMESET_58 = 0x58, BATTLEANIMFRAMESET_28 = 0x28, BATTLEANIMFRAMESET_29 = 0x29 } }
 function pool:framesetId(name) return self.framesetIds[name] end
 
-for _, name in ipairs({ "BUBBLE", "SURF", "LEECH_SEED", "PETAL_DANCE", "SPIKES", "BETA_PURSUIT" }) do
+for _, name in ipairs({ "BUBBLE", "SURF", "LEECH_SEED", "PETAL_DANCE", "SPIKES", "BETA_PURSUIT", "WATER_GUN" }) do
   local full = "BATTLE_ANIM_FUNC_" .. name
   check(Functions.FUNCTIONS[full] ~= nil, full .. " is ported")
   check(Functions.lookup(full) ~= AnimObjects.FUNCTIONS[full], full .. ": the port comes before the engine's")
@@ -407,6 +423,22 @@ do -- Surf: the wave stops climbing when the one-byte sum is under $10.
   else
     eq(hram.lyStart, sum - 0x10, "the wave's top is the one-byte sum minus $10")
   end
+end
+
+do -- Water Gun: 3.3.0's stream lands at $2c, not at Crystal's $30.
+  local waterGun = Functions.FUNCTIONS.BATTLE_ANIM_FUNC_WATER_GUN
+  local st = struct({ jt = 1, y = 0x2c, param = 0x08, oamFlags = 0xff })
+  waterGun(pool, st)
+  eq(st.jt, 1, "at $2c it still flies")
+  st = struct({ jt = 1, y = 0x2b, yOffset = 5, oamFlags = 0xff })
+  waterGun(pool, st)
+  eq(st.y, 0x2c, "past it, it lands there")
+  eq(st.framesetId, 0x28, "with frameset $28")
+  eq(st.oamFlags, 1, "keeping only the first flag")
+  eq(st.yOffset, 1, "and runs down on the same frame")
+  st.yOffset = 0x18
+  waterGun(pool, st)
+  eq(st.framesetId, 0x29, "until $18, where it splashes")
 end
 
 do -- Pursuit on a switch-out: the first frame already moves.

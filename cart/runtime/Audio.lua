@@ -8,7 +8,7 @@
 -- Convert.lua):
 --
 --   * Songs: the `music` registry, one `{ chip = { blob, channels, waves } }`
---     per song.  `override` for the 96 labels Crystal also has, `register`
+--     per song.  `override` for the labels Crystal also has, `register`
 --     for Polished's own.  Each blob carries Polished's 13 wave instruments
 --     (Crystal's ROM path reads 10).  Crystal's songs Polished lacks are
 --     removed: they pointed into Crystal's banks.
@@ -61,7 +61,7 @@ Audio.RADIO_TOWER = 0x80  -- the engine's flag for the Radio Tower rule
 Audio.ALTERNATE = {
   [0xFF] = { song = "Music_GoldenrodCity", radioTower = true },     -- MUSIC_RADIO_TOWER
   [0xFE] = { song = "Music_CherrygroveCity", mahoganyMart = true },  -- MUSIC_MAHOGANY_MART
-  [0xFD] = { song = "Music_LavenderTownRBY" },                       -- MUSIC_LAVENDER
+  [0xFD] = { song = "Music_LavenderTownFRLG" },                      -- MUSIC_LAVENDER
 }
 
 -- ------------------------------------------------------------- conversion
