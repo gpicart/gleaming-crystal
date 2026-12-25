@@ -205,22 +205,23 @@ return function(game)
   P.input = nil
   heal(game)
   P.shot(game, "den-b1f")
-  -- B1F's water: the Shrine's island is behind the whirlpool at (10,20).
-  L.check(P.voyage(game, 10, 19, heal), "over the water to the whirlpool (%d,%d)",
+  -- B1F's water: the Shrine's island is behind the whirlpool at (30,17).
+  L.check(P.voyage(game, 29, 17, heal), "over the water to the whirlpool (%d,%d)",
     game.world.player.cellX, game.world.player.cellY)
   P.input = function() if game.world.choicebox then return "a" end end
-  game.world.player.facing = "down"
+  game.world.player.facing = "right"
   local since = game.world.lastText or false
   L.U.tap(game, "a"); L.U.wait(10)
   local pool = P.joined(P.through(game, "the whirlpool", since))
   P.settle(game)
   P.input = nil
   L.say("the whirlpool: %s", pool:gsub("\n", " "))
-  L.check(game.world.player.cellY == 21, "through the whirlpool (%d,%d)", game.world.player.cellX,
+  L.check(game.world.player.cellX == 31, "through the whirlpool (%d,%d)", game.world.player.cellX,
     game.world.player.cellY)
   local shrineDoor
   for _, w in ipairs(game.world.map.def.warps or {}) do
-    if (w.map or w.destMap) == "DRAGON_SHRINE" then shrineDoor = w end
+    -- The first of the three: the others are the back door, by the altar.
+    if (w.map or w.destMap) == "DRAGON_SHRINE" then shrineDoor = shrineDoor or w end
   end
   L.check(P.voyage(game, shrineDoor.x, shrineDoor.y + 1, heal), "over the water to the Shrine's door (%d,%d)",
     game.world.player.cellX, game.world.player.cellY)
@@ -282,7 +283,7 @@ return function(game)
   local before = #save.party
   local elder
   for _, n in ipairs(game.world.npcs or {}) do
-    if n.def and n.def.x == 5 and n.def.y == 1 and not n.hidden then elder = n end
+    if n.def and n.def.x == 4 and n.def.y == 5 and not n.hidden then elder = n end
   end
   L.check(elder ~= nil, "the elder is there")
   P.input = function() if game.world.choicebox then return "b" end end

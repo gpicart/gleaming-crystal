@@ -23,7 +23,9 @@ stays in the repository, off, for the day it is brought to 3.3.0
   `Voxel.ENABLED`.
 
 The unit tests of the 3D code still run (`tests/polished_cart_voxel*_test.lua`),
-so it does not rot; they switch it on for themselves.
+so it does not rot; they switch it on for themselves. What two of them check
+against a ROM cache (the hand-made buildings, the gyms' battlefields) waits for
+`Voxel.ENABLED`, since those are 3.2.3's drawings.
 
 What the 3D did, row by row and place by place, is in
 [the 1.x line's extras.md](https://github.com/gpicart/gleaming-crystal/blob/1.x/docs/extras.md).

@@ -126,7 +126,7 @@ return function(game)
   goTo(game, "VIOLET_GYM")
   W.at(game.world, "VIOLET_GYM", nil, nil, "the gym lets the player in")
   before = #log
-  talkAt(game, 5, 1, "Falkner")
+  talkAt(game, 5, 2, "Falkner")
   shot(game, "falkner")
   local falkner
   for i = before + 1, #log do

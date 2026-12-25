@@ -28,7 +28,9 @@ return function(game)
   local world = game.world
   local Pipelines = require("src.render.Pipelines")
   local VL = cartModule(game, "compat.VoxelLevels")
-  local VoxelScene = cartModule(game, "compat.Voxel").state.exports.lib.require("VoxelScene")
+  local voxel = cartModule(game, "compat.Voxel").state
+  if not voxel.api then return L.pass("no voxel mod (%s): nothing to draw", tostring(voxel.reason)) end
+  local VoxelScene = voxel.exports.lib.require("VoxelScene")
   -- YF_NIGHT=1: the shots at 22:00, as the playtest saw them.
   if os.getenv("YF_NIGHT") == "1" then
     require("src.core.gen2.Clock").setTime(game.save, 22, 0)

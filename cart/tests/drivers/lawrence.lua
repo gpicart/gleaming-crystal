@@ -243,12 +243,12 @@ return function(game)
     "TIN_TOWER_6F", "TIN_TOWER_7F", "TIN_TOWER_8F", "TIN_TOWER_9F", "TIN_TOWER_10F", "TIN_TOWER_ROOF" }) do within[id] = true end
   S.climb("TIN_TOWER_ROOF", within)
   L.check(at("TIN_TOWER_ROOF"), "the Tin Tower's roof (%s)", game.world.map.id)
-  local hooh = P.npcAt(game.world, 7, 3)
+  local hooh = P.npcAt(game.world, 6, 2)
   L.check(hooh ~= nil, "Ho-Oh on the roof")
   P.shot(game, "ho-oh")
   if hooh then
     m = P.mark()
-    P.talkAt(game, hooh.cellX, hooh.cellY, "Ho-Oh")
+    P.talkFacing(game, 6, 3, "up", "Ho-Oh") -- it fills two cells by two
     P.settle(game)
     L.say("Ho-Oh: %s", short(text(m), 200))
   end

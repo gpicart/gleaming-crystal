@@ -191,7 +191,7 @@ return function(game)
     end
     return true
   end
-  L.check(bg and objs and #objs == 44 and same(objs[38 + 1], bg[3]),
+  L.check(bg and objs and #objs == 64 and same(objs[0x38 + 1], bg[3]),
     "in the map's green (PAL_OW_COPY_BG_GREEN, %d OBJ palettes)",
     objs and #objs or 0)
   local tx, ty = tree.cellX, tree.cellY

@@ -68,7 +68,7 @@ A cartridge written from that build (`cd <gen1recomp> && luajit <this repo>/cart
 
 ## 5. First boot
 
-Start gen1recomp, open Gleaming Crystal, and give it the Polished ROM in its import panel. On first boot the mod extracts the ROM into its own cache: the maps, Pokemon, graphics, text and music. The window stays still while it does, with no bar: about 7 seconds on a fast machine, longer on a slow one. Later boots read the cache. If the extraction fails, the launcher shows the mod as failed with the reason; start the game again to retry, and if it fails again, check the ROM (step 3).
+Start gen1recomp and give Gleaming Crystal the Polished ROM: **MODS**, then **Details** on Gleaming Crystal, then **Imported files**. Until it has the ROM, the cartridge starts plain Crystal. Then open Gleaming Crystal. On first boot the mod extracts the ROM into its own cache: the maps, Pokemon, graphics, text and music. The window stays still while it does, with no bar: about 7 seconds on a fast machine, longer on a slow one. Later boots read the cache. If the extraction fails, the launcher shows the mod as failed with the reason; start the game again to retry, and if it fails again, check the ROM (step 3).
 
 Once in the game, the GUIDE row on your PC (and at the top of OPTIONS → GLEAMING) lists what Gleaming Crystal adds to Polished, where each thing is and when it opens.
 
@@ -83,13 +83,15 @@ With the cartridge, give the launcher the new Release's `gleaming_crystal.g1rcar
 
 - **You need the 3.3.0 ROM** (step 3). The mod asks for it once.
 - **Your 1.x save does not continue.** Polished Crystal 3.3.0's maps and events are not 3.2.3's, so 2.0 starts from a new game. CONTINUE on a 1.x save says so and leaves the save as it is.
-- **The 2.0 cartridge is a new one**, "Gleaming Crystal 2", beside the 1.x one in the launcher, and each keeps its own saves. gen1recomp keeps one copy of each mod, so going from one to the other, the card offers to install the version that cartridge pins.
+- **The 2.0 cartridge is a new one**, "Gleaming Crystal 2", beside the 1.x one in the launcher, and each keeps its own saves. gen1recomp keeps one copy of each mod, so going from one to the other, the card says "This cart will not start" and offers to install the version that cartridge pins. It keeps the ROMs of both, so you give each one once; the first boot after a change reads its ROM again.
+- **The MODS list may say "Conflict"** beside Gleaming Crystal 2.0 while the Voxel Mod of the 1.x cartridge is installed. The 2.0 cartridge starts all the same, because it runs no other mod. If it also needs the ROM, the word covers that notice: look in Details.
 - **With the mod alone**, both versions use plain Crystal's save folder: start 2.0 in another slot if you want to keep a 1.x save, and switch the Voxel Mod off.
 - **To stay on 1.x**, keep your cartridge or its zip, and do not take the launcher's update to 2.0.
 
 ## Where it has been tried
 
 - **Linux**: version 1.0.0 was installed from its Release zip on a clean gen1recomp v0.4.7, following this page, to a new game, a save and a second boot that continues it. The import panel was stood in for by a script; everything else was as written here.
+- **Linux, 1.x and 2.0 side by side**: in the launcher of gen1recomp v0.4.7, the 1.0.2 cartridge with its two mods and the 2.0 cartridge, from one to the other and back, with a save in each that continues and is not touched by the other. This was before 2.0's Release, so a script handed over the zip its cartridge downloads; the hash check ran.
 - **Windows**: this is where I play it.
 - **macOS and other systems**: untried. gen1recomp runs on them, and the mod should as well, since it is only Lua.
 

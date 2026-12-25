@@ -350,6 +350,8 @@ return function(game)
   warp(game, "ROUTE_31_VIOLET_GATE", 3, 3)
   warp(game, "ROUTE_31", grass[1], grass[2])
   game.save.inventory.SWEET_HONEY = 2
+  -- battleOver presses A: the first move has to be one that hurts.
+  lead.moves[1] = { id = "SWIFT", pp = 20, maxPp = 20 }
   local result = world:useFieldItem("SWEET_HONEY")
   L.check(result == "sweet_honey", "Sweet Honey is used from the field (%s)", tostring(result))
   local battle
@@ -364,6 +366,8 @@ return function(game)
     count(game, "SWEET_HONEY"))
   L.U.wait(30)
   L.U.shot(game, L.out .. "/items2-honey.png")
-  L.check(battleOver(game), "the battle ends")
+  local over = battleOver(game)
+  L.U.shot(game, L.out .. "/items2-honey-end.png")
+  L.check(over, "the battle ends (%s)", tostring(battle.phase))
   L.pass("Polished's bag: medicines, PP, a TM, stones, the Old Rod, Sweet Honey and the ability items")
 end

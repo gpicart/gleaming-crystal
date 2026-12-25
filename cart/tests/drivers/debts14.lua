@@ -92,7 +92,7 @@ return function(game)
   game.world:warpToMapId("SILPH_CO_3F", 13, 5, "down"); P.settle(game)
   local mart
   local function top() local t = game.stack:top() return t and t.martType and t end
-  for _, at in ipairs({ { 14, 5, "up" }, { 13, 4, "right" }, { 15, 4, "left" }, { 14, 3, "down" } }) do
+  for _, at in ipairs({ { 14, 6, "up" }, { 13, 5, "right" }, { 15, 5, "left" } }) do
     if game.world.map:isWalkableCell(at[1], at[2]) and W.route(game.world, at[1], at[2]) then
       P.walkTo(game, at[1], at[2])
       game.world.player.facing = at[3]

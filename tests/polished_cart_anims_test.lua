@@ -823,7 +823,8 @@ do -- The ball throw (PR 5).
   local animConstants = { battleAnimGfxOrder = {} }
   for i = 1, 18 do animConstants.battleAnimGfxOrder[i] = "GFX" .. i end
   animConstants.battleAnimGfxOrder[18] = "BATTLE_ANIM_GFX_SPEED"
-  local arm, tail = Play.criticalBlocks(scripts, animConstants)
+  local arm, tail = Play.criticalBlocks(scripts, animConstants, Play.criticalArm(scripts["41f2"]))
+  eq(Play.criticalArm(scripts["420c"]), nil, "no critical arm in a block without the test")
   eq(arm[#arm][2], Play.CRITICAL_TAIL, "the critical arm jumps to the copied tail")
   eq(#tail, 12, "the tail gains four stars")
   eq(tail[7][1] .. tail[7][2], "obj" .. Play.STAR_OBJECT, "right as the halves shut")
@@ -858,7 +859,8 @@ do -- The ball throw (PR 5).
   local plainRunner = AnimRunner.new({ data = { scripts = scripts, objects = objects }, constants = animConstants })
   plainRunner:start("41f2")
   eq(plainRunner:scriptRows(Play.CRITICAL_TAIL), nil, "another runner never sees the copy")
-  eq(Play.criticalBlocks({ ["4209"] = { { "ret" } } }, animConstants), nil, "an unknown shape plays the ROM's throw")
+  eq(Play.criticalBlocks({ ["4209"] = { { "ret" } } }, animConstants, "4209"), nil,
+    "an unknown shape plays the ROM's throw")
 
   local ballPool = { framesetId = function(_, name) return name == "BATTLEANIMFRAMESET_0C" and 12 or 9 end, env = {} }
   local st = { jt = 12, var3 = 0, xOffset = 0 }

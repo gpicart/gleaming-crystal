@@ -35,6 +35,7 @@ local Players = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "P
 local Addresses = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "Addresses")
 local NewCommands = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "NewCommands")
 local EngineMemory = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "EngineMemory")
+local SharedScenes = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "SharedScenes")
 local ScriptLink = {}
 local cutTreeAnim = ((...) or "cart.runtime."):match("^(.-runtime%.)") .. "CutTreeAnim"
 local TEACHABLES = ((...) or "cart.runtime."):match("^(.-runtime%.)") .. "Teachables"
@@ -1467,6 +1468,7 @@ function ScriptLink.apply(mod, cache, daytime, Log, Items)
     end)
     Patch.replace(World, "tempWildMonSpeciesAddress", function() return ScriptLink.TEMP_WILD_MON_SPECIES end)
     EngineMemory.install(World, period)
+    SharedScenes.install(World)
   end
   local scripts = data and data.gen2Scripts
   local lists, bytes = ScriptLink.translateMovements(scripts and scripts.movements)

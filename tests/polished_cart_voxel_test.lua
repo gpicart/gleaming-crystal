@@ -992,8 +992,10 @@ do
     function() return 5 end)
   check(gableModel and #gableModel.voxelEdits > 0, "a drawing with `gable` builds a gable model")
   -- The drawings are the ROM's and are found in a cache (phase 38, M5):
-  -- checked when POKEPORT_POLISHED_CACHE names one.
-  local dir = os.getenv("POKEPORT_POLISHED_CACHE")
+  -- checked when POKEPORT_POLISHED_CACHE names one, and only with the 3D
+  -- on: the hand-made buildings are 3.2.3's (docs/dev/voxel-off.md).
+  local shipped = dofile("cart/runtime/compat/Voxel.lua").ENABLED
+  local dir = shipped and os.getenv("POKEPORT_POLISHED_CACHE")
   local tf = dir and io.open(dir .. "/data/generated/tilesets.lua")
   if tf then
     tf:close()
@@ -1193,7 +1195,7 @@ do
       check(inside, "each wearing pixels of its own drawing")
     end
   else
-    print("  (no POKEPORT_POLISHED_CACHE: the house scan is not checked)")
+    print("  (no POKEPORT_POLISHED_CACHE, or the 3D off: the house scan is not checked)")
   end
   -- Playtest (2026-12-01): the shapes behind those, with no cache.
   local kanto = dofile("cart/runtime/voxel/kanto.lua")

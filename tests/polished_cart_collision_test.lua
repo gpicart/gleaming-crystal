@@ -36,6 +36,26 @@ eq(CollPermissions.isWalkable(0xd1), false, "installed: $d1 is not walkable")
 eq(CollPermissions.isWalkable(0x00), true, "installed: floor still walkable")
 eq(CollPermissions.isWater(0x29), true, "installed: water still water")
 
+-- 3.3.0's new bytes: the lit cave mouth is a carpet, the stone warp a hole
+-- for boulders only
+local Permissions = require("src.world.gen2.Permissions")
+eq(Permissions.carpetDirection(0x74), "down", "$74 cave mouth: pressed down")
+eq(Permissions.carpetDirection(0x76), "left", "the engine's carpets stay")
+eq(Permissions.isImmediateWarp(0x74), false, "$74 is not taken by stepping on it")
+eq(Permissions.isImmediateWarp(0x7b), true, "a cave door still is")
+eq(Permissions.warpFacesDown(0x74), false, "nobody is turned round on $74")
+eq(Permissions.isWarpCollision(0x61), false, "the player does not fall through $61")
+local CmdQueue = require("src.world.gen2.CmdQueue")
+local function boulderOn(coll)
+  local entry = { rows = { { warp = 1, object = 4, script = "k" } } }
+  local fell = CmdQueue.stoneFall(entry, { warps = { { x = 12, y = 4 } }, collisionAt = function() return coll end,
+    objects = { { id = 4, cellX = 12, cellY = 4, movement = CmdQueue.BOULDER_MOVEDATA } } })
+  return fell and fell.script
+end
+eq(boulderOn(0x61), "k", "a boulder on $61 runs its script")
+eq(boulderOn(0x60), "k", "and over a hole too")
+eq(boulderOn(0x00), nil, "not on plain floor")
+
 -- the elevator's top row: three walls, then the panel
 local map = setmetatable({ widthCells = 4, heightCells = 4 }, { __index = Map })
 map.inBounds = function(_, cx, cy) return cx >= 0 and cy >= 0 and cx < 4 and cy < 4 end
@@ -73,7 +93,6 @@ eq(Collision.STD_SCRIPTS[0x9b], "RefrigeratorScript", "$9b fridge")
 eq(Collision.STD_SCRIPTS[0x93], nil, "$93 PC is the engine's")
 
 -- the awning: walked up off on arrival, not turned down
-local Permissions = require("src.world.gen2.Permissions")
 eq(Permissions.doorForcedDirection(0x73), "up", "awning: walk up off it")
 eq(Permissions.warpFacesDown(0x73), false, "awning: arrival keeps its facing")
 eq(Permissions.doorForcedDirection(0x71), "down", "door: still down")

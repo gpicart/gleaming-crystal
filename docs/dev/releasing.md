@@ -60,9 +60,9 @@ with its files and its notes, and the owner publishes it.
 
 9. Install from the Release on a clean gen1recomp, through the `.g1rcart`,
    following `docs/install.md` to a new game and a save. The cartridge's
-   card installs its pin, Gleaming Crystal. Do it once more with 1.0.2, its
-   cartridge and the Voxel Mod installed first: the 2.0 cartridge has to start
-   beside them, with no 1.x save on its CONTINUE.
+   card installs its pin, Gleaming Crystal. 2.0.0 was tried beside 1.0.2 before
+   its Release (`docs/install.md`, "Where it has been tried"); what is left for
+   the day is the download itself, which needs the Release to be public.
 10. The mod index (`bryanthaboi/gen1recomp-mod-index`): the mod's entry
     follows the Releases on its own, but the cart entry's `mods` pins name a
     zip hash, so each release sends the new

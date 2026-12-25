@@ -100,6 +100,9 @@ return function(game)
 
   -- The stand-ins.
   local mewtwo = Mon.new(data, "MEWTWO", 60, {})
+  -- finish() mashes the first move: one that hurts.
+  local psychic = data.moves.PSYCHIC_M
+  mewtwo.moves[1] = { id = "PSYCHIC_M", pp = psychic.pp, maxPp = psychic.pp }
   save.party = { mewtwo }
   save.player.money = 5000
   save.mom = save.mom or {}

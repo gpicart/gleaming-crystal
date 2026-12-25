@@ -130,8 +130,9 @@ return function(game)
     L.check(not P.npcAt(game.world, x, y), "%s woke and was fought", label)
   end
 
-  -- 3. Vermilion's Snorlax (35,18), from its west side.
-  snorlax(35, 18, 34, 18, "right", "Vermilion's Snorlax")
+  -- 3. Vermilion's Snorlax, a big sprite too, on (37,14) to (38,15) below
+  -- Diglett's Cave's mouth, woken from its west side.
+  snorlax(37, 14, 36, 14, "right", "Vermilion's Snorlax")
   P.shot(game, "vermilion-snorlax")
   P.goTo(game, "DIGLETTS_CAVE")
   L.check(game.world.map.id == "DIGLETTS_CAVE", "Diglett's Cave's Vermilion mouth (%s)", game.world.map.id)

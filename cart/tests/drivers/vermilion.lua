@@ -171,21 +171,14 @@ return function(game)
   P.input = function() if game.world.choicebox then return "a" end end
   P.goTo(game, "VERMILION_CITY")
   m = P.mark()
-  P.talkAt(game, 35, 18, "the Snorlax")
+  P.talkAt(game, 37, 14, "the Snorlax")
   P.settle(game)
   local snorlax = P.joined(P.since(m))
   L.check(snorlax:find("snoring", 1, true) ~= nil or snorlax:find("asleep", 1, true) ~= nil,
     "the Snorlax sleeps without the Poke Flute (%s)", snorlax:gsub("\n", " "):sub(1, 120))
 
-  -- 5. Lt. Surge's gym, behind the cut tree at (13,23).  The two cans the
+  -- 5. Lt. Surge's gym (3.3.0 has no cut tree before it).  The two cans the
   -- map's callback sampled are on the save (VermilionGym.lua).
-  m = P.mark()
-  P.talkAt(game, 13, 23, "the cut tree")
-  P.settle(game)
-  -- The chain's save may carry an option that cuts without asking: the
-  -- tree gone is the check, the text only logged.
-  L.say("the cut tree: %s", P.joined(P.since(m)):gsub("\n", " "):sub(1, 160))
-  L.check(not P.npcAt(game.world, 13, 23), "Cut on the tree before the gym")
   P.goTo(game, "VERMILION_GYM")
   local cans = game.save.gleamingVermilionCans or {}
   L.check(cans.can1 and cans.can2 and cans.can1 ~= cans.can2, "the callback sampled two cans (%s, %s)",
@@ -290,7 +283,7 @@ return function(game)
   P.goTo(game, "ROUTE_6_SAFFRON_GATE")
   L.check(game.world.map.id == "ROUTE_6_SAFFRON_GATE", "Route 6's gate to Saffron (%s)", game.world.map.id)
   P.shot(game, "route-6-gate")
-  -- Route 11 is east of the Snorlax (35,18), who fills the two rows that
+  -- Route 11 is east of the Snorlax (37,14), who fills the two rows that
   -- reach the city's east edge: it is walked in PR 5, with the Poke Flute.
   P.input = nil
 

@@ -212,7 +212,7 @@ return function(game)
   local youngster
   for _, npc in ipairs(game.world.npcs) do
     local t = npc.def and npc.def.trainer
-    if t and t.class == 32 and t.member == 6 then youngster = npc end
+    if t and t.class == 33 and t.id == 6 then youngster = npc end
   end
   L.check(youngster ~= nil, "Route 30 has a youngster (class 33, trainer 6)")
   local expected = classes.YOUNGSTER.trainers[6]
