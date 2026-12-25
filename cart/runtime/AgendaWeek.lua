@@ -1,6 +1,6 @@
 -- The AGENDA's Week page (docs/dev/pokegear-agenda-plan.md, "The
--- week"): what the game fixes to a weekday, read from Polished 3.2.3's
--- scripts at the v3.2.3 tag, each behind its own "can the player use it"
+-- week"): what the game fixes to a weekday, read from Polished 3.3.0's
+-- scripts at the v3.3.0 tag, each behind its own "can the player use it"
 -- check so the page spoils nothing not found yet.
 --
 --   AgendaWeek.day(weekday, ctx)  that weekday's lines, { icon, title,
@@ -33,7 +33,7 @@ AgendaWeek.PERIOD = { morn = "morning", day = "day", nite = "night" }
 -- A day shows at most this many dots on the strip.
 AgendaWeek.MAX_DOTS = 4
 
--- The events the checks read, by their ids in Polished 3.2.3's
+-- The events the checks read, by their ids in Polished 3.3.0's
 -- constants/event_flags.asm (the engine's Events take ids).
 AgendaWeek.EVENTS = {
   EVENT_GOT_HM03_SURF = 18, EVENT_MET_FRIEDA_OF_FRIDAY = 101, EVENT_MET_TUSCANY_OF_TUESDAY = 103,

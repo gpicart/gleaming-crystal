@@ -89,13 +89,15 @@ Heist.PLACES = {
     rescue = { species = "SNEASEL", form = "HISUIAN_FORM" },
     greetings = { "This tunnel's a\ntoll road now.\vPay up, kid!", "Nobody shops down\nhere without our\vsay-so!", "Lost, kid? The\nwarehouse is ours!" },
     execGreeting = "Our old warehouse\nis open again.\vKeep out, kid!",
-    -- The corridor from the Goldenrod Underground's stairs: a grunt in each of
-    -- its three narrows (two cells tall), the executive at its west end.
+    -- From the Goldenrod Underground's stairs: a grunt across the hall, one
+    -- where it turns to the emergency shutter (so no shutter goes around
+    -- him), one across the corridor past the gap, the executive at its west
+    -- end.  All four stand where no shutter has to be open.
     posts = {
-      { map = "GOLDENROD_UNDERGROUND_SWITCH_ROOM", x = 19, y = 4, facing = "down", sight = 1 },
-      { map = "GOLDENROD_UNDERGROUND_SWITCH_ROOM", x = 13, y = 4, facing = "down", sight = 1 },
-      { map = "GOLDENROD_UNDERGROUND_SWITCH_ROOM", x = 7, y = 4, facing = "down", sight = 1 },
-      { map = "GOLDENROD_UNDERGROUND_SWITCH_ROOM", x = 2, y = 4, facing = "right", sight = 3 },
+      { map = "GOLDENROD_UNDERGROUND_SWITCH_ROOM", x = 26, y = 1, facing = "down", sight = 2 },
+      { map = "GOLDENROD_UNDERGROUND_SWITCH_ROOM", x = 22, y = 1, facing = "down", sight = 2 },
+      { map = "GOLDENROD_UNDERGROUND_SWITCH_ROOM", x = 15, y = 1, facing = "down", sight = 2 },
+      { map = "GOLDENROD_UNDERGROUND_SWITCH_ROOM", x = 12, y = 2, facing = "right", sight = 2 },
     } },
   { map = "TEAM_ROCKET_BASE_B1F", name = "Rocket Hideout", event = 40,
     -- The Pokemon they stole here (given back when the executive falls)
@@ -104,12 +106,12 @@ Heist.PLACES = {
     greetings = { "The lab's back in\nbusiness. Scram!", "Those statues\nsee everything!", "Mahogany's ours\nagain, kid!" },
     execGreeting = "Our research is\nnot done yet.\vYou're in the way!",
     -- The office room south of the long hall: its one door at (19,8), the
-    -- way down to the room, the gap between the plants, the executive by
-    -- the desk.
+    -- way down to the room, the room's three rows before the plants, the
+    -- executive by the desk.
     posts = {
       { map = "TEAM_ROCKET_BASE_B1F", x = 19, y = 8, facing = "up", sight = 2 },
       { map = "TEAM_ROCKET_BASE_B1F", x = 7, y = 10, facing = "right", sight = 1 },
-      { map = "TEAM_ROCKET_BASE_B1F", x = 13, y = 11, facing = "left", sight = 2 },
+      { map = "TEAM_ROCKET_BASE_B1F", x = 12, y = 11, facing = "down", sight = 2 },
       { map = "TEAM_ROCKET_BASE_B1F", x = 16, y = 13, facing = "up", sight = 2 },
     } },
   { map = "RADIO_TOWER_1F", name = "Radio Tower",

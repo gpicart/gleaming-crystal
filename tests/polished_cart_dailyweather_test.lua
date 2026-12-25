@@ -15,7 +15,7 @@ local check, eq = checks.check, checks.eq
 local pools = {
   routes = {
     johto = { "ROUTE_29", "ROUTE_30", "ROUTE_32", "ROUTE_33", "ROUTE_38", "ROUTE_43", "ROUTE_44", "ROUTE_45" },
-    kanto = { "ROUTE_1", "ROUTE_28" },
+    kanto = { "ROUTE_1", "ROUTE_3", "ROUTE_9", "ROUTE_28" },
   },
 }
 local johto = DailyWeather.candidates(pools, false, Overcast.MAPS)
@@ -26,7 +26,7 @@ for _, m in ipairs(johto) do
   check(m ~= "SILVER_CAVE_OUTSIDE", "no Mt. Silver before the Hall of Fame")
 end
 local all = DailyWeather.candidates(pools, true, Overcast.MAPS)
-eq(#all, 9, "Kanto and Mt. Silver's outside after the Hall of Fame")
+eq(#all, 9, "Kanto less Routes 3 and 9, and Mt. Silver's outside, after the Hall of Fame")
 local hasSilver = false
 for _, m in ipairs(all) do if m == "SILVER_CAVE_OUTSIDE" then hasSilver = true end end
 check(hasSilver, "Mt. Silver's outside is there")
