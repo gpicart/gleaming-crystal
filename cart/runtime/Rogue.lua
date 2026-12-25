@@ -63,10 +63,10 @@ Rogue.MAPS = {
   { id = "CART_TRIAL_ISLE", template = "LUCKY_ISLAND", group = 17, number = 40,
     -- Indigo Plateau's building (blocks 3-8 of rows 0-2) and the path in
     -- front (blocks 4-7 of row 3), on the island's north.
-    pastes = { { from = "INDIGO_PLATEAU", x = 3, y = 0, w = 6, h = 3, toX = 11, toY = 4 },
-      { from = "INDIGO_PLATEAU", x = 4, y = 3, w = 4, h = 1, toX = 12, toY = 7 } },
-    warps = { { x = 27, y = 13, to = "CART_TRIAL_ISLE_LOBBY", warp = 1 },
-      { x = 28, y = 13, to = "CART_TRIAL_ISLE_LOBBY", warp = 2 } } },
+    pastes = { { from = "INDIGO_PLATEAU", x = 3, y = 0, w = 6, h = 3, toX = 14, toY = 4 },
+      { from = "INDIGO_PLATEAU", x = 4, y = 3, w = 4, h = 1, toX = 15, toY = 7 } },
+    warps = { { x = 33, y = 13, to = "CART_TRIAL_ISLE_LOBBY", warp = 1 },
+      { x = 34, y = 13, to = "CART_TRIAL_ISLE_LOBBY", warp = 2 } } },
   { id = "CART_TRIAL_ISLE_LOBBY", template = "BATTLE_TOWER_1F", group = 9, number = 40,
     -- The two front doors out; the elevator and the stairs are gone.
     keepWarps = 2, exit = { "CART_TRIAL_ISLE", 1 }, exits = { 1, 2 } },
@@ -84,7 +84,7 @@ Rogue.AT = {
   -- Back from the isle the player lands where Polished's Seagallop lands
   -- (its gate's scene 1 walks them up from the pier).
   gateLanding = { 6, 5 },
-  isleSailor = { 29, 28, "up" }, isleLanding = { 29, 27 }, isleSign = { 29, 15 },
+  isleSailor = { 35, 28, "up" }, isleLanding = { 35, 27 }, isleSign = { 35, 15 },
   receptionist = { 10, 7, "down" }, nurse = { 6, 8, "down" }, records = { 9, 7 },
   lobbyLanding = { 10, 8 },
   clerk = { 12, 1, "down" }, hallLanding = { 11, 2 },
@@ -1195,6 +1195,12 @@ function Rogue.patchName()
   World.cartSignNameWrapped = true
 end
 
+-- The building a paste put on the isle, in its own colours (rogue/Colors.lua).
+function Rogue.dress(d, piece)
+  local pal = d.gen2Palettes and d.gen2Palettes.polished
+  return require(ROOT .. "rogue.Colors").dress(d.gen2Maps[Rogue.ISLE], d.gen2Maps[piece.from], piece, pal)
+end
+
 function Rogue.apply(mod, link, cache, Items, Log)
   local game = mod.game
   local d = game and game.data
@@ -1203,6 +1209,7 @@ function Rogue.apply(mod, link, cache, Items, Log)
   if d then
     added = Rogue.install(d.gen2Maps, d.gen2Scripts, d.gen2Text, rawget(d, "gen2Sprites") or d.sprites,
       rawget(d, "gen2Tilesets") or d.tilesets)
+    Rogue.dress(d, Rogue.MAPS[1].pastes[1])
   end
   Rogue.state.encounters = cache and cache:data("encounters") or {}
   Rogue.state.romText = cache and cache:data("rom_text") or {}

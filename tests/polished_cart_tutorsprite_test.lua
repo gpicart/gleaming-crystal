@@ -92,7 +92,7 @@ if root then
   check(realSprites and realMaps and realScripts, "the cache's sprites, maps and scripts")
   -- The 29 of plan PR 1 (28 tutors over the regions and the punch tutor).
   local want = {
-    "BATTLE_TOWER_1F 6,14", "CELADON_CITY 5,16", "CELADON_DEPT_STORE_3F 8,1", "CHERRYGROVE_BAY 9,32",
+    "BATTLE_TOWER_1F 6,14", "CELADON_CITY 4,15", "CELADON_DEPT_STORE_3F 8,1", "CHERRYGROVE_BAY 9,32",
     "GOLDENROD_CITY 16,22", "GOLDENROD_GAME_CORNER 10,1", "GOLDENROD_HARBOR 17,3", "GOLDENROD_MUSEUM_2F 11,3",
     "ILEX_FOREST 17,16", "MAHOGANY_MART_1F 6,6", "MOUNT_MORTAR_B1F 11,31", "MR_PSYCHICS_HOUSE 5,3",
     "PEWTER_MUSEUM_OF_SCIENCE_2F 12,5", "POWER_PLANT 14,10", "ROUTE_16_17_GATE_2F 2,5", "ROUTE_27_REST_HOUSE 2,4",

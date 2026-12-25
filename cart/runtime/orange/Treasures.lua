@@ -2,7 +2,9 @@
 -- (docs/dev/orange-treasures-plan.md, PR 1): the data.  The code is
 -- OrangeTreasures.lua.
 --
--- Each roof has a guardian beside its shrine.  Until that island's bird has
+-- Each roof has a guardian beside its shrine, one cell off the ring around
+-- it: a gym trainer stands on the ring's other side (4,4), and the two
+-- together shut the way to the leader behind the shrine.  Until that island's bird has
 -- been caught or defeated, the guardian says where it is; after, he gives
 -- the island's treasure (a key item of Items.EXTRA), once.  The shrine
 -- itself reads as a sign, shut until the treasure is in the bag.  Melody, in
@@ -18,7 +20,7 @@ local T = {}
 T.roofs = {
   {
     key = "fire", map = "FIRE_ISLAND_ROOF", item = "FIRE_RELIC", bird = "MOLTRES", fought = 2049,
-    guardian = { 7, 3 },
+    guardian = { 8, 3 },
     -- the shrine's two front cells: the player reads it from the row under them
     shrine = { { 5, 3 }, { 6, 3 } },
     lines = {
@@ -29,7 +31,7 @@ T.roofs = {
   },
   {
     key = "ice", map = "ICE_ISLAND_ROOF", item = "ICE_RELIC", bird = "ARTICUNO", fought = 2046,
-    guardian = { 7, 3 },
+    guardian = { 8, 3 },
     shrine = { { 5, 3 }, { 6, 3 } },
     lines = {
       where = "I guard the\nshrine of ice.\fIts guardian,\nArticuno, rests\vdeep in the\vSeafoam Islands.\fMeet it there,\nthen come back to\vme.",
@@ -39,7 +41,7 @@ T.roofs = {
   },
   {
     key = "lightning", map = "LIGHTNING_ISLAND_ROOF", item = "VOLT_RELIC", bird = "ZAPDOS", fought = 2048,
-    guardian = { 7, 3 },
+    guardian = { 8, 3 },
     shrine = { { 5, 3 }, { 6, 3 } },
     lines = {
       where = "I guard the\nshrine of\vlightning.\fIts guardian,\nZapdos, waits on\vRoute 10 by the\vPower Plant.\fMeet it there,\nthen come back to\vme.",

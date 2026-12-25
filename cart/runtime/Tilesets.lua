@@ -632,13 +632,13 @@ Tilesets.PEN_LEVELS = (function()
   return out
 end)()
 
--- A block of the tileset's own tiles redrawn in another palette: every
--- tile of `block` whose palette is `from` in palette `to`, the collision
--- the block's.
-function Tilesets.repaletted(id, block, from, to)
-  local tiles = {}
-  for i = 1, 16 do tiles[i] = { block, i, repalette = { from, to } } end
-  return { id = id, tiles = tiles, coll = { { block, 1 }, { block, 2 }, { block, 3 }, { block, 4 } } }
+-- A block of two halves: the left half of `left` beside the right half of
+-- `right`, each with its collision.
+function Tilesets.halves(id, left, right)
+  local tiles, coll = {}, {}
+  for i = 1, 16 do tiles[i] = { (i - 1) % 4 < 2 and left or right, i } end
+  for q = 1, 4 do coll[q] = { q % 2 == 1 and left or right, q } end
+  return { id = id, tiles = tiles, coll = coll }
 end
 
 -- The reception desk's top arm (HouseAgentDesk.lua), its top tile row:
@@ -673,12 +673,13 @@ Tilesets.EXTRA_BLOCKS = {
   TILESET_UNDERGROUND = ballBlocks({ 0x23, darker = 2 }, 0x6a),
   TILESET_CAVE = ballBlocks(0x02, 0xfc, 0x09, 0xfe),
   TILESET_SHAMOUTI_ISLAND = ballBlocks(0x06, 0xdb),
-  -- Rudy's lagoon (orange/Gyms.lua): the walkway ($2d), the statues ($1d,
-  -- $1e) and the door ($1c) with their floor (palette 6) in palette 5, so
-  -- the walkway does not melt into the water.
+  -- Rudy's lagoon (orange/Gyms.lua), on the wood of 3.3.0's gyms ($4e):
+  -- the statues ($1d, $1e) standing on planks, and the water ($24) under a
+  -- walkway, the piles that hold it up ($73's top row) along its edge.
   TILESET_GYM = {
-    Tilesets.repaletted(0x54, 0x2d, 6, 5), Tilesets.repaletted(0x55, 0x1d, 6, 5),
-    Tilesets.repaletted(0x56, 0x1e, 6, 5), Tilesets.repaletted(0x57, 0x1c, 6, 5),
+    Tilesets.halves(0x100, 0x1d, 0x4e), Tilesets.halves(0x101, 0x4e, 0x1e),
+    { id = 0x102, tiles = rows(row(0x73, 1), row(0x24, 2), row(0x24, 3), row(0x24, 4)),
+      coll = { { 0x24, 1 }, { 0x24, 2 }, { 0x24, 3 }, { 0x24, 4 } } },
   },
   -- The PokeCom Center's tables (pokecom-tables-plan.md, gpicart 2026-11-18).
   --   $100-$103 the big palms ($14, and $16 for the right end) against the
@@ -1072,9 +1073,6 @@ local function pickTile(def, source, pick)
   elseif pick.rows then
     index = composedIndex(def, pick.rows)
   end
-  -- { block, index, repalette = { from, to } }: that tile, when drawn in
-  -- palette `from` (0-7), in palette `to` instead, its flips and bank kept.
-  if pick.repalette and attr % 8 == pick.repalette[1] then attr = attr - attr % 8 + pick.repalette[2] end
   if not index then return own, attr end
   if bit(attr, BANK_BIT) then attr = attr - BANK_BIT end
   return index, attr
