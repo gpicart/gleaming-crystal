@@ -87,6 +87,7 @@ coding:
 - [Plan: a free cursor on the Pokégear's map and on Fly](pokegear-free-cursor-plan.md)
 - [Plan: the Pokégear's Map and Radio cards](pokegear-map-radio-plan.md)
 - [Plan: the Pokégear's phone card](pokegear-phone-plan.md)
+- [Plan: Gleaming 2.0 on Polished Crystal 3.3.0, in 2D](polished-3-3-0-plan.md)
 - [Plan: Polished's battle animations](polished-anims-plan.md)
 - [Plan: the Game Corners' prize counter](prize-corner-plan.md)
 - [Plan: show SELECT's item on the battle menu](quick-item-hint-plan.md)

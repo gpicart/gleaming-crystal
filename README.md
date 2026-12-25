@@ -10,6 +10,8 @@ It is not a new game. The maps, story, Pokemon, graphics, text and music are Pol
 
 This is an unofficial project. It is not affiliated with BOIS CLUB GAMES, Rangi42, Nintendo, Creatures Inc. or GAME FREAK inc.
 
+> **Two lines.** The branch `main` is moving to Polished Crystal 3.3.0, 2D only at first, and cannot be played while that lasts ([the plan](docs/dev/polished-3-3-0-plan.md)). To play, use the [latest release](https://github.com/gpicart/gleaming-crystal/releases); its line, on Polished Crystal 3.2.3 with the 3D view, lives on the branch `1.x`.
+
 ## What it covers
 
 All of Polished Crystal 3.2.3:

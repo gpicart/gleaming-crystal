@@ -3,6 +3,7 @@
 # One per line: path<TAB>text the line contains, or a path alone for a
 # whole file.  Paths are relative to the tree's root.
 tools/rom_manifest_polishedcrystal.json
+tools/rom_manifest_polishedcrystal_3_3_0.json
 tools/english_scan.py
 tools/english_allow.txt
 cart/runtime/rivals/Laser.lua	Polished's charmap has "á"
