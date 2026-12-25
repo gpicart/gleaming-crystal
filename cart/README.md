@@ -1,6 +1,6 @@
 # Gleaming Crystal cart
 
-Gleaming Crystal plays Polished Crystal 3.2.3 as a mod (cart) for unmodified [gen1recomp](https://github.com/bryanthaboi/gen1recomp), with Crystal 1.1 as the base game. The phase plans and reports are in [docs/dev/](../docs/dev/README.md), installing is in [docs/install.md](../docs/install.md), and every place the cart reaches into the engine is in [docs/dev/cart-seams.md](../docs/dev/cart-seams.md).
+Gleaming Crystal plays Polished Crystal 3.3.0 as a mod (cart) for unmodified [gen1recomp](https://github.com/bryanthaboi/gen1recomp), with Crystal 1.1 as the base game. The phase plans and reports are in [docs/dev/](../docs/dev/README.md), installing is in [docs/install.md](../docs/install.md), and every place the cart reaches into the engine is in [docs/dev/cart-seams.md](../docs/dev/cart-seams.md).
 
 Nothing from Polished Crystal is in this folder. The player supplies the ROM; the cart extracts it into its own cache on first boot.
 
@@ -238,7 +238,7 @@ Nothing from Polished Crystal is in this folder. The player supplies the ROM; th
 
 ```sh
 tools/upstream.sh                     # .upstream/ = gen1recomp at the pinned commit, cart installed
-POLISHED_ROM=<polishedcrystal-3.2.3.gbc> CRYSTAL_ROM=<crystal 1.1> \
+POLISHED_ROM=<polishedcrystal-3.3.0.gbc> CRYSTAL_ROM=<crystal 1.1> \
   tools/cart_run.sh cart/tests/drivers/boot.lua
 ```
 

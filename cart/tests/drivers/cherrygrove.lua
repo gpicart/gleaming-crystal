@@ -174,7 +174,7 @@ return function(game)
 
   -- The classes are Polished's.
   local classes = data.trainers.classes
-  L.check(classes.YOUNGSTER and classes.YOUNGSTER.index == 32, "Polished's YOUNGSTER is class 32 (%s)",
+  L.check(classes.YOUNGSTER and classes.YOUNGSTER.index == 33, "Polished's YOUNGSTER is class 33 (%s)",
     tostring(classes.YOUNGSTER and classes.YOUNGSTER.index))
   L.check(classes.LYRA1 ~= nil and classes.RIVAL1 ~= nil, "Lyra's and the rival's classes are there")
 
@@ -214,7 +214,7 @@ return function(game)
     local t = npc.def and npc.def.trainer
     if t and t.class == 32 and t.member == 6 then youngster = npc end
   end
-  L.check(youngster ~= nil, "Route 30 has a youngster (class 32, trainer 6)")
+  L.check(youngster ~= nil, "Route 30 has a youngster (class 33, trainer 6)")
   local expected = classes.YOUNGSTER.trainers[6]
   local before = #log
   -- His corner of the route is fenced off from the south path (the way in

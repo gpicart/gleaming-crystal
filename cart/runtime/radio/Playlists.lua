@@ -1,7 +1,7 @@
 -- The two stations' playlists.
 --
 -- Not Polished's: the lists and the titles are the cart's.  Every label is a
--- `Music_*` song of Polished 3.2.3 that phase 3 translated into the cart's
+-- `Music_*` song of Polished 3.3.0 that phase 3 translated into the cart's
 -- chip blob (Audio.lua), so it plays through Music.play like any map theme.
 -- The ROM has no display titles; these are the cart's, at most 16
 -- characters, so "♪ " and the title fit the radio card's box and the song
@@ -34,6 +34,7 @@ Playlists.CHILL = {
   { "Music_Route12", "Route 12" },
   { "Music_PalletTown", "Pallet Town" },
   { "Music_LavenderTown", "Lavender Town" },
+  { "Music_LavenderTownFRLG", "Lavender (FRLG)" },
   { "Music_CeladonCity", "Celadon City" },
   { "Music_VermilionCity", "Vermilion City" },
   { "Music_ViridianCity", "Viridian City" },
@@ -46,6 +47,7 @@ Playlists.CHILL = {
   { "Music_Route101RSE", "Route 101 (RSE)" },
   { "Music_DewfordTownRSE", "Dewford (RSE)" },
   { "Music_EverGrandeCityRSE", "Ever Grande (E)" },
+  { "Music_CableCarRSE", "Cable Car (RSE)" },
   { "Music_MeteorFallsRSE", "Meteor Falls (E)" },
   { "Music_Route203DPPt", "Route 203 (DPPt)" },
   { "Music_Route205DPPt", "Route 205 (DPPt)" },
@@ -109,7 +111,6 @@ Playlists.BATTLE = {
   { "Music_ZinniaBattleORAS", "Zinnia (ORAS)" },
   { "Music_WallyBattleORAS", "Wally (ORAS)" },
   { "Music_FinalPokemonBW", "Final Pokémon" },
-  { "Music_Megalovania", "Megalovania" },
 }
 
 -- The list of a station id.

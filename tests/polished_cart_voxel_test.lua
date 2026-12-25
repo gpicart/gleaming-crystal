@@ -116,9 +116,8 @@ for n = 0, 16 * 17 - 1, 16 do
 end
 local all = {}
 for tile = 0, 271 do all[tile] = true end
-local okBig, errBig = pcall(Tilesets.plan, many, all)
-check(not okBig and tostring(errBig):find("272 tiles have a 3D shape"),
-  "over 256 shaped tiles is an error: " .. tostring(errBig))
+local crowded = Tilesets.plan(many, all)
+eq(crowded.shaped .. "/" .. tostring(crowded.overShaped), "0/272", "over 256 shaped tiles the tileset stays flat")
 
 -- ---------------------------------------------------------------- PR 2: shape files
 

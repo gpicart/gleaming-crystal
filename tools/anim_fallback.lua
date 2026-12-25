@@ -2,7 +2,7 @@
 -- plays from Polished's data, and why each other one stays on its fallback (Crystal's script or the
 -- alias of battle/MoveAnims.lua).  Polished's anims plan, decision 3.
 --
---   POLISHED_ROM=path/to/polishedcrystal-3.2.3.gbc \
+--   POLISHED_ROM=path/to/polishedcrystal-3.3.0.gbc \
 --   LUA_PATH="./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;;" \
 --   luajit tools/anim_fallback.lua [OUT.md]
 --
@@ -26,7 +26,7 @@ local function readAll(path, mode)
   return s
 end
 
-local manifest = Json.decode(readAll("tools/rom_manifest_polishedcrystal.json"))
+local manifest = Json.decode(readAll("tools/rom_manifest_polishedcrystal_3_3_0.json"))
 local romPath = assert(os.getenv("POLISHED_ROM"), "POLISHED_ROM is not set")
 local writer = { lua = function() end, png = function() end, bin = function() end }
 local extractor = Extractor.new(readAll(romPath, "rb"), manifest, nil, manifest.romSha1, writer)

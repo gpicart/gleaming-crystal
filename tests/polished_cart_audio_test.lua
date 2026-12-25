@@ -44,15 +44,16 @@ local cases = {
   { "duty cycle takes an operand", { 0xD9, 0xDB, 0xFF }, "DB 01 DB 03 FF" },
   { "note_type moves to $D8", { 0xDC, 0x0C, 0xA7, 0xFF }, "D8 0C A7 FF" },
   { "transpose moves to $D9", { 0xDD, 0x12, 0xFF }, "D9 12 FF" },
-  { "tempo moves to $DA, big-endian", { 0xDE, 0x34, 0x01, 0xFF }, "DA 01 34 FF" },
+  { "tempo moves to $DA: a byte plus 50", { 0xDE, 0x34, 0xFF }, "DA 00 66 FF" },
+  { "tempo past $FF carries into the high byte", { 0xDE, 0xFF, 0xFF }, "DA 01 31 FF" },
   { "volume_envelope moves to $DC", { 0xDF, 0x82, 0xFF }, "DC 82 FF" },
   { "pitch_sweep moves to $DD", { 0xE0, 0x17, 0xFF }, "DD 17 FF" },
   { "duty_cycle_pattern moves to $DE", { 0xE1, 0x1B, 0xFF }, "DE 1B FF" },
   { "pitch_slide moves to $E0", { 0xE3, 0x05, 0x34, 0xFF }, "E0 05 34 FF" },
   { "vibrato moves to $E1", { 0xE4, 0x12, 0x23, 0xFF }, "E1 12 23 FF" },
   { "volume moves to $E5", { 0xE6, 0x77, 0xFF }, "E5 77 FF" },
-  { "pitch_offset moves to $E6, big-endian", { 0xE7, 0xFF, 0xFF, 0xFF }, "E6 FF FF FF" },
-  { "pitch_offset: the word turns", { 0xE7, 0x01, 0x02, 0xFF }, "E6 02 01 FF" },
+  { "pitch_offset moves to $E6: one byte under $80", { 0xE7, 0x02, 0xFF }, "E6 00 02 FF" },
+  { "pitch_offset: two bytes, the flag bit off", { 0xE7, 0x81, 0x02, 0xFF }, "E6 01 02 FF" },
   { "tempo_relative moves to $E9", { 0xE8, 0xFE, 0xFF }, "E9 FE FF" },
   { "new_song moves to $EB", { 0xEA, 0x05, 0x00, 0xFF }, "EB 05 00 FF" },
   { "sfx priority moves to $EC/$ED", { 0xEB, 0xEC, 0xFF }, "EC ED FF" },
@@ -87,12 +88,12 @@ eq(hex(one({ 0x31, 0xA2, 0x34, 0xFF }, 8, true).blob), "31 A2 34 FF",
 -- duty (1 -> 2) before a loop target, a call and a jump: every pointer moves
 -- $4000: D8        duty 0             -> DB 00
 -- $4001: 10        note               -> 10              (out $4002)
--- $4002: FD 02 01 40  loop 2 to $4001 -> FD 02 02 40
--- $4006: FE 0C 40  call $400C         -> FE 0D 40
--- $4009: FC 00 40  jump $4000         -> FC 00 40
--- $400C: ED        pan left           -> EF F0           (out $400D)
--- $400D: 20 FF                        -> 20 FF
-local r = one({ 0xD8, 0x10, 0xFD, 0x02, 0x01, 0x40, 0xFE, 0x0C, 0x40, 0xFC, 0x00, 0x40,
+-- $4002: FD 02 04  loop 2, 4 back to $4001 -> FD 02 02 40
+-- $4005: FE 0B 40  call $400B         -> FE 0D 40
+-- $4008: FC 00 40  jump $4000         -> FC 00 40
+-- $400B: ED        pan left           -> EF F0           (out $400D)
+-- $400C: 20 FF                        -> 20 FF
+local r = one({ 0xD8, 0x10, 0xFD, 0x02, 0x04, 0xFE, 0x0B, 0x40, 0xFC, 0x00, 0x40,
   0xED, 0x20, 0xFF })
 eq(hex(r.blob), "DB 00 10 FD 02 02 40 FE 0D 40 FC 00 40 EF F0 20 FF", "pointers are relocated")
 eq(r.channels[1].address, 0x4000, "the channel starts at the blob's base")
@@ -109,11 +110,11 @@ eq(hex(r.blob), "DB 00 FB 01 08 40 10 FF 20 FF", "jump_if is relocated and both 
 
 -- toggle_noise reached again with noise on turns it off without the kit: the
 -- kit byte is then a note, the same byte in both dialects
-r = one({ 0xE5, 0x02, 0x21, 0xFD, 0x03, 0x00, 0x40, 0xFF }, 4)
+r = one({ 0xE5, 0x02, 0x21, 0xFD, 0x03, 0x06, 0xFF }, 4)
 eq(hex(r.blob), "E3 02 21 FD 03 00 40 FF", "a looped toggle_noise lays out once")
 eq(r.counts.toggle_noise_off, 1, "and the walk saw it turn noise off")
 -- but noisesampleset reached in both states cannot be spelled once
-local _, err = one({ 0xF9, 0x02, 0xE5, 0x01, 0xFD, 0x03, 0x00, 0x40, 0xFF }, 4)
+local _, err = one({ 0xF9, 0x02, 0xE5, 0x01, 0xFD, 0x03, 0x07, 0xFF }, 4)
 check(err and err:find("two ways"), "noisesampleset reached with noise on and off is an error (%s)", tostring(err))
 
 -- a call inside a subroutine: Polished keeps one return address
@@ -142,12 +143,12 @@ eq(h[3].number .. "@" .. ("%04X"):format(h[3].address), "3@4030", "channel 3")
 -- The translated stream, decoded by ChipSynth itself: tempo, duty, panning
 -- and the note come out as Polished meant them.
 ChipSynth.setStereo(true)
-r = one({ 0xDE, 0x00, 0x01, 0xD9, 0xEE, 0xDC, 0x01, 0xA0, 0xD4, 0x13, 0xFF })
+r = one({ 0xDE, 0x100 - 50, 0xD9, 0xEE, 0xDC, 0x01, 0xA0, 0xD4, 0x13, 0xFF })
 local engine = ChipSynth.newEngine({ audio = { generation = 2 } },
   { chip = { blob = r.blob, channels = r.channels } })
 local channel = engine.channels[1]
 local event = channel:nextEvent()
-eq(engine.tempo, 0x100, "ChipSynth reads the swapped tempo as $0100")
+eq(engine.tempo, 0x100, "ChipSynth reads the tempo as $0100")
 eq(channel.duty, 1, "the duty from the opcode")
 eq(event.panLeft, false, "panned right: not on the left")
 eq(event.panRight, true, "but on the right")
@@ -220,7 +221,7 @@ eq(mm(130), "0:Music_Song131", "a song id of $80 or more is cleared (the engine 
 eq(mm(100), "0:Music_Song101", "and so is 100 (the engine's Mahogany mart)")
 eq(mm(0xFF), (0x80 + 2) .. ":Music_GoldenrodCity", "$FF: the engine's Radio Tower rule, on Goldenrod's song")
 eq(mm(0xFE), "100:Music_CherrygroveCity", "$FE: the engine's Mahogany mart")
-eq(mm(0xFD), "0:Music_LavenderTownRBY", "$FD: Lavender's song before the exorcism")
+eq(mm(0xFD), "0:Music_LavenderTownFRLG", "$FD: Lavender's song before the exorcism")
 
 local maps = { A = { music = 1 }, B = { music = 0 }, C = { music = 0xFE }, D = { music = 130 } }
 local songs = { Music_Town = {}, Music_CherrygroveCity = {}, Music_Song131 = {} }

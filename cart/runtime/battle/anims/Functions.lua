@@ -2,8 +2,8 @@
 -- object differently from Polished's ROM (Polished's anims plan:
 -- docs/dev/polished-anims-plan.md, "PR 1 results").
 --
--- tools/anim_compare.lua found five of the 80 functions both games have that
--- differ; each is ported here from Polished's
+-- tools/anim_compare.lua found six of the 80 functions both games have that
+-- differ (Water Gun since 3.3.0); each is ported here from Polished's
 -- engine/battle_anims/functions.asm under the engine's name for it.  The
 -- runner that plays a Polished animation (Runner.polish) looks a function up
 -- here first and in the engine's AnimObjects.FUNCTIONS after, so Crystal's
@@ -109,6 +109,34 @@ F.BATTLE_ANIM_FUNC_BUBBLE = function(self, st)
   end
   if st.y < 0x20 then return end
   st.y, st.var2 = add16(st.y, st.var2, bit.band(st.param, 0xf0) - 0x100)
+end
+
+-- BattleAnimFunction_WaterGun.  3.3.0 lands the stream four pixels higher
+-- than Crystal; the rest is the same.
+local WATER_GUN_LAND_Y = 0x2c
+F.BATTLE_ANIM_FUNC_WATER_GUN = function(self, st)
+  if st.jt == 0 then incJt(st) end
+  if st.jt == 1 then
+    if st.y >= WATER_GUN_LAND_Y then
+      stepToTarget(st, 2)
+      local angle = st.var1
+      st.var1 = u8(st.var1 - 1)
+      st.yOffset = sine(angle, 8)
+      return
+    end
+    incJt(st)
+    reinit(st, self:framesetId("BATTLEANIMFRAMESET_28"))
+    st.yOffset = 0
+    st.y = WATER_GUN_LAND_Y
+    st.oamFlags = bit.band(st.oamFlags, 1)
+  end
+  if st.jt ~= 2 then return end
+  if st.yOffset >= 0x18 then
+    incJt(st)
+    reinit(st, self:framesetId("BATTLEANIMFRAMESET_29"))
+    return
+  end
+  st.yOffset = u8(st.yOffset + 1)
 end
 
 -- BattleAnimFunction_LeechSeed.
