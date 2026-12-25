@@ -14,6 +14,10 @@
 -- such an object that sprite, in the object's own palette, through a copy
 -- of the object whose `sprite` is the built def (resolveSprite passes a
 -- table through).  Listed in cart-seams.md.
+--
+-- The Fuchsia Aquarium's Pokemon (SPRITE_AQUARIUM_MON, 3.3.0) are laid out
+-- the same and take only the picture: their colours are the object's own,
+-- the glass's PAL_OW_AQUA_* (dynamic_pals.asm, _GetSpritePalette).
 local ROOT = (debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or "cart/runtime")
   :gsub("^%./", ""):gsub("[/\\]", ".") .. "."
 local Patch = require(ROOT .. "Patch")
@@ -21,6 +25,13 @@ local MapPalettes = require(ROOT .. "MapPalettes")
 local MonIconObjects = {}
 
 MonIconObjects.SPRITE = "SPRITE_MON_ICON"
+MonIconObjects.AQUARIUM = "SPRITE_AQUARIUM_MON"
+
+-- Whether an object is drawn from a species' icon.
+function MonIconObjects.isIcon(obj)
+  local sprite = obj and obj.sprite
+  return sprite == MonIconObjects.SPRITE or sprite == MonIconObjects.AQUARIUM
+end
 
 -- The species name for a cache index, from the engine's pokemon table.
 function MonIconObjects.speciesByIndex(pokemon)
@@ -54,7 +65,7 @@ end
 -- overworldIconPals and overworldIconLights, owOrder = constants'
 -- owPaletteOrder, assetPath = cache:assetPath }.
 function MonIconObjects.spriteFor(obj, byIndex, build, polished)
-  if not (obj and obj.sprite == MonIconObjects.SPRITE and obj.monIcon) then return nil end
+  if not (MonIconObjects.isIcon(obj) and obj.monIcon) then return nil end
   local species = byIndex[obj.monIcon.species]
   polished = polished or {}
   local entry = MonIconObjects.iconEntry(polished.icons, species, obj.monIcon.form)
@@ -64,13 +75,13 @@ function MonIconObjects.spriteFor(obj, byIndex, build, polished)
   if not base then return nil end
   local def = {}
   for k, v in pairs(base) do def[k] = v end
-  def.id = MonIconObjects.SPRITE
+  def.id = obj.sprite
   if obj.palette then def.palette, def.paletteId = obj.palette, obj.paletteId end
   if entry and entry.icon and polished.assetPath then
     def.image = polished.assetPath(entry.icon)
     def.icon = nil
   end
-  MonIconObjects.paint(def, polished, species, false)
+  if obj.sprite ~= MonIconObjects.AQUARIUM then MonIconObjects.paint(def, polished, species, false) end
   return def
 end
 
@@ -156,7 +167,7 @@ function MonIconObjects.view(obj, def, cache)
   local copy = {}
   for k, v in pairs(obj) do copy[k] = v end
   copy.sprite = def
-  copy.polishedSprite = MonIconObjects.SPRITE
+  copy.polishedSprite = obj.sprite
   -- The object_event's palette overrides the sprite's on the engine
   -- (Palettes.objectPaletteId); Polished's icon colours are the species', so
   -- the copy carries the colours spriteFor chose (phase 25: every doll and
@@ -238,7 +249,7 @@ function MonIconObjects.apply(_mod, Log, cache)
     return byEngine
   end
   World.pooledNpc = function(self, mapId, obj, ...)
-    if obj and obj.sprite == MonIconObjects.SPRITE then
+    if MonIconObjects.isIcon(obj) then
       -- `cartMon` (the garden pen's visitors, GardenPen.lua): the mon's own
       -- icon, its form's and in its shiny colours.
       local def = (obj.cartMon and MonIconObjects.monDef(obj.cartMon, MonIconObjects.SPRITE, polished))

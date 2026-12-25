@@ -10,6 +10,9 @@
 --   UpdateEusineVisibility        where Eusine stands (engine/events/
 --                                 eusine.asm): his house, the Tin Tower or
 --                                 neither
+--   CableCar                      the ride between Route 3 and Mount Moon
+--                                 Square (ui/CableCarScene.lua)
+local PREFIX = ((...) or "cart.runtime."):match("^(.-runtime%.)")
 local NewSpecials = {}
 
 -- constants/event_flags.asm, by position.
@@ -115,6 +118,30 @@ local function eusineHandler(handlers)
   end
 end
 
+-- wMapGroup decides the way: from the square's station it goes down.
+NewSpecials.CABLE_CAR_TOP = "MOUNT_MOON_SQUARE_CABLE_CAR_GATE"
+
+local function cableCarHandler(handlers)
+  function handlers.CableCar(vm)
+    local world = worldOf(vm)
+    local game = world and world.game
+    if not (game and game.stack) then return end
+    require("src.core.Music").play(game.data, "Music_CableCarRSE", true)
+    local hour = world:hour()
+    require("src.script.gen2.Specials").block(vm, function(done)
+      world:pushScreen("GleamingCableCar", {
+        down = world.map and world.map.id == NewSpecials.CABLE_CAR_TOP,
+        hour = hour,
+        period = require(PREFIX .. "MapPalettes").clockDaytime(hour),
+        onDone = function()
+          game.stack:pop()
+          done()
+        end,
+      })
+    end)
+  end
+end
+
 -- The box that asks; a field, so that a test can answer it.
 NewSpecials.askQuantity = askQuantity
 
@@ -122,6 +149,7 @@ function NewSpecials.install(Specials)
   maniacHandlers(Specials, Specials.HANDLERS)
   happinessHandler(Specials.HANDLERS)
   eusineHandler(Specials.HANDLERS)
+  cableCarHandler(Specials.HANDLERS)
 end
 
 return NewSpecials

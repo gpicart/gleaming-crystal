@@ -273,6 +273,9 @@ run "Cart: Bill's PC drawn in pixels (pc-boxes-plan.md, PR 1)" "$LUA" tests/poli
 run "Cart: phase 8 field moves (CheckPartyMove with an HM in the bag, menu rows, steps, lines)" "$LUA" tests/polished_cart_fieldmoves_test.lua
 run "Cart: phase 8 radio programs in Polished's words" "$LUA" tests/polished_cart_radio_test.lua
 run "Cart: Polished's Pokemon on the map (SPRITE_MON_ICON)" "$LUA" tests/polished_cart_monicons_test.lua
+run "Cart: the cable car" "$LUA" tests/polished_cart_cablecar_test.lua
+run "Cart: what the players wear and hold" "$LUA" tests/polished_cart_playersheets_test.lua
+run "Cart: colours by place on the map" "$LUA" tests/polished_cart_paletteswaps_test.lua
 run "Cart: phase 8 Cianwood and the Yellow Forest (the bridges)" "$LUA" tests/polished_cart_cianwood_test.lua
 run "Cart: phase 19, PR 1 (cursors with memory, the Dex's level-up moves, the stat tags)" "$LUA" tests/polished_cart_qol_test.lua
 run "Cart: phase 19, PR 2 (the autosave apart from the save, the boss retry)" "$LUA" tests/polished_cart_autosave_test.lua

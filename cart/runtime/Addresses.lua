@@ -12,6 +12,7 @@ local Addresses = {}
 
 Addresses.ram = {
   wBugContestOfficerPrize = 0xdc73,
+  wCableCarGatesSceneID = 0xda2e,
   wCandyAmounts = 0xdbc8,
   wFollowInSync = 0xd9e2,
   wInverseBattleScore = 0xd0f8,

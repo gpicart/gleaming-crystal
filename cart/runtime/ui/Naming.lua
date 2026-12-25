@@ -26,6 +26,7 @@ local ROOT = MODULE and MODULE:gsub("ui%.Naming$", "") or (RUNTIME .. ".")
 local Patch = require(ROOT .. "Patch")
 local SmallFont = require(ROOT .. "ui.SmallFont")
 local MonCard = require(ROOT .. "ui.MonCard")
+local Players = require(ROOT .. "Players")
 local BagIcons = require(ROOT .. "ui.BagIcons")
 local Font = require("src.render.Font")
 local Runtime = require("src.mods.Runtime")
@@ -64,8 +65,7 @@ Naming.LABELS = {
 }
 Naming.PEOPLE = { player = true, rival = true, mom = true }
 -- The walking icon's OBJ palette (row of PokegearOBPals) by the player.
-Naming.PLAYER_OBJ = { male = 1, female = 2, enby = 3 }
-Naming.PLAYER_SPRITE = { male = "SPRITE_CHRIS", female = "SPRITE_KRIS", enby = "SPRITE_CRYS" }
+Naming.PLAYER_OBJ = Players.map("obj")
 
 local COL = MonCard.COL
 Naming.COLOURS = {
@@ -372,7 +372,7 @@ function Naming.apply(mod, cache, Log)
     if self.cartType == "player" then
       -- _GetPlayerIcon and the walk by the player: Crys too.
       local gender = self.gender or "male"
-      self.iconImage = spriteImage(Naming.PLAYER_SPRITE[gender] or "SPRITE_CHRIS") or self.iconImage
+      self.iconImage = spriteImage(Players.sprite(gender, "normal")) or self.iconImage
       self.iconColors = pals.object(Naming.PLAYER_OBJ[gender] or 1) or self.iconColors
     elseif self.cartType == "rival" then
       self.iconColors = pals.object(1) or self.iconColors

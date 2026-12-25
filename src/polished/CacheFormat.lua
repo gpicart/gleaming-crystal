@@ -93,7 +93,11 @@ local CacheFormat = {}
 --     goes by class (trainers.lua).
 -- v42 (Polished 3.3.0 plan, PR 3): the battle extras' sheets start with the
 --     gender signs and the star the game draws before them.
-CacheFormat.VERSION = 42
+-- v43 (Polished 3.3.0 plan, PR 6): the cable car's ride (cable_car.lua), the
+--     four held item marks (icons.lua `heldItem.rows`), the fourth player's
+--     colours on the Pokegear (pokegear_ui.lua `obPals`) and the scripts a
+--     `memcall` runs.
+CacheFormat.VERSION = 43
 CacheFormat.MARKER_FORMAT = "rom-cache-v" .. CacheFormat.VERSION .. "-polished:"
 
 -- { key, label shown in the progress bar, extractor method, files }
@@ -156,6 +160,9 @@ CacheFormat.STAGES = {
   -- phase 5, PR 2: the battle screen's colours
   { key = "battleUi", label = "Battle screen colours", method = "extractBattleUi",
     files = { "data/generated/battle_ui.lua" } },
+  -- Polished 3.3.0 plan, PR 6: the cable car between Route 3 and Mt. Moon
+  { key = "cableCar", label = "Cable car", method = "extractCableCar",
+    files = { "data/generated/cable_car.lua", "assets/generated/gfx/cable_car/tiles.png" } },
   -- Polished's anims plan, PR 1: Polished's battle animations, beside the
   -- engine's (Crystal's) battle_anims.lua
   { key = "polishedAnims", label = "Battle animations", method = "extractPolishedBattleAnims",

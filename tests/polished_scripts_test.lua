@@ -76,6 +76,7 @@ check(events < 0x6000, "the planted header fits")
 local thisText = text(A, B)
 local skipped = 1 + #thisText + 2
 local NICK, OT, FARSCRIPT, MOVES, SWAPS = 0x6300, 0x6310, 0x5000, 0x6320, 0x6330
+local POINTED = 0x6390 -- the script three loadmems name
 local afterJump = rom:put(FREE, SCRIPT, {
   op.checkevent, word(42),
   op.iftruefwd, skipped,
@@ -99,8 +100,12 @@ rom:put(FREE, afterJump, {
   op.toggleevent, word(43),
   op.nooryes,
   op.usepaletteswap, word(SWAPS),
+  op.loadmem, word(0xd194), FREE,
+  op.loadmem, word(0xd195), POINTED % 256,
+  op.loadmem, word(0xd196), math.floor(POINTED / 256),
   op["end"],
 })
+rom:put(FREE, POINTED, { op.closetext, op["end"] })
 rom:put(FREE, NICK, { A, B, h.terminator })
 rom:put(FREE, OT, { B, h.terminator })
 -- step, step, teleport_from, step_dig $48, remove_object
@@ -233,7 +238,9 @@ eq(swaps[2] and swaps[2].outside, nil, "a null side changes nothing")
 local list = swaps[2] and swaps[2].inside and swaps[2].inside.palettes or {}
 eq(#list, 8, "a list is four times of day, plain and overcast")
 eq(list[1] and list[1][1] and list[1][1][1], 255, "in RGB")
-eq(branch[17] and branch[17].op, "end", "end")
+local pointed = scripts[key(FREE, POINTED)] or {}
+eq(pointed[1] and pointed[1].op, "closetext", "the script three loadmems point at is read too")
+eq(branch[20] and branch[20].op, "end", "end")
 
 local objects = map.objects
 eq(objects[1] and objects[1].scriptKey, key(FREE, SCRIPT), "a script object runs its script")

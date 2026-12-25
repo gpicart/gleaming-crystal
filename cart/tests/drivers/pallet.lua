@@ -172,7 +172,7 @@ return function(game)
   L.say("stand-in: an Old Amber")
   -- The fossil room is the Museum's east half, by its east door.
   for _, w in ipairs(P.warpsTo(game.world.map.def, "PEWTER_MUSEUM_OF_SCIENCE_1F")) do
-    if w.x == 19 and w.y == 5 then P.takeWarp(game, w, "PEWTER_MUSEUM_OF_SCIENCE_1F") end
+    if w.x == 19 and w.y == 7 then P.takeWarp(game, w, "PEWTER_MUSEUM_OF_SCIENCE_1F") end
   end
   local kept = table.remove(save.party) -- room for the revived mon
   local party0 = #save.party

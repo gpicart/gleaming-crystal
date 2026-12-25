@@ -77,7 +77,8 @@ function Image:plantBlankGraphics(manifest)
     if entry.lz then plant(entry.label, entry.offset) end
   end
   for label in pairs(symbols) do
-    if label:match("^IntroTilemap%d+$") or label:match("^TitleSuicuneUnownsGFX%d$") then
+    if label:match("^IntroTilemap%d+$") or label:match("^TitleSuicuneUnownsGFX%d$")
+        or label == "CableCarAssets" then
       plant(label)
     end
   end

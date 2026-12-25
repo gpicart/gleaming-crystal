@@ -594,7 +594,7 @@ end
 --   bgPals                    the male player's palette 0, then PokegearPals
 --                             (7); interface has each player's palette 0
 --                             (PokegearInterfacePals)
---   obPals                    PokegearOBPals (3), then PokegearFlyPalette
+--   obPals                    PokegearOBPals (one a player), then PokegearFlyPalette
 --   texts                     " Switch▶", "Where?" and the times of day
 -- The tiles are menu_gfx's TownMapGFX (vTiles2 $00), PokegearGFX ($50) and
 -- PokegearSpritesGFX (vTiles0 $00).
@@ -661,8 +661,8 @@ function Graphics:extractPokegearUi()
     out.bgPals = { interface[1], unpack(pals("PokegearPals", 7)) }
   end)
   pcall(function()
-    out.obPals = pals("PokegearOBPals", 3)
-    out.obPals[4] = pals("PokegearFlyPalette", 1)[1]
+    out.obPals = pals("PokegearOBPals", #Graphics.PLAYERS)
+    out.obPals[#Graphics.PLAYERS + 1] = pals("PokegearFlyPalette", 1)[1]
   end)
   local function str(key, label)
     pcall(function()

@@ -9,16 +9,21 @@
 --                      set.
 --   digmod w, MAP      where Dig and an Escape Rope come out from now on
 --                      (wDigWarpNumber, wDigMapGroup, wDigMapNumber).
+--   memcall addr       runs the script whose bank and address the scripts
+--                      left at addr with three `loadmem`: how the fossils'
+--                      two scientists share one conversation.
 --
 -- ScriptLink.lua installs them with its own handlers (`install`).
 local PREFIX = ((...) or "cart.runtime."):match("^(.-runtime%.)")
 local Addresses = require(PREFIX .. "Addresses")
+local Players = require(PREFIX .. "Players")
+local PaletteSwaps = require(PREFIX .. "PaletteSwaps")
 local TextBuffers = require(PREFIX .. "TextBuffers")
 local NewCommands = {}
 
 -- The words of DayCare_MeetGrandma.GetPlayerPronouns, for wStringBuffer3
 -- and wStringBuffer4.
-NewCommands.PRONOUNS = { female = { "girl", "she" }, other = { "boy", "he" } }
+NewCommands.PRONOUNS = { girl = { "girl", "she" }, boy = { "boy", "he" } }
 
 -- The shrine's front door is reached through this warp of the Dragon's Den.
 NewCommands.SHRINE_FRONT_WARP = 2
@@ -60,8 +65,24 @@ function NewCommands.digmod(world, cmd)
   return true
 end
 
+-- The scripts table's key for the pointer at `addr` (bank, low, high), or
+-- nil while no script wrote one there.
+function NewCommands.pointerKey(mem, addr)
+  local bank, lo, hi = mem[addr], mem[addr + 1], mem[addr + 2]
+  if not (bank and lo and hi) then return nil end
+  return ("%02x:%02x%02x"):format(bank, hi, lo)
+end
+
+function NewCommands.memcall(next, ctx, op, args, cmd)
+  local key = args and args[2] and NewCommands.pointerKey(ctx.vm.mem or {}, args[1] + args[2] * 256)
+  if key and (ctx.vm.scripts or {})[key] then
+    return next(ctx, "scall", {}, { op = "scall", script = key })
+  end
+  return next(ctx, op, args, cmd)
+end
+
 function NewCommands.pronouns(vm, gender)
-  local words = NewCommands.PRONOUNS[gender] or NewCommands.PRONOUNS.other
+  local words = Players.isGirl(gender) and NewCommands.PRONOUNS.girl or NewCommands.PRONOUNS.boy
   TextBuffers.put(vm, Addresses.ram.wStringBuffer3, words[1])
   TextBuffers.put(vm, Addresses.ram.wStringBuffer4, words[2])
 end
@@ -78,6 +99,8 @@ end
 local function installCommands(K)
   local env, OWN = K.env, K.OWN
   OWN.toggleevent = NewCommands.toggleevent
+  OWN.memcall = NewCommands.memcall
+  PaletteSwaps.installCommand(OWN)
   function OWN.digmod(_next, _ctx, _op, _args, cmd)
     if not NewCommands.digmod(env.world and env.world(), cmd) then
       env.note("digmod: no warp %s in %s", tostring(cmd.warp), tostring(cmd.mapName))

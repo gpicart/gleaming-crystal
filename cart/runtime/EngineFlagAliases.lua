@@ -13,6 +13,8 @@ local EngineFlagAliases = {}
 
 EngineFlagAliases.ALIASES = {
   ENGINE_QWILFISH_SWARM = "ENGINE_FISH_SWARM",
+  -- 3.3.0: the item Tiffany keeps for the player is a Fairy Feather.
+  ENGINE_TIFFANY_HAS_PINK_BOW = "ENGINE_TIFFANY_HAS_FAIRYFEATHER",
   -- The Ruins of Alph's four letter sets, which Polished splits A-J, K-Q,
   -- R-W, X-? (the engine's Unown.lua keeps Crystal's letter ranges).
   ENGINE_UNLOCKED_UNOWNS_A_TO_K = "ENGINE_UNLOCKED_UNOWNS_A_TO_J",

@@ -35,23 +35,17 @@ eq(pcall(EngineFlags.id, "ENGINE_WILTON_THURSDAY_MORNING"), true, "Wilton's flag
 eq(EngineFlags.id("ENGINE_QWILFISH_SWARM"), 1, "and the swarm its alias")
 eq(A.on(EngineFlags), true, "on")
 eq(A.apply(nil), false, "still once")
--- Every flag the reset clears by name is bound (as Polished's table has
--- them), but for Wilton's.
+-- The reset clears its flags by name: each must be in Polished's own table
+-- (the manifest's), under its name or an alias, or be listed as absent.
 local Apricorns = require("src.core.gen2.Apricorns")
-local order = { "ENGINE_RADIO_CARD", "ENGINE_FISH_SWARM", "ENGINE_GOLDENROD_DEPT_STORE_SALE_IS_ON",
-  "ENGINE_DUNSPARCE_SWARM", "ENGINE_YANMA_SWARM", "ENGINE_BUENAS_PASSWORD", "ENGINE_BUENAS_PASSWORD_2" }
-local raw = Patch.original(Apricorns, "dailyReset")
-for i = 1, 64 do
-  local n, v = debug.getupvalue(raw, i)
-  if not n then break end
-  if n == "CRYSTAL_PHONE_FLAGS" then
-    for _, f in ipairs(v) do
-      if f ~= "ENGINE_WILTON_THURSDAY_MORNING" then order[#order + 1] = f end
-    end
-  end
+local order = {}
+for line in io.lines("tools/rom_manifest_polishedcrystal_3_3_0.json") do
+  order[#order + 1] = line:match('^%s*"(ENGINE_[%w_]+)",?$')
 end
+eq(#order > 150, true, "the manifest lists Polished's engine flags")
 EngineFlags.bind(order)
 eq(EngineFlags.has("ENGINE_WILTON_THURSDAY_MORNING"), false, "Polished's table has no Wilton")
+eq(EngineFlags.has("ENGINE_TIFFANY_HAS_PINK_BOW"), true, "Tiffany's item goes by its 3.3.0 name")
 local save = { version = "crystal", engineFlags = {}, events = {} }
 eq(pcall(Apricorns.dailyReset, save), true, "the engine's daily reset runs through Wilton's flag")
 

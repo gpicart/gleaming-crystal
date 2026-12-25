@@ -583,6 +583,24 @@ function Walker:decode(bank, pc, opcode, read)
   return cmd, nextPc
 end
 
+-- Three `loadmem`s in a row to one address and the next two lay down a far
+-- pointer (bank, low, high) for a later `memcall` (the fossils' scientist,
+-- AskResurrectFossilScript).  Nothing else names the script it points at, so
+-- the walk follows the values.
+function Walker:followMemPointer(commands)
+  local n = #commands
+  local bytes, first = {}, nil
+  for i = 1, 3 do
+    local cmd = commands[n - 3 + i]
+    if not (cmd and cmd.op == "loadmem") then return nil end
+    local address = word(cmd.args, 1)
+    first = first or address
+    if address ~= first + i - 1 then return nil end
+    bytes[i] = cmd.args[3]
+  end
+  return self:enqueue(bytes[1], word(bytes, 2))
+end
+
 function Walker:walk(item)
   local bank, pc = item.bank, item.address
   local commands = {}
@@ -598,6 +616,7 @@ function Walker:walk(item)
       return self:byte(bank, at + 1 + offset)
     end)
     commands[#commands + 1] = cmd
+    if cmd.op == "loadmem" then self:followMemPointer(commands) end
     if cmd.op == "unknown" then
       cmd.source = "ROM:" .. key(bank, pc)
       self.unknown = self.unknown + 1

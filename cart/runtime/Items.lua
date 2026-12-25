@@ -100,15 +100,19 @@ local function heldEffect(effect)
   return effect ~= nil and effect ~= "HELD_NONE" and effect ~= 0
 end
 
--- Whether an item of Polished's ITEM pocket belongs in HELD ITEMS: it has a
--- held effect, or it is one of Items.HOLD_ONLY.  `id` is Polished's id when
--- the record does not carry it (`polishedId`).
+-- Whether an item of any pocket does something while a Pokemon holds it: it
+-- has a held effect, or it is one of Items.HOLD_ONLY.  `id` is Polished's id
+-- when the record does not carry it (`polishedId`).
+function Items.worksHeld(def, id)
+  if type(def) ~= "table" then return false end
+  return heldEffect(def.heldEffect) or Items.HOLD_ONLY[def.polishedId or id] == true
+end
+
+-- Whether an item of Polished's ITEM pocket belongs in HELD ITEMS.
 function Items.isHeld(def, id)
   if type(def) ~= "table" then return false end
   if def.pocket == "HELD" then return true end
-  if def.pocket ~= "ITEM" then return false end
-  if heldEffect(def.heldEffect) then return true end
-  return Items.HOLD_ONLY[def.polishedId or id] == true
+  return def.pocket == "ITEM" and Items.worksHeld(def, id)
 end
 
 -- The pocket a record of Polished's goes in: its own, or HELD (above).

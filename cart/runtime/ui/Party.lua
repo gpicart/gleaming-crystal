@@ -28,6 +28,7 @@ local VaryColors = require((MODULE:gsub("Party$", "VaryColors")))
 local Forms = require((MODULE:gsub("ui%.Party$", "Forms")))
 local Teachables = require((MODULE:gsub("ui%.Party$", "Teachables")))
 local MonCard = require((MODULE:gsub("Party$", "MonCard")))
+local HeldMark = require((MODULE:gsub("Party$", "HeldMark")))
 local PartyView = require((MODULE:gsub("Party$", "PartyView")))
 local MiniKey = require((MODULE:gsub("Party$", "MiniKey")))
 
@@ -540,6 +541,10 @@ function Party.apply(mod, cache, Log)
     return false
   end
   Party.patchCancel(PartyMenu)
+  Patch.replace(PartyMenu, "heldMarkerRow", function(mon)
+    local data = mod.game and mod.game.data
+    return HeldMark.monRow(mon, data and data.items)
+  end)
   local ok, summaryUi = pcall(cache.data, cache, "summary_ui")
   ctx.summaryUi = ok and summaryUi or nil
   local okMoves, moves = pcall(cache.data, cache, "moves")

@@ -49,10 +49,10 @@ local none = function() return false end
 eq(TrainerHouseB1F.pick(0, seq({ 1 }), all), 2, "0 draws: RandomRange 1 + 1 is Carrie")
 eq(TrainerHouseB1F.pick(3, seq({ 0 }), all), 3, "today's pick is kept")
 eq(TrainerHouseB1F.pick(9, seq({ 0 }), all), 1, "out of range draws again")
-eq(TrainerHouseB1F.pick(4, seq({ 4, 2 }), none), 3, "En without the birds, Madoka without the beasts: drawn again")
-eq(TrainerHouseB1F.OPPONENTS[4].needs, "SpecialBirdsCheck", "En wants the birds")
-eq(TrainerHouseB1F.OPPONENTS[5].needs, "SpecialBeastsCheck", "Madoka wants the beasts")
-eq(TrainerHouseB1F.OPPONENTS[1].class, 2, "Cal is Polished's class 2")
+eq(TrainerHouseB1F.pick(5, seq({ 5, 2 }), none), 3, "En without the birds, Madoka without the beasts: drawn again")
+eq(TrainerHouseB1F.OPPONENTS[5].needs, "SpecialBirdsCheck", "En wants the birds")
+eq(TrainerHouseB1F.OPPONENTS[6].needs, "SpecialBeastsCheck", "Madoka wants the beasts")
+eq(TrainerHouseB1F.OPPONENTS[1].class, 1, "Cal is Polished's class 1")
 
 -- Spin tiles: an arrow starts or turns the slide, a stop tile ends it, a
 -- plain tile keeps it.

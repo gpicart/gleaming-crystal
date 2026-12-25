@@ -29,6 +29,7 @@ local FacingCells = require(here .. "FacingCells")
 local RecordPlayerSprite = require(here .. "RecordPlayerSprite")
 local TutorSprite = require(here .. "TutorSprite")
 local Trainers = require(here .. "Trainers")
+local PaletteSwaps = require(here .. "PaletteSwaps")
 local RomTextFixes = require(here .. "RomTextFixes")
 
 local DataRouting = {}
@@ -209,6 +210,8 @@ function DataRouting.apply(mod, cache)
   -- Maps in a group with a roof draw the tileset variant baked with it.
   local retargeted = Tilesets.retarget(data.gen2Maps, data.gen2Tilesets, data.gen2Roofs)
   report[#report + 1] = ("%d maps on roof variants"):format(retargeted)
+  -- The colours by place on the map (PaletteSwaps.lua).
+  report[#report + 1] = ("%d maps with palette swaps"):format(PaletteSwaps.install(data.gen2Maps, data.gen2Scripts))
   -- Polished's bg_event kinds in Crystal's numbering (MapEvents.lua).
   local bg = MapEvents.apply(data.gen2Maps, data.gen2Scripts)
   report[#report + 1] = ("bg events: %d jumptext, %d jumpstd, %d conditional, %d off"):format(

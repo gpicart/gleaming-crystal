@@ -1,11 +1,11 @@
 -- Polished's new game: the main menu's rows, Elm's speech,
--- the three photos, the default names and the third player.
+-- the photos, the default names and the players past the engine's two.
 --
 -- NewGame (engine/menus/intro_menu.asm) is SetInitialOptions, then
 -- ProfElmSpeech: InitClock, Elm (PROF_ELM's pic) with ElmText1, Glaceon with
 -- ElmText2 (its cry) and ElmText4, Elm again with ElmText5, InitGender ("Which
--- photo is on your Trainer Card?": Chris, Kris or Crys, then "So this is
--- you?", No asks again), ElmText6, NamePlayer (the naming screen, no preset
+-- photo is on your Trainer Card?": Chris, Kris, Crys or Krys, then "So this
+-- is you?", No asks again), ElmText6, NamePlayer (the naming screen, no preset
 -- list), the player's pic with ElmText7, and ShrinkPlayer.  Every pic stands
 -- on the cart's stage (NewGame.drawStage, last-screens-plan.md) where
 -- Polished has InitIntroGradient's three rows.
@@ -16,51 +16,30 @@
 -- intro.oak_speech.build hook.  SetInitialOptions (the play style screen)
 -- comes first since phase 12 (ui/PlayStyle.lua, set as NewGame.playStyle).
 --
--- The players: wPlayerGender is PLAYER_MALE, PLAYER_FEMALE or PLAYER_ENBY.
--- The save's player.gender is "male", "female" or "enby" (the cart's Pack and
--- Pokegear already read "enby"); the engine knows two, so the third player's
--- sprites (Crys on foot, on the Bicycle) and pics are given here.
+-- The players: the engine knows two of Polished's four (Players.lua), so the
+-- others' sprites, colours and pics are given here.
 local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or "cart/runtime")
   :gsub("^%./", ""):gsub("[/\\]", ".") .. ".Patch")
 local HookOrder = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "HookOrder")
 local HERE = (... or ""):match("^(.-)[^%.]+$") or ""
+local Players = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "Players")
 local NewGame = {}
 
--- data/default_player_names.asm.
-NewGame.DEFAULT_NAMES = { male = "Chris", female = "Kris", enby = "Crys" }
--- DrawIntroPlayerPic: CAL, CARRIE, JACKY.
-NewGame.PIC_CLASS = { male = "CAL", female = "CARRIE", enby = "JACKY" }
-NewGame.CARD = { male = "chris_card", female = "kris_card", enby = "crys_card" }
-NewGame.GENDERS = { "male", "female", "enby" }
+NewGame.DEFAULT_NAMES = Players.map("name")
+-- DrawIntroPlayerPic and the photo menu: the player's trainer pic.
+NewGame.PIC_CLASS = Players.map("class")
+NewGame.GENDERS = Players.ORDER
 -- The speech's texts under the keys Oak's steps read.
 NewGame.TEXTS = {
   _OakText1 = "_ElmText1", _OakText2 = "_ElmText2", _OakText4 = "_ElmText4",
   _OakText5 = "_ElmText5", _OakText6 = "_ElmText6", _OakText7 = "_ElmText7",
 }
 NewGame.DEMO_SPECIES = "GLACEON"
--- The world's player object for Crys: the palette after Kris's (9).
-NewGame.ENBY_OBJECT = { palette = 10 }
--- PLAYER_SURF's sheet by player (data/sprites/player_sprites.asm): Polished
--- has no SPRITE_SURF, the player rides the mon on a sheet of their own.
--- The engine's ChrisStateSprites names SPRITE_SURF, which the cache does not
--- carry, so applyPlayerState found nothing and left the walking sheet on.
-NewGame.SURF_SPRITE = { male = "SPRITE_CHRIS_SURF", female = "SPRITE_KRIS_SURF", enby = "SPRITE_CRYS_SURF" }
-
--- The surf row of UpdatePlayerSprite for a save's gender, nil for any other
--- state (the engine's table answers those).
-function NewGame.surfSprite(state, gender)
-  if state ~= "surf" then return nil end
-  return NewGame.SURF_SPRITE[gender] or NewGame.SURF_SPRITE.male
-end
 NewGame.MENU_LABELS = { continue = "Continue", new = "New Game", option = "Options", exit = "Exit Game" }
 
 local ASSETS = "assets/generated/"
 
-function NewGame.gender(save)
-  local g = save and save.player and save.player.gender
-  if g == "female" or g == "enby" then return g end
-  return "male"
-end
+NewGame.gender = Players.key
 
 -- The speech's data: Oak's shape, Polished's content.
 -- A species' own two colours between white and black, from the cache's
@@ -81,26 +60,23 @@ function NewGame.speechData(cache, romText)
   -- gen1recomp v0.4.7's OakSpeech.new loads the demo mon's front pic from
   -- the data itself (`marillPic`); the beat still shows it through the
   -- intro.oak_speech.build hook below, in its own colours.
+  local pics = {}
+  for key, class in pairs(NewGame.PIC_CLASS) do pics[key] = asset("battle/trainers/" .. class:lower() .. ".png") end
   local demo = cache and cache.data and (cache:data("pokemon") or {})[NewGame.DEMO_SPECIES]
   local demoPic = demo and demo.spriteFront and cache.assetPath and cache:assetPath(demo.spriteFront) or nil
   return {
     marillPic = demoPic,
     generation = 2,
-    source = "cart: Polished's ProfElmSpeech (_ElmText1-7, PROF_ELM, GLACEON, CAL, CARRIE, JACKY)",
+    source = "cart: Polished's ProfElmSpeech (_ElmText1-7, PROF_ELM, GLACEON, CAL, CARRIE, JACKY, EUNA)",
     music = "Music_Route30",
     demoSpecies = NewGame.DEMO_SPECIES,
     oakPic = asset("battle/trainers/prof_elm.png"),
-    playerPic = asset("battle/trainers/cal.png"),
-    playerPicFemale = asset("battle/trainers/carrie.png"),
-    playerPicEnby = asset("battle/trainers/jacky.png"),
+    playerPic = pics.male,
+    playerPicFemale = pics.female,
+    playerPics = pics,
     shrink1 = asset("gfx/new_game/shrink1.png"),
     shrink2 = asset("gfx/new_game/shrink2.png"),
     gradient = asset("gfx/new_game/intro_gradient.png"),
-    cards = {
-      male = asset("gfx/trainer_card/chris_card.png"),
-      female = asset("gfx/trainer_card/kris_card.png"),
-      enby = asset("gfx/trainer_card/crys_card.png"),
-    },
     text = text,
     soThisIsYou = romText and romText.Text_SoThisIsYou,
     whichPhoto = romText and romText.Text_AreYouABoyOrAreYouAGirl,
@@ -155,6 +131,27 @@ function NewGame.namePlayer(speech, done)
   })
 end
 
+-- The players on the map: each on their own sheets, whatever the state (the
+-- engine's table is Crystal's two players', with a SPRITE_SURF Polished does
+-- not have), and in their own colour (engine/overworld/player_object.asm).
+function NewGame.applySprites(FieldMoves, World)
+  local stateSprite = Patch.original(FieldMoves, "stateSprite")
+  Patch.wrap(FieldMoves, "stateSprite", function(state, gender, ...)
+    local sheet = Players.sprite(gender, state)
+    if sheet then return sheet end
+    if state == "surf_pika" then return stateSprite(state, gender, ...) end
+    return Players.sprite(gender, "normal")
+  end)
+  local objects = {}
+  for _, key in ipairs(Players.ORDER) do objects[key] = { palette = Players.row(key).palette } end
+  local playerObjectDef = Patch.original(World, "playerObjectDef")
+  Patch.wrap(World, "playerObjectDef", function(self, ...)
+    local key = self.playerGender and self:playerGender()
+    if objects[key] and self.isCrystal and self:isCrystal() then return objects[key] end
+    return playerObjectDef(self, ...)
+  end)
+end
+
 function NewGame.apply(mod, cache, Log)
   local game = mod.game
   if not game then return false end
@@ -184,14 +181,12 @@ function NewGame.apply(mod, cache, Log)
   Patch.wrap(OakSpeech, "playerPicNow", function(self, ...)
     if not self.cartPolished then return playerPicNow(self, ...) end
     local gender = NewGame.gender(self.game and self.game.save)
-    local image = self.playerPic
-    if gender == "female" then image = self.playerPicFemale
-    elseif gender == "enby" then
-      if self.cartEnbyPic == nil then
-        local ok, img = pcall(Assets.image, data.playerPicEnby)
-        self.cartEnbyPic = ok and img or false
-      end
-      image = self.cartEnbyPic or nil
+    self.cartPlayerPics = self.cartPlayerPics or {}
+    local image = self.cartPlayerPics[gender]
+    if image == nil then
+      local ok, img = pcall(Assets.image, data.playerPics[gender])
+      image = ok and img or false
+      self.cartPlayerPics[gender] = image
     end
     if not image then return playerPicNow(self, ...) end
     return image, Palettes.trainerColors(self.palettes, NewGame.PIC_CLASS[gender]) or self.playerColors
@@ -242,39 +237,13 @@ function NewGame.apply(mod, cache, Log)
     return NewGame.steps(photo, glaceon, NewGame.playStyle)
   end, HookOrder.of("intro.oak_speech.build", "NewGame"))
 
-  -- The third player on the map: Crys on foot and on the Bicycle.  Surfing,
-  -- every player rides their own sheet (NewGame.SURF_SPRITE).
-  FieldMoves.STATE_SPRITE_ENBY = FieldMoves.STATE_SPRITE_ENBY or {
-    normal = "SPRITE_CRYS", bike = "SPRITE_CRYS_BIKE",
-    surf = NewGame.SURF_SPRITE.enby, surf_pika = FieldMoves.STATE_SPRITE.surf_pika,
-  }
-  local stateSprite = Patch.original(FieldMoves, "stateSprite")
-  Patch.wrap(FieldMoves, "stateSprite", function(state, gender, ...)
-    local surf = NewGame.surfSprite(state, gender)
-    if surf then return surf end
-    if gender == "enby" then
-      local t = FieldMoves.STATE_SPRITE_ENBY
-      return t[state] or t[FieldMoves.PLAYER_NORMAL]
-    end
-    return stateSprite(state, gender, ...)
-  end)
-
-  -- Crys wears PAL_NPC_GREEN, after Chris's red and Kris's blue
-  -- (engine/overworld/player_object.asm).
-  local World = require("src.world.gen2.World")
-  local playerObjectDef = Patch.original(World, "playerObjectDef")
-  Patch.wrap(World, "playerObjectDef", function(self, ...)
-    if self.playerGender and self:playerGender() == "enby" and self.isCrystal and self:isCrystal() then
-      return NewGame.ENBY_OBJECT
-    end
-    return playerObjectDef(self, ...)
-  end)
+  NewGame.applySprites(FieldMoves, require("src.world.gen2.World"))
 
   -- The player's back pic (battles, the Hall of Fame) by photo: Polished's
-  -- ChrisBackpic, KrisBackpic, CrysBackpic (GetTrainerBackpic), through the
+  -- ChrisBackpic and the others' (GetTrainerBackpic), through the
   -- public player.sprite hook; the catching lesson's Dude keeps his.
   local backs = {}
-  for gender, name in pairs({ male = "chris", female = "kris", enby = "crys" }) do
+  for gender, name in pairs(Players.map("file")) do
     backs[gender] = (cache.root or "") .. ASSETS .. "gfx/player/" .. name .. "_back.png"
   end
   mod.hooks:wrap("player.sprite", function(nextFn, path, ctx)
@@ -284,8 +253,8 @@ function NewGame.apply(mod, cache, Log)
     end
     return path
   end, HookOrder.of("player.sprite", "NewGame"))
-  -- PAL_BATTLE_OB_PLAYER: the player's own row (ChrisPalette, KrisPalette,
-  -- CrysPalette are CAL's, CARRIE's and JACKY's); the engine asks for
+  -- PAL_BATTLE_OB_PLAYER: the player's own row (ChrisPalette is CAL's, and so
+  -- on: Players.lua's classes); the engine asks for
   -- Crystal's PLAYER or FALKNER row.
   local okB, BattleState = Patch.require("src.ui.gen2.BattleState")
   if okB and type(BattleState) == "table" and BattleState.cachedTrainerColors then
@@ -310,7 +279,7 @@ function NewGame.apply(mod, cache, Log)
     end)
   end
 
-  if Log then Log.say("new game: Polished's main menu rows, Elm's speech, the three photos") end
+  if Log then Log.say("new game: Polished's main menu rows, Elm's speech, the four photos") end
   return true
 end
 

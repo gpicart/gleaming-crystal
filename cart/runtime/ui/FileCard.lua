@@ -17,6 +17,7 @@
 local MODULE = ...
 local ROOT = (MODULE or "cart.runtime.ui.FileCard"):gsub("ui%.FileCard$", "")
 local SmallFont = require(ROOT .. "ui.SmallFont")
+local Players = require(ROOT .. "Players")
 local MonCard = require(ROOT .. "ui.MonCard")
 local MomentView = require(ROOT .. "ui.MomentView")
 
@@ -131,18 +132,14 @@ end
 
 -- ------------------------------------------------------------ drawing
 
--- DrawIntroPlayerPic's classes, as ui/NewGame.lua's PIC_CLASS.
-FileCard.PIC_CLASS = { male = "CAL", female = "CARRIE", enby = "JACKY" }
+-- DrawIntroPlayerPic's classes.
+FileCard.PIC_CLASS = Players.map("class")
 -- Where the bust is cut from the 56x56 picture.
 FileCard.BUST_CUT_X = 6
 
 local images = {}
 
-function FileCard.gender(save)
-  local g = type(save) == "table" and type(save.player) == "table" and save.player.gender
-  if g == "female" or g == "enby" then return g end
-  return "male"
-end
+FileCard.gender = Players.key
 
 -- The player's front picture for a save, and its colours with the box's
 -- panel as colour 0.  `cache` is the cart's (root), `palettes` the engine's

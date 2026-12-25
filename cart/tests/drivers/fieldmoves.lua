@@ -156,7 +156,7 @@ local function freeHms(game, save, data, objectWith)
 
   -- Strength: Cianwood Gym's boulder.
   L.say("stand-in: warped into Cianwood's Gym")
-  game.world:warpToMapId("CIANWOOD_GYM", 4, 17, "up"); P.settle(game)
+  game.world:warpToMapId("CIANWOOD_GYM", 12, 16, "up"); P.settle(game)
   game.world.strengthActive = false
   local boulder
   for _, obj in ipairs(game.world.map.def.objects or {}) do
@@ -520,7 +520,7 @@ return function(game)
   L.check(P.npcAt(game.world, rock.x, rock.y) == nil, "the rock is smashed")
 
   L.say("stand-in: warped into Cianwood's Gym")
-  game.world:warpToMapId("CIANWOOD_GYM", 4, 17, "up"); P.settle(game)
+  game.world:warpToMapId("CIANWOOD_GYM", 12, 16, "up"); P.settle(game)
   -- The lowest of the gym's boulders, the one the entrance reaches.
   local boulder
   for _, obj in ipairs(game.world.map.def.objects or {}) do

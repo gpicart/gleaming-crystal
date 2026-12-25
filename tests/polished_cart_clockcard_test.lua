@@ -60,19 +60,19 @@ check(found.SUNDAY, "the weekday's cell")
 check(BagIcons.valid(BagIcons.lookup("NEW_GAME").rows), "the bar's tile")
 
 -- The licences.
-local cards = PhotoMenu.cards(2)
-eq(#cards, 3, "three licences")
+local cards = PhotoMenu.cards(2, 4)
+eq(#cards, 4, "four licences")
 check(cards[2].picked and cards[2].y < cards[1].y, "the chosen one raised")
-check(cards[1].x >= 0 and cards[3].x + cards[3].w <= 160, "inside the screen")
+check(cards[1].x >= 0 and cards[4].x + cards[4].w <= 160, "inside the screen")
 check(cards[1].y + cards[1].h <= 96, "above the text box")
-local photo = PhotoMenu.list(3, { "Chris", "Kris", "Crys" })
+local photo = PhotoMenu.list(3, { "male", "female", "enby", "beta" }, { "Chris", "Kris", "Crys", "Krys" })
 local names, pics = {}, 0
 for _, e in ipairs(photo) do
   if e.small then names[e.small] = true end
   if e.call == "pic" then pics = pics + 1 end
 end
-check(names.Chris and names.Kris and names.Crys and names.Choose, "the default names, the hint")
-eq(pics, 3, "a picture on each")
+check(names.Chris and names.Kris and names.Crys and names.Krys and names.Choose, "the default names, the hint")
+eq(pics, 4, "a picture on each")
 
 -- The stage.
 local NewGame = require("cart.runtime.NewGame")

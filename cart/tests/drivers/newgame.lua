@@ -3,9 +3,9 @@
 --   POLISHED_ROM=<rom> tools/cart_run.sh cart/tests/drivers/newgame.lua
 --
 -- The main menu's rows; NEW GAME: the clock, Elm with Glaceon, the photo
--- menu (Crys, the third photo), "So this is you?", the naming screen (ended
+-- menu (Krys, the fourth photo), "So this is you?", the naming screen (ended
 -- empty: the default name), Elm's last lines, the shrink, and the bedroom
--- with Crys on the map.  The clock is one card (last-screens-plan.md, PR 3):
+-- with Krys on the map.  The clock is one card (last-screens-plan.md, PR 3):
 -- A on the hour goes to the minutes, B on the minutes back, no yes/no; Mom's
 -- weekday wheel the same card.  Captures of each beat go to SHOT_DIR, to compare
 -- with the ROM's.
@@ -55,7 +55,7 @@ return function(game)
   -- 2. NEW GAME, beat by beat.
   game:newGame()
   local seen, beats, lastId, n = {}, {}, nil, 0
-  local photoShots, choseCrys, saidYes, named = 0, false, false, false
+  local photoShots, choseKrys, saidYes, named = 0, false, false, false
   for frame = 1, 20000 do
     local top = game.stack:top()
     local mt = top and getmetatable(top)
@@ -108,9 +108,9 @@ return function(game)
     elseif mt == PhotoMenu then
       if photoShots == 0 then
         L.U.wait(10) shot(game, "3-photo") photoShots = 1
-        L.U.tap(game, "right") L.U.wait(8) L.U.tap(game, "right") L.U.wait(8)
-        shot(game, "3-photo-crys")
-        choseCrys = top.index == 3
+        for _ = 1, 3 do L.U.tap(game, "right") L.U.wait(8) end
+        shot(game, "3-photo-krys")
+        choseKrys = top.index == 4
       end
       L.U.tap(game, "a")
     elseif mt == NamingScreen then
@@ -130,9 +130,9 @@ return function(game)
     L.U.wait(1)
   end
   L.say("beats: %s", table.concat(beats, " > "))
-  L.check(choseCrys, "the third photo is Crys's")
+  L.check(choseKrys, "the fourth photo is Krys's")
   L.check(saidYes, "\"So this is you?\" asked")
-  L.check(seen.answers and seen.answers.gender == "enby", "and answered Yes (%s)",
+  L.check(seen.answers and seen.answers.gender == "beta", "and answered Yes (%s)",
     tostring(seen.answers and seen.answers.gender))
   L.check(named, "the naming screen")
   L.check(seen.playStyle, "the play style screen came first")
@@ -146,7 +146,7 @@ return function(game)
   local Clock = require("src.core.gen2.Clock")
   L.check(Clock.hour(game.save) == 11, "the time Elm was given is kept (%s)", tostring(Clock.hour(game.save)))
 
-  -- 3. The bedroom, as Crys.
+  -- 3. The bedroom, as Krys.
   for _ = 1, 600 do
     if game.world and game.world.map and not game.world.textbox then break end
     L.U.wait(2)
@@ -154,8 +154,8 @@ return function(game)
   L.U.wait(60)
   local save = game.save
   L.say("player: %s, %s", tostring(save.player.name), tostring(save.player.gender))
-  L.check(save.player.gender == "enby", "the save's player is the third (%s)", tostring(save.player.gender))
-  L.check(save.player.name == "Crys", "the default name Crys (%s)", tostring(save.player.name))
+  L.check(save.player.gender == "beta", "the save's player is the third (%s)", tostring(save.player.gender))
+  L.check(save.player.name == "Krys", "the default name Krys (%s)", tostring(save.player.name))
   L.check(game.world.map.id == "PLAYERS_HOUSE_2F", "the bedroom (%s)", tostring(game.world.map.id))
   local sprite = game.world.player and (game.world.player.spriteId or game.world.player.sprite)
   L.say("player sprite: %s", tostring(sprite))
@@ -176,7 +176,7 @@ return function(game)
   L.check(game.stack:top() ~= wheel, "and the wheel is gone")
   L.U.wait(30)
 
-  -- 4. Crys in a battle: Polished's back pic, in JACKY's colours.
+  -- 4. Krys in a battle: Polished's back pic, in EUNA's colours.
   local Mon = require("src.battle.gen2.Mon")
   local lead = Mon.new(game.data, "CYNDAQUIL", 10)
   game.save.party = { lead }
@@ -190,12 +190,12 @@ return function(game)
   L.U.wait(30)
   shot(game, "6-battle")
   L.say("back pic: %s", tostring(screen.playerBackPath))
-  L.check(tostring(screen.playerBackPath):find("crys_back", 1, true) ~= nil, "Crys's back pic (%s)",
+  L.check(tostring(screen.playerBackPath):find("beta_back", 1, true) ~= nil, "Krys's back pic (%s)",
     tostring(screen.playerBackPath))
   local Palettes = require("src.world.gen2.Palettes")
-  local want = Palettes.trainerColors(game.data.gen2Palettes, "JACKY")
+  local want = Palettes.trainerColors(game.data.gen2Palettes, "EUNA")
   local got = screen:cachedTrainerColors("PLAYER")
-  L.check(want and got and got[2][1] == want[2][1] and got[2][2] == want[2][2], "in Crys's colours")
+  L.check(want and got and got[2][1] == want[2][1] and got[2][2] == want[2][2], "in Krys's colours")
   for _ = 1, 30 do
     if screen.phase == "menu" then break end
     L.U.tap(game, "a") L.U.wait(10)
