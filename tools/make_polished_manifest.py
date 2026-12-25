@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate tools/rom_manifest_polishedcrystal.json from Rangi42/polishedcrystal.
+"""Generate the ROM manifest of Rangi42/polishedcrystal (3.3.0).
 
 Fork phase 1, PR 1 (docs/dev/phase1-plan.md).  Phase 0 ran the Crystal
 generator over the Polished tree to see where it broke; this replaces that
@@ -27,7 +27,7 @@ Shape (the keys Crystal's manifest has keep Crystal's names and meaning):
   maps / tilesets         per-map group, id, width and height
   charmap                 byte -> text for the default charmap
   fontCharmap             {code, seq} for every byte that prints as a tile
-  huffman                 the decoder's node and character ranges
+  huffman                 the text decoder's token ranges and table sizes
   textCommands            byte -> text command name ($00 .. NGRAMS_START-1)
   scriptCommands          command id -> {name, size} (operand bytes)
   textLabels              the shared text labels the extractor decodes
@@ -36,14 +36,15 @@ Shape (the keys Crystal's manifest has keep Crystal's names and meaning):
   symbols                 label -> [bank, address]
 
 How to get the inputs (outside this repo; neither is committed):
-  git clone -b v3.2.3 https://github.com/Rangi42/polishedcrystal
-  cd polishedcrystal && make crystal RGBDS=<rgbds 1.0.0 dir>/
-  sha1sum polishedcrystal-3.2.3.gbc  # 6930b48af5844d373e3c9130f26d6dd1084cf4ed
-  then delete the .gbc and keep polishedcrystal-3.2.3.sym
+  git clone -b v3.3.0 https://github.com/Rangi42/polishedcrystal
+  curl -LO https://github.com/Rangi42/polishedcrystal/releases/download/v3.3.0/polishedcrystal-3.3.0.sym
 
 Usage:
   python3 tools/make_polished_manifest.py \\
-      --polished <polishedcrystal checkout> --symbols <polishedcrystal-3.2.3.sym>
+      --polished <polishedcrystal checkout> --symbols <polishedcrystal-3.3.0.sym>
+
+It imports gen1recomp's own generator, so run it from a copy in a gen1recomp
+checkout's tools/ (with polished_asm.py beside it) and pass --out.
 """
 
 from __future__ import annotations
@@ -61,13 +62,13 @@ import polished_asm  # noqa: E402
 from rom_data import SymbolTable  # noqa: E402
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-POLISHED_SHA1 = "6930b48af5844d373e3c9130f26d6dd1084cf4ed"
-POLISHED_TAG = "v3.2.3"
+POLISHED_SHA1 = "fd653cd1cef00c167c58b61b90bf8944ce02dfa1"
+POLISHED_TAG = "v3.3.0"
 # polishedcrystal Makefile `crystal` target: no extra -D for the retail build
 # (FAITHFUL, HGSS, DEBUG, MONOCHROME, NOIR all come from other goals).
 DEFINES = ()
 
-OUT_JSON = os.path.join(REPO_ROOT, "tools", "rom_manifest_polishedcrystal.json")
+OUT_JSON = os.path.join(REPO_ROOT, "tools", "rom_manifest_polishedcrystal_3_3_0.json")
 OUT_REPORT = os.path.join(REPO_ROOT, "docs", "polished", "manifest-report.md")
 
 C = "constants/"
@@ -264,7 +265,7 @@ def trainer_classes(src):
         if file != C + "trainer_constants.asm":
             continue
         if stack and stack[0] == "trainerclass" and len(stack) == 1:
-            if name.startswith("TRAINERPAL_") or name.startswith("__"):
+            if name.startswith("__"):
                 continue
             expect(value == len(classes), f"trainer class {name} out of order")
             classes.append(name)
@@ -272,7 +273,7 @@ def trainer_classes(src):
         elif stack == ("const",) and classes and name not in polished_asm._COUNTERS:
             if not name.startswith("PHONECONTACT_"):
                 members[classes[-1]].append(name)
-    expect(classes[:2] == ["TRAINER_NONE", "CARRIE"], "trainer_constants.asm did not run as expected")
+    expect(classes[:2] == ["TRAINER_NONE", "CAL"], "trainer_constants.asm did not run as expected")
     # Past NUM_TRAINER_CLASSES come classes that only exist for their pic
     # (player sprites, Silhouette...), up to NUM_TRAINER_CLASS_PICS.
     expect(len(classes) - 1 == src.const("NUM_TRAINER_CLASS_PICS"),
@@ -300,8 +301,8 @@ def trainer_party_counts(src):
 
 
 def trainer_pal_order(src):
-    """TRAINERPAL_* names by value: one per class with a pic, then the extra
-    palettes (`trainerpal` alone).  Value 1 is TrainerPalettes' first row."""
+    """TRAINERPAL_* names by value: the palettes a single trainer has instead
+    of its class's (the Kimono Girls, the bikers...).  Value 0 is NONE."""
     rows = []
     for name, value, file, _, stack, _ in src.asm.events:
         if file == C + "trainer_constants.asm" and stack and stack[-1] == "trainerpal" \
@@ -390,7 +391,7 @@ CODE_TEXT_LABELS = [
     "Special_HyperTrain.TextAlreadyHypedUp",
     # engine/pc/bills_pc_ui.asm and engine/items/pack.asm: Bill's PC.
     "BillsPC_SwapStorage.IsHoldingMail", "BillsPC_SwapStorage.CantStoreMail",
-    "BillsPC_LastPartyMon", "BillsPC_Release.CantReleaseEgg",
+    "BillsPC_LastPartyMon", "BillsPC_Release.ReleasedEgg",
     "BillsPC_Release.ReallyReleaseMon", "BillsPC_Release.WasReleasedOutside",
     "ManageBoxes.ContinueBoxUse", "BillsPC_EggsCantHoldItemsText",
     "BillsPC_Item.ItCanHoldAnItem", "BillsPC_Item.ItemIsSelected",
@@ -439,14 +440,20 @@ def font_charmap(src):
     return sorted(out, key=lambda row: row["code"])
 
 
-def huffman(src):
+def huffman(src, table):
+    """What the text decoder needs besides the tables, which are in the ROM
+    (HuffmanPairs, HuffmanContexts and HuffmanTrees: data/text/
+    compressed_text.asm).  A token below `firstRegularChar` is a pair of
+    letters, one from `firstShiftedToken` to `lastShiftedToken` a control
+    character moved up by `tokenShift`, and `escape` a raw byte after it."""
     names = {
-        "rootNode": "ROOT_NODE_ID",
-        "firstLeafNode": "FIRST_LEAF_NODE_ID",
-        "lastLeafNode": "LAST_LEAF_NODE_ID",
-        "firstShiftedLeafChar": "FIRST_SHIFTED_LEAF_CHAR_ID",
-        "lastShiftedLeafChar": "LAST_SHIFTED_LEAF_CHAR_ID",
-        "firstShiftedLeafNode": "FIRST_SHIFTED_LEAF_NODE_ID",
+        "numTrees": "NUM_HUFFMAN_TREES",
+        "firstShiftedChar": "HUFFMAN_FIRST_SHIFTED_CHAR",
+        "lastShiftedChar": "HUFFMAN_LAST_SHIFTED_CHAR",
+        "firstShiftedToken": "HUFFMAN_FIRST_SHIFTED_TOKEN",
+        "lastShiftedToken": "HUFFMAN_LAST_SHIFTED_TOKEN",
+        "tokenShift": "HUFFMAN_TOKEN_SHIFT",
+        "escape": "HUFFMAN_ESCAPE",
         "ngramsStart": "NGRAMS_START",
         "ngramsVarStart": "NGRAMS_VAR_START",
         "ngramsEnd": "NGRAMS_END",
@@ -455,6 +462,8 @@ def huffman(src):
         "battleExtraStart": "BATTLEEXTRA_GFX_START",
     }
     out = {key: src.const(name) for key, name in names.items()}
+    out["numPairs"] = (table["HuffmanContexts"].address - table["HuffmanPairs"].address) // 2
+    expect(0 < out["numPairs"] <= out["firstRegularChar"], "pair tokens overlap the characters")
     cmap = src.asm.charmaps["default"]
     for key, text in (("ctxt", "<CTXT>"), ("terminator", "@"),
                       ("done", "<DONE>"), ("prompt", "<PROMPT>")):
@@ -463,14 +472,14 @@ def huffman(src):
 
 
 def text_commands(src):
-    """The bytes below NGRAMS_START, named as the source's charmap names them."""
-    start = src.const("NGRAMS_START")
+    """The bytes below NUM_TEXT_COMMANDS, named as the charmap names them."""
+    count = src.const("NUM_TEXT_COMMANDS")
     names = {}
     for text, values in src.asm.charmaps["no_ngrams"].items():
-        if len(values) == 1 and values[0] < start:
+        if len(values) == 1 and values[0] < count:
             names.setdefault(values[0], text)
-    expect(len(names) == start, "a text command byte has no name")
-    return [names[i] for i in range(start)]
+    expect(len(names) == count, "a text command byte has no name")
+    return [names[i] for i in range(count)]
 
 
 # ------------------------------------------------------------------ script commands
@@ -507,7 +516,9 @@ def _sizes(lines, src):
             continue
         if stack and results is stack[-1][0]:
             results = set(results)
-        if w in ("assert", "warn", "fail"):
+        # The item macros end in `shift` and `\\#`: the script command to run
+        # with a full Bag, a command of its own.
+        if w in ("assert", "warn", "fail", "shift", "\\#"):
             continue
         if w not in _DATA_SIZES:
             return None
@@ -536,7 +547,7 @@ def script_commands(src):
             continue
         lines = [polished_asm.strip_comment(text).strip() for _, text in body]
         lines = [line for line in lines if line]
-        while lines and lines[0].lower().startswith("assert"):
+        while lines and lines[0].lower().startswith(("assert", "def ")):
             lines.pop(0)
         if not lines:
             continue
@@ -605,8 +616,7 @@ def battle_anim_constants(src):
 def battle_anim_ids(src, move_rows):
     """BattleAnimations' rows past the moves: $100 .. NUM_BATTLE_ANIMS, by name.
 
-    The rows from NUM_ATTACKS + 1 to $ff do not exist (NUM_ATTACKS is $ff in
-    3.2.3); the list is the ANIM_* names from $100 on.
+    The rows from NUM_ATTACKS + 1 to $ff do not exist (NUM_ATTACKS is $ff); the list is the ANIM_* names from $100 on.
     """
     count = src.const("NUM_BATTLE_ANIMS")
     expect(src.const("NUM_ATTACKS") == 0xFF, "moves no longer fill rows 1..$ff")
@@ -622,7 +632,7 @@ def battle_anim_ids(src, move_rows):
 # extractor follows the pointers instead of carrying a label per row.
 STAGE_SYMBOLS = {
     "text": [
-        "TextCompressionHuffmanTree", "NgramStrings", "PluralTable",
+        "HuffmanPairs", "HuffmanContexts", "HuffmanTrees", "NgramStrings", "PluralTable",
         "PokemonNames", "MoveNames", "ItemNames", "KeyItemNames",
         "ApricornNames", "WingNames", "TrainerClassNames", "AbilityNames",
         "NatureNames", "TypeNames", "SpecialItemNames", "CosmeticSpeciesAndFormTable",
@@ -644,25 +654,38 @@ STAGE_SYMBOLS = {
         "NewBarkTown_MapAttributes", "SpriteHeaders",
         # The tileset animation programs' functions, bank $3f
         # (docs/dev/tile-anims-plan.md, PR 1): rows name them by address.
-        "DoneTileAnimation", "StandingTileFrame", "StandingTileFrame8", "DoNothing",
-        "ScrollTileRightLeft", "ScrollTileRight", "ScrollTileLeft", "ScrollTileUp",
-        "ScrollTileDown", "WriteTileToBuffer", "ReadTileFromBuffer", "AnimateWaterTile",
-        "AnimateKantoWaterTile", "AnimateFarawayWaterTile", "AnimateRainPuddleTile",
-        "AnimateRainWaterTile", "AnimateFlowerTile", "AnimateKantoFlowerTile",
-        "AnimateWhirlpoolTile", "AnimateTowerPillarTile", "AnimateTinyWaterTile",
-        "AnimateFountain", "AnimateLCDTile", "SpinnerAnimation", "LavaBubbleAnim1",
-        "LavaBubbleAnim2", "LavaBubbleAnim3", "LavaBubbleAnim4", "ForestTreeLeftAnimation",
-        "ForestTreeRightAnimation", "ForestTreeLeftAnimation2", "ForestTreeRightAnimation2",
-        "ForestTree2LeftAnimation", "ForestTree2RightAnimation", "ForestTree2LeftAnimation2",
-        "ForestTree2RightAnimation2", "FlickeringCaveEntrancePalette",
+        "DoneTileAnimation", "StandingTileFrame", "StandingTileFrame8",
+        "ScrollFourTilesUpDownLeftRight", "AnimateFountainTile", "AnimateWaterTile",
+        "AnimateCaveWaterTile", "AnimateRockTiles", "AnimateBuoyTiles", "AnimateKantoBuoyTiles",
+        "AnimateRainTiles", "AnimateKantoWaterTile", "AnimateFarawayWaterTiles",
+        "AnimateSpinnerTile", "AnimateTurbineTiles", "AnimateForestTreeTiles",
+        "AnimateFlowerTile", "AnimateKantoFlowerTile", "AnimateLavaBubbleTile1",
+        "AnimateLavaBubbleTile2", "AnimateBigStarTile1", "AnimateBigStarTile2",
+        "AnimateSmallStarsTile1", "AnimateSmallStarsTile2", "AnimateDoubleStarTile",
+        "AnimateWaterBubbleTiles", "AnimateTowerPillarTiles1", "AnimateTowerPillarTiles2",
+        "AnimateTowerPillarTiles3", "AnimateTowerPillarTiles4", "AnimateWhirlpoolTiles",
+        "AnimateTinyWaterTiles", "AnimateTinyRockTiles", "AnimateLCDTile",
+        "AnimateWaterfallTiles", "AnimateGameCornerTiles", "AnimateFlagTiles1",
+        "AnimateFlagTiles2", "AnimateFireTiles", "AnimateTorchTile", "AnimateLampLightTiles",
+        "AnimateJudgeMachineTiles", "AnimateTubeLightTiles", "FlickeringCaveEntrancePalette",
+        "CycleJudgeMachinePalette", "CycleJudgeMachinePalette.JudgeMachinePaletteCycle",
         # and the frames the routines copy (PR 2).
-        "AnimateWaterTile.WaterTileFrames", "AnimateKantoWaterTile.KantoWaterTileFrames",
-        "AnimateRainPuddleTile.RainPuddleTileFrames", "AnimateRainWaterTile.RainWaterTileFrames",
-        "AnimateFlowerTile.FlowerTileFrames", "AnimateKantoFlowerTile.KantoFlowerTileFrames",
-        "LavaBubbleFrames", "AnimateLCDTile.LCDTileFrames", "AnimateFountain.FountainTile1",
-        # and the gated ones' frames (PR 3): Ilex's trees and the spinner.
-        "ForestTreeLeftFrames", "ForestTreeRightFrames", "ForestTree2LeftFrames",
-        "ForestTree2RightFrames", "SpinnerAnimation.SpinnerTileFrames",
+        "AnimateFountainTile.FountainTilePointers", "AnimateFountainTile.FountainTileFrames",
+        "AnimateWaterTile.WaterTileFrames", "AnimateCaveWaterTile.CaveWaterTileFrames",
+        "AnimateRockTiles.RockTileFrames", "AnimateBuoyTiles.BuoyTileFrames",
+        "AnimateKantoBuoyTiles.KantoBuoyTileFrames", "AnimateRainTiles.RainTileFrames",
+        "AnimateKantoWaterTile.KantoWaterTileFrames",
+        "AnimateFarawayWaterTiles.FarawayWaterTileFrames",
+        "AnimateTurbineTiles.TurbineTileFrames", "AnimateFlowerTile.FlowerTileFrames",
+        "AnimateKantoFlowerTile.KantoFlowerTileFrames",
+        "_FinishAnimateLavaBubbleTile.LavaBubbleFrames",
+        "AnimateTowerPillarTiles1.TowerPillarTiles1Pointers",
+        "AnimateTowerPillarTiles2.TowerPillarTiles2Pointers",
+        "AnimateTowerPillarTiles3.TowerPillarTiles3Pointers",
+        "AnimateTowerPillarTiles4.TowerPillarTiles4Pointers",
+        "AnimateWhirlpoolTiles.WhirlpoolTileFrames",
+        "AnimateWaterfallTiles.WaterfallTileFrames",
+        "AnimateGameCornerTiles.GameCornerTileFrames",
     ],
     "pokemon": [
         "BaseData", "EvosAttacksPointers", "EggSpeciesMovesPointers",
@@ -686,7 +709,7 @@ STAGE_SYMBOLS = {
         "JohtoGrassWildMons", "JohtoWaterWildMons", "KantoGrassWildMons",
         "KantoWaterWildMons", "OrangeGrassWildMons", "OrangeWaterWildMons",
         "SwarmGrassWildMons", "SwarmWaterWildMons", "GrassMonProbTable",
-        "WaterMonProbTable", "FishGroups", "FishItems", "FishMonMaps", "Fish.TimeEncounter",
+        "WaterMonProbTable", "FishGroups", "FishItems", "FishMonMaps",
         "TreeMonMaps", "RockMonMaps", "TreeMons", "AsleepTreeMons",
         "RoamMaps", "InitRoamMons", "wRoamMon1", "wRoamMon2",
         "ContestMons", "ContestMonsEnd", "BadgeBaseLevels",
@@ -722,7 +745,7 @@ STAGE_SYMBOLS = {
                   "BadgeNames", "JohtoBadgePalettes", "KantoBadgePalettes"],
     # Phase 7, PR 5a: the pack screen's palettes and left column
     # (engine/gfx/cgb_layouts.asm, engine/items/pack.asm).
-    "packUi": ["MalePackPals", "FemalePackPals", "EnbyPackPals",
+    "packUi": ["PackPals",
                "Pack_InitGFX.PackLeftColumnTilemapString",
                # Phase 11, PR 1: the mart's buy screen (engine/items/mart.asm,
                # update_item_description.asm, _CGB_BuyMenu).
@@ -738,12 +761,11 @@ STAGE_SYMBOLS = {
                # Phase 12, PR 1: the play style screen (SetInitialOptions):
                # its two BG palettes and the descriptions SELECT shows.
                "SetInitialOptions.BGPalettes",
-               "InitialOptionDescriptions.InitialOptionDesc_Natures",
-               "InitialOptionDescriptions.InitialOptionDesc_EVs",
-               "InitialOptionDescriptions.InitialOptionDesc_Experience",
-               "InitialOptionDescriptions.InitialOptionDesc_PerfectIVs",
-               "InitialOptionDescriptions.InitialOptionDesc_NextPage",
-               "InitialOptionDescriptions.InitialOptionDesc_PrevPage"],
+               "InitialOptionDescriptions.Natures",
+               "InitialOptionDescriptions.EVs",
+               "InitialOptionDescriptions.Experience",
+               "InitialOptionDescriptions.PerfectIVs",
+               "InitialOptionsDoneDescription"],
     # Phase 7, PR 5b: the Type Chart's screen (engine/items/type_chart.asm).
     "typeChartUi": ["TypeChartPalettes", "TypeChartBG0GFX", "TypeChartBG1GFX", "TypeChartOBGFX",
                     "TypeChartTilemap", "TypeChartAttrmap", "TypeChartOAMData"],
@@ -762,21 +784,19 @@ STAGE_SYMBOLS = {
     # Phase 7, PR 5c: the Pokegear (engine/pokegear/pokegear.asm).
     "pokegearUi": ["JohtoMap", "KantoMap", "OrangeMap", "ClockTilemapRLE", "PhoneTilemapRLE",
                    "RadioTilemapRLE", "GetNextTownMapTilePalette.PalMap", "PokegearPals",
-                   "FemalePokegearInterfacePalette", "EnbyPokegearInterfacePalette",
-                   "PokegearOBPals", "PokegearFlyPalette", "InitPokegearTilemap.switch",
+                   "PokegearInterfacePals", "PokegearOBPals", "PokegearFlyPalette", "InitPokegearTilemap.switch",
                    "TownMapBubble.Where", "MORN_String", "DAY_String", "NITE_String", "EVE_String",
                    "Flypoints", "PrintHoursMins.String_AM", "PrintHoursMins.String_PM",
-                   "PrintDayOfWeek.Sun", "PrintDayOfWeek.Mon", "PrintDayOfWeek.Tues",
-                   "PrintDayOfWeek.Wednes", "PrintDayOfWeek.Thurs", "PrintDayOfWeek.Fri",
-                   "PrintDayOfWeek.Satur", "PrintDayOfWeek.Day", "OaksPkmnTalkName",
-                   "PokedexShowName", "PokemonMusicName", "LuckyChannelName",
+                   "_PrintDayOfWeek.Sun", "_PrintDayOfWeek.Mon", "_PrintDayOfWeek.Tues",
+                   "_PrintDayOfWeek.Wednes", "_PrintDayOfWeek.Thurs", "_PrintDayOfWeek.Fri",
+                   "_PrintDayOfWeek.Satur", "_PrintDayOfWeek.Day", "OaksPkmnTalkName",
+                   "PokemonMusicName", "LuckyChannelName",
                    "BuenasPasswordName", "UnknownStationName", "PlacesAndPeopleName",
                    "LetsAllSingName", "PokeFluteStationName"],
     # Phase 12, PR 6a: Bill's PC (engine/pc/bills_pc_ui.asm): the themes,
     # their names, each box's default theme and the screen's fixed colours.
     "pcUi": ["GetBillsPCThemePalette.ThemePals", "BillsPC_ThemeNames", "BillsPC_DefaultBoxThemes",
-             "BillsPC_PreviewTheme.PokerusAndShinyPals", "BillsPC_PreviewTheme.CursorPal",
-             "BillsPC_PreviewTheme.PackPal", "_BillsPC_SetCursorMode.CursorPals",
+             "BillsPC_PreviewTheme.BillsPC_CursorPal", "BillsPC_PreviewTheme.BillsPC_PackPal", "_BillsPC_SetCursorMode.CursorPals",
              "GenderAndExpBarPals", "PokegearOBPals"],
     # Phase 14, PR 6: the Battle Tower (engine/events/battle_tower/*.asm,
     # data/battle_tower/*.asm): the trainers, the tier table, the sets and
@@ -813,10 +833,11 @@ STAGE_SYMBOLS = {
     # Title and intro: Crystal's movie, with the intro's maps and palettes
     # under older names (engine/movie/intro.asm).
     "movie": [
-        "TitleSuicuneGFX", "TitleLogoGFX", "TitleCrystalGFX", "TitleScreenPalettes",
-        "CopyrightGFX", "Intro_Scene20_AppearUnown.pal",
+        "TitleSuicuneUnownsGFX0", "TitleSuicuneUnownsGFX1", "TitleVersionGFX",
+        "SuicuneUnownsTilemaps", "TitleLogoGFX", "TitleCrystalGFX", "TitleScreenPalettes",
+        "CopyrightGFX", "Scene_UnownsAroundSuicune_AppearUnown.pal",
         "Intro_FadeUnownWordPals.FastFadePalettes", "Intro_FadeUnownWordPals.SlowFadePalettes",
-        "Intro_Scene24_ApplyPaletteFade.FadePals",
+        "Scene_FadeToWhite_ApplyPaletteFade.FadePals",
         "Palette_365ad", "Palette_e5edd", "Palette_e77dd", "Palette_e6d6d", "Palette_e679d",
     ] + [f"IntroTilemap{n:03d}" for n in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17)],
     "credits": [
@@ -839,7 +860,7 @@ STAGE_SYMBOLS = {
         "PokedexPals", "BodyColorPals", "DexModeSearchPals",
         "Pokedex_QuestionMarkPal", "DexAreaPals", "UnownModePals", "TypeIconPals",
         "VWFWidths", "VWFCharacterGFX", "DexDisplayOAMData",
-        "Pokedex_Main.ResultString", "Pokedex_Bio.AllString", "PokedexStr_Feet",
+        "Pokedex_Main.ResultString", "PokedexStr_Feet",
         "_Pokedex_Mode.UnownMode", "_Pokedex_Mode.MenuDescriptions",
         "_Pokedex_Search.byNameString", "HatchSpeedNames", "GrowthRateNames",
         "BodyColorNames", "TypeNames", "EggGroupNames", "UnownWords",
@@ -870,7 +891,7 @@ def symbols(table, extra):
 # Graphics the dedicated stages do not read (pics, minis, icons, trainers,
 # tilesets and overworld sprites have stages of their own).
 GFX_SKIP = {"pokemon", "minis", "icons", "trainers", "tilesets", "sprites"}
-GFX_INCBIN = re.compile(r'INCBIN\s+"(gfx/[^"]+?)\.(1bpp|2bpp)(\.lz)?"\s*$')
+GFX_INCBIN = re.compile(r'INCBIN\s+"(gfx/[^"]+?)\.(1bpp|2bpp)(\.lzp)?"\s*$')
 GFX_LABEL = re.compile(r"^([A-Za-z_]\w*|\.\w+)::?(.*)$")
 
 
@@ -1123,7 +1144,7 @@ def generate(root, symbols_path):
     party_counts = trainer_party_counts(src)
     music = labels_after(src, "audio/music_pointers.asm", "Music", r"dba\s+(Music_\w+)$")
     sfx = labels_after(src, "audio/sfx_pointers.asm", "SFX", r"fardw\s+(Sfx_\w+)$")
-    cries = labels_after(src, "audio/cry_pointers.asm", "Cries", r"fardw\s+(Cry_\w+)$")
+    cries = labels_after(src, "audio/cry_pointers.asm", "Cries", r"dba\s+(Cry_\w+)$")
     expect(len(cries) == src.const("NUM_CRIES"), "NUM_CRIES mismatch")
     std_labels = labels_after(src, "engine/events/std_scripts.asm", "StdScripts",
                               r"dw\s+(\w+)$")
@@ -1163,7 +1184,7 @@ def generate(root, symbols_path):
         "numOverworldSprites": src.const("NUM_OVERWORLD_SPRITES"),
         "spritePokemon": src.const("SPRITE_POKEMON"),
         "spriteVars": src.const("SPRITE_VARS"),
-        "environmentOrder": named(from_one(src.block("map_data_constants.asm", "TOWN"))),
+        "environmentOrder": named(src.block("map_data_constants.asm", "TOWN")),
         "paletteOrder": named(src.block("map_data_constants.asm", "PALETTE_AUTO")),
         "fishGroupOrder": named(src.block("map_data_constants.asm", "FISHGROUP_SHORE")),
         "spawnOrder": named(src.block("map_data_constants.asm", "SPAWN_HOME")),
@@ -1239,7 +1260,7 @@ def generate(root, symbols_path):
         "tilesets": {n: {} for n in tilesets if not n.startswith("UNUSED")},
         "charmap": charmap(src),
         "fontCharmap": font_charmap(src),
-        "huffman": huffman(src),
+        "huffman": huffman(src, table),
         "textCommands": text_commands(src),
         "scriptCommands": script_commands(src),
         "textLabels": texts,
@@ -1297,7 +1318,7 @@ def write_report(data, src):
         ("Symbols", len(data["symbols"]), ""),
     ]
     lines = [
-        "# Polished Crystal 3.2.3 manifest: report",
+        "# Polished Crystal 3.3.0 manifest: report",
         "",
         "Generated by `tools/make_polished_manifest.py`; do not edit by hand.",
         "",
@@ -1346,12 +1367,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--polished",
-                        help="polishedcrystal v3.2.3 checkout")
+                        help="polishedcrystal v3.3.0 checkout")
     parser.add_argument("--symbols-only", action="store_true",
                         help="only add STAGE_SYMBOLS labels the existing --out lacks, "
                              "from the .sym (no checkout needed)")
     parser.add_argument("--symbols", required=True,
-                        help="polishedcrystal-3.2.3.sym from that checkout's build")
+                        help="polishedcrystal-3.3.0.sym from that checkout's build")
     parser.add_argument("--out", default=OUT_JSON)
     args = parser.parse_args()
     if args.symbols_only:
