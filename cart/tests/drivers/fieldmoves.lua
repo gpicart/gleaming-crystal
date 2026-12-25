@@ -225,10 +225,10 @@ local function treeMallet(game, save, data)
   game.world:warpToMapId("ILEX_FOREST", 10, 29, "up"); P.settle(game)
   L.check(game.world:partyMoveUser("HEADBUTT") == nil, "no mallet: nobody headbutts")
 
-  -- The tutor (IlexForestHeadbuttGuyScript, 2a:4bc7): NO to his move.
+  -- The tutor (IlexForestHeadbuttGuyScript): NO to his move.
   local tutor
   for _, obj in ipairs(game.world.map.def.objects or {}) do
-    if obj.scriptKey == "2a:4bc7" then tutor = obj end
+    if obj.scriptKey == L.PLACE.IlexForestHeadbuttGuyScript then tutor = obj end
   end
   L.check(tutor ~= nil, "the Headbutt tutor is in Ilex Forest (%s,%s)",
     tostring(tutor and tutor.x), tostring(tutor and tutor.y))

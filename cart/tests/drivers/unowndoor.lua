@@ -63,8 +63,8 @@ return function(game)
   L.check(into == "EMBEDDED_TOWER", "the step up enters the Embedded Tower (%s)", tostring(into))
   P.shot(game, "embedded-tower")
 
-  -- 4. The Ruins of Alph's small chamber (warp 10,9 outside).
-  game.world:warpToMapId("RUINS_OF_ALPH_OUTSIDE", 10, 10, "up")
+  -- 4. The Ruins of Alph's small chamber (warp 11,11 outside).
+  game.world:warpToMapId("RUINS_OF_ALPH_OUTSIDE", 11, 12, "up")
   P.settle(game)
   L.say("stand-in: warped below the Ruins of Alph's small chamber")
   P.shot(game, "ruins-outside")
@@ -81,9 +81,9 @@ return function(game)
   ev:set(Door.EVENT_UNOWN_DOLL, false)
   ev:set(Door.EVENT_CLIMAX_DONE, false)
   L.say("stand-in: all 28 Unown caught, the scientist at his desk, no doll yet")
-  game.world:warpToMapId("RUINS_OF_ALPH_RESEARCH_CENTER", 2, 7, "up")
+  game.world:warpToMapId("RUINS_OF_ALPH_RESEARCH_CENTER", 4, 6, "up")
   P.settle(game)
-  local said = P.talkAt(game, 2, 5, "the scientist") or ""
+  local said = P.talkAt(game, 4, 5, "the scientist") or ""
   L.U.wait(60)
   P.settle(game)
   said = type(said) == "table" and table.concat(said, " / ") or tostring(said)

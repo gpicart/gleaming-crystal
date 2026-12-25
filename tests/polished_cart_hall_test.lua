@@ -4,6 +4,8 @@
 -- challenge on a fake game (won, lost, saved and resumed, voided).  With
 -- POKEPORT_POLISHED_CACHE set, also every type's sets in the pool.
 package.path = "./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;" .. package.path
+local PLACE = require("cart.runtime.RomPlaces").keys
+local WAITING = PLACE["BattleTower1FContinueChallenge.ResumeChallenge#1"]
 
 local Annex = require("cart.runtime.Annex")
 local Hall = require("cart.runtime.annex.Hall")
@@ -270,7 +272,7 @@ do
   eq(s.streak, 2, "the streak so far")
   local env2 = fakeEnv({ save = env.saveRef })
   local text, res2 = play(Annex.hallDeskScene, env2, {})
-  ok(text:find("30:40b3", 1, true) or text:find("waiting", 1, true), "We've been waiting for you")
+  ok(text:find(WAITING, 1, true) or text:find("waiting", 1, true), "We've been waiting for you")
   eq(res2, "won", "resumed to the end")
   eq(env2.fought, 8, "eight battles left")
   -- WATER at ranks 2 and 3 (1 + 1), then FIRE from 2 to 9 (1+1+2+2+3+3+4+4).

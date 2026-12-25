@@ -27,10 +27,11 @@
 --
 -- The rows go into the trainers' scripts once, at load
 -- (TrainerPikachu.patchScripts), found by what the ROM's scripts do (the
--- event, the key item), not by address.  A script not where Polished 3.2.3
+-- event, the key item), not by address.  A script not where Polished
 -- has it is skipped and logged.
 local MODULE = ...
 local ROOT = (MODULE or "cart.runtime.TrainerPikachu"):gsub("TrainerPikachu$", "")
+local FLAGS = require(ROOT .. "RomPlaces").flags
 local TrainerPikachu = {}
 
 TrainerPikachu.KEY = "gleamingTrainerPikachu"
@@ -38,11 +39,11 @@ TrainerPikachu.OP = "cart_trainer_pikachu"
 TrainerPikachu.SPECIES = "PIKACHU"
 TrainerPikachu.LEVEL = 10
 
--- Polished 3.2.3's numbers the anchors read (constants/event_flags.asm,
+-- Polished's numbers the anchors read (constants/event_flags.asm,
 -- constants/engine_flags.asm).
 TrainerPikachu.EVENT_GOT_LIGHT_BALL_FROM_YELLOW = 2194
 TrainerPikachu.EVENT_BEAT_SPARK = 1476
-TrainerPikachu.ENGINE_RED_IN_MOUNT_SILVER = 105
+TrainerPikachu.ENGINE_RED_IN_MOUNT_SILVER = FLAGS.ENGINE_RED_IN_MOUNT_SILVER
 
 -- The trainers' rows (data/trainers/parties.asm).  `slot` is the ability
 -- slot (abilities_for PIKACHU, STATIC, STATIC, LIGHTNING_ROD); a row with

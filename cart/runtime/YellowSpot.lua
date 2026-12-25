@@ -21,6 +21,7 @@
 local MODULE = ...
 local ROOT = (MODULE or "cart.runtime.YellowSpot"):gsub("YellowSpot$", "")
 
+local PLACE = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "RomPlaces").keys
 local YellowSpot = {}
 
 YellowSpot.MAP = "YELLOW_FOREST"
@@ -31,7 +32,7 @@ YellowSpot.BESIDE = { x = 8, y = 28 }
 -- constants/event_flags.asm.
 YellowSpot.EVENT_BEAT_YELLOW = 1488
 -- Her battle (YellowForestYellowScript's battle arm) and the cart's keys.
-YellowSpot.BATTLE = "36:4dfd"
+YellowSpot.BATTLE = PLACE["YellowForestYellowBattleScript"]
 YellowSpot.CALLBACK = "cart:yellowspot:objects"
 YellowSpot.CALLBACK_END = "cart:yellowspot:end"
 YellowSpot.OP = "cart_yellow_aside"
@@ -68,7 +69,7 @@ function YellowSpot.install(maps, scripts)
   local index = o.index + 1
   def.callbacks = def.callbacks or {}
   def.callbacks[#def.callbacks + 1] = {
-    callback = "MAPCALLBACK_OBJECTS", type = 2, scriptKey = YellowSpot.CALLBACK,
+    callback = "MAPCALLBACK_OBJECTS", scriptKey = YellowSpot.CALLBACK,
   }
   if scripts then
     scripts[YellowSpot.CALLBACK] = {

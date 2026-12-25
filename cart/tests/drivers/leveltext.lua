@@ -10,8 +10,8 @@ local L = dofile(os.getenv("POLISHED_CART_DIR") .. "/tests/drivers/lib.lua")
 local TextBox = require("src.render.TextBox")
 
 local LINES = {
-  { key = "1c:6279", shot = "bugsy", want = "Pokémon up to Lv30" },
-  { key = "1d:75d9", shot = "falkner", want = "up to Lv20." },
+  { key = L.PLACE["AzaleaGymBugsyScript#1"], shot = "bugsy", want = "Pokémon up to Lv30" },
+  { key = L.PLACE.FalknerZephyrBadgeText, shot = "falkner", want = "up to Lv20." },
 }
 
 return function(game)

@@ -33,14 +33,24 @@ for key, name in pairs(SpeakerNames) do
 end
 eq(count > 200, true, "more than 200 story texts (" .. count .. ")")
 eq(#wide, 0, "every key a ROM address, every name fits the tab (" .. table.concat(wide, ", ") .. ")")
-eq(SpeakerNames["1c:7c78"], "Lyra", "Lyra's catching lesson, refused")
-eq(SpeakerNames["29:4f43"], "Elm", "Elm: let your Pokemon battle it")
-eq(SpeakerNames["2e:6434"], "???", "the rival before he has a name")
-eq(SpeakerNames["2c:79d3"], "{RIVAL}", "the rival at the Burned Tower")
-eq(SpeakerNames["1d:7517"], "Falkner", "Falkner's intro")
-eq(SpeakerNames["1b:6653"], "Ariana", "the Rocket base: Ariana, not Petrel")
-eq(SpeakerNames["29:5172"], nil, "the narration: the player hands the Egg")
-eq(SpeakerTab.byKey["1c:7c78"], "Lyra", "the tab reads the table")
+
+-- The labels tools/speaker_table.lua leaves beside the keys.
+local labels, byLabel = {}, {}
+for line in io.lines("cart/runtime/ui/SpeakerNames.lua") do
+  local key, label = line:match('^  %["(%S+)"%] = .-,  %-%- (%S+)$')
+  if key then labels[key], byLabel[label] = label, SpeakerNames[key] end
+end
+local labelled = 0
+for _ in pairs(labels) do labelled = labelled + 1 end
+eq(labelled, count, "every text carries its label")
+eq(byLabel["ElmCheckGotEggAgain#1"], "Elm", "Elm: let your Pokemon battle it (a text with no label of its own)")
+eq(byLabel.CherrygroveRivalText_Seen, "???", "the rival before he has a name")
+eq(byLabel.BurnedTowerRival_BeforeText, "{RIVAL}", "the rival at the Burned Tower")
+eq(byLabel.RocketBaseExecutiveFHoldItText, "Ariana", "the Rocket base: Ariana, not Petrel")
+eq(byLabel.ElmAfterTheftText2, nil, "the narration: the player hands the Egg")
+eq(#Table.stale(labels), 0, "every exception of the tool is a text of this version")
+local anyKey, anyName = next(SpeakerNames)
+eq(SpeakerTab.byKey[anyKey], anyName, "the tab reads the table")
 
 eq(Table.narration("{PLAYER} handed\nthe Egg."), true, "narration: the player")
 eq(Table.narration("{STRBUF} looks\ncontent."), true, "narration: a Pokemon")
@@ -141,7 +151,8 @@ local f = root and io.open(root .. "/data/generated/maps.lua")
 if f then
   f:close()
   local gen = root .. "/data/generated/"
-  local rebuilt = Table.rows(dofile(gen .. "maps.lua"), dofile(gen .. "scripts.lua"), dofile(gen .. "text.lua"))
+  local rebuilt = Table.rows(dofile(gen .. "maps.lua"), dofile(gen .. "scripts.lua"),
+    dofile(gen .. "text.lua"), labels)
   local same, n = true, 0
   for _, r in ipairs(rebuilt) do
     n = n + 1

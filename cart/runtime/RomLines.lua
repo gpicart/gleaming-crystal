@@ -9,8 +9,8 @@
 --   * a label of rom_text.lua ("BTText_SameItem", "BillsPC_LastPartyMon"),
 --     which the extractor decodes from the manifest's `textLabels` (the
 --     code-side ones are make_polished_manifest.py's CODE_TEXT_LABELS);
---   * a map text's address ("3d:5e06"), the key text.lua has for every text
---     a map script prints.
+--   * a map text's key ("bank:address"), which text.lua has for every text a
+--     map script prints; RomPlaces.lua gives it by label.
 --
 -- RomLines.table(sources, own) builds a module's line table: the keys in
 -- `sources` resolve through the cache when read; `own` holds the cart's own

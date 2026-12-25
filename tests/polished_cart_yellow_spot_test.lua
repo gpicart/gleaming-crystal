@@ -1,6 +1,7 @@
 -- Yellow at the foot of Walker's stairs (cart/runtime/YellowSpot.lua).
 --   luajit tests/polished_cart_yellow_spot_test.lua
 package.path = "./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;" .. package.path
+local PLACE = require("cart.runtime.RomPlaces").keys
 
 local S = require("tests.harness").suite("polished cart yellow spot")
 local check, eq = S.check, S.eq
@@ -22,7 +23,7 @@ end
 
 local maps = forest()
 local scripts = {
-  ["36:4dfd"] = {
+  [PLACE["YellowForestYellowBattleScript"]] = {
     { op = "startbattle" }, { op = "reloadmapafterbattle" },
     { op = "setevent", event = 1488 }, { op = "checkevent", event = 737 },
   },
@@ -38,11 +39,11 @@ eq(maps.YELLOW_FOREST.callbacks[2].callback, "MAPCALLBACK_OBJECTS", "an objects 
 local cb = scripts[YellowSpot.CALLBACK]
 eq(cb[1].event, 1488, "the callback reads EVENT_BEAT_YELLOW")
 eq(cb[3].op, YellowSpot.PLACE_OP, "and moves her")
-eq(scripts["36:4dfd"][4].object, 4, "the step aside names her object (index 3, id 4)")
-eq(scripts["36:4dfd"][4].op, YellowSpot.OP, "the step aside right after the event")
-eq(scripts["36:4dfd"][5].event, 737, "and the rest of the script follows")
+eq(scripts[PLACE["YellowForestYellowBattleScript"]][4].object, 4, "the step aside names her object (index 3, id 4)")
+eq(scripts[PLACE["YellowForestYellowBattleScript"]][4].op, YellowSpot.OP, "the step aside right after the event")
+eq(scripts[PLACE["YellowForestYellowBattleScript"]][5].event, 737, "and the rest of the script follows")
 check(not YellowSpot.install(maps, scripts), "once")
-eq(#scripts["36:4dfd"], 5, "no second step")
+eq(#scripts[PLACE["YellowForestYellowBattleScript"]], 5, "no second step")
 
 -- A ROM that moved her is left alone.
 local moved = forest()

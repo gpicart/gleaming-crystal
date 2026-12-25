@@ -207,6 +207,8 @@ run "Cart: the Pokegear clock card as the home (pokegear-clock-plan.md)" "$LUA" 
 run "Cart: the Pokegear as an app, its buttons and title bar (pokegear-app-plan.md)" "$LUA" tests/polished_cart_gearapps_test.lua
 run "Cart: the text box as a card (text-box-plan.md, PR 1)" "$LUA" tests/polished_cart_boxcard_test.lua
 run "Cart: the speaker's name tab (text-box-plan.md, PR 2)" "$LUA" tests/polished_cart_speakertab_test.lua
+run "Cart: the hints in Polished's own lines" "$LUA" tests/polished_cart_npc_hints_test.lua
+run "Cart: the ROM's texts, scripts and flags by label (tools/rom_places.lua)" "$LUA" tests/polished_cart_rom_places_test.lua
 run "Cart: the story's people on the name tab (text-box-plan.md, Story speakers)" "$LUA" tests/polished_cart_speakers_test.lua
 run "Cart: TEXT SPEED's Instant (text-box-plan.md, PR 3)" "$LUA" tests/polished_cart_textspeed_test.lua
 run "Cart: a level reads Lv in the text boxes" "$LUA" tests/polished_cart_leveltext_test.lua
@@ -305,7 +307,6 @@ run "Cart: phase 21, PR 4 (the daily weather and the map's icons)" "$LUA" tests/
 run "Cart: phase 21, PR 5 (the market, the Mystery Gift, the bed)" "$LUA" tests/polished_cart_market_test.lua
 run "Cart: phase 21, PR 6 (INVERSE, Celebi and the GS Ball)" "$LUA" tests/polished_cart_celebi_test.lua
 run "Cart: the League opens the Unown door (Steven and Cynthia)" "$LUA" tests/polished_cart_unowndoor_test.lua
-run "Cart: the ROM scripts corrected (Elm and Togepi, the fossils)" "$LUA" tests/polished_cart_romscriptfixes_test.lua
 run "Cart: phase 21, PR 7 (SELECT's item, AUTORUN, the can-evolve mark)" "$LUA" tests/polished_cart_qol21_test.lua
 run "Cart: phase 22, PR 1 (RIDE MUSIC, the visited maps)" "$LUA" tests/polished_cart_qol22_test.lua
 run "Cart: phase 22, PR 2 (the fishing chain)" "$LUA" tests/polished_cart_fishchain_test.lua

@@ -29,14 +29,15 @@ local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/
   :gsub("^%./", ""):gsub("[/\\]", ".") .. ".Patch")
 local MODULE = ...
 local ROOT = (MODULE or "cart.runtime.TreeMallet"):gsub("TreeMallet$", "")
+local PLACE = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "RomPlaces").keys
 local TreeMallet = {}
 
 TreeMallet.ID = "TREE_MALLET"
--- The tutor's offer in Polished 3.2.3 (maps/IlexForest.asm,
+-- The tutor's offer (maps/IlexForest.asm,
 -- IlexForestHeadbuttGuyScript's .AlreadyGotWingCase): "I can teach your
--- Pokemon to use Headbutt..." (2a:50ea) and the tutor special.
-TreeMallet.OFFER = "2a:4bda"
-TreeMallet.OFFER_TEXT = "2a:50ea"
+-- Pokemon to use Headbutt..." and the tutor special.
+TreeMallet.OFFER = PLACE["IlexForestTutorHeadbuttScript"]
+TreeMallet.OFFER_TEXT = PLACE["Text_IlexForestTutorHeadbutt"]
 TreeMallet.MOVED = "cart:tree_mallet_offer"
 TreeMallet.CHECK_OP = "cart_tree_mallet_check"
 TreeMallet.GIVE_OP = "cart_tree_mallet_give"

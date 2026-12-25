@@ -1,13 +1,14 @@
 -- The cart's hints in Polished's own NPC lines.
 --
 -- A few lines of Polished's NPCs gain a sentence that points the player at
--- something easy to miss.  Each row is the address of the ROM's text (as
--- the cache keys gen2Text), the words the ROM's line opens with, and the
+-- something easy to miss.  Each row is the ROM's text by label
+-- (RomPlaces.lua), the words the ROM's line opens with, and the
 -- whole line the cart prints instead, in the cart's own words.  A line is
 -- only replaced while the ROM's still opens with `was`, so a ROM that moved
 -- its text keeps its own words rather than taking the wrong ones.
 --
 -- \n the second line, \11 a scroll (the ROM's `cont`), \12 a new box (`para`).
+local PLACE = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "RomPlaces").keys
 local NpcHints = {}
 
 NpcHints.ROWS = {
@@ -16,7 +17,7 @@ NpcHints.ROWS = {
   -- (PIKACHU_FLY_FORM) and its water the surfing ones (PIKACHU_SURF_FORM),
   -- which nothing else in the game names.
   {
-    key = "4d:7c9c",
+    key = PLACE["Route48NurseText2"],
     was = "I like to relax",
     text = "I like to relax\nhere. The forest's\11Pokémon are fun\11to watch."
       .. "\12Some Pikachu in\nthere are special."
@@ -28,7 +29,7 @@ NpcHints.ROWS = {
   -- Dojo rematch, which nothing points at (YellowDojo.lua: there any day
   -- until beaten there once, then Friday afternoons).
   {
-    key = "36:51da",
+    key = PLACE["YellowForestYellowGoodbyeText"],
     was = "Yellow: Give that",
     text = "Yellow: Give that\nLight Ball to a\12Pikachu. It makes\nit much stronger!"
       .. "\12I'll be training\nat Saffron's\11Fighting Dojo."
@@ -39,7 +40,7 @@ NpcHints.ROWS = {
   -- house (VioletOutskirtsGhostBattleScript, a Hisuian Typhlosion), and
   -- nothing in Kanto points back to Johto for it.
   {
-    key = "5e:5545",
+    key = PLACE["MrFujiUseThisText"],
     was = "You may use that",
     text = "You may use that\nto find Pokémon\12whose souls are\nnot at rest."
       .. "\12A spirit is said\nto linger at the\11cemetery north of\11Violet City."
@@ -50,7 +51,7 @@ NpcHints.ROWS = {
   -- Pokegear's map (Polished's TownMap_InitFlyPossible), so the badge that
   -- opens it says so before the TM.
   {
-    key = "29:681f",
+    key = PLACE["ChuckExplainBadgeText"],
     was = "The Storm Badge",
     text = "With the Storm\nBadge, you can\12Fly back to every\ntown you have\11visited."
       .. "\12To Fly, use it\nfrom your party,\11or press A on a\11town in the\11Pokégear's map."
@@ -62,7 +63,7 @@ NpcHints.ROWS = {
   -- night, and nothing leads to them (docs/dev/hidden-events-hints-plan.md,
   -- decision 3).
   {
-    key = "1f:7bac",
+    key = PLACE["CeladonGymGuyText"],
     was = "Hey! Champ in",
     text = "Hey there, Champ\nin making!"
       .. "\12Me? I'm saving up\ncoins for a prize\11Pokémon. Still a\11long way to go…"

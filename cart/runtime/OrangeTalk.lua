@@ -3,7 +3,7 @@
 -- docs/dev/phase15-plan.md, point 6).  The data is in
 -- orange/Islanders.lua.
 --
--- * 3.2.3's "TODO" lines (Beautiful Beach's villa, Warm Beach's house, Ivy's
+-- * Polished's "TODO" lines (Beautiful Beach's villa, Warm Beach's house, Ivy's
 --   house, the Sightseers Cy and Vi on Shamouti Coast) are text keys of the
 --   ROM: their text is replaced in the routed text table, so the objects and
 --   scripts stay the ROM's.

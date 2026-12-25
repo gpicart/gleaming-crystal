@@ -2,6 +2,10 @@
 -- the ROM: a 1F, Indigo Plateau's and the PokeCom Center's warps and the
 -- stairs' blocks as Polished 3.2.3 has them.
 package.path = "./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;" .. package.path
+local PLACE = require("cart.runtime.RomPlaces").keys
+local TEACHER = PLACE["CherrygrovePokeCenter1FTeacherScript#1"]
+local TEACHER_AFTER = PLACE["CherrygrovePokeCenter1FTeacherScript.Text2"]
+local GAMEBOY_KID = PLACE["GoldenrodPokecenter1FGameboyKidText"]
 
 local NoCableClub = require("cart.runtime.NoCableClub")
 
@@ -78,18 +82,18 @@ end
 
 -- Stand-ins in the ROM's shape: each opens as the ROM's line does.
 local text = {
-  ["2b:40be"] = "The Communication\nCenter upstairs\11stand-in one.{DONE}",
-  ["2b:40f3"] = "The Communication\nCenter upstairs\11stand-in two.{DONE}",
-  ["27:4dd9"] = "The Colosseum\nupstairs\11stand-in.{DONE}",
+  [TEACHER] = "The Communication\nCenter upstairs\11stand-in one.{DONE}",
+  [TEACHER_AFTER] = "The Communication\nCenter upstairs\11stand-in two.{DONE}",
+  [GAMEBOY_KID] = "The Colosseum\nupstairs\11stand-in.{DONE}",
   ["2b:4122"] = "It's great. A\nstand-in.{DONE}",
 }
 eq(NoCableClub.patchTexts(text), 3, "three lines changed")
-check(text["2b:40be"]:find("Goldenrod", 1, true) ~= nil, "the teacher sends the player to Goldenrod")
-check(text["2b:40f3"]:find("traded", 1, true) ~= nil, "and afterwards says she traded there")
-check(text["27:4dd9"]:find("no\11Colosseum", 1, true) ~= nil, "the boy says there is no Colosseum")
+check(text[TEACHER]:find("Goldenrod", 1, true) ~= nil, "the teacher sends the player to Goldenrod")
+check(text[TEACHER_AFTER]:find("traded", 1, true) ~= nil, "and afterwards says she traded there")
+check(text[GAMEBOY_KID]:find("no\11Colosseum", 1, true) ~= nil, "the boy says there is no Colosseum")
 eq(text["2b:4122"]:sub(1, 11), "It's great.", "the fisher's line stays")
 eq(NoCableClub.patchTexts(text), 0, "a second run changes nothing")
-local moved = { ["27:4dd9"] = "Something else.{DONE}" }
+local moved = { [GAMEBOY_KID] = "Something else.{DONE}" }
 eq(NoCableClub.patchTexts(moved), 0, "a moved line is left alone")
 eq(NoCableClub.patchTexts(nil), 0, "no text, nothing to do")
 

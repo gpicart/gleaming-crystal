@@ -3,6 +3,8 @@
 -- (Items.NOT_SOLD), and the Pokedex's 50% prize gives a Dusk Stone in its
 -- place and its 100% prize suits the post-game (CompletionPrizes.lua).  Without the ROM.
 package.path = "./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;" .. package.path
+local PLACE = require("cart.runtime.RomPlaces").keys
+local EXPLAIN = PLACE["ProfOaksAide2Script.Explain#1"]
 
 local OaksAides = require("cart.runtime.OaksAides")
 local Items = require("cart.runtime.Items")
@@ -23,7 +25,7 @@ local scripts = {
 }
 local texts = {
   -- A stand-in for the ROM's line: it names the Linking Cord.
-  ["1e:5657"] = "A stand-in line\nabout the\fLinking Cord.{DONE}",
+  [EXPLAIN] = "A stand-in line\nabout the\fLinking Cord.{DONE}",
   ["1e:5602"] = "Let's see…\nGreat job!{DONE}",
 }
 local rows, lines = OaksAides.apply(scripts, texts, items)
@@ -33,10 +35,10 @@ eq(give.item, 0x95, "the aide gives the Soothe Bell")
 eq(give.args[1], 0x95, "in the row's operands too")
 eq(give.quantity, 1, "one of it")
 eq(other.item, 0x78, "the Ilex aide's Exp. Share stays")
-check(texts["1e:5657"]:find("Soothe Bell", 1, true) and not texts["1e:5657"]:find("Linking", 1, true),
+check(texts[EXPLAIN]:find("Soothe Bell", 1, true) and not texts[EXPLAIN]:find("Linking", 1, true),
   "the explanation names the Soothe Bell")
-check(texts["1e:5657"]:sub(-6) == "{DONE}", "and ends as the ROM's line did")
-for line in texts["1e:5657"]:gsub("{DONE}", ""):gmatch("[^\n\f]+") do
+check(texts[EXPLAIN]:sub(-6) == "{DONE}", "and ends as the ROM's line did")
+for line in texts[EXPLAIN]:gsub("{DONE}", ""):gmatch("[^\n\f]+") do
   check(#(line:gsub("[\128-\191]", "")) <= 18, "a line fits the box: " .. line)
 end
 eq(texts["1e:5602"], "Let's see…\nGreat job!{DONE}", "the other lines stay")

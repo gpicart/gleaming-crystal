@@ -2,6 +2,8 @@
 -- Inver.lua, Records.lua, Celebi.lua and WonderTrade.lua's GS Ball Pichu),
 -- without LOVE.
 package.path = "./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;" .. package.path
+local PLACE = require("cart.runtime.RomPlaces").keys
+local SHAKES, HANDED = PLACE["KurtsHouseKurtThisBallStartedToShakeText"], PLACE["AzaleaTown_CelebiTrigger#2"]
 
 local Runs = require("cart.runtime.challenge.Runs")
 local Records = require("cart.runtime.Records")
@@ -87,14 +89,14 @@ end
 -- His two lines, while the ROM's open the same way.
 do
   local text = {
-    ["1c:6f5d"] = "{PLAYER}!\012This Ball started\nto shake{DONE}",
-    ["1c:5c5a"] = "{PLAYER}, here's\nyour GS Ball back!{DONE}",
+    [SHAKES] = "{PLAYER}!\012This Ball started\nto shake{DONE}",
+    [HANDED] = "{PLAYER}, here's\nyour GS Ball back!{DONE}",
   }
   eq(Kurt.patchTexts(text), 2, "two lines")
-  check(text["1c:6f5d"]:find("A Pichu with odd", 1, true) ~= nil, "the Pichu brought the ball")
-  check(text["1c:6f5d"]:find("It started", 1, true) ~= nil, "and it shakes")
-  eq(text["1c:5c5a"], "{PLAYER}, take\nthis GS Ball!{DONE}", "outside: take this GS Ball")
-  eq(Kurt.patchTexts({ ["1c:6f5d"] = "Something else{DONE}" }), 0, "a moved text is left alone")
+  check(text[SHAKES]:find("A Pichu with odd", 1, true) ~= nil, "the Pichu brought the ball")
+  check(text[SHAKES]:find("It started", 1, true) ~= nil, "and it shakes")
+  eq(text[HANDED], "{PLAYER}, take\nthis GS Ball!{DONE}", "outside: take this GS Ball")
+  eq(Kurt.patchTexts({ [SHAKES] = "Something else{DONE}" }), 0, "a moved text is left alone")
   local Audit = dofile("tools/text_audit.lua")
   for _, row in ipairs(Kurt.TEXTS) do
     local errs = Audit.checkBox((row.text:gsub("{DONE}$", "")))

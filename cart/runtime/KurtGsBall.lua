@@ -30,6 +30,7 @@ local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/
 local MODULE = ...
 local ROOT = (MODULE or "cart.runtime.KurtGsBall"):gsub("KurtGsBall$", "")
 
+local PLACE = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "RomPlaces").keys
 local Kurt = {}
 
 -- Polished's flags (constants/event_flags.asm, counted from 0).
@@ -42,12 +43,12 @@ Kurt.MAP = "KURTS_HOUSE"
 
 Kurt.OP = "cart_kurt_pichu"
 -- Azalea's scene (AzaleaTown_CelebiTrigger) and its two lines.
-Kurt.SCENE = "1c:5c33"
+Kurt.SCENE = PLACE["AzaleaTown_CelebiTrigger"]
 Kurt.GS_BALL_ITEM = 26 -- verbosegivekeyitem GS_BALL's operand
 Kurt.TEXTS = {
   -- KurtsHouseKurtThisBallStartedToShakeText.
   {
-    key = "1c:6f5d",
+    key = PLACE["KurtsHouseKurtThisBallStartedToShakeText"],
     was = "{PLAYER}!\012This Ball started",
     text = "{PLAYER}! Good\ntiming!"
       .. "\012A Pichu with odd\nears turned up at\011my door with this\011old Ball."
@@ -56,7 +57,7 @@ Kurt.TEXTS = {
   },
   -- Outside: the ball handed over.
   {
-    key = "1c:5c5a",
+    key = PLACE["AzaleaTown_CelebiTrigger#2"],
     was = "{PLAYER}, here's",
     text = "{PLAYER}, take\nthis GS Ball!{DONE}",
   },

@@ -42,6 +42,7 @@ Nothing from Polished Crystal is in this folder. The player supplies the ROM; th
 | `MonIconObjects.lua` | Pokemon standing on the map with their own icons and colours |
 | `ScriptLink.lua` | Polished's script commands on Crystal's script VM |
 | `Addresses.lua` | The ROM's RAM and routine addresses the cart answers, by label; `tools/rom_addresses.py` writes the numbers from the version's `.sym` |
+| `RomPlaces.lua` | The texts, scripts and movements of the ROM the cart patches, and the engine flags it reads by number, by label; `tools/rom_tables.sh` writes them for a version, with `Addresses.lua` and `ui/SpeakerNames.lua` |
 | `NewCommands.lua`, `NewSpecials.lua` | What Polished 3.3.0 added to scripts: `nooryes`, `digmod`, `toggleevent`, four `callasm` routines and five specials |
 | `HalfSteps.lua` | Half steps and the follow in step: the Spinarak carts of Azalea's gym |
 | `EngineMemory.lua` | The bytes a script reads with `readmem` that the engine keeps in fields of its own |

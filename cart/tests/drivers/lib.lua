@@ -7,6 +7,9 @@ local L = { U = U }
 local C = dofile(os.getenv("POLISHED_CART_DIR") .. "/tests/drivers/checks.lua")
 L.C = C
 
+-- The ROM's texts and scripts by label (cart/runtime/RomPlaces.lua).
+L.PLACE = dofile(os.getenv("POLISHED_CART_DIR") .. "/runtime/RomPlaces.lua").keys
+
 L.out = os.getenv("SHOT_DIR") or "/tmp/polished-cart"
 local logFile
 

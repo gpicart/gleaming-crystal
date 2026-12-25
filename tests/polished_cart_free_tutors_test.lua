@@ -2,6 +2,8 @@
 -- rows become the cart's, their lines lose the price, the leaves stay.
 --   luajit tests/polished_cart_free_tutors_test.lua
 package.path = "./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;" .. package.path
+local PLACE = require("cart.runtime.RomPlaces").keys
+local IRON_HEAD, DOUBLE_EDGE = PLACE["Text_Route4TutorIronHead"], PLACE["Text_SafariZoneNorthTutorDoubleEdge"]
 
 local S = require("tests.harness").suite("polished cart free tutors")
 local check, eq = S.check, S.eq
@@ -15,7 +17,7 @@ local function nameOf(n) return NAMES[n] end
 -- ------------------------------------------------------------ the scripts
 -- A tutor's shape (Route 4's Iron Head), the Move Maniac's, and Mr. Hyper's.
 local scripts = {
-  ["21:7ced"] = { { op = "writetext", text = "21:7e62" }, { op = "waitbutton" },
+  ["21:7ced"] = { { op = "writetext", text = IRON_HEAD }, { op = "waitbutton" },
     { op = "checkitem", item = 225, args = { 225 } }, { op = "iffalsefwd", script = "21:7d08" },
     { op = "special", special = "Special_MoveTutor" } },
   ["21:7d0b"] = { { op = "takeitem", item = 225, quantity = 1, args = { 225, 1 } },
@@ -44,8 +46,8 @@ local OWN = {}
 local mod = { game = { data = {
   gen2Scripts = { s = { { op = "checkitem", item = 225, args = { 225 } } } },
   gen2Text = {
-    ["21:7e62"] = "A stand-in line:\none Silver Leaf\12for Iron Head.{DONE}",
-    ["06:7869"] = "Something else entirely.{DONE}",
+    [IRON_HEAD] = "A stand-in line:\none Silver Leaf\12for Iron Head.{DONE}",
+    [DOUBLE_EDGE] = "Something else entirely.{DONE}",
   },
 } } }
 local link = { OWN = OWN, item = function(n) return 99, NAMES[n] end }
@@ -59,8 +61,8 @@ eq(OWN[FreeTutors.TAKE_OP](nil, { vm = vm }), nil, "the take does nothing")
 eq(vm.scriptVar, before, "and leaves the answer alone")
 
 -- ------------------------------------------------------------ the lines
-eq(mod.game.data.gen2Text["21:7e62"], FreeTutors.TEXTS["21:7e62"], "a line naming the leaf is replaced")
-eq(mod.game.data.gen2Text["06:7869"], "Something else entirely.{DONE}", "a line that names none is left alone")
+eq(mod.game.data.gen2Text[IRON_HEAD], FreeTutors.TEXTS[IRON_HEAD], "a line naming the leaf is replaced")
+eq(mod.game.data.gen2Text[DOUBLE_EDGE], "Something else entirely.{DONE}", "a line that names none is left alone")
 eq(FreeTutors.patchTexts(nil), 0, "no text, nothing")
 
 local count = 0
@@ -79,6 +81,6 @@ for key, line in pairs(FreeTutors.TEXTS) do
     check(rows >= 1 and rows <= 2, key .. ": two lines a paragraph at most")
   end
 end
-eq(count, 29, "29 lines: every tutor's offer and the Move Maniac's two")
+eq(count, 28, "28 lines: every tutor's offer and the Move Maniac's two")
 
 S.finish()

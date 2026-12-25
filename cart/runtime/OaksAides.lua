@@ -11,16 +11,17 @@
 --
 -- The aide's script is the ROM's (ProfOaksAide2Script).  This pass changes
 -- the item of its `verbosegiveitem` row, found by the item it gives, and
--- the line that explains it (ProfOaksAide2ExplainText, 1e:5657), only
+-- the line that explains it (the text after its .Explain), only
 -- while that line still names the Linking Cord.  Running it twice changes
 -- nothing.
+local PLACE = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "RomPlaces").keys
 local OaksAides = {}
 
 OaksAides.SWAPS = {
   {
     from = "LINKING_CORD", to = "SOOTHE_BELL",
-    -- ProfOaksAide2ExplainText; the ROM's line names the item it replaces.
-    text = "1e:5657", names = "Linking Cord",
+    -- The ROM's line names the item it replaces.
+    text = PLACE["ProfOaksAide2Script.Explain#1"], names = "Linking Cord",
     line = "That Soothe Bell\ncalms the Pokémon\fthat holds it, so\nit grows fond of\f"
       .. "you faster. Some\nevolve that way!\fUse it to com-\nplete the Pokédex!{DONE}",
   },

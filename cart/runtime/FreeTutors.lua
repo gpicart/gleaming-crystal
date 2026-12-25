@@ -1,8 +1,8 @@
 -- The move tutors teach for free.
 --
--- Polished 3.2.3's tutors ask for a leaf: the 28 tutors scattered over the
+-- Polished's tutors ask for a leaf: the 27 tutors scattered over the
 -- regions (Iron Head and Aqua Tail on Route 4, Charm in the National Park
--- gate, Zap Cannon at the Power Plant...) a Silver Leaf, Cianwood's Move
+-- gate...) a Silver Leaf, Cianwood's Move
 -- Maniac a Gold Leaf.  Each script is the same shape: `checkitem
 -- SILVER_LEAF` (or GOLD_LEAF), a "you don't have one" line when it answers
 -- 0, `special Special_MoveTutor`, and `takeitem SILVER_LEAF` when a move
@@ -10,18 +10,22 @@
 -- catching them again and again; gpicart dropped it (2026-11-18).
 --
 -- Every `checkitem` and `takeitem` of a leaf in Polished's scripts is one of
--- those tutors' (58 rows in 29 scripts, read from the 3.2.3 ROM), so the
+-- those tutors' (56 rows of 28 tutors in 3.3.0), so the
 -- cart rewrites them all: the check always answers 1 and the take spends
 -- nothing.  The "you don't have one" lines are no longer reached.
 --
 -- The lines a tutor says before the yes/no named the price; FreeTutors.TEXTS
--- say the same without it, in the cart's own words, by the address of the
--- ROM's text.  A line is
+-- say the same without it, in the cart's own words, by the label of the
+-- ROM's text (RomPlaces.lua).  A line is
 -- only replaced while the ROM's line still names a leaf, so a ROM that moved
 -- its text keeps its own words rather than taking the wrong ones.
 --
+-- The Power Plant's manager stopped asking for one in 3.3.0 (Zap Cannon):
+-- his script and his line are the ROM's.
+--
 -- The leaves stay in the game (wild Oddish and Bellsprout hold them, the
 -- catching lesson, the house's lot): items to sell.
+local PLACE = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "RomPlaces").keys
 local FreeTutors = {}
 
 FreeTutors.LEAVES = { SILVER_LEAF = true, GOLD_LEAF = true }
@@ -32,60 +36,62 @@ FreeTutors.TAKE_OP = "cart_free_tutor_take"
 -- are the cart's own words (the ROM's text is never copied here).
 FreeTutors.TEXTS = {
   -- Safari Zone North, Double-Edge.
-  ["06:7869"] = "Your Pokémon can\nlearn Double-Edge\12from me, free!{DONE}",
+  [PLACE["Text_SafariZoneNorthTutorDoubleEdge"]] = "Your Pokémon can\nlearn Double-Edge\12from me, free!{DONE}",
   -- Route 35's National Park gate, Charm (the question).
-  ["14:7667"] = "Charm, for free!\nShall your Pokémon\12learn it? Please?{DONE}",
+  [PLACE["Text_Route35NationalParkGateTutorQuestion"]] =
+    "Charm, for free!\nShall your Pokémon\12learn it? Please?{DONE}",
   -- Route 31, Sleep Talk.
-  ["17:6f3d"] = "Your Pokémon can\nlearn to talk in\12its sleep. Free!{DONE}",
+  [PLACE["Text_Route31TutorSleepTalk"]] = "Your Pokémon can\nlearn to talk in\12its sleep. Free!{DONE}",
   -- Route 40, Knock Off (the question).
-  ["19:4f1a"] = "Knock Off, free.\nWant your Pokémon\12to learn it?{DONE}",
+  [PLACE["Route40FisherScript.QuestionText"]] = "Knock Off, free.\nWant your Pokémon\12to learn it?{DONE}",
   -- Goldenrod Game Corner, Pay Day.
-  ["1b:5244"] = "Pay Day for your\nPokémon, free!{DONE}",
+  [PLACE["Text_GoldenrodGameCornerTutorPayDayQuestion"]] = "Pay Day for your\nPokémon, free!{DONE}",
   -- Celadon City, Swagger.
-  ["1f:6e14"] = "Your Pokémon can\nlearn to Swagger\12just like me!{DONE}",
+  [PLACE["Text_CeladonCityTutorSwagger"]] = "Your Pokémon can\nlearn to Swagger\12just like me!{DONE}",
   -- Route 4, Iron Head and Aqua Tail.
-  ["21:7e62"] = "Iron Head! Your\nPokémon can learn\12it from me, free.{DONE}",
-  ["21:7e8c"] = "Aqua Tail! Your\nPokémon can learn\12it from me, free.{DONE}",
+  [PLACE["Text_Route4TutorIronHead"]] = "Iron Head! Your\nPokémon can learn\12it from me, free.{DONE}",
+  [PLACE["Text_Route4TutorAquaTail"]] = "Aqua Tail! Your\nPokémon can learn\12it from me, free.{DONE}",
   -- Mr. Psychic's house, Zen Headbutt.
-  ["22:77ca"] = "Zen Headbutt! Your\nPokémon can learn\12it from me, free.{DONE}",
+  [PLACE["Text_MrPsychicsHouseTutorZenHeadbutt"]] = "Zen Headbutt! Your\nPokémon can learn\12it from me, free.{DONE}",
   -- Cherrygrove Bay, Earth Power.
-  ["25:7903"] = "Earth Power! Your\nPokémon can learn\12it from me, free.{DONE}",
+  [PLACE["Text_CherrygroveBayTutorEarthPower"]] = "Earth Power! Your\nPokémon can learn\12it from me, free.{DONE}",
   -- Viridian City, Dream Eater.
-  ["27:6f66"] = "Your Pokémon can\nlearn to eat\12dreams, for free.{DONE}",
+  [PLACE["Text_ViridianCityTutorDreamEater"]] = "Your Pokémon can\nlearn to eat\12dreams, for free.{DONE}",
   -- Route 46, Rollout.
-  ["28:6128"] = "Rollout! Your\nPokémon can learn\12it from me, free.{DONE}",
+  [PLACE["Text_Route46TutorRollout"]] = "Rollout! Your\nPokémon can learn\12it from me, free.{DONE}",
   -- Cianwood's Move Maniac: his introduction and his goodbye on NO.
-  ["29:7083"] = "They call me the\nMove Maniac.\12Your Pokémon can\nrecall a move it\12forgot, for free!{DONE}",
-  ["29:7146"] = "Come back when a\nPokémon wants an\12old move back!{DONE}",
+  [PLACE["MoveReminderIntroText"]] =
+    "They call me the\nMove Maniac.\12Your Pokémon can\nrecall a move it\12forgot, for free!{DONE}",
+  [PLACE["MoveReminderCancelText"]] = "Come back when a\nPokémon wants an\12old move back!{DONE}",
   -- Ilex Forest, Headbutt.
-  ["2a:50ea"] = "Headbutt! Your\nPokémon can learn\12it from me, free.{DONE}",
+  [PLACE["Text_IlexForestTutorHeadbutt"]] = "Headbutt! Your\nPokémon can learn\12it from me, free.{DONE}",
   -- Routes 16/17's gate, Trick Room (the question).
-  ["2a:6123"] = "Want your Pokémon\nto learn it free?{DONE}",
+  [PLACE["Text_Route1617Gate2FTutorQuestion"]] = "Want your Pokémon\nto learn it free?{DONE}",
   -- Goldenrod Harbor, Hyper Voice.
-  ["2c:6305"] = "Hyper Voice! Your\nPokémon can learn\12it from me, free.{DONE}",
+  [PLACE["Text_GoldenrodHarborTutorHyperVoice"]] = "Hyper Voice! Your\nPokémon can learn\12it from me, free.{DONE}",
   -- Goldenrod Museum 2F, Baton Pass.
-  ["2c:6c5b"] = "Baton Pass! Your\nPokémon can learn\12it from me, free.{DONE}",
+  [PLACE["GoldenrodMuseum2FTutorBatonPassText"]] = "Baton Pass! Your\nPokémon can learn\12it from me, free.{DONE}",
   -- Battle Tower, Trick.
-  ["30:447b"] = "Trick! Your\nPokémon can learn\12it from me, free…{DONE}",
+  [PLACE["BattleTowerTutorTrickScript#1"]] = "Trick! Your\nPokémon can learn\12it from me, free…{DONE}",
   -- Mahogany's shop, Agility (the question).
-  ["34:789e"] = "Want your Pokémon\nto learn it free?{DONE}",
+  [PLACE["Text_MahoganyMart1FTutorQuestion"]] = "Want your Pokémon\nto learn it free?{DONE}",
   -- Celadon Dept. Store 3F, Counter.
-  ["35:5b65"] = "Counter! Your\nPokémon can learn\12it from me, free.{DONE}",
+  [PLACE["Text_CeladonDeptStore3FTutorCounter"]] = "Counter! Your\nPokémon can learn\12it from me, free.{DONE}",
   -- Yellow Forest, Seed Bomb.
-  ["36:5257"] = "Seed Bomb! Your\nPokémon can learn\12it from me, free.{DONE}",
+  [PLACE["Text_YellowForestTutorSeedBomb"]] = "Seed Bomb! Your\nPokémon can learn\12it from me, free.{DONE}",
   -- Warm Beach's shack, Body Slam and Endure (the questions).
-  ["3b:5368"] = "Body Slam, free,\nfor a Pokémon of\12yours. How's that?{DONE}",
-  ["3b:5410"] = "Endure, free, for\na Pokémon of\12yours. How's that?{DONE}",
+  [PLACE["Text_WarmBeachShackBodySlamTutorBodySlamQuestion"]] =
+    "Body Slam, free,\nfor a Pokémon of\12yours. How's that?{DONE}",
+  [PLACE["Text_WarmBeachShackEndureTutorEndureQuestion"]] =
+    "Endure, free, for\na Pokémon of\12yours. How's that?{DONE}",
   -- Snowtop Mountain, Icy Wind.
-  ["3e:632a"] = "Icy Wind! Your\nPokémon can learn\12it from me, free.{DONE}",
+  [PLACE["Text_SnowtopMountainInsideTutorIcyWind"]] = "Icy Wind! Your\nPokémon can learn\12it from me, free.{DONE}",
   -- Pewter Museum 2F, Seismic Toss.
-  ["3f:7dbe"] = "Seismic Toss! Your\nPokémon can learn\12it from me, free.{DONE}",
-  -- The Power Plant's manager, Zap Cannon.
-  ["40:572b"] = "Manager: My Zap\nCannon! Your\12Pokémon can learn\nit, free.\12It misses a lot,\nbut when it hits,\12it really hits!{DONE}",
+  [PLACE["Text_Museum2FTutorSeismicToss"]] = "Seismic Toss! Your\nPokémon can learn\12it from me, free.{DONE}",
   -- Mt. Mortar B1F, Defense Curl.
-  ["4a:62df"] = "Defense Curl! Your\nPokémon can learn\12it from me, free.{DONE}",
+  [PLACE["Text_MountMortarB1FTutorDefenseCurl"]] = "Defense Curl! Your\nPokémon can learn\12it from me, free.{DONE}",
   -- Scary Cave, Sucker Punch (the question).
-  ["4e:4e3e"] = "Sucker Punch, for\nfree. Want to\12learn it?{DONE}",
+  [PLACE["ScaryCave1FPharmacistScript.QuestionText"]] = "Sucker Punch, for\nfree. Want to\12learn it?{DONE}",
 }
 
 local function namesLeaf(text)

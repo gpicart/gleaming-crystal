@@ -138,13 +138,13 @@ return function(game)
   do
     shotName, shotDone = "egg", false
     local m = P.mark()
-    game.world.queuedScript = "1b:5536"
+    game.world.queuedScript = L.PLACE.DayCareLadyScript
     L.U.wait(10)
     P.settle(game)
     shotName = nil
     said = P.joined(P.since(m))
   end
-  L.say("stand-in: Lyra's grandmother's script (1b:5536) queued, she is not at home on this save")
+  L.say("stand-in: Lyra's grandmother's script queued, she is not at home on this save")
   L.say("the grandmother: %s", short(said))
   L.check(said:gsub("\n", " "):find("Egg was sent to Box 1", 1, true) ~= nil, "3: \"Egg was sent to Box 1.\"")
   L.check(not said:find("no room", 1, true), "3: no \"You have no room for this\"")

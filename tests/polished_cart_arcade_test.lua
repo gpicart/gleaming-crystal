@@ -6,6 +6,8 @@
 -- the PP Max, lost, saved and resumed with a new roll, voided).  With
 -- POKEPORT_POLISHED_CACHE set, also the prize and the berry in the items.
 package.path = "./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;" .. package.path
+local PLACE = require("cart.runtime.RomPlaces").keys
+local WAITING = PLACE["BattleTower1FContinueChallenge.ResumeChallenge#1"]
 
 local Annex = require("cart.runtime.Annex")
 local Arcade = require("cart.runtime.annex.Arcade")
@@ -302,7 +304,7 @@ do
   eq(env.rolls, 2, "two rolls")
   local env2 = fakeEnv({ save = env.saveRef, panels = { "SUN" } })
   local text, res2 = play(Annex.arcadeDeskScene, env2, { false, false, false, false })
-  ok(text:find("30:40b3", 1, true) or text:find("waiting", 1, true), "We've been waiting for you")
+  ok(text:find(WAITING, 1, true) or text:find("waiting", 1, true), "We've been waiting for you")
   eq(res2, "won", "resumed to the end")
   eq(#env2.battles, 5, "five battles left")
   eq(env2.rolls, 5, "a roll for each, the pending one too")
