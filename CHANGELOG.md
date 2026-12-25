@@ -4,6 +4,14 @@ The mod's version is the one in `cart/manifest.json`, which the launcher reads a
 
 ## Unreleased
 
+- **What Polished Crystal 3.3.0 adds** (on the way to Gleaming 2.0, which is not playable yet):
+  - **Krys, a fourth player**, in the opening's photo, the Trainer Card, the Pokegear, the save card and the overworld. The four photos are 3.3.0's new ones.
+  - **The cable car**: the ride up and down the mountain with its scenery, by the hour (day, dusk, night, morning). It fills a wide window, and B skips it.
+  - **The Fuchsia Aquarium's** Pokemon in their tanks, which change on weekends, and the picture on each tank's sign.
+  - **The fossils** at Pewter's museum and the Ruins of Alph: you pick which one to revive.
+  - **Fishing**: you can fish while you surf, not where somebody stands, and a cast with no bite asks "Keep fishing?". Each player has their own fishing and running sprites.
+  - **Colours by place**: 22 maps recolour parts of their tiles, such as Celadon's Pokemon Center or Vermilion's port.
+  - **Held items' marks** in the party and the PC tell a mail, a Berry, an item that works while held and one that does not.
 - **Eight bugs of Polished 3.2.3 fixed**, all of them fixed in Polished Crystal 3.3.0 too. The Heavy Ball changes the catch rate only for its own throw and uses the right weight bands; the Moon Ball works on Eevee; Room Service waits for Trick Room; Low Kick has the right power at exactly 10, 25, 50, 100 and 200 kg; a burn no longer weakens Facade; sound moves damage the Pokemon behind a Substitute; Elm no longer asks where Togepi is after you showed it to him; and you keep your fossil when the party and every box are full. The mod still reads the 3.2.3 ROM.
 - **Tested on gen1recomp v0.4.13 to v0.4.20**: none of them breaks the engine code the mod patches, and the tests pass on v0.4.20, so the log no longer says they were not tested.
 - **Tested on gen1recomp v0.4.11 and v0.4.12**: neither changes the engine code the mod patches, and the tests pass on both, so the log no longer says they were not tested.

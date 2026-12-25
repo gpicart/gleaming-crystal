@@ -16,6 +16,13 @@
 --     Rod, a Bottle Cap on the Super Rod one time in ten (.Fish, FishItems,
 --     Script_GotAnItem with `verbosegiveitem`).
 --
+-- and, since 3.3.0:
+--
+--   * a cast nothing bites asks "Keep fishing?", and Yes casts the same rod
+--     again (Script_NotEvenANibble, RetryFishing);
+--   * a surfing player can fish, except on the surfing Pikachu, and nobody
+--     can at a tile somebody stands on (FishFunction.TryFish).
+--
 -- Mechanisms: the `encounters` registry (fishGroups), the `encounter.fishing`
 -- hook (the row pick), a write of `fishGroup` into the engine's map records,
 -- and wraps of World:rollFishing and World:updateFishing for the hooked item
@@ -140,20 +147,94 @@ end
 -- script operand is).
 Fishing.BITE_FRAMES = 40
 
+-- .TryFish's checks before the roll: the engine refuses every surfing
+-- player, so the state is hidden from it while it rolls.
+local function tryFish(world, rollFishing, rod, ...)
+  local p = world.player
+  local d = p and Fishing.DELTA[p.facing]
+  if d and world.npcAt and world:npcAt(p.cellX + d[1], p.cellY + d[2]) then return "nowhere" end
+  local surfing = world.playerState == "surf"
+  if surfing then world.playerState = "normal" end
+  local outcome, wild = rollFishing(world, rod, ...)
+  if surfing then world.playerState = "surf" end
+  return outcome, wild
+end
+Fishing.DELTA = { down = { 0, 1 }, up = { 0, -1 }, left = { -1, 0 }, right = { 1, 0 } }
+
+local function putTheRodAway(world)
+  world.fishing = nil
+  local p = world.player
+  if p then p.fishing, p.fishingState, p.spriteYOffset = nil, nil, 0 end
+end
+
+-- Script_NotEvenANibble: "Keep fishing?", and the same rod again on Yes.
+function Fishing.keepFishing(world, rod)
+  world.fishing.phase = "done"
+  world:showText(world:romLine("_RodNothingText"), function()
+    world:askYesNo(function(yes)
+      if not yes then return putTheRodAway(world) end
+      local outcome, wild = world:rollFishing(rod)
+      world:beginFishing(outcome == "nowhere" and "nibble" or outcome, wild)
+    end)
+  end)
+end
+
+-- A miss that hooks an item: its number in Polished's numbering (ScriptLink
+-- turns `verbosegiveitem` operands into engine ids), or nil.
+local function hookedNumber(world, rod, state)
+  local def = world.maps and world.map and world.maps[world.map.id]
+  local group = def and state.groups[def.fishGroup]
+  local item = Fishing.hookedItem(group, Fishing.RODS[rod] or rod, state.items, state.random or random)
+  local data = world.game and world.game.data
+  local itemDef = item and data and data.items and data.items[item]
+  return itemDef and (itemDef.polishedIndex or itemDef.index)
+end
+
+-- Script_GotAnItem.
+local function giveHooked(world, state)
+  putTheRodAway(world)
+  local index = state.hooked
+  state.hooked = nil
+  if not index then return end
+  world.queuedScript = {
+    { op = "opentext" },
+    { op = "verbosegiveitem", item = index, quantity = 1, args = { index, 1 } },
+    { op = "closetext" },
+    { op = "end" },
+  }
+end
+
+-- A frame of a cast that hooks an item: it bites like a Pokemon.
+local function updateItemCast(world, st, state)
+  if world.textbox or world.choicebox then return end
+  if st.phase == "cast" and st.timer <= 0 then
+    st.phase = "bite"
+    st.timer = Fishing.BITE_FRAMES
+    if world.showEmote then world:showEmote(0, 0, Fishing.BITE_FRAMES) end
+    return
+  end
+  if st.phase == "bite" and st.timer <= 0 then return giveHooked(world, state) end
+  -- The timers run as the engine's do.
+  st.timer = st.timer - 1
+  if world.player then
+    world.player.spriteYOffset = (st.phase == "bite" and st.timer % 2 == 1) and 1 or 0
+  end
+end
+
+-- Whether a cast ended with no bite and nothing covers the map.
+local function castMissed(world, st)
+  return st and st.phase == "cast" and st.timer <= 0 and (st.outcome == "nibble" or st.outcome == "nofish")
+    and not (world.textbox or world.choicebox)
+end
+
 function Fishing.patchWorld(World, state)
   local rollFishing = Patch.original(World, "rollFishing")
   Patch.wrap(World, "rollFishing", function(self, rod, ...)
-    local outcome, wild = rollFishing(self, rod, ...)
-    if outcome ~= "nibble" then return outcome, wild end
-    local def = self.maps and self.map and self.maps[self.map.id]
-    local group = def and state.groups[def.fishGroup]
-    local item = Fishing.hookedItem(group, Fishing.RODS[rod] or rod, state.items, state.random or random)
-    local data = self.game and self.game.data
-    local itemDef = item and data and data.items and data.items[item]
-    if not itemDef then return outcome, wild end
-    -- The script's item operand is in Polished's numbering (ScriptLink
-    -- turns `verbosegiveitem` operands into engine ids).
-    state.hooked = itemDef.polishedIndex or itemDef.index
+    local outcome, wild = tryFish(self, rollFishing, rod, ...)
+    state.rod = rod
+    local hooked = outcome == "nibble" and hookedNumber(self, rod, state)
+    if not hooked then return outcome, wild end
+    state.hooked = hooked
     state.stats.items = state.stats.items + 1
     return "item", nil
   end)
@@ -161,36 +242,9 @@ function Fishing.patchWorld(World, state)
   local updateFishing = Patch.original(World, "updateFishing")
   Patch.wrap(World, "updateFishing", function(self, ...)
     local st = self.fishing
-    if not (st and st.outcome == "item") then return updateFishing(self, ...) end
-    if self.textbox or self.choicebox then return end
-    if st.phase == "cast" and st.timer <= 0 then
-      st.phase = "bite"
-      st.timer = Fishing.BITE_FRAMES
-      if self.showEmote then self:showEmote(0, 0, Fishing.BITE_FRAMES) end
-      return
-    end
-    if st.phase == "bite" and st.timer <= 0 then
-      self.fishing = nil
-      if self.player then
-        self.player.fishing, self.player.fishingState, self.player.spriteYOffset = nil, nil, 0
-      end
-      local index = state.hooked
-      state.hooked = nil
-      if index then
-        self.queuedScript = {
-          { op = "opentext" },
-          { op = "verbosegiveitem", item = index, quantity = 1, args = { index, 1 } },
-          { op = "closetext" },
-          { op = "end" },
-        }
-      end
-      return
-    end
-    -- The timers run as the engine's do.
-    st.timer = st.timer - 1
-    if self.player then
-      self.player.spriteYOffset = (st.phase == "bite" and st.timer % 2 == 1) and 1 or 0
-    end
+    if castMissed(self, st) then return Fishing.keepFishing(self, state.rod) end
+    if st and st.outcome == "item" then return updateItemCast(self, st, state) end
+    return updateFishing(self, ...)
   end)
 end
 

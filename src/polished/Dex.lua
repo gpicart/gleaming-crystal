@@ -179,6 +179,27 @@ function Dex:readIconRow(picRow, name, stats)
   return out
 end
 
+-- The markers a party or box icon carries (HeldItemIcons, four 8x8 tiles,
+-- HELDTYPE_*): an item, an item with no effect when held, a mail, a Berry.
+-- The sheet stacks them with the mail and the item first, the two rows the
+-- engine's own party menu knows (PartyMenu.heldMarkerRow).
+local HELD_ICON_TILES = { mail = 2, item = 0, inert = 1, berry = 3 }
+Dex.HELD_ICON_ROWS = { "mail", "item", "inert", "berry" }
+
+function Dex:writeHeldItemIcons()
+  local at = self:symbol("HeldItemIcons")
+  local bytes, rows = {}, {}
+  for index, kind in ipairs(Dex.HELD_ICON_ROWS) do
+    rows[kind] = index - 1
+    for _, byte in ipairs(self.rom:bytes(at.bank, at.address + HELD_ICON_TILES[kind] * 16, 16)) do
+      bytes[#bytes + 1] = byte
+    end
+  end
+  local relative = "icons/polished/held_item_markers.png"
+  self:write2bpp(bytes, 8, 8 * #Dex.HELD_ICON_ROWS, relative, true)
+  return { image = "assets/generated/" .. relative, width = 8, height = 8, rows = rows }
+end
+
 function Dex:extractIcons(results)
   self:beginStage("Icons")
   local stats = { images = 0, failures = 0 }
@@ -202,11 +223,7 @@ function Dex:extractIcons(results)
     end
     if index % 32 == 0 then self:tick("Icons", index, #rows) end
   end
-  -- The mail and item markers a party icon carries (two 8x8 tiles).
-  local markers = self:symbol("HeldItemIcons")
-  local relative = "icons/polished/held_item_markers.png"
-  self:write2bpp(self.rom:bytes(markers.bank, markers.address, 2 * 16), 8, 16, relative, true)
-  out.heldItem = { image = "assets/generated/" .. relative, width = 8, height = 8, mailRow = 0, itemRow = 1 }
+  out.heldItem = self:writeHeldItemIcons()
 
   self.iconStats = stats
   self:write("icons", out)

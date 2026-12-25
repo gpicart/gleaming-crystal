@@ -90,5 +90,13 @@ eq(M.iconEntry(formIcons, "URSALUNA", 2).icon, "ursaluna_bloodmoon.png", "form 2
 eq(M.iconEntry(formIcons, "URSALUNA", 0).icon, "ursaluna.png", "no form: the species'")
 eq(M.iconEntry(formIcons, "URSALUNA", 1).icon, "ursaluna.png", "the plain form: the species'")
 
+-- The aquarium's Pokemon: the icon, in the object's own colours.
+local swimmer = M.spriteFor({ sprite = "SPRITE_AQUARIUM_MON", monIcon = { species = 472 } }, { [472] = "GLISCOR" },
+  function() return nil end, polished)
+eq(swimmer and swimmer.image, "cache/gliscor.png", "a tank's Pokemon wears its icon")
+eq(swimmer and swimmer.id, "SPRITE_AQUARIUM_MON", "under the aquarium's sprite")
+eq(swimmer and swimmer.palette ~= "PAL_OW_PURPLE", true, "and not its own colours: the glass's are the object's")
+eq(M.isIcon({ sprite = "SPRITE_LASS" }), false, "a person is not an icon")
+
 print(("polished cart mon icons: %d/%d checks passed"):format(passed, total))
 if passed ~= total then os.exit(1) end

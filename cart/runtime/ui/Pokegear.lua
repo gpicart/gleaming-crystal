@@ -39,6 +39,7 @@
 local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or "cart/runtime")
   :gsub("^%./", ""):gsub("[/\\]", ".") .. ".Patch")
 local MODULE = ...
+local Players = require((MODULE:gsub("ui%.Pokegear$", "Players")))
 local Gbc = require((MODULE:gsub("Pokegear$", "Gbc")))
 local MapCells = require((MODULE:gsub("Pokegear$", "MapCells")))
 
@@ -1624,7 +1625,7 @@ function PG.applyDraw(K)
     if showPlayer and player and player.x then
       gear:loadPlayerIcon()
       if gear.playerIcon and not gear.polishedIconPal then
-        local index = ({ male = 1, female = 2, enby = 3 })[view.gender] or 1
+        local index = Players.row(view.gender).obj
         local pal = ui.obPals[index]
         if pal then gear.playerIcon:setObjPalette(pal, "polished:gear:" .. index) end
         gear.polishedIconPal = true
@@ -1913,11 +1914,7 @@ function PG.apply(mod, cache, Log)
 
   local state = { ui = ui, marks = marks, charmap = font.charmap }
   PG.state = state
-  function state.gender(save)
-    local g = save and save.player and save.player.gender
-    if g == "female" or g == "enby" then return g end
-    return "male"
-  end
+  state.gender = Players.key
   function state.daytime(hour)
     return (MapPalettes.clockDaytime(hour) or "DAY"):lower()
   end

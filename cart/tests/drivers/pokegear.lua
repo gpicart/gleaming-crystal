@@ -41,7 +41,7 @@ return function(game)
   end
   L.check(PG and PG.state, "the cart's Pokegear is on")
   local save = game.save
-  L.check(#FieldMoves.FLYPOINTS == 32, "Polished's 32 flypoints (%d)", #FieldMoves.FLYPOINTS)
+  L.check(#FieldMoves.FLYPOINTS == 33, "Polished's 33 flypoints (%d)", #FieldMoves.FLYPOINTS)
 
   game.world:warpToMapId("ROUTE_29", 50, 8, "down")
   L.U.wait(80)

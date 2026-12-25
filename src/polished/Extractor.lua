@@ -44,6 +44,7 @@ local Graphics = require(PACKAGE .. "Graphics")
 local Movie = require(PACKAGE .. "Movie")
 local Events = require(PACKAGE .. "Events")
 local BattleAnims = require(PACKAGE .. "BattleAnims")
+local CableCar = require(PACKAGE .. "CableCar")
 
 local Extractor = setmetatable({}, { __index = Base })
 Extractor.__index = Extractor
@@ -54,7 +55,7 @@ Extractor.__index = Extractor
 -- marts, encounters, trainers, Pokedex, landmarks, icons), and the rest
 -- (title, intro, credits, the graphics catalogue, audio, stubs).
 for _, mixin in ipairs({ World, Scripts, Pokemon, Moves, Items, Encounters, Trainers, Dex,
-    Graphics, Movie, Events, BattleAnims.Stage }) do
+    Graphics, Movie, Events, BattleAnims.Stage, CableCar }) do
   for name, method in pairs(mixin) do Extractor[name] = method end
 end
 

@@ -3,7 +3,7 @@
 --
 -- The engine's TrainerHouse.lua is Crystal's: Cal is the only opponent, and
 -- a Mystery Gift visitor (CAL2) is redirected to CAL3.  Polished picks one
--- of five opponents a day with three `callasm` routines of its own:
+-- of six opponents a day with three `callasm` routines of its own:
 --
 --   * .PickDailyTrainerHouseOpponent (the map's MAPCALLBACK_OBJECTS):
 --     wDailyTrainerHouseOpponent, 1 to NUM_TRAINER_HOUSE_OPPONENTS, drawn
@@ -31,11 +31,12 @@ TrainerHouseB1F.LOAD = ROUTINES["TrainerHouseReceptionistScript.LoadOpponentTrai
 -- the class's sprite (data/trainers/sprites.asm), and the check that makes
 -- the pick valid.
 TrainerHouseB1F.OPPONENTS = {
-  { name = "CAL", class = 2, id = 1, sprite = "SPRITE_CHRIS" },
-  { name = "CARRIE", class = 1, id = 1, sprite = "SPRITE_KRIS" },
+  { name = "CAL", class = 1, id = 1, sprite = "SPRITE_CHRIS" },
+  { name = "CARRIE", class = 2, id = 1, sprite = "SPRITE_KRIS" },
   { name = "JACKY", class = 3, id = 1, sprite = "SPRITE_CRYS" },
-  { name = "EN", class = 0x67, id = 4, sprite = "SPRITE_VETERAN_M", needs = "SpecialBirdsCheck" },
-  { name = "MADOKA", class = 0x68, id = 4, sprite = "SPRITE_VETERAN_F", needs = "SpecialBeastsCheck" },
+  { name = "EUNA", class = 4, id = 1, sprite = "SPRITE_BETA" },
+  { name = "EN", class = 0x68, id = 4, sprite = "SPRITE_VETERAN_M", needs = "SpecialBirdsCheck" },
+  { name = "MADOKA", class = 0x69, id = 4, sprite = "SPRITE_VETERAN_F", needs = "SpecialBeastsCheck" },
 }
 -- The room's opponent: the map's first object (TRAINERHOUSEB1F_OPPONENT).
 TrainerHouseB1F.OBJECT = 1
@@ -111,7 +112,7 @@ function TrainerHouseB1F.apply(mod, Log)
       ctx.vm.trainer = ctx.vm:lookupTrainer(opp.class, opp.id)
     end,
   }
-  if Log then Log.say("Trainer House: Polished's five daily opponents") end
+  if Log then Log.say("Trainer House: Polished's six daily opponents") end
   return true
 end
 

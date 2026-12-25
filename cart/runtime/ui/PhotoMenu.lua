@@ -1,12 +1,12 @@
 -- Polished's photo menu (InitGender, GenderMenu in engine/menus/intro_menu.asm):
--- "Which photo is on your Trainer Card?" over the three trainer card pics
--- (ChrisCardPic, KrisCardPic, CrysCardPic), the other two faded toward
--- white (ApplyWhiteTransparency), Left and Right to move, A to take it.
+-- "Which photo is on your Trainer Card?" over the four players' pics (CalPic,
+-- CarriePic, JackyPic, EunaPic since 3.3.0), the others faded toward white
+-- (ApplyWhiteTransparency), Left and Right to move, A to take it.
 -- Then the chosen player's pic and "So this is you?": No asks again.
 --
--- Drawn as three licence cards under the new game's bar
--- (docs/dev/last-screens-plan.md, decision 7): the card's picture and
--- the default name on each, the chosen one raised with a gold edge, Elm's
+-- Drawn as four licence cards under the new game's bar
+-- (docs/dev/last-screens-plan.md, decision 7): the player's picture and
+-- the default name on each, the band in their own colour, the chosen one raised with a gold edge, Elm's
 -- tab on the question's box.
 local Chrome = require("src.ui.gen2.Chrome")
 local CommonText = require("src.core.gen2.CommonText")
@@ -38,9 +38,9 @@ function PhotoMenu.faded(colors)
 end
 
 -- Left and Right stop at the ends (GenderMenu's .d_right / left arms).
-function PhotoMenu.move(index, key)
+function PhotoMenu.move(index, key, count)
   if key == "left" then return math.max(1, index - 1) end
-  if key == "right" then return math.min(3, index + 1) end
+  if key == "right" then return math.min(count, index + 1) end
   return index
 end
 
@@ -66,7 +66,7 @@ function PhotoMenu.new(game, opts)
   local palettes = game and game.data and game.data.gen2Palettes
   self.pics, self.colors = {}, {}
   for i, gender in ipairs(self.genders) do
-    local ok, img = pcall(Assets.image, opts.cards[gender])
+    local ok, img = pcall(Assets.image, opts.pics[gender])
     self.pics[i] = ok and img or nil
     self.colors[i] = Palettes.trainerColors(palettes, opts.classes[gender])
   end
@@ -78,23 +78,26 @@ function PhotoMenu:update()
   local input = self.game and self.game.input
   if not input then return end
   for _, key in ipairs({ "left", "right" }) do
-    if input:wasPressed(key) then self.index = PhotoMenu.move(self.index, key) end
+    if input:wasPressed(key) then self.index = PhotoMenu.move(self.index, key, #self.genders) end
   end
   if input:wasPressed("a") then
     if self.opts.onDone then self.opts.onDone(self.genders[self.index]) end
   end
 end
 
--- The three licences (docs/dev/last-screens-plan.md, decision 7):
--- { x, y, w, h, picked } each.  The picked one is raised two pixels.
-PhotoMenu.CARD_W, PhotoMenu.CARD_H, PhotoMenu.CARD_Y, PhotoMenu.CARD_GAP = 48, 71, 24, 4
-function PhotoMenu.cards(index)
+-- The licences (docs/dev/last-screens-plan.md, decision 7):
+-- { x, y, w, h, picked } each.  The picked one is raised a pixel.
+PhotoMenu.CARD_W, PhotoMenu.CARD_H, PhotoMenu.CARD_Y, PhotoMenu.CARD_GAP = 37, 71, 23, 2
+-- Where a card's picture starts in the 56 pixels of the trainer's: the
+-- widest player (Crys, arm out) stands between 9 and 46.
+PhotoMenu.CUT_X, PhotoMenu.PIC_H = 9, 56
+function PhotoMenu.cards(index, count)
   local out = {}
-  local total = 3 * PhotoMenu.CARD_W + 2 * PhotoMenu.CARD_GAP
-  local x0 = math.floor((160 - total) / 2)
-  for i = 1, 3 do
+  local step = PhotoMenu.CARD_W + PhotoMenu.CARD_GAP
+  local x0 = math.floor((160 - count * step + PhotoMenu.CARD_GAP) / 2)
+  for i = 1, count do
     local picked = i == index
-    out[i] = { x = x0 + (i - 1) * (PhotoMenu.CARD_W + PhotoMenu.CARD_GAP), y = PhotoMenu.CARD_Y - (picked and 2 or 0),
+    out[i] = { x = x0 + (i - 1) * step, y = PhotoMenu.CARD_Y - (picked and 1 or 0),
       w = PhotoMenu.CARD_W, h = PhotoMenu.CARD_H, picked = picked }
   end
   return out
@@ -102,14 +105,32 @@ end
 
 PhotoMenu.COL = {
   back = { 32, 36, 56 }, paper = { 248, 248, 248 }, faded = { 200, 206, 220 }, gold = { 240, 184, 40 },
-  band = { 48, 136, 216 }, bandOff = { 104, 116, 148 }, ink = { 24, 24, 32 }, grey = { 150, 156, 172 },
+  bandOff = { 104, 116, 148 }, ink = { 24, 24, 32 }, grey = { 150, 156, 172 },
   rule = { 200, 208, 220 }, key = { 240, 128, 32 },
+}
+-- The band by player: the colour each one wears on the map.
+PhotoMenu.BANDS = {
+  male = { 224, 72, 48 }, female = { 72, 96, 224 }, enby = { 48, 160, 72 }, beta = { 152, 72, 184 },
 }
 PhotoMenu.HINT = "A Choose"
 
--- The screen's draw list (ui/MonCard.lua's format): the bar, the three
--- licences with a { call = "pic", i } each, the default names.
-function PhotoMenu.list(index, names)
+-- One licence: the gold edge, the paper, the band, the picture, the name.
+local function licence(out, c, i, name, band, SmallFont)
+  local C = PhotoMenu.COL
+  if c.picked then out[#out + 1] = { rect = C.gold, x = c.x - 2, y = c.y - 2, w = c.w + 4, h = c.h + 4, r = 5 } end
+  out[#out + 1] = { rect = c.picked and C.paper or C.faded, x = c.x, y = c.y, w = c.w, h = c.h, r = 3 }
+  band = c.picked and band or C.bandOff
+  out[#out + 1] = { rect = band, x = c.x, y = c.y, w = c.w, h = 5, r = 3 }
+  out[#out + 1] = { rect = band, x = c.x, y = c.y + 3, w = c.w, h = 2 }
+  out[#out + 1] = { call = "pic", index = i, x = c.x, y = c.y + 5, w = c.w }
+  out[#out + 1] = { small = name, x = c.x + math.floor((c.w - SmallFont.width(name)) / 2), y = c.y + 63,
+    colour = c.picked and C.ink or C.grey }
+end
+
+-- The screen's draw list (ui/MonCard.lua's format): the bar, the
+-- licences with a { call = "pic", i } each, the default names.  `players`
+-- is the players' keys in order.
+function PhotoMenu.list(index, players, names)
   local MomentView = require(PhotoMenu.ROOT .. "ui.MomentView")
   local SmallFont = require(PhotoMenu.ROOT .. "ui.SmallFont")
   local C = PhotoMenu.COL
@@ -124,43 +145,41 @@ function PhotoMenu.list(index, names)
   out[#out + 1] = { small = "A", x = hx, y = MomentView.NOTE_Y, colour = C.key }
   out[#out + 1] = { small = "Choose", x = hx + SmallFont.width("A "), y = MomentView.NOTE_Y,
     colour = MomentView.COL.note }
-  for i, c in ipairs(PhotoMenu.cards(index)) do
-    if c.picked then out[#out + 1] = { rect = C.gold, x = c.x - 2, y = c.y - 2, w = c.w + 4, h = c.h + 4, r = 5 } end
-    out[#out + 1] = { rect = c.picked and C.paper or C.faded, x = c.x, y = c.y, w = c.w, h = c.h, r = 3 }
-    out[#out + 1] = { rect = c.picked and C.band or C.bandOff, x = c.x, y = c.y, w = c.w, h = 6, r = 3 }
-    out[#out + 1] = { rect = c.picked and C.band or C.bandOff, x = c.x, y = c.y + 3, w = c.w, h = 3 }
-    out[#out + 1] = { call = "pic", index = i, x = c.x + 4, y = c.y + 6 }
-    local name = (names or {})[i] or ""
-    out[#out + 1] = { small = name, x = c.x + math.floor((c.w - SmallFont.width(name)) / 2), y = c.y + 62,
-      colour = c.picked and C.ink or C.grey }
+  for i, c in ipairs(PhotoMenu.cards(index, #players)) do
+    licence(out, c, i, (names or {})[i] or "", PhotoMenu.BANDS[players[i]] or C.bandOff, SmallFont)
   end
   return out
 end
 PhotoMenu.ROOT = ((...) or "cart.runtime.ui.PhotoMenu"):gsub("ui%.PhotoMenu$", "")
+
+-- A card's picture, in its own colours or faded behind a veil of paper.
+function PhotoMenu:drawPic(d)
+  local G = love.graphics
+  local img = self.pics[d.index]
+  if not img then return end
+  local iw, ih = img:getDimensions()
+  self.quad = self.quad or G.newQuad(PhotoMenu.CUT_X, 0, d.w, PhotoMenu.PIC_H, iw, ih)
+  local picked = d.index == self.index
+  local colors = picked and self.colors[d.index] or PhotoMenu.faded(self.colors[d.index])
+  G.setColor(1, 1, 1, 1)
+  if colors and GbcPalette.available() then
+    GbcPalette.with(colors, function() G.draw(img, self.quad, d.x, d.y) end)
+  else
+    G.draw(img, self.quad, d.x, d.y)
+  end
+  if picked then return end
+  local f = PhotoMenu.COL.faded
+  G.setColor(f[1] / 255, f[2] / 255, f[3] / 255, 0.45)
+  G.rectangle("fill", d.x, d.y, d.w, PhotoMenu.PIC_H)
+end
 
 function PhotoMenu:drawPanel()
   local G = love.graphics
   local MomentView = require(PhotoMenu.ROOT .. "ui.MomentView")
   local names = {}
   for i, gender in ipairs(self.genders) do names[i] = (self.opts.names or {})[gender] or "" end
-  MomentView.draw(PhotoMenu.list(self.index, names), {
-    pic = function(d)
-      local img = self.pics[d.index]
-      if not img then return end
-      local colors = d.index == self.index and self.colors[d.index] or PhotoMenu.faded(self.colors[d.index])
-      G.setColor(1, 1, 1, 1)
-      if colors and GbcPalette.available() then
-        GbcPalette.with(colors, function() G.draw(img, d.x, d.y) end)
-      else
-        G.draw(img, d.x, d.y)
-      end
-      -- The two not chosen sit behind a veil of the card's paper.
-      if d.index ~= self.index then
-        local f = PhotoMenu.COL.faded
-        G.setColor(f[1] / 255, f[2] / 255, f[3] / 255, 0.45)
-        G.rectangle("fill", d.x, d.y, 40, 56)
-      end
-    end,
+  MomentView.draw(PhotoMenu.list(self.index, self.genders, names), {
+    pic = function(d) self:drawPic(d) end,
   })
   G.setColor(1, 1, 1, 1)
   Chrome.paletteBox(0, 12, 20, 6, PhotoMenu.WHITE)
@@ -193,7 +212,7 @@ function PhotoMenu.run(speech, data, NewGame, done)
     genders = NewGame.GENDERS,
     index = index,
     text = data.whichPhoto,
-    cards = data.cards,
+    pics = data.playerPics,
     classes = NewGame.PIC_CLASS,
     speech = speech,
     names = NewGame.DEFAULT_NAMES,

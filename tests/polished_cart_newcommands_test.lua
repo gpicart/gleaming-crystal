@@ -65,6 +65,19 @@ eq(out, "SINJOH_RUINS 9,5", "Dig comes out at the warp named")
 run({ op = "digmod", warp = 4, mapName = "SINJOH_RUINS", args = { 4, 2, 3 } })
 check(noted and noted:find("SINJOH_RUINS"), "no such warp: a note, and the old way out stays")
 
+-- memcall: the script three loadmems pointed at (bank, low, high).
+vm.scripts, vm.mem = { ["52:54a8"] = {} }, { [0xd194] = 0x52, [0xd195] = 0xa8, [0xd196] = 0x54 }
+local called
+local function calls(_, op, _, cmd) called = op .. " " .. tostring(cmd.script) end
+local function memcall(low)
+  local args = { low, 0xd1 }
+  link.call(calls, { vm = vm }, "memcall", args, { op = "memcall", args = args })
+end
+memcall(0x94)
+eq(called, "scall 52:54a8", "memcall runs the script left there")
+memcall(0x20)
+eq(called, "memcall nil", "no pointer: the engine's own")
+
 -- The routines.
 world = { mapScenes = {}, game = { save = { player = { gender = "female" } } } }
 callasm("CeruleanCityPrepareRoute24BridgeUnderfoot.thisasm")
@@ -100,6 +113,10 @@ eq(read(RAM.wVariableSprites + 4), 0x1c, "a variable sprite's slot")
 eq(read(RAM.wVariableSprites + 11), nil, "past the last slot: the script's own byte")
 eq(read(RAM.wPlayerState), 2, "on the bike")
 eq(read(RAM.wTimeOfDay), 3, "the evening")
+place.map, place.mapScenes = { id = "TOP" }, { TOP = 1, BOTTOM = 0 }
+eq(read(RAM.wCableCarGatesSceneID), 1, "the scene of the cable car station the player is in")
+place.map = { id = "BOTTOM" }
+eq(read(RAM.wCableCarGatesSceneID), 0, "each station has its own")
 eq(read(RAM.wJackFightCount), nil, "a script's byte is the VM's")
 
 local World = require("src.world.gen2.World")

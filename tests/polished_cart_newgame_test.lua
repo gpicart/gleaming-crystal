@@ -15,17 +15,25 @@ eq(NewGame.DEFAULT_NAMES.male, "Chris", "Chris")
 eq(NewGame.DEFAULT_NAMES.female, "Kris", "Kris")
 eq(NewGame.DEFAULT_NAMES.enby, "Crys", "Crys")
 eq(NewGame.PIC_CLASS.enby, "JACKY", "Crys's pic is JACKY's")
+eq(NewGame.DEFAULT_NAMES.beta, "Krys", "Krys")
+eq(NewGame.PIC_CLASS.beta, "EUNA", "Krys's pic is EUNA's")
 eq(NewGame.gender({ player = { gender = "enby" } }), "enby", "the third player")
+eq(NewGame.gender({ player = { gender = "beta" } }), "beta", "the fourth player")
 eq(NewGame.gender({ player = { gender = "female" } }), "female", "the second")
 eq(NewGame.gender({ player = {} }), "male", "no gender is the first")
 
--- Surfing: Polished has no SPRITE_SURF, each player rides a sheet of their own.
-eq(NewGame.surfSprite("surf", "male"), "SPRITE_CHRIS_SURF", "Chris surfs on SPRITE_CHRIS_SURF")
-eq(NewGame.surfSprite("surf", "female"), "SPRITE_KRIS_SURF", "Kris surfs on SPRITE_KRIS_SURF")
-eq(NewGame.surfSprite("surf", "enby"), "SPRITE_CRYS_SURF", "Crys surfs on SPRITE_CRYS_SURF")
-eq(NewGame.surfSprite("surf", nil), "SPRITE_CHRIS_SURF", "no gender surfs as the first")
-eq(NewGame.surfSprite("normal", "enby"), nil, "on foot is the engine's table")
-eq(NewGame.surfSprite("surf_pika", "male"), nil, "the surfing Pikachu stays the engine's")
+-- The players' sheets by state, and their numbers (wPlayerGender).
+local Players = dofile("cart/runtime/Players.lua")
+eq(Players.sprite("male", "surf"), "SPRITE_CHRIS_SURF", "Chris surfs on SPRITE_CHRIS_SURF")
+eq(Players.sprite("beta", "surf"), "SPRITE_BETA_SURF", "Krys surfs on SPRITE_BETA_SURF")
+eq(Players.sprite("enby", "run"), "SPRITE_CRYS_RUN", "Crys runs on SPRITE_CRYS_RUN")
+eq(Players.sprite(nil, "normal"), "SPRITE_CHRIS", "no gender walks as the first")
+eq(Players.sprite("male", "surf_pika"), nil, "the surfing Pikachu stays the engine's")
+for i, key in ipairs({ "male", "female", "enby", "beta" }) do
+  eq(Players.of({ player = { gender = key } }).number, i - 1, key .. " is the byte " .. i - 1)
+  eq(Players.isGirl(key), i % 2 == 0, key .. ": the byte's low bit is the pronoun")
+end
+eq(Players.key({ player = { gender = "nobody" } }), "male", "an unknown player is Chris")
 
 -- The speech's data: Elm's texts under Oak's keys, from the cache's root.
 local romText = { _ElmText1 = "Hello!{PROMPT}", _ElmText7 = "{PLAYER}, are you\nready?{DONE}",
@@ -35,8 +43,8 @@ eq(data.text._OakText1, "Hello!{PROMPT}", "ElmText1 as OakText1")
 eq(data.text._OakText7, "{PLAYER}, are you\nready?{DONE}", "ElmText7 as OakText7")
 eq(data.text._OakText2, nil, "a text the cache lacks stays the engine's")
 eq(data.oakPic, "mods/x/assets/generated/battle/trainers/prof_elm.png", "Elm's pic")
-eq(data.playerPicEnby, "mods/x/assets/generated/battle/trainers/jacky.png", "Crys's pic")
-eq(data.cards.enby, "mods/x/assets/generated/gfx/trainer_card/crys_card.png", "Crys's photo")
+eq(data.playerPics.enby, "mods/x/assets/generated/battle/trainers/jacky.png", "Crys's pic")
+eq(data.playerPics.beta, "mods/x/assets/generated/battle/trainers/euna.png", "Krys's pic")
 eq(data.demoSpecies, "GLACEON", "Glaceon")
 eq(data.soThisIsYou, "So this is you?{DONE}", "So this is you?")
 
@@ -60,10 +68,13 @@ eq(NewGame.monColors({}), nil, "no colours")
 -- The photo menu.
 local okP, PhotoMenu = pcall(dofile, "cart/runtime/ui/PhotoMenu.lua")
 if okP then
-  eq(PhotoMenu.move(1, "left"), 1, "Left stops at Chris")
-  eq(PhotoMenu.move(1, "right"), 2, "Right to Kris")
-  eq(PhotoMenu.move(3, "right"), 3, "Right stops at Crys")
-  eq(PhotoMenu.move(3, "left"), 2, "Left back to Kris")
+  eq(PhotoMenu.move(1, "left", 4), 1, "Left stops at Chris")
+  eq(PhotoMenu.move(1, "right", 4), 2, "Right to Kris")
+  eq(PhotoMenu.move(4, "right", 4), 4, "Right stops at Krys")
+  eq(PhotoMenu.move(3, "left", 4), 2, "Left back to Kris")
+  local cards = PhotoMenu.cards(4, 4)
+  eq(#cards, 4, "a card a player")
+  eq(cards[1].x - 2 >= 0 and cards[4].x + cards[4].w + 2 <= 160, true, "the four fit with the gold edge")
   -- ApplyWhiteTransparency: 31 stays 31, 0 goes to 16.
   local w = PhotoMenu.whiten({ 255, 0, 132 })
   eq(w[1], 255, "white stays white")

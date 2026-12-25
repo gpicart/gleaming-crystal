@@ -31,6 +31,7 @@ local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/
   :gsub("^%./", ""):gsub("[/\\]", ".") .. ".Patch")
 local HookOrder = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "HookOrder")
 local GiftBox = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "GiftBox")
+local Players = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "Players")
 local Addresses = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "Addresses")
 local NewCommands = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "NewCommands")
 local EngineMemory = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "EngineMemory")
@@ -1346,9 +1347,7 @@ function ScriptLink.new(env)
       return world and world.map and world.map.def and world.map.def.landmark or 0
     end
     if name == "PLAYERGENDER" then
-      local save = world and world.game and world.game.save
-      local gender = save and save.player and save.player.gender
-      return gender == "female" and 1 or 0
+      return Players.of(world and world.game and world.game.save).number
     end
     return 0 -- PKMN_JOURNALS, TRAINER_STARS: not kept yet
   end

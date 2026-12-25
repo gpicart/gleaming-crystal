@@ -145,15 +145,17 @@ return function(game)
   end
   L.say("room/items: %s", table.concat(rooms, ", "))
   L.check(roomy, "every pocket has room for every item that lives in it")
-  local held, strays = 0, {}
+  local held, holdOnly, strays = 0, 0, {}
   for id, def in pairs(items) do
     if type(def) == "table" and def.pocket == "HELD" then
       held = held + 1
+      if def.heldEffect == "HELD_NONE" then holdOnly = holdOnly + 1 end
       if tostring(id):find("BERRY", 1, true) or tostring(id):match("^X_") then strays[#strays + 1] = id end
     end
   end
-  L.check(held == 97 and #strays == 0,
-    "97 held items (88 with a held effect, 9 hold-only), no berry or X item (%d; %s)", held, table.concat(strays, " "))
+  L.check(held == 107 and holdOnly == 2 and #strays == 0,
+    "107 held items (105 with an effect, 2 hold-only), no berry or X item (%d, %d; %s)",
+    held, holdOnly, table.concat(strays, " "))
   for _, id in ipairs({ "LEFTOVERS", "EVERSTONE", "LUCKY_EGG", "STICK", "ARMOR_SUIT" }) do
     local pocket = items[id] and items[id].pocket
     L.check(pocket == "HELD", "%s is a held item (%s)", id, tostring(pocket))

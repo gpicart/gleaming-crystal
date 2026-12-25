@@ -2,13 +2,17 @@
 -- field of its own.
 --
 -- World:scriptReadMem answers a script's `readmem`; nil sends the VM to the
--- bytes the scripts wrote themselves.  Three of Polished 3.3.0's reads are
+-- bytes the scripts wrote themselves.  Four of Polished 3.3.0's reads are
 -- of bytes the engine owns, which the VM's store never saw:
 --
 --   wVariableSprites + n   who stands in a variable sprite's slot (the
 --                          Fighting Dojo's daily rematches)
 --   wPlayerState           on foot, on the bike, surfing (Route 18 West)
 --   wTimeOfDay             the period (Lyra's calls)
+--   wCableCarGatesSceneID  the scene of the cable car station the player
+--                          enters (its receptionist waits by the car).  The
+--                          two stations share the byte; the engine keeps one
+--                          for each, and a script only reads its own.
 local PREFIX = ((...) or "cart.runtime."):match("^(.-runtime%.)")
 local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or "cart/runtime")
   :gsub("^%./", ""):gsub("[/\\]", ".") .. ".Patch")
@@ -30,6 +34,8 @@ function EngineMemory.read(world, address, period)
     return EngineMemory.PLAYER_STATE[world.playerState or "normal"] or 0
   elseif address == RAM.wTimeOfDay then
     return EngineMemory.PERIOD[period()]
+  elseif address == RAM.wCableCarGatesSceneID then
+    return world.map and world.mapScenes and world.mapScenes[world.map.id] or 0
   end
   return nil
 end

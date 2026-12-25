@@ -367,7 +367,10 @@ function FieldMoveRules.apply(mod, cache, Log)
       local Options = package.loaded[OPTIONS]
       shoes = Options and Options.get(save, "autorun") or false
     end
-    return FieldMoveRules.step(ctx or {}, frames, bHeld, shoes) or engine
+    local step = FieldMoveRules.step(ctx or {}, frames, bHeld, shoes)
+    -- PlayerSheets.lua puts the running sheet on for it.
+    if ctx and ctx.player then ctx.player.cartRunning = step == FieldMoveRules.STEP.RUN and not ctx.onBike end
+    return step or engine
   end, HookOrder.of("movement.speed", "FieldMoveRules"))
 
   -- The questions.

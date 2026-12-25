@@ -848,6 +848,8 @@ STAGE_SYMBOLS = {
     "audio": ["Music", "SFX", "Cries", "PokemonCries", "WaveSamples", "Drumkits",
               # The record player: the music player's song titles.
               "SongInfo"],
+    # Polished 3.3.0 plan, PR 6: the cable car's ride (engine/events/cable_car.asm).
+    "cableCar": ["CableCarAssets", "CableCarPalettes"],
     # Phase 35, PR 2: side tables gen1recomp v0.4.7 reads from events.lua.
     "events": ["NonTrainerCallerNames"],
     # Polished's own Pokedex (docs/dev/pokedex-plan.md, PR 1): the

@@ -22,6 +22,8 @@
 --   3. On TOWN, ROUTE and ISOLATED maps, but for the roofSkipTilesets, the
 --      map group's roof pair for the period replaces colours 1 and 2 of the
 --      roof slot.
+--   4. A map with `usepaletteswap` rows changes some of the eight and gets
+--      one more for each rectangle (PaletteSwaps.lua).
 -- Overcast: `pal.overcastIndex(mapDef)` (Overcast.lua)
 -- answers GetOvercastIndex; on an overcast map the PAL_FOR_OVERCAST rule
 -- matches, the roofs come from OvercastRoofPals and the time-of-day sprite
@@ -50,6 +52,7 @@
 -- VAR_TIMEOFDAY), which is listed too.
 local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or "cart/runtime")
   :gsub("^%./", ""):gsub("[/\\]", ".") .. ".Patch")
+local PaletteSwaps = require((((...) or "cart.runtime."):match("^(.-runtime%.)") or "cart.runtime.") .. "PaletteSwaps")
 local MapPalettes = {}
 
 MapPalettes.TEXT_ROW = 8 -- the pool's text row; every period's 8th row is the same
@@ -193,13 +196,18 @@ local function roofApplies(pal, mapDef)
   return false
 end
 
+-- A map group's two roof colours for the period.
+local function roofPair(pal, mapDef, daytime, group)
+  local roofs = MapPalettes.overcast(pal, mapDef) ~= 0 and pal.overcastRoofs or pal.roofs
+  local roof = roofs and roofs[group]
+  return roof and ((daytime == "EVE" and roof.eve)
+    or (daytime == "NITE" and roof.nite) or roof.mornDay)
+end
+
 -- The map group's roof colours for the period, over the roof slot's two.
 function MapPalettes.applyRoof(pal, set, mapDef, daytime)
   if daytime == "DARK" or not roofApplies(pal, mapDef) then return end
-  local roofs = MapPalettes.overcast(pal, mapDef) ~= 0 and pal.overcastRoofs or pal.roofs
-  local roof = roofs and roofs[mapDef.group]
-  local pair = roof and ((daytime == "EVE" and roof.eve)
-    or (daytime == "NITE" and roof.nite) or roof.mornDay)
+  local pair = roofPair(pal, mapDef, daytime, mapDef.group)
   local slot = set[pal.roofSlot]
   if not (pair and pair[1] and pair[2] and slot) then return end
   slot[2] = { pair[1][1], pair[1][2], pair[1][3] }
@@ -228,7 +236,12 @@ function MapPalettes.bgSet(pal, mapDef, daytime)
   set[8] = copy4(pal.bg[MapPalettes.TEXT_ROW])
   MapPalettes.applySpecial(pal, set, mapDef, daytime)
   MapPalettes.applyRoof(pal, set, mapDef, daytime)
+  local look = mapDef.cartSwaps and { set = set, daytime = daytime,
+    overcast = MapPalettes.overcast(pal, mapDef) ~= 0,
+    roofPair = function(group) return roofPair(pal, mapDef, daytime, group) end }
+  if look then PaletteSwaps.base(mapDef.cartSwaps, look) end
   rememberBg(pal, set)
+  if look then PaletteSwaps.extend(mapDef.cartSwaps, look) end
   return set
 end
 

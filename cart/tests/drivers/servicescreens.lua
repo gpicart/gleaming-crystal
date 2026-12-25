@@ -7,7 +7,7 @@
 --    BattleTowerRoomMenu, so no script can open Crystal's level picker
 --    (decision 16).
 -- 2. The elevators: Goldenrod's department store (seven floors, from 1F),
---    Celadon's (six) and the Rocket Hideout's (no labels); every floor on
+--    Celadon's (five) and the Rocket Hideout's (no labels); every floor on
 --    one opaque screen, the current one marked, a ride to 5F, picking the
 --    current floor closes with no ride.
 -- 3. The Bank of Mom: a deposit capped at what you hold, a withdrawal capped
@@ -137,7 +137,7 @@ return function(game)
 
   menu, got = openElevator(game, lists, "CELADON_DEPT_STORE_3F")
   rows = ElevatorView.rows(menu)
-  L.check(#rows == 6, "Celadon: six floors (%d)", #rows)
+  L.check(#rows == 5, "Celadon: five floors (%d)", #rows)
   P.shot(game, "1-elevator-celadon")
   tap(game, "b")
   L.check(got.done and got.row == nil, "B closes the elevator")

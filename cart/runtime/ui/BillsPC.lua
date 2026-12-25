@@ -16,6 +16,7 @@ local Party = require((MODULE:gsub("BillsPC$", "Party")))
 local VaryColors = require((MODULE:gsub("BillsPC$", "VaryColors")))
 local ROOT = MODULE:gsub("ui%.BillsPC$", "")
 local Forms = require(ROOT .. "Forms")
+local HeldMark = require((MODULE:gsub("BillsPC$", "HeldMark")))
 local BoxView = require((MODULE:gsub("BillsPC$", "BoxView")))
 
 local BillsPC = {}
@@ -1004,14 +1005,14 @@ function BillsPC:drawPic(mon)
   SummaryMenu.drawPicBlock(host, image, { WHITE, c[2] or WHITE, c[3] or BLACK, BLACK }, nil, nil, trueColor)
 end
 
--- An item's mark (HeldItemIcons' item or mail) at pixel (x, y): the
+-- An item's mark (ui/HeldMark.lua) at pixel (x, y): the
 -- mon's at (64,24), the cursor's at (64,16).
 function BillsPC:drawItemMark(item, x, y)
-  local Mail = require("src.core.gen2.Mail")
   local record = self.ctx.icons and self.ctx.icons.heldItem
   local image = record and record.image and self:image(record.image)
   if not image then return end
-  local row = Mail.isMail(item) and 1 or 0
+  local data = self.game and self.game.data
+  local row = HeldMark.row(item, data and data.items) or HeldMark.ROWS.item
   local G = love.graphics
   local iw, ih = image:getDimensions()
   self.markQuad = self.markQuad or G.newQuad(0, 0, 8, 8, iw, ih)

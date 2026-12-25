@@ -30,7 +30,7 @@ return function(game)
   L.U.wait(30)
   for _, row in ipairs({
     { "AZALEA_TOWN", 15, 10, "Azalea's Wooper" },
-    { "ROUTE_39_BARN", 3, 6, "Moomoo" },
+    { "ROUTE_39_BARN", 6, 6, "Moomoo" },
     { "OLIVINE_LIGHTHOUSE_6F", 9, 8, "Amphy" },
     -- Their objects hide behind their event flags until the scenes show
     -- them; the driver shows them (stand-in, logged).
@@ -52,7 +52,7 @@ return function(game)
     end
     P.shot(game, row[1]:lower())
     if row[1] == "ROUTE_39_BARN" then
-      local moo = P.joined(P.talkAt(game, 3, 3, "Moomoo"))
+      local moo = P.joined(P.talkAt(game, 6, 3, "Moomoo"))
       L.check(moo:find("Moo", 1, true), "Moomoo answers (%s)", moo:sub(1, 60))
     end
   end
