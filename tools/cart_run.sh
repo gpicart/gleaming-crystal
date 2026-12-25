@@ -5,7 +5,7 @@
 #   tools/cart_run.sh <driver.lua>
 #
 # Environment:
-#   POLISHED_ROM   polishedcrystal-3.2.3.gbc.  Copied into the cart's baseroms/,
+#   POLISHED_ROM   polishedcrystal-3.3.0.gbc.  Copied into the cart's baseroms/,
 #                  which stands in for the launcher's import panel.  Optional
 #                  once a copy is there.
 #   CART_IDENTITY  the LOVE identity whose save directory holds the Crystal
@@ -51,9 +51,9 @@ SAVE_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/love/$IDENTITY"
 BASEROMS="$DIR/mods/gleaming_crystal/baseroms"
 if [ -n "${POLISHED_ROM:-}" ]; then
   mkdir -p "$BASEROMS"
-  cp "$POLISHED_ROM" "$BASEROMS/polishedcrystal-3.2.3.gbc"
+  cp "$POLISHED_ROM" "$BASEROMS/polishedcrystal-3.3.0.gbc"
 fi
-[ -f "$BASEROMS/polishedcrystal-3.2.3.gbc" ] \
+[ -f "$BASEROMS/polishedcrystal-3.3.0.gbc" ] \
   || { echo "no Polished ROM in the cart: set POLISHED_ROM" >&2; exit 2; }
 
 export SDL_AUDIODRIVER="${SDL_AUDIODRIVER:-dummy}"

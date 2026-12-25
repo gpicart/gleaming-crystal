@@ -38,11 +38,10 @@ local c = m.constants or {}
 
 -- The cache marker is built from this sha1 (rom-cache-v18-polished:<sha1>).
 eq(m.romSha1, "fd653cd1cef00c167c58b61b90bf8944ce02dfa1", "the 3.3.0 retail ROM's sha1")
--- The cart itself still asks for 3.2.3, with tools/rom_manifest_polishedcrystal.json:
--- it moves once the whole extractor reads 3.3.0 (docs/dev/polished-3-3-0-plan.md, PR 4).
 local cart = manifest("cart/manifest.json")
 local rom = (cart.required_imports or {})[1] or {}
-eq(rom.file, "polishedcrystal-3.2.3.gbc", "the cart asks the launcher for that ROM")
+eq(rom.file, "polishedcrystal-3.3.0.gbc", "the cart asks the launcher for that ROM")
+eq((rom.md5 or {})[1], "a2944e4b484a8c9381f2ba22b8376ad0", "by its MD5")
 eq(rom.size, 2097152, "a 2 MiB ROM")
 eq(m.generation, 2, "generation 2")
 eq(m.engine, "polished", "engine polished")

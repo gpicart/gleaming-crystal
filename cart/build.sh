@@ -36,5 +36,5 @@ ENGINE="${ENGINE:-$(cd "$OUT/../.." && pwd)}"
 [ -f "$ENGINE/src/link/Json.lua" ] \
   || { echo "no gen1recomp checkout found: set ENGINE=<gen1recomp>" >&2; exit 2; }
 (cd "$ROOT" && LUA_PATH="./?.lua;$ENGINE/?.lua;$ENGINE/?/init.lua;;" \
-  "$LUA" cart/manifest_to_lua.lua tools/rom_manifest_polishedcrystal.json "$OUT/polished/manifest.lua")
+  "$LUA" cart/manifest_to_lua.lua tools/rom_manifest_polishedcrystal_3_3_0.json "$OUT/polished/manifest.lua")
 if [ "$DEV" = 1 ]; then echo "built $OUT (dev: with the debug menu)"; else echo "built $OUT"; fi

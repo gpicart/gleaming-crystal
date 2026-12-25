@@ -123,7 +123,7 @@ return function(game)
   -- 2. The balls on the table.
   local balls = {}
   for _, npc in ipairs(world.npcs) do
-    if npc.def and npc.def.sprite == "SPRITE_BALL_CUT_FRUIT" then balls[#balls + 1] = npc end
+    if npc.def and npc.def.sprite == "SPRITE_BALL_CUT_TREE" then balls[#balls + 1] = npc end
     L.say("lab object %s at (%d,%d) script %s", tostring(npc.def and npc.def.sprite), npc.cellX,
       npc.cellY, tostring(npc.def and npc.def.script))
   end

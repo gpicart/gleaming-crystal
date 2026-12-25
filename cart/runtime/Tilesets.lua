@@ -22,6 +22,7 @@
 local here = ((...) or ""):match("^(.-)[^%.]+$") or ""
 if here == "" then here = "cart.runtime." end
 local TileAnims = require(here .. "TileAnims")
+local Log = require(here .. "Log")
 local HouseBlocks = require(here .. "HouseBlocks")
 local HouseArt = require(here .. "HouseArt")
 local TownArt = require(here .. "TownArt")
@@ -63,7 +64,9 @@ Tilesets.MAX_SHAPED = 256
 -- the ones in those blocks come first, so only tiles none of its maps draw
 -- are pushed over 255, where they simply get no shape (playtest,
 -- 2026-11-17: Ecruteak's Burned Tower; with Tilesets.SPLITS its tiles are
--- drawn on Ecruteak's own record only).
+-- drawn on Ecruteak's own record only).  When the drawn ones alone are too
+-- many the record gets no 3D shapes and `overShaped` says how many it had:
+-- in 2D nothing depends on them.
 function Tilesets.plan(def, shaped, used)
   local plan = Tilesets.planInOrder(def)
   if not shaped then
@@ -95,8 +98,8 @@ function Tilesets.plan(def, shaped, used)
     end
   end
   if nShaped > Tilesets.MAX_SHAPED then
-    error(("%s: %d tiles have a 3D shape, the voxel mod takes %d"):format(
-      tostring(def.id), nShaped, Tilesets.MAX_SHAPED), 0)
+    plan.shaped, plan.overShaped = 0, nShaped
+    return plan
   end
   for _, old in ipairs(rest) do order[#order + 1] = old end
   local newOf = {}
@@ -1175,6 +1178,10 @@ function Tilesets.convertAll(cache, encodeLua, shapedFor)
     local suffix = split or roofName
     local id = suffix and (def.id .. Tilesets.VARIANT_SEPARATOR .. suffix) or def.id
     local plan = Tilesets.plan(def, shapedFor and shapedFor(def.id) or nil, used[id] or {})
+    if plan.overShaped then
+      Log.say("%s stays flat in 3D: %d tiles have a shape, the voxel mod takes %d", id, plan.overShaped,
+        Tilesets.MAX_SHAPED)
+    end
     local base = def.id:lower():gsub("^tileset_", "")
       .. (suffix and (Tilesets.VARIANT_SEPARATOR .. suffix:lower()) or "")
     local image = Tilesets.IMAGE_DIR .. base .. ".png"

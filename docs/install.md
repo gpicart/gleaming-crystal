@@ -27,6 +27,8 @@ Crystal 1.1 is the base game the mod runs on. Give it to the launcher the usual 
 
 ## 3. The Polished Crystal 3.2.3 ROM
 
+> This page is for the 1.x releases. The branch `main` reads Polished Crystal 3.3.0 instead (`polishedcrystal-3.3.0.gbc`, SHA-1 `fd653cd1cef00c167c58b61b90bf8944ce02dfa1`) and cannot be played yet.
+
 The mod reads Polished Crystal **3.2.3** and no other version. Get it in one of these ways:
 
 - Download `polishedcrystal-3.2.3.gbc` from [Polished Crystal's v3.2.3 release](https://github.com/Rangi42/polishedcrystal/releases/tag/v3.2.3).

@@ -290,7 +290,7 @@ gen1recomp itself is not in this repository. The cart is pinned to its release v
 
 ### What this repository does not include
 
-- No ROM, no extracted game data, and no graphics, text or music from any game. The player supplies a ROM they own, and the data is extracted from it on their computer. What the repository does hold is names and addresses to find things in that ROM (`tools/rom_manifest_polishedcrystal.json`, made from Polished Crystal's public source) and saves the mod's own tests wrote; [docs/dev/audit.md](docs/dev/audit.md) lists them.
+- No ROM, no extracted game data, and no graphics, text or music from any game. The player supplies a ROM they own, and the data is extracted from it on their computer. What the repository does hold is names and addresses to find things in that ROM (`tools/rom_manifest_polishedcrystal_3_3_0.json`, made from Polished Crystal's public source) and saves the mod's own tests wrote; [docs/dev/audit.md](docs/dev/audit.md) lists them.
 - No Polished Crystal graphics, music, maps, text or data. Polished Crystal 3.2.3 is the ROM the player downloads or builds from Rangi42's public source; this project only reads it. What the mod does have is its own code for Polished's rules, written by reading that source, with Rangi42's OK. [docs/dev/audit.md](docs/dev/audit.md) is the check.
 
 ### ROMs
@@ -298,4 +298,5 @@ gen1recomp itself is not in this repository. The cart is pinned to its release v
 | Game | File | SHA-1 |
 | --- | --- | --- |
 | Pokemon Crystal 1.1, the base game, imported by gen1recomp | - | `f2f52230b536214ef7c9924f483392993e226cfb` |
-| Polished Crystal 3.2.3, given to the cart | `polishedcrystal-3.2.3.gbc` | `6930b48af5844d373e3c9130f26d6dd1084cf4ed` |
+| Polished Crystal 3.3.0, given to the cart on `main` | `polishedcrystal-3.3.0.gbc` | `fd653cd1cef00c167c58b61b90bf8944ce02dfa1` |
+| Polished Crystal 3.2.3, given to the cart of the 1.x releases | `polishedcrystal-3.2.3.gbc` | `6930b48af5844d373e3c9130f26d6dd1084cf4ed` |
