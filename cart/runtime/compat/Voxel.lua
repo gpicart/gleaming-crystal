@@ -1,8 +1,13 @@
 -- The cart beside Gmarc's Gen 2 Voxel Mod (docs/dev/phase23-plan.md).
 --
--- The voxel mod is optional: the cart lists it in `optional_dependencies`,
--- so when the player has it on it loads first, and this module finds it
--- through the engine's `mod.find`.  Nothing here runs without it, and none
+-- OFF in Gleaming 2.0 (docs/dev/voxel-off.md): the shapes, levels and models
+-- were made for Polished 3.2.3's tiles and maps and are not redone for 3.3.0.
+-- Voxel.ENABLED keeps this module out, and the manifest lists the mod under
+-- `conflicts`, so the launcher says so instead of drawing a broken 3D.
+--
+-- With it on, the voxel mod is optional: the cart lists it in
+-- `optional_dependencies`, so when the player has it on it loads first, and
+-- this module finds it through the engine's `mod.find`.  Nothing here runs without it, and none
 -- of the mod's code or data is in the cart: the cart only calls what the mod
 -- exports for other mods (`exports.profileExtensions`, apiVersion 1).
 --
@@ -19,6 +24,10 @@ local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/
 local Voxel = {}
 
 local here = ((...) or "cart.runtime.compat.Voxel"):match("^(.-)[^%.]+$")
+
+-- Whether the cart plays beside the voxel mod (docs/dev/voxel-off.md).
+Voxel.ENABLED = false
+Voxel.OFF_REASON = "3D is off in Gleaming 2.0"
 
 Voxel.MOD_ID = "gmarcs_gen2_voxel_mod"
 Voxel.API_VERSION = 1
@@ -44,6 +53,7 @@ end
 -- The mod's handle and API, or nil and why not.  `find` is the engine's
 -- `mod.find` (a handle {id, version, exports} or nil).
 function Voxel.find(find)
+  if not Voxel.ENABLED then return nil, Voxel.OFF_REASON end
   if type(find) ~= "function" then return nil, "this engine has no mod.find" end
   local ok, handle = pcall(find, Voxel.MOD_ID)
   if not ok then return nil, "mod.find failed: " .. tostring(handle) end

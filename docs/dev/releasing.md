@@ -13,7 +13,7 @@ with its files and its notes, and the owner publishes it.
    ceiling, every suite of `scripts/test.sh`, `tools/audit.sh`,
    `tools/public_check.sh`, the identity check).
 2. `cart/manifest.json` has the version, and `CHANGELOG.md` has its section
-   with the day's date in place of "Unreleased". The main menu prints the
+   with the day's date in place of "unreleased". The main menu prints the
    version from the manifest.
 3. The audit with the ROMs and a cache, which is the only check for copied
    Polished text (check 3d) and does not run in the CI:
@@ -60,26 +60,25 @@ with its files and its notes, and the owner publishes it.
 
 9. Install from the Release on a clean gen1recomp, through the `.g1rcart`,
    following `docs/install.md` to a new game and a save. The cartridge's
-   card installs both pins (Gleaming Crystal and the Voxel Mod at the
-   version `tools/voxel_mod.sh` names) and the game opens in 3D.
+   card installs its pin, Gleaming Crystal. Do it once more with 1.0.2, its
+   cartridge and the Voxel Mod installed first: the 2.0 cartridge has to start
+   beside them, with no 1.x save on its CONTINUE.
 10. The mod index (`bryanthaboi/gen1recomp-mod-index`): the mod's entry
     follows the Releases on its own, but the cart entry's `mods` pins name a
     zip hash, so each release sends the new
-    `dist/index-listing/carts/gpicart@gleaming_crystal/meta.json` in a pull
+    `dist/index-listing/carts/gpicart@gleaming_crystal_2/meta.json` in a pull
     request there. The first release also sent `mods/`.
 
-## A new version of the Voxel Mod
+## The two lines
 
-The cartridge pins Gmarc's Gen 2 Voxel Mod by version and zip sha256
-(`full-cart-plan.md`), so a newer Voxel Mod reaches cartridge players only
-through a release of Gleaming Crystal:
-
-1. In `tools/voxel_mod.sh`, set `VOXEL_VERSION`, `VOXEL_COMMIT` (the tag's
-   commit) and `VOXEL_SHA256` (`sha256sum` of the Release's
-   `gmarcs_gen2_voxel_mod-<version>.zip`), and `Voxel.TESTED` in
-   `cart/runtime/compat/Voxel.lua`. `tests/polished_cart_g1rcart_test.lua`
-   fails until the two versions agree.
-2. `tools/voxel_mod.sh` (it installs the new Release zip), then the voxel
-   drivers (`cart/tests/drivers/voxel*.lua`; `scripts/test.sh --audits`
-   runs the 3D audits) and `tools/voxel_reuse.py` if his models changed.
-3. Release as above: the new `.g1rcart` carries the new pin.
+- **2.x is released from `main`, 1.x from the branch `1.x`** (Polished 3.2.3
+  with the 3D view, fixes only). Both have the mod id `gleaming_crystal`; the
+  cartridges have ids of their own, `gleaming_crystal` for 1.x and
+  `gleaming_crystal_2` for 2.x, so their saves never mix.
+- **A 1.x Release after 2.0.0 must not become GitHub's "latest"**: untick "Set
+  as the latest release". The README links `/releases/latest/`, and the
+  launcher's update for the mod alone reads it.
+- **2.0.0 is an update a 1.x player of the zip is offered.** The notes open
+  with what it asks of them: the 3.3.0 ROM, a new save, the Voxel Mod off.
+- The Voxel Mod's pin belongs to the 1.x line; that branch's copy of this page
+  says how to move it. On `main` the 3D is off ([voxel-off.md](voxel-off.md)).

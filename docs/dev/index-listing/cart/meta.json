@@ -1,8 +1,8 @@
 {
-  "id": "gleaming_crystal",
-  "title": "Gleaming Crystal",
+  "id": "gleaming_crystal_2",
+  "title": "Gleaming Crystal 2",
   "author": "gpicart",
-  "tags": ["cart", "crystal", "polished crystal", "3d", "voxel", "ui", "johto", "kanto"],
+  "tags": ["cart", "crystal", "polished crystal", "ui", "johto", "kanto"],
   "repo": "https://github.com/gpicart/gleaming-crystal",
   "github": "gpicart/gleaming-crystal",
   "downloadURL": "https://github.com/gpicart/gleaming-crystal/releases/latest/download/cart-gleaming_crystal.zip",

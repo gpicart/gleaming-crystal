@@ -168,7 +168,7 @@ if [ "$PACK" = 1 ]; then
 ## Where a save goes (Windows)
 
 1. Close the game.
-2. Open the game's save folder: `%APPDATA%\pokemon-love2d\saves\cart_gleaming_crystal\`
+2. Open the game's save folder: `%APPDATA%\pokemon-love2d\saves\cart_gleaming_crystal_2\`
    (with `love.exe` instead of the packaged game: `%APPDATA%\LOVE\pokemon-love2d\...`).
    The slots are `slot1.lua`, `slot2.lua` and so on.
 3. Copy the slot you want to replace somewhere safe (it is your own game).

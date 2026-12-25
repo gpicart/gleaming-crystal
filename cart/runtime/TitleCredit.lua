@@ -21,10 +21,12 @@
 -- The logo's wordmark reads GLEAMING CRYSTAL (gpicart, 2026-11-17): "POLISHED"
 -- is a strip of 8 letters on the logo's last row, white strokes in a pink
 -- outline; "GLEAMING" has 8 letters too and is drawn in the same strokes
--- (L, E, I and A as Polished's; G, M and N new), right-aligned where
--- POLISHED ended.  On the colour screen its letters fade from white to gold
--- top to bottom, and once the entrance has landed a glint crosses it every
--- few seconds and ends in a sparkle (TitleCredit.patchTitle).
+-- (L, E, I and A as Polished's; G, M and N new).  Since 2.0 (gpicart,
+-- 2026-12-25) the ribbon reads GLEAMING CRYSTAL 2.0: GLEAMING and Polished's
+-- own CRYSTAL sit SHIFT pixels further left and a plate with the number
+-- follows them, clear of the TM.  On the colour screen the letters of GLEAMING
+-- and the number fade from white to gold top to bottom, and once the entrance
+-- has landed a glint crosses GLEAMING every few seconds and ends in a sparkle (TitleCredit.patchTitle).
 local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or "cart/runtime")
   :gsub("^%./", ""):gsub("[/\\]", ".") .. ".Patch")
 local TitleCredit = {}
@@ -71,8 +73,12 @@ TitleCredit.GLYPHS = {
 -- The wordmark: 6 rows inside a 1-pixel outline, '.' a stroke, '#' outline.
 TitleCredit.WORD = "GLEAMING"
 TitleCredit.WORD_Y = 64          -- the logo's last row on the screen
-TitleCredit.WORD_RIGHT = 84      -- POLISHED's last outline column
-TitleCredit.WORD_CLEAR = { 37, 85 }
+TitleCredit.WORD_CLEAR = { 37, 85 }     -- the columns POLISHED takes on the ROM's logo
+TitleCredit.CRYSTAL_SPAN = { 86, 126 }  -- and CRYSTAL
+TitleCredit.SHIFT = 9                   -- both go this far left, for the number
+TitleCredit.WORD_RIGHT = 84 - TitleCredit.SHIFT  -- GLEAMING's last outline column
+TitleCredit.NUMBER = "2.0"
+TitleCredit.NUMBER_X = 119              -- the number's first outline column
 TitleCredit.WORD_GLYPHS = {
   G = { "#....", "..###", "..#..", "..#..", "..##.", "#...." },
   L = { "..##", "..##", "..##", "..##", "..##", "...." },
@@ -81,6 +87,9 @@ TitleCredit.WORD_GLYPHS = {
   M = { "..#.#..", "...#...", ".......", "..#.#..", "..###..", "..###.." },
   I = { "..", "..", "..", "..", "..", ".." },
   N = { "..##..", "...#..", "..#...", "..##..", "..##..", "..##.." },
+  ["2"] = { "....#", "###..", "##..#", "#..##", "..###", "....." },
+  ["0"] = { "#...#", "..#..", "..#..", "..#..", "..#..", "#...#" },
+  ["."] = { "##", "##", "##", "##", "..", ".." },
 }
 -- Stroke colours by row on the colour screen: white to gold.
 TitleCredit.GOLD_ROWS = {
@@ -171,42 +180,71 @@ function TitleCredit.inks(image, y)
   return counts[1].color, (counts[2] or counts[1]).color
 end
 
--- Redraws the wordmark on `image`: outline and stroke colours read back
--- from POLISHED (most and second most common on its rows), gold rows when
--- `gold` (the colour screen).
-function TitleCredit.drawWordmark(image, gold, word)
+-- The ribbon's outline and stroke colours, read back from POLISHED: the most
+-- and second most common opaque ones on its rows.  Nil without a logo.
+local function ribbonColours(image)
   local y, clear = TitleCredit.WORD_Y, TitleCredit.WORD_CLEAR
-  local counts = {}
+  local counts, list = {}, {}
   for py = y, y + 7 do
     for px = clear[1] + 4, clear[2] - 1 do
       local c = { image:getPixel(px, py) }
       if c[4] > 0 then
         local key = table.concat(c, ",")
-        counts[key] = counts[key] or { color = c, n = 0 }
+        if not counts[key] then
+          counts[key] = { color = c, n = 0 }
+          list[#list + 1] = counts[key]
+        end
         counts[key].n = counts[key].n + 1
       end
     end
   end
-  local list = {}
-  for _, entry in pairs(counts) do list[#list + 1] = entry end
   table.sort(list, function(a, b) return a.n > b.n end)
-  if not list[2] then return false end
-  local outline, stroke = list[1].color, list[2].color
+  if not list[2] then return nil end
+  return list[1].color, list[2].color
+end
+
+-- Moves CRYSTAL SHIFT pixels left and clears what POLISHED and it covered.
+-- The one column left open between the two words shows the crystal behind
+-- them, whose colour there is the one just above the ribbon.
+local function moveCrystal(image)
+  local y, span, shift = TitleCredit.WORD_Y, TitleCredit.CRYSTAL_SPAN, TitleCredit.SHIFT
+  local gap = TitleCredit.WORD_RIGHT + 1
   for py = y, y + 7 do
-    for px = clear[1], clear[2] do image:setPixel(px, py, 0, 0, 0, 0) end
+    local row = {}
+    for px = span[1], span[2] do row[px] = { image:getPixel(px, py) } end
+    for px = TitleCredit.WORD_CLEAR[1], span[2] do image:setPixel(px, py, 0, 0, 0, 0) end
+    for px = span[1], span[2] do
+      local c = row[px]
+      image:setPixel(px - shift, py, c[1], c[2], c[3], c[4])
+    end
+    image:setPixel(gap, py, image:getPixel(gap, y - 1))
   end
-  local art = TitleCredit.wordmark(word)
-  local x0 = TitleCredit.WORD_RIGHT - #art[1] + 1
-  for row, line in ipairs(art) do
+end
+
+-- Draws `word` in the ribbon's letters from column `x0`; `gold` colours the
+-- strokes by row.
+local function stamp(image, word, x0, outline, stroke, gold)
+  for row, line in ipairs(TitleCredit.wordmark(word)) do
     for col = 1, #line do
       local c = outline
       if line:sub(col, col) == "." then
         local g = gold and TitleCredit.GOLD_ROWS[row - 1]
         c = g and { g[1] / 255, g[2] / 255, g[3] / 255, 1 } or stroke
       end
-      image:setPixel(x0 + col - 1, y + row - 1, c[1], c[2], c[3], c[4])
+      image:setPixel(x0 + col - 1, TitleCredit.WORD_Y + row - 1, c[1], c[2], c[3], c[4])
     end
   end
+end
+
+-- Redraws the ribbon on `image` as GLEAMING CRYSTAL 2.0, in its own colours,
+-- with gold rows when `gold` (the colour screen).  False without a logo.
+function TitleCredit.drawWordmark(image, gold, word)
+  local outline, stroke = ribbonColours(image)
+  if not outline then return false end
+  word = word or TitleCredit.WORD
+  moveCrystal(image)
+  stamp(image, word, TitleCredit.WORD_RIGHT - #TitleCredit.wordmark(word)[1] + 1, outline, stroke, gold)
+  stamp(image, TitleCredit.NUMBER, TitleCredit.NUMBER_X, outline, stroke, gold)
   return true
 end
 
@@ -271,7 +309,7 @@ end
 TitleCredit.PERIOD = 300
 TitleCredit.SPEED = 1.5
 TitleCredit.BAND = 4
-TitleCredit.SPARKLE = { 86, 63 }
+TitleCredit.SPARKLE = { 77, 63 }
 TitleCredit.SPARKLE_FRAMES = 24
 
 -- What the glint draws at `frame` of its period: { x, y, shade } with

@@ -17,7 +17,9 @@
 #                               the voxelaudit driver over every map (LOVE,
 #                               POLISHED_ROM and CRYSTAL_ROM, Gmarc's mod
 #                               from tools/voxel_mod.sh; a few minutes),
-#                               then tools/voxel_shapes.py on its grids
+#                               then tools/voxel_shapes.py on its grids.
+#                               With the 3D off (docs/dev/voxel-off.md)
+#                               these two only say so
 #
 # LUA overrides the interpreter (luajit by default).  ENGINE overrides the
 # gen1recomp checkout (.upstream by default).  POKEPORT_POLISHED_CACHE points
@@ -91,7 +93,7 @@ run "Cart: tileset conversion and palettes" "$LUA" tests/polished_cart_tilesets_
 run "Cart: Polished's tile animations (tile anims plan)" "$LUA" tests/polished_cart_tile_anims_test.lua
 run "Cart: the engine patches go through Patch (phase 38)" "$LUA" tests/polished_cart_patch_test.lua
 run "Cart: the engine the cart was written for (phase 38)" "$LUA" tests/polished_cart_engine_check_test.lua
-run "Cart: the cartridge, sealed+ with the Voxel Mod pinned (full cart plan)" "$LUA" tests/polished_cart_g1rcart_test.lua
+run "Cart: the cartridge, sealed+ with one pin (full cart plan)" "$LUA" tests/polished_cart_g1rcart_test.lua
 run "Cart: the save guard, plain Crystal's saves not converted (phase 38)" "$LUA" tests/polished_cart_save_guard_test.lua
 run "Cart: older cache formats removed (phase 38)" "$LUA" tests/polished_cart_cache_test.lua
 run "Cart: map events" "$LUA" tests/polished_cart_world_test.lua
@@ -386,7 +388,10 @@ coverage_rom() {
 }
 run "Audits: coverage against the ROM (auto-audits PR 5; needs a cache, skips without one)" coverage_rom
 
+# Whether the cart plays beside the voxel mod (docs/dev/voxel-off.md).
+voxel_on() { grep -q '^Voxel.ENABLED = true' cart/runtime/compat/Voxel.lua; }
 voxel_suspects() {
+  voxel_on || { echo "3D suspects: skipped (the 3D is off: docs/dev/voxel-off.md)"; return 0; }
   [ -n "${POLISHED_ROM:-}" ] && [ -n "${CRYSTAL_ROM:-}" ] \
     || { echo "the suspects need POLISHED_ROM and CRYSTAL_ROM" >&2; return 1; }
   [ -d "$ENGINE/mods/gmarcs_gen2_voxel_mod" ] \
@@ -400,6 +405,7 @@ voxel_suspects() {
 # on neither tools/voxel_shapes_allow.txt nor tools/voxel_shapes_baseline.txt
 # fails.
 voxel_shapes() {
+  voxel_on || { echo "3D shapes: skipped (the 3D is off: docs/dev/voxel-off.md)"; return 0; }
   ls "$AUDIT_DIR"/voxel-grid-*.txt >/dev/null 2>&1 \
     || { echo "no grids in $AUDIT_DIR: the suspects' run did not finish" >&2; return 1; }
   python3 tools/voxel_shapes.py "$AUDIT_DIR" "$POKEPORT_POLISHED_CACHE" \

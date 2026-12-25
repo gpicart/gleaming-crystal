@@ -5,7 +5,7 @@
 -- CreditsScript, which is Game Freak's Crystal staff.  The cart keeps that
 -- roll and adds one act before its copyright tail: Gleaming Crystal, based on
 -- Polished Crystal by Rangi42 and its contributors (the fork guidelines' first
--- point), and based on gen1recomp in its licence's own sentence, the same
+-- point), each with the version it is, and based on gen1recomp in its licence's own sentence, the same
 -- way the README credits both.
 local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or "cart/runtime")
   :gsub("^%./", ""):gsub("[/\\]", ".") .. ".Patch")
@@ -13,11 +13,11 @@ local Credits = {}
 
 -- Each line at most 20 tiles, centred by leading spaces as the engine's are.
 Credits.LINES = {
-  GLEAMING = "  GLEAMING CRYSTAL",
+  GLEAMING = " GLEAMING CRYSTAL 2",
   MOD_BY = "       MOD BY",
   AUTHOR = "       GPICART",
   BASED_ON = "      BASED ON",
-  POLISHED = "  POLISHED CRYSTAL",
+  POLISHED = "POLISHED CRYSTAL 3.3",
   RANGI = "      RANGI42",
   CONTRIBUTORS = "  AND CONTRIBUTORS",
   -- gen1recomp's licence asks for this sentence in any in-app credits

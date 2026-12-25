@@ -1,27 +1,27 @@
 # My extras
 
-Gleaming Crystal is Polished Crystal 3.2.3, plus a large set of things that are not in the ROM: this page is long because there are many. They are mine: some I first designed for an earlier Polished Crystal project of mine, the rest for this one. Everything on this page is new content and new options; the [differences](differences.md) page covers the places where the ROM's own game plays another way.
+Gleaming Crystal is Polished Crystal 3.3.0, plus a large set of things that are not in the ROM: this page is long because there are many. They are mine: some I first designed for an earlier Polished Crystal project of mine, the rest for this one. Everything on this page is new content and new options; the [differences](differences.md) page covers the places where the ROM's own game plays another way.
 
 ## Switching them off
 
 A new game asks: **EXTRAS** is a row of the play style screen, with ON picked. Later, it is **OPTIONS → GLEAMING → EXTRAS** (in a game, from the START menu's OPTIONS). OFF takes away the extras you would meet without looking for them:
 
 - Cap and Laser are gone from every map, and their scenes do not start.
-- Palmer and Thorton bring random teams from their facility's pool, as in 3.2.3.
+- Palmer and Thorton bring random teams from their facility's pool, as in Polished.
 - The daily alpha, the wandering trainer and the Champion's challenger do not appear.
 - There is no daily weather, no outbreak and no daily mission (the Pokémon Centers' boards say the EXTRAS are off).
-- Red, Yellow and Spark keep their Pikachu to themselves, and the Yellow Forest has none of them, as in 3.2.3.
+- Red, Yellow and Spark keep their Pikachu to themselves, and the Yellow Forest has none of them, as in Polished.
 - There are no Team Rocket heists, and every Rocket has Polished's team.
 - There is no house: the field is a field again and the estate agent is not there (a house you bought stays bought, with all it holds).
 - The weekly cup's steward is not there, and the Seagallop sailor does not sail to Trial Isle (its annex's door, the Battle Hall and the Battle Arcade, is a wall if you are already there).
 - Trainers have only Polished's shinies, and the rivals' Pokémon have no nicknames.
 - Lyra, Cap and Laser make no calls and give no tips.
-- The League does not open the Ruins of Alph's small chamber and the Embedded Tower: only the 28 Unown do, as in 3.2.3.
+- The League does not open the Ruins of Alph's small chamber and the Embedded Tower: only the 28 Unown do, as in Polished.
 - Achievements pay nothing (a tier passed then is paid once EXTRAS is on), COMPLETION leaves out the extras' rows and the GUIDE hides their entries.
 
 You can switch it at any time. A rival battle you have already fought stays fought.
 
-The rest of the extras are only met by walking up to them (a door, a sailor, a person you talk to) or by changing an option, so with EXTRAS off, them unvisited and the other options at their defaults the game plays as Polished Crystal's authors made it, drawn with GleamingUI's screens (the [README](../README.md#customize-your-experience) says how to bring back Polished's menu and frames). Two exceptions: the islanders' lines in the Orange Islands stay on, as they speak where 3.2.3 has empty houses and placeholder lines; and Trial Isle closes with EXTRAS off (the Seagallop sailor leaves it off his menu, the annex's door is a wall), though you only meet it by asking for it.
+The rest of the extras are only met by walking up to them (a door, a sailor, a person you talk to) or by changing an option, so with EXTRAS off, them unvisited and the other options at their defaults the game plays as Polished Crystal's authors made it, drawn with GleamingUI's screens (the [README](../README.md#customize-your-experience) says how to bring back Polished's menu and frames). Two exceptions: the islanders' lines in the Orange Islands stay on, as they speak where Polished has empty houses and placeholder lines; and Trial Isle closes with EXTRAS off (the Seagallop sailor leaves it off his menu, the annex's door is a wall), though you only meet it by asking for it.
 
 ## The rivals
 
@@ -36,8 +36,8 @@ Both are bosses for the DIFFICULTY and LEVEL SCALING options.
 - **Four Orange gyms**: Rudy behind Shamouti's Merchant door, Luana behind Valencia's locked door, Danny and Cissy on the Fire and Lightning shrine roofs. Each has three trainers, a badge and a TM. Rudy, Luana and Danny take any order; Cissy waits for the other three badges. Rudy's gym is a lagoon of its own: wooden walkways zigzag over the water, a trainer on each, up to his round platform at the back. To reach them: Valencia is a ferry ride from the gate on Beautiful Beach, offered once Prof. Ivy has given you a Pokemon in Shamouti's Pokemon Center; Fire, Ice and Lightning Islands lie off Shamouti Coast (Shamouti Tunnel, then Warm Beach and south), reached by Surf; each is a cave whose far exit leads up to the shrine roof. Each takes two warps: the first one in from the door, then the way out to the roof (in Fire Island, mind the hole beside that way out, which drops you back by the door; the cave's old maze is still there, but not needed). The Tourist Center's guide names every gym you still miss and the way there, and once you have all four, Drake. The islands play Sun and Moon's battle themes for their trainers and wild Pokemon, and the four leaders fight to Sun and Moon's Elite Four theme (there is no Sun and Moon gym leader theme).
 - **Drake, the Orange League's champion**, waits on Ice Island's shrine roof, past a Skier and a Boarder with Ice teams at levels 64 to 66. He fights only once you have the four Orange badges (before, he tells you how many you have), with six Pokemon at 70 to 73 led by a Ditto and closed by a Dragonite. Beat him for the Orange League's trophy (DRAKE on RECORDS 2 and a trophy in the case), the prize money and three Max Revives. He is a boss for DIFFICULTY, LEVEL SCALING and RETRY BOSSES, and after Red he takes a daily rematch at 78 to 80, as the leaders do.
 - **The three treasures and Melody's song**: beside the shrine on Fire, Ice and Lightning Island's roofs stands its guardian. Until you have caught or defeated his island's bird he tells you where it is: Moltres deep in Cinnabar Volcano, Articuno in the Seafoam Islands, Zapdos on Route 10 by the Power Plant. Once you have, he opens the shrine and gives you its treasure, a key item: the Fire Relic, the Ice Relic and the Volt Relic. Read a shrine and it is shut, or open once its treasure is yours. Melody, a festival maiden in the Shamouti Shrine Ruins by the altar, tells the legend of the three guardians and the beast of the sea until you bring her the three treasures. Then she plays the song: if you have not caught Lugia it comes down to the ruins for a battle at level 75 (this is the way to Lugia if you defeated the birds instead of catching them, so Lawrence never comes); caught there, the Whirl Islands' Lugia is gone too. The song is spent for the day whatever happens, so if Lugia flees or faints, come back tomorrow. Once Lugia is yours, she gives you her Shell Bell and a Master Ball. The treasures stay in your bag as mementos.
-- **The islanders**: the lines 3.2.3 leaves as placeholders are spoken (Noisy Forest's boy who lost his Pikablu tells his story if you find him in the forest before he stops you on Rocky Beach), fourteen islanders live in the empty houses and the hotel, the trainer card has an ORANGE page for the four badges, and the leaders take daily rematches once Red is beaten.
-- **Shamouti's Exeggutor and the caves in 3D**: the Alolan Exeggutor blocking Shamouti Tunnel is drawn as tall as in Polished, its green crown over a brown trunk, in 2D and 3D. With Gmarc's Gen 2 Voxel Mod the tunnel's mouth, Warm Beach's and the island caves' on Shamouti Coast are arches in the rock.
+- **The islanders**: the lines Polished leaves as placeholders are spoken (Noisy Forest's boy who lost his Pikablu tells his story if you find him in the forest before he stops you on Rocky Beach), fourteen islanders live in the empty houses and the hotel, the trainer card has an ORANGE page for the four badges, and the leaders take daily rematches once Red is beaten.
+- **Shamouti's Exeggutor**: the Alolan Exeggutor blocking Shamouti Tunnel is drawn as tall as in Polished, its green crown over a brown trunk.
 
 ## Super Fly
 
@@ -48,8 +48,6 @@ Amelia, the girl who gave HM02 Fly away in her Route 16 house years ago (the hou
 The Seagallop sailor in Vermilion's ferry gate sails to a new island with a tower of ten floors: Trial Isle is a row of his menu, beside the places your tickets open (Shamouti Isle, Navel Rock, Faraway Isle), and you come back from it on his ferry, as from the other islands. With EXTRAS off he does not offer it. Each floor has three doors, and behind each is a trainer, a wild Pokemon, a nurse or an item, named before you go in; a ??? door holds a surprise (a Battle Point vendor, a hard trainer, a strong wild Pokemon, a trainee nurse, or nothing). Floors 5 and 10 have bosses: on floor 5 a gym leader of Johto or Kanto, Blue or Yellow; on floor 10 one of the Elite Four, Lance, Red, Green, Cap or Laser. Each boss has their own lines when you meet them and when you win, and the rivals bring the team of their latest, biggest battle with you. Levels follow your party, Battle Points are paid room by room (double if you leave the bag behind), and there is no blacking out: a lost run ends. A run can be saved and resumed in a hallway, the records are on the lobby's sign, and winning floor 10 gives one of three strong Pokemon at level 10. While your Pokedex lacks a starter of Kanto or Johto (Bulbasaur, Charmander, Squirtle, Chikorita, Cyndaquil, Totodile), the third of the three is one of them, with its hidden ability.
 
 Behind a door you see the room first. It is empty for a moment; then whoever is behind the door (a trainer, a boss, the nurse, the trainee or the vendor) comes in by the door at the back, walks down to face you and speaks, and the battle starts. A boss stops a moment before speaking. After a battle you win, the opponent walks back out the way they came. An item room has its three Poké Balls on the floor when you arrive, and a wild Pokemon jumps out of an empty room after a line.
-
-With Gmarc's Gen 2 Voxel Mod and GYM FIELD on, the battles in the tower's rooms and in the annex's Battle Hall and Battle Arcade are fought on a field in the tower's own look: the room's blue floor carried out wide with its big Poké Ball in the middle, the back wall and its door behind your opponent, and the pink pads and consoles at the sides.
 
 ## The Battle Hall and the Battle Arcade
 
@@ -78,15 +76,15 @@ On Trial Isle, south of the tower, a second building (the annex) holds two new f
 
 As in the tower, between battles you stay in the battle room: after the Hall's or the Arcade's line the next opponent comes in by the door at the back and walks down to face you, the brains a moment slower, and after a battle you win walks back out.
 
-For a player of Platinum: everything is at level 50 as in the Tower, and the opponents and sets are the ROM's Battle Tower pool. Some types have few species there (Dragon has three), so the Hall repeats species more than Platinum's does. Argenta's and Dahlia's Platinum teams are not Pokemon of Polished Crystal 3.2.3. They bring sets of the pool chosen by theme: Ghosts for Argenta, and Fairy and Dragon types for Dahlia.
+For a player of Platinum: everything is at level 50 as in the Tower, and the opponents and sets are the ROM's Battle Tower pool. Some types have few species there (Dragon has three), so the Hall repeats species more than Platinum's does. Argenta's and Dahlia's Platinum teams are not Pokemon of Polished Crystal. They bring sets of the pool chosen by theme: Ghosts for Argenta, and Fairy and Dragon types for Dahlia.
 
 ## The Battle Frontier's brains
 
-**Palmer** (Battle Tower) and **Thorton** (Battle Factory) bring fixed teams of three, silver the first time and gold after. In 3.2.3 they draw random sets like any other trainer there. The EXTRAS option gives them the random sets back.
+**Palmer** (Battle Tower) and **Thorton** (Battle Factory) bring fixed teams of three, silver the first time and gold after. In Polished they draw random sets like any other trainer there. The EXTRAS option gives them the random sets back.
 
 ## Options
 
-The play style screen of a new game, and OPTIONS → GLEAMING in a game, have Polished's own options and these of mine. All of them start at the ROM's behaviour, except the comforts that change no rule (CURSOR MEMORY, STAT TAGS, AUTOSAVE, PIC LOOP, the Pokedex's moves page and, with Gmarc's Gen 2 Voxel Mod, most of the 3D rows, CLOUDS among them) and DAY LENGTH, which starts at 72 MIN: the game keeps a clock of its own (see [The game's clock](#the-games-clock)).
+The play style screen of a new game, and OPTIONS → GLEAMING in a game, have Polished's own options and these of mine. All of them start at the ROM's behaviour, except the comforts that change no rule (CURSOR MEMORY, STAT TAGS, AUTOSAVE, PIC LOOP, and the Pokedex's moves page) and DAY LENGTH, which starts at 72 MIN: the game keeps a clock of its own (see [The game's clock](#the-games-clock)).
 
 | Option | What it does | Default |
 | --- | --- | --- |
@@ -115,14 +113,9 @@ The play style screen of a new game, and OPTIONS → GLEAMING in a game, have Po
 | DAY LENGTH | how long a day of the game's own clock lasts in real time: 72 MIN, 3 H, 24 MIN, or PC CLOCK (the PC's hour, as in Polished). Switching keeps the hour and the day where they are: see [The game's clock](#the-games-clock) | 72 MIN |
 | START MENU | **Phone** opens START as a phone: the day and the clock on top, the name of the icon under the cursor, the rows as icons three a row, nine in view and the rest a scroll away. SELECT picks the icon under the cursor up, the arrows carry it, SELECT or A puts it down and B puts it back; the order is kept in the save, and a row that appears later goes on the end. **List** is the old list, with Polished's short "Pokégear" so it fits | Phone |
 | PIC LOOP | with the classic battle pics, each Pokemon plays its animation again and again, with a pause between, in battle, on the summary and in the Pokedex | On |
-| CLOUDS | with Gmarc's Gen 2 Voxel Mod only: clouds in the 3D sky and in the water's reflection, see [Clouds in 3D](#clouds-in-3d). Off gives back the mod's own sky and water | On |
 | CHEAP IMPROVEMENTS | every upgrade of the house costs ¥100 at the estate agent, with CASUAL too. The house itself keeps its price | Off |
 | CASUAL | for a player with little time: cheaper training and money, see [CASUAL](#casual-the-gold-bottle-cap-and-the-friends-calls). Nothing in a battle changes | Off |
 | DEX UNITS | the Pokédex's heights and weights: **Imperial** (feet and pounds) or **Metric** (metres and kilograms) | Imperial |
-| 3D BACK PIC | with Gmarc's Gen 2 Voxel Mod only: your Pokemon seen from behind in 3D battles, or from the front as the mod draws it | Off |
-| BATTLE HUD | with Gmarc's Gen 2 Voxel Mod only: **3D** draws the battle's HUD as GleamingUI's cards, **Classic** as the mod's own | 3D |
-| GYM FIELD | with Gmarc's Gen 2 Voxel Mod only: the gym leaders', the Elite Four's, the Orange leaders' and Red's battles on a battlefield of their own, with both trainers behind their Pokemon; off, on the room's own floor | On |
-| FIELD FX | with Gmarc's Gen 2 Voxel Mod only: a move that shakes, flashes or tints the screen does it to the whole 3D picture; off, only inside the Pokemon's cards | On |
 
 Four more rows are on the play style screen of a new game only, since they cannot start in the middle of one: **NUZLOCKE** (Off or On), **RANDOMIZER** (Off, Wild or All, with its **SEED**), **CHALLENGE** (Off, Monotype, Solo, No Items, Hardcore or Inverse, with its **TYPE** for Monotype) and **STARTER** (Classic or Any). All four are described below. CHALLENGE and TYPE are shown on the GLEAMING page too, so you remember the run, but they do not move there.
 
@@ -386,7 +379,7 @@ Inside there is a bed and a PC. The bed is the bedroom's "Sleep until…" bed (m
 
 ## Decorating the house
 
-The house's room is larger (12 by 8 cells) and you lay it out yourself, as in Gen 3's secret bases. Press A on the table and choose DECORATE, or open your PC and choose **Decoration** under your own PC, as in the bedroom. A cursor moves over the room with the pad; the cell under it is green when something can go there, yellow when a piece stands there and red when nothing can. The line at the bottom names what is under the cursor. With Gmarc's Gen 2 Voxel Mod the cursor is drawn in the 3D room's own perspective, on the cell it chooses, and on a table it lies on the table's top, where the doll will stand.
+The house's room is larger (12 by 8 cells) and you lay it out yourself, as in Gen 3's secret bases. Press A on the table and choose DECORATE, or open your PC and choose **Decoration** under your own PC, as in the bedroom. A cursor moves over the room with the pad; the cell under it is green when something can go there, yellow when a piece stands there and red when nothing can. The line at the bottom names what is under the cursor.
 
 - **Floor pieces** (dolls, trophies, consoles and big dolls, which take two cells by two) go on any green floor cell: A shows what you own that fits there, by the bedroom PC's categories.
 - **Block pieces** go on their places: the bed on its own spot by the west wall, up to two plants in the room's corners, up to two posters on the north wall's free blocks, and a carpet in the middle (floor pieces can stand on it). Each free block of the north wall holds one piece: a poster, the carpet's top or a piece of wall furniture (or two tall ones side by side, see below).
@@ -429,7 +422,6 @@ With EXTRAS Off there is no house; the upgrades, the guest book and the day's vi
 Once the house is yours, the eight plots in its yard's tilled field are its garden: four along the field's top and four along its bottom, evenly spaced, with room to walk between the rows (the GARDEN upgrade adds two more to each row). Press A on an empty plot to plant a Berry from the bag's Berries pocket or an Apricorn from the Apricorn Box. A small tree grows there, and from the next day it carries its fruit: A picks 3 to 5 of what you planted, and the plot is empty again. Press A on a growing plot with the Squirtbottle in the bag to water it once, for one more fruit. A full Berries pocket, or 99 of that Apricorn in the box, leaves the fruit on the tree until there is room. The bed does not make a plot ripe sooner: only a new day does.
 
 The AGENDA's YOU page reads `Garden: 3 ripe`, or `Garden: 5 growing` while nothing is ripe. With EXTRAS Off there is no garden; the plots keep what was planted.
-
 
 ## The house's life
 
@@ -565,15 +557,17 @@ With EXTRAS Off none of this shows; what was bought is kept.
 
 ## Red's team
 
-Red at Mt. Silver's summit has Crystal's three Kanto starters again: Pikachu, Espeon, Snorlax, Venusaur, Blastoise and Charizard, on every DIFFICULTY. Polished 3.2.3 had swapped Venusaur and Blastoise for Omastar and a shiny Gyarados; they come in at the same levels (87). On Normal, Venusaur puts one of yours to sleep and hits with Giga Drain, Sludge Bomb and Earth Power, and Blastoise fires Water Pulse, Ice Beam, Dark Pulse and Aura Sphere through Mega Launcher. On Hard and Ultra they have their own sets, as the rest of his team.
+Red at Mt. Silver's summit has Crystal's three Kanto starters again: Pikachu, Espeon, Snorlax, Venusaur, Blastoise and Charizard, on every DIFFICULTY. In Polished 3.3.0 he has Lapras and Machamp instead of Venusaur and Blastoise; the two come in at those levels (86 and 85). On Normal, Venusaur puts one of yours to sleep and hits with Giga Drain, Sludge Bomb and Earth Power, and Blastoise fires Water Pulse, Ice Beam, Dark Pulse and Aura Sphere through Mega Launcher. On Hard and Ultra they have their own sets, as the rest of his team.
 
-Leaf, the trainer called Green on Navel Rock's roof, fights at Red's levels: Sylveon 84, Lapras 85, Moltres and Aerodactyl 87, Mew 88 and her Venusaur 90, as his Pikachu. Polished 3.2.3 put her at 95 to 100, above Red. LEVEL SCALING (Bosses or All) raises her from there, as it does Red.
+Leaf, the trainer called Green on Navel Rock's roof, fights at Red's levels: Sylveon 84, Gengar 85, Kangaskhan 86, Moltres 87, Mew 88 and her Venusaur 90, as his Pikachu. Polished has her at 95 to 100, above Red. LEVEL SCALING (Bosses or All) raises her from there, as it does Red.
+
+The cave's music fades out as you step into Red's room at the summit: it is quiet until a battle starts, and quiet again after it.
 
 ## Shiny trainers
 
 - **Some trainers carry a shiny Pokemon**, always the same one in every battle and every save, so one player can tell another where it is. It is only the colour: no stat, reward or record changes, on every difficulty.
 - **The rivals' ace from the first battle**: Silver's and Lyra's starter, Cap's Squirtle and Laser's Charmander, through their evolutions, in the house visits and at the summit too.
-- **About one boss in three**: Bugsy's Scyther, Morty's Gengar, Clair's Kingdra, Misty's Starmie, Blaine's Rapidash, Sabrina's Alakazam, Karen's Houndoom, Blue's Arcanine and Green's Venusaur, in the first battle and the rematches. Lance's Dragonite and Red's Gyarados are shiny in Polished already.
+- **About one boss in three**: Bugsy's Scyther, Morty's Gengar, Clair's Kingdra, Misty's Starmie, Blaine's Rapidash, Sabrina's Alakazam, Karen's Houndoom, Blue's Arcanine and Green's Venusaur, in the first battle and the rematches. Lance's Dragonite is shiny in Polished already.
 - **About one ordinary trainer in forty** shows its last Pokemon shiny, in every rematch. With Polished's own, about twenty trainers have one.
 - One shiny a team at most. The Hard third Pokemon, the leaders' added Pokemon, the Battle Tower and the other facilities, the cup, the heists, the wanderer and the challenger get none. With EXTRAS off only Polished's own are shiny.
 
@@ -593,59 +587,3 @@ Leaf, the trainer called Green on Navel Rock's roof, fights at Red's levels: Syl
 - A Pokemon in the party that knows Headbutt still goes first, with its name and picture as before.
 - After the first Headbutt on a map, with the move or the mallet, the next tree there skips the question, as in Polished.
 - The DexNav's Headbutt page can call a tree's Pokemon with the mallet alone.
-
-## Tall grass in 3D
-
-With Gmarc's Gen 2 Voxel Mod, the tall grass stands up in 3D. Johto's and Kanto's grass is a few blades on the ground and stands as tufts, as the mod draws it. The Orange Islands', National Park's, Faraway Island's and part of the Safari Zone's grass is drawn as a dense bush, which would stand as a solid square block, so each tile there stands as two or three clumps at slightly different depths, with the blades cut to ragged tips; the cut changes from tile to tile, so a field does not repeat one stamp. You still show from the waist up while you walk in it.
-
-## Floors at their own heights in 3D
-
-With Gmarc's Gen 2 Voxel Mod, the places where Polished draws floors at several heights (a cliff face south of the higher floor, stairs cut into it) stand at those heights in 3D: Route 47 and the Yellow Forest, Mt. Mortar, the Ice Path, the Rugged Road, Snowtop Mountain (whose terraces draw no cliff face: each dashed edge is a step up to the floor south of it, its little stairs halfway up), the Indigo Plateau, Victory Road, Rock Tunnel, the Pokemon Mansion, Diglett's Cave, Cinnabar Island (its volcano's crater a black hole in the rock) and Cinnabar Volcano (each jump ledge a step down, the lava flat at the foot of the floors round it), Faraway Island, Mt. Silver (its four rooms, from the cave mouth to Red's summit, with the camera rising as you climb), the Orange Islands' roofs, and Beautiful Beach, Rocky Beach and Warm Beach, whose grass stands a step over the sand coves at the foot of their stairs (Rocky Beach's north beach a face over the grass path below it). Trees and rocks on a raised floor stand on a rock wall down to the lower ground beside them. The mod alone stands every floor of a map at one height, so the stairs would lead nowhere.
-
-## Mountains in 3D
-
-With Gmarc's Gen 2 Voxel Mod, the rock you can walk on stays flat in 3D, as in 2D, and the rock you cannot reach rises as a mountain, a step for each tile away from the walkable ground, in Kanto as in Johto. What counts as walkable follows the game's own movement: rock past an edge you cannot step down over (like the road's south edge on Route 22, beside Viridian City), or rock that only touches the next map where that map gives no way in, is scenery and rises.
-
-Route 45 climbs down from Blackthorn City to Route 46 in terraces: each jump ledge is a step down (a ledge that skips a longer way round drops more than one), and the river beside it falls with the route at its waterfalls and in steps of water where its banks step down. Blackthorn City stands at the top of the route, so the two meet on one floor.
-
-The big brown boulder that fills a whole block (by the sea in Cherrygrove, on Routes 41 and 34, on the Rugged Road, in the Orange Islands and on Kanto's coast) stands as one round rock, on the water, sand or grass around it.
-
-Cherrygrove Bay's Great Tree, three cells wide and three tall, stands as one big round cherry tree on its trunk, on the grass, like Cherrygrove's small cherry trees, instead of a pink box.
-
-The fallen stones in the Embedded Tower (Steven's ruins off Route 47) and on the Mystri Stage lie as a rounded heap or as four low stones on the floor.
-
-The Ecruteak Shrine, north of Ecruteak's torii, stands as a temple under a gabled roof, like the Dance Theatre, with its door set into the front.
-
-## Clouds in 3D
-
-With Gmarc's Gen 2 Voxel Mod, clouds drift slowly over the 3D sky and in the reflection of lakes, ponds and the sea: the same clouds above and below, moving together with a light wind. They are drawn on the diorama's pixel grid, each with a lit top and a darker underside, like the sky's own bands.
-
-- **By the time of day**: at dusk and dawn they take the sky's warm glow; at night they are a dark grey-blue. They never cover the sun or the moon, in the sky or in the water.
-- **In the rain**: while it rains on the map, a thunderstorm included, they are greyer and cover more of the sky, easing in and out when the weather changes.
-- **No more streaks**: the waves no longer break the sky's reflection into bright diagonal streaks, so the sun and the moon reflect as a clean disc.
-- **Cameras**: in the sky they show where the horizon is in view (the low cameras, the first-person one and over the shoulder); the water shows them on every camera. Indoors, in caves and on the battle camera's sky nothing changes.
-- **CLOUDS** (OPTIONS → GLEAMING → COMFORT, on by default, shown only with the Voxel Mod): Off gives back the mod's own sky and water exactly, streaks included.
-
-## Ice caves in 3D
-
-With Gmarc's Gen 2 Voxel Mod, the Seafoam Islands' ice platforms stand a floor over the water, ringed by a low rock rim, and the stairs cut into the rim go down to the water as they do in 2D; the rock out in the water stands as low blocks that no longer hide you. In the ice caves (Seafoam, the Ice Path and Ice Island) a ladder up leans back as the 2D picture draws it, and in Seafoam a ladder down is a hole in the floor with the ladder's top showing.
-
-## The way into the Hall of Fame in 3D
-
-With Gmarc's Gen 2 Voxel Mod, the end of Lance's room looks like the way into the Hall of Fame. The back wall stands tall behind the dais with its lamps and trim upright on it, and rises higher in the middle as a gate; the arched double door stands in the gate, shut until you beat Lance and open on a dark passage after; the two dragons by the door are gold columns that stand over the wall, and the eight dragon statues along the carpet are round columns on a low plinth. The mod alone stands the wall as a low box with its picture lying on the roof, where the door cannot be seen, and each statue as a square block. Nothing changes in 2D or in where you can walk.
-
-## The Orange Islands' roofs in 3D
-
-With Gmarc's Gen 2 Voxel Mod, the roofs of Fire, Ice and Lightning Island climb from the stairs at the sea to two rock terraces and the shrine's lawn on top, each terrace twice a cave floor's step over the one below, so the island stands tall over the sea. With GYM FIELD on, every battle on a roof (the leader's, the champion's and their trainers') is fought in a stadium: the court on the grass with a Poke Ball in the middle, two tiers of the island's rock behind it as stands, and nothing between the camera and the Pokemon. Danny's stadium has red flowers by the court and the island's rock at its sides, Cissy's the sea at both sides, and Drake's the island's rock at both sides. In 2D the roofs are Polished's.
-
-## Mt. Silver's summit in 3D
-
-With Gmarc's Gen 2 Voxel Mod, Red's room at the top of Mt. Silver is open to the sky: the sky of the hour (dawn, day, dusk or night with the moon) with the drifting clouds, and below the summit, where Polished draws a black void, a sea of clouds that drifts with them. Snow falls over the summit and over the battles fought there. The corridor up from the cave and Red's platform stand twice as tall as a cave's floors, so the last stair is a climb, and the rock no path reaches rises in peaks round the platform, lower in front of you so it never hides you. With CLOUDS off the sky stays, the sea is a plain haze and no snow falls. In 2D the room is Polished's.
-
-With GYM FIELD on, Red's battle and Cap's and Laser's at the summit are fought on a battlefield of their own: Red's platform with a Poke Ball in the middle, peaks at its back corners and the open sky and the sea of clouds behind and beside it, under the same snow.
-
-In 2D and 3D alike the cave's music fades out as you step into Red's room; the summit is quiet until a battle starts, and quiet again after it.
-
-## Black and White sprites in 3D
-
-With Gmarc's Gen 2 Voxel Mod and BTL SPRITES on BLACK/WHITE (your own Black or White ROM imported in gen1recomp's Extras), a sprite in a 3D battle is fitted by its height to the battle's 56-pixel picture and keeps its whole width. The mod fitted it by its longer side, and a Black/White sprite is as wide as its whole animation, so the Pokemon with wide wings or tails came out small: Lugia stood smaller than a Vaporeon. Now a wide sprite is no longer shrunk for its width: Lugia is about 1.6 times as big as before, and Ho-Oh, Gyarados, Steelix and Tyranitar grow too. A sprite 56 pixels tall or less is drawn at its own size, as before. Sprites are not drawn taller than that because the battle camera is framed for 56-pixel pictures: a taller one would leave the top of the screen.

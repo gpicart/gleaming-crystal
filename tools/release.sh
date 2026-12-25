@@ -132,7 +132,7 @@ BUNDLE=""
 if [ -n "$GITHUB" ]; then
 # The cart bundle: cart.json and the label art it names (cart/label.png) at
 # the zip's root, and nothing else.  The mod index's CI opens the zip a cart listing points at and fails
-# on any .lua, and the mod's own zip shares the cart's id, so the listing
+# on any .lua, and the mod's own zip is in the same Release, so the listing
 # names this one with downloadURL (docs/dev/index-listing/).  The name does
 # not start with the mod's id, so no tool that picks "<id>*.zip" takes it for
 # the mod.  The engine's cartkit checks it as the index would, offline.
@@ -156,13 +156,13 @@ PY
 # fields and descriptions from the templates, the rest from this release's
 # manifest and cart.json, so the cart entry pins the zip just built.
 python3 -I - "$ROOT/docs/dev/index-listing" "$ROOT/cart/manifest.json" "$WORK/bundle/cart.json" \
-  "$OUT/index-listing" "$ID" <<'PY'
+  "$OUT/index-listing" <<'PY'
 import json, os, shutil, sys
-tpl, manifest, cart, out, cid = sys.argv[1:6]
+tpl, manifest, cart, out = sys.argv[1:5]
 man = json.load(open(manifest, encoding="utf-8"))
 crt = json.load(open(cart, encoding="utf-8"))
 def write(kind, meta):
-    folder = os.path.join(out, kind + "s", f"{meta['author']}@{cid}")
+    folder = os.path.join(out, kind + "s", f"{meta['author']}@{meta['id']}")
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, "meta.json"), "w", encoding="utf-8") as fh:
         json.dump(meta, fh, indent=2, ensure_ascii=False)
@@ -173,7 +173,7 @@ mod.update(version=man["version"], api=man["api"], game_version=man["game_versio
            profile=man["profile"], permissions=man["permissions"])
 write("mod", mod)
 c = json.load(open(os.path.join(tpl, "cart", "meta.json"), encoding="utf-8"))
-for key in ("summary", "version", "base", "seal", "shell", "mods", "load_order"):
+for key in ("id", "title", "summary", "version", "base", "seal", "shell", "mods", "load_order"):
     c[key] = crt[key]
 c["game_version"] = crt["engine"]
 write("cart", c)

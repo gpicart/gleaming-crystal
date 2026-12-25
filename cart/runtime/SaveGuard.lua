@@ -17,11 +17,19 @@
 --   * anything else is not the cart's: it is stamped `foreign`, its
 --     Pokemon are not converted (now or on a later load), and the player is
 --     told once the world is settled.
+--
+-- The stamp's `v` is the line of Gleaming the save belongs to.  1.x played on
+-- Polished 3.2.3, whose maps, events and flags are not 3.3.0's, so a 1.x save
+-- cannot go on in 2.0: the main menu's CONTINUE says so and leaves the save
+-- as it is (ui/TitleView.lua, SaveGuard.oldLine).
 local Patch = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "Patch")
 
 local SaveGuard = {}
 
 SaveGuard.KEY = "gleamingCart"
+SaveGuard.LINE = 2
+-- ui/Ask.lua wraps it: four lines of eighteen columns.
+SaveGuard.OLD_LINE_TEXT = "This save is from Gleaming 1.x. This version needs a new game."
 SaveGuard.FOREIGN_TEXT = "This save was not\nmade with Gleaming\fCrystal, so its\nPokémon keep their\vold stats."
 
 -- A Crystal .sav has 14 boxes and the cart 20: the engine's export keeps
@@ -92,6 +100,14 @@ function SaveGuard.judge(save, eachMon)
   return "foreign", "no mark of the cart"
 end
 
+-- Whether the save was made with an older line of Gleaming (1.x): one of
+-- the cart's, stamped with a lower `v` or from before the stamp.
+function SaveGuard.oldLine(save, eachMon)
+  if SaveGuard.judge(save, eachMon) ~= "carts" then return false end
+  local stamp = save[SaveGuard.KEY]
+  return type(stamp) ~= "table" or (tonumber(stamp.v) or 1) < SaveGuard.LINE
+end
+
 -- Judges and stamps the save; true when the cart may convert its Pokemon.
 function SaveGuard.check(save, eachMon)
   local verdict, why = SaveGuard.judge(save, eachMon)
@@ -100,7 +116,10 @@ function SaveGuard.check(save, eachMon)
     if type(save[SaveGuard.KEY]) ~= "table" then save[SaveGuard.KEY] = { foreign = true } end
     return false, verdict, why
   end
-  if type(save[SaveGuard.KEY]) ~= "table" then save[SaveGuard.KEY] = { v = 1 } end
+  if type(save[SaveGuard.KEY]) ~= "table" then
+    -- A save with the cart's marks and no stamp is older than the stamp.
+    save[SaveGuard.KEY] = { v = verdict == "empty" and SaveGuard.LINE or 1 }
+  end
   return true, verdict, why
 end
 
@@ -122,7 +141,7 @@ end
 function SaveGuard.apply(mod, Snapshot, Log)
   mod.events:on("save.created", function(p)
     local save = p and p.save
-    if type(save) == "table" then save[SaveGuard.KEY] = { v = 1 } end
+    if type(save) == "table" then save[SaveGuard.KEY] = { v = SaveGuard.LINE } end
     SaveGuard.state.pending = false
   end)
   SaveGuard.state.settled = Snapshot.settled

@@ -47,7 +47,7 @@ Guide.ENTRY = { id = "cart_guide", label = "Guide" }
 -- opens }.  `species`: a Legendaries entry's Pokemon ("SPECIES" or
 -- "SPECIES:FORM"); with all of them caught its row says "Caught".  `module`
 -- may be left out in Special trainers and Legendaries, which describe
--- Polished's own events.
+-- Polished's own events, and where `polished` marks another of them.
 Guide.ENTRIES = {
   -- Play style
   { cat = "Play style", title = "Gleaming page", module = "Options",
@@ -317,6 +317,18 @@ Guide.ENTRIES = {
     text = "A key item that shakes Headbutt trees without a Pokémon that knows Headbutt."
       .. " The tree's Pokémon are the same.",
     where = "The Headbutt tutor in Ilex Forest.", opens = "Once you reach Ilex Forest." },
+  { cat = "Places", title = "Cable car", module = "CableCarRide", when = { hof = true },
+    text = "A cable car climbs from Route 3 to Mt. Moon Square and back, with a view that follows the hour. A " ..
+      "nurse at the lower station heals your party. B skips the ride.",
+    where = "Its station on Route 3, by Mt. Moon.", opens = "Once you reach Kanto." },
+  { cat = "Places", title = "Aquarium", polished = true, when = { hof = true },
+    text = "Two floors of tanks, each with a sign that shows its Pokémon. Some change on weekends.",
+    where = "Fuchsia City.", opens = "Once you reach Fuchsia." },
+  { cat = "Places", title = "Fossils", polished = true, when = { hof = true },
+    text = "Two scientists bring fossils back to life. With more than one in the bag you pick which. With a full " ..
+      "party the Pokémon goes to your boxes.",
+    where = "Pewter's museum, and the Ruins of Alph's Research Center.",
+    opens = "Once you reach Pewter. At the Ruins, with all 28 Unown and the quake they set off." },
   { cat = "Places", title = "New TMs", module = "TmPlaces",
     text = "TM76 to TM87, moves from the newer games: six on the ground, three from people, the fangs at " ..
       "Goldenrod's TM counter. The TM Radar names where.",

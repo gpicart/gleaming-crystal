@@ -1,7 +1,6 @@
 -- The cartridge (docs/dev/full-cart-plan.md, PR 1): cart/export_g1rcart.lua
--- writes a sealed+ cart pinning Gmarc's Voxel Mod (first, on) and Gleaming
--- Crystal, with the Voxel pin taken from tools/voxel_mod.sh, the one place it
--- lives.  The file is read back with the engine's own CartManifest, and the
+-- writes a sealed+ cart pinning Gleaming Crystal and nothing else: 2.0 has no
+-- 3D (docs/dev/voxel-off.md).  The file is read back with the engine's own CartManifest, and the
 -- engine's Loader.planCart says what a player's launcher does with it.
 package.path = "./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;" .. package.path
 love = love or require("tests.love_stub")
@@ -32,7 +31,12 @@ local VOXEL = {
 }
 local mod = assert(Json.decode(read("cart/manifest.json")))
 
--- tools/voxel_mod.sh holds the whole pin, in shapes the launcher accepts.
+-- 3D is off: the manifest refuses the Voxel Mod, and the switch says the same.
+eq(#mod.optional_dependencies, 0, "the manifest asks for no other mod")
+eq(#mod.conflicts, 1, "and names one conflict")
+eq(mod.conflicts[1], VOXEL.id, "the Voxel Mod")
+eq(read("cart/runtime/compat/Voxel.lua"):match("Voxel%.ENABLED = (%l+)"), "false", "compat/Voxel.lua is off")
+-- tools/voxel_mod.sh still holds the whole pin, for the day the 3D is back.
 eq(VOXEL.id, "gmarcs_gen2_voxel_mod", "the Voxel Mod's id")
 eq(mod.github, "gpicart/gleaming-crystal", "the manifest names the public repository (launcher updates, index)")
 eq(VOXEL.repo, "gmarcmods/gmarcs_gen2_voxel_mod", "his repository")
@@ -62,10 +66,9 @@ local bundle = Json.decode(read(tmp .. ".json"))
 eq(bundle and bundle.schema, 1, "cart.json schema 1")
 eq(bundle and bundle.seal, "sealed+", "cart.json is sealed+")
 eq(bundle and bundle.engine, mod.game_version, "cart.json carries the engine range")
-eq(bundle and #bundle.mods, 2, "cart.json pins two mods")
-eq(bundle and bundle.mods[1].sha256, VOXEL.sha256, "cart.json's Voxel pin")
-eq(bundle and bundle.mods[2].sha256, OURS, "cart.json's mod pin")
-eq(bundle and table.concat(bundle.load_order, ","), VOXEL.id .. ",gleaming_crystal", "cart.json's order")
+eq(bundle and #bundle.mods, 1, "cart.json pins one mod")
+eq(bundle and bundle.mods[1].sha256, OURS, "cart.json's mod pin")
+eq(bundle and table.concat(bundle.load_order, ","), "gleaming_crystal", "cart.json's order")
 eq(bundle and bundle.label, "label.png", "cart.json names the label art, which the bundle holds beside it")
 eq(bundle and bundle.finish, "sparkle+holo", "cart.json carries the finish")
 eq(read(tmp .. ".pub2"), read(tmp .. ".pub"), "--cart-json leaves the .g1rcart as it was")
@@ -73,9 +76,9 @@ os.remove(tmp .. ".pub2")
 os.remove(tmp .. ".json")
 
 local cart = assert(CartManifest.decode(read(tmp .. ".pub")))
-eq(cart.id, "gleaming_crystal", "the cart's id is the mod's (saves stay in saves/cart_gleaming_crystal)")
+eq(cart.id, "gleaming_crystal_2", "an id of its own: 2.0's saves are not in the 1.x cartridge's folder")
 eq(cart.version, mod.version, "the cart's version is the mod's")
-eq(cart.seal, "sealed+", "sealed+: fixed versions, each pin switchable")
+eq(cart.seal, "sealed+", "sealed+: a fixed version and no other mod")
 eq(cart.engine, mod.game_version, "the engine range is the mod's own")
 eq(cart.base, "crystal", "on Crystal")
 -- The label (cart/label.png, drawn by tools/cart_label.py): the cartridge
@@ -89,18 +92,12 @@ eq(png:sub(1, 8), "\137PNG\r\n\26\10", "a PNG")
 local function be32(at) local a, b, c, d = png:byte(at, at + 3) return ((a * 256 + b) * 256 + c) * 256 + d end
 eq(be32(17) .. "x" .. be32(21), "500x441", "500x441, as the launcher's Game Boy Color labels")
 eq(#png < 64 * 1024, true, "a few KB, not a photo")
-eq(#cart.mods, 2, "two pins")
-eq(cart.load_order[1], VOXEL.id, "the Voxel Mod loads first")
-eq(cart.load_order[2], "gleaming_crystal", "then Gleaming Crystal")
-eq(#cart.load_order, 2, "nothing else in the order")
+eq(#cart.mods, 1, "one pin")
+eq(cart.load_order[1], "gleaming_crystal", "Gleaming Crystal")
+eq(#cart.load_order, 1, "nothing else in the order")
 local pins = {}
 for _, pin in ipairs(cart.mods) do pins[pin.id] = pin end
-local v, g = pins[VOXEL.id], pins.gleaming_crystal
-eq(v and v.source, "github", "the Voxel pin downloads from GitHub")
-eq(v and v.repo, VOXEL.repo, "from his own repository")
-eq(v and v.version, VOXEL.version, "at the pinned version")
-eq(v and v.sha256, VOXEL.sha256, "checked against the pinned zip's hash")
-eq(v and CartManifest.modEnabled(v), true, "the 3D is on by default")
+local g = pins.gleaming_crystal
 eq(g and g.source, "github", "Gleaming Crystal from GitHub")
 eq(g and g.repo, "gpicart/gleaming-crystal", "from the repository given")
 eq(g and g.version, mod.version, "at the mod's version")
@@ -112,7 +109,7 @@ local dev = assert(CartManifest.decode(read(tmp .. ".local")))
 local devPins = {}
 for _, pin in ipairs(dev.mods) do devPins[pin.id] = pin end
 eq(devPins.gleaming_crystal and devPins.gleaming_crystal.source, "local", "the local cart pins the installed mod")
-eq(devPins[VOXEL.id] and devPins[VOXEL.id].sha256, VOXEL.sha256, "and still the Voxel Release")
+eq(#dev.mods, 1, "and nothing else")
 eq(CartManifest.publishable(dev) and true or false, false, "the local cart is not publishable")
 os.remove(tmp .. ".pub")
 os.remove(tmp .. ".local")
@@ -121,22 +118,35 @@ os.remove(tmp)
 -- What the launcher does with it (src/mods/Loader.lua, planCart).
 local okLoader, Loader = pcall(require, "src.mods.Loader")
 if okLoader then
-  local function installed(voxel)
-    local mods = { gleaming_crystal = { manifest = { id = "gleaming_crystal", version = mod.version } } }
-    if voxel then mods[VOXEL.id] = { manifest = { id = VOXEL.id, version = voxel } } end
-    return mods
+  local function installed(version)
+    return { gleaming_crystal = version and { manifest = { id = "gleaming_crystal", version = version } } or nil }
   end
-  local report = Loader.planCart(cart, installed(VOXEL.version))
-  eq(report.refused, false, "both pins at their versions: the cart runs")
-  eq(report.enforced, true, "and its pins are enforced")
-  eq(Loader.pinTogglable(report, v), true, "the player may switch the 3D off")
-  eq(Loader.pinTogglable(report, g), true, "(sealed+ hands every pin over)")
-  report = Loader.planCart(cart, installed("1.0.20"))
-  eq(report.refused, true, "a newer Voxel Mod installed: the cart is refused until the pinned one is put back")
+  local report = Loader.planCart(cart, installed(mod.version))
+  eq(report.refused, false, "the pin at its version: the cart runs")
+  eq(report.enforced, true, "and its pin is enforced")
+  report = Loader.planCart(cart, installed("1.0.2"))
+  eq(report.refused, true, "1.0.2 installed: the cart is refused until the pinned one is put in")
   eq(#report.mismatched, 1, "reported as a mismatch (the launcher's \"install the pinned mods\")")
   report = Loader.planCart(cart, installed(nil))
-  eq(report.refused, true, "no Voxel Mod: refused too")
-  eq(#report.missing, 1, "reported as missing, which the launcher fills from his Release")
+  eq(report.refused, true, "not installed: refused too")
+  eq(#report.missing, 1, "reported as missing, which the launcher fills from the Release")
+
+  -- With the mod alone and the Voxel Mod on, Gleaming Crystal is the one that
+  -- does not start, with the reason; beside the cartridge, which switches
+  -- every other mod off, there is no conflict.
+  local function conflicts(voxelOn)
+    local Manifest = require("src.mods.Manifest")
+    local voxel = { id = VOXEL.id, name = "Voxel", version = VOXEL.version, api = 2, entry = "main.lua" }
+    local fake = setmetatable({ errors = {}, mods = {
+      gleaming_crystal = { manifest = assert(Manifest.validate(mod)), enabled = true, state = "pending" },
+      [VOXEL.id] = { manifest = assert(Manifest.validate(voxel)), enabled = voxelOn,
+        state = voxelOn and "pending" or "disabled" },
+    } }, { __index = Loader })
+    fake:_enforceConflicts()
+    return fake.mods.gleaming_crystal.failure
+  end
+  eq(conflicts(true), "conflicts with " .. VOXEL.id .. " " .. VOXEL.version, "beside the Voxel Mod: refused, and why")
+  eq(conflicts(false), nil, "with the Voxel Mod off: no conflict")
 else
   print("skip: the engine's Loader did not load here (" .. tostring(Loader) .. ")")
 end

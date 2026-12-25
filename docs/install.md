@@ -1,6 +1,8 @@
 # Installing Gleaming Crystal
 
-Gleaming Crystal is a mod for gen1recomp. This repository holds no game: you need gen1recomp, a Pokemon Crystal 1.1 ROM, and a Polished Crystal 3.2.3 ROM. Both ROMs are yours to supply.
+Gleaming Crystal is a mod for gen1recomp. This repository holds no game: you need gen1recomp, a Pokemon Crystal 1.1 ROM, and a Polished Crystal 3.3.0 ROM. Both ROMs are yours to supply.
+
+> This page is for **Gleaming 2.0**. For the 1.x releases, on Polished Crystal 3.2.3 with the 3D view, follow [the 1.x page](https://github.com/gpicart/gleaming-crystal/blob/1.x/docs/install.md).
 
 ## 1. gen1recomp v0.4.7 or newer
 
@@ -25,18 +27,16 @@ Crystal 1.1 is the base game the mod runs on. Give it to the launcher the usual 
 | --- | --- | --- |
 | Pokemon Crystal (US) | 1.1 | `f2f52230b536214ef7c9924f483392993e226cfb` |
 
-## 3. The Polished Crystal 3.2.3 ROM
+## 3. The Polished Crystal 3.3.0 ROM
 
-> This page is for the 1.x releases. The branch `main` reads Polished Crystal 3.3.0 instead (`polishedcrystal-3.3.0.gbc`, SHA-1 `fd653cd1cef00c167c58b61b90bf8944ce02dfa1`) and cannot be played yet.
+The mod reads Polished Crystal **3.3.0** and no other version. Get it in one of these ways:
 
-The mod reads Polished Crystal **3.2.3** and no other version. Get it in one of these ways:
+- Download `polishedcrystal-3.3.0.gbc` from [Polished Crystal's v3.3.0 release](https://github.com/Rangi42/polishedcrystal/releases/tag/v3.3.0).
+- Build it from Rangi42's source at tag `v3.3.0` by following its [INSTALL.md](https://github.com/Rangi42/polishedcrystal/blob/v3.3.0/INSTALL.md).
 
-- Download `polishedcrystal-3.2.3.gbc` from [Polished Crystal's v3.2.3 release](https://github.com/Rangi42/polishedcrystal/releases/tag/v3.2.3).
-- Build it from Rangi42's source at tag `v3.2.3` by following its [INSTALL.md](https://github.com/Rangi42/polishedcrystal/blob/v3.2.3/INSTALL.md).
+Either way, check that its SHA-1 is `fd653cd1cef00c167c58b61b90bf8944ce02dfa1` (`sha1sum polishedcrystal-3.3.0.gbc`, or `certutil -hashfile polishedcrystal-3.3.0.gbc SHA1` on Windows).
 
-Either way, check that its SHA-1 is `6930b48af5844d373e3c9130f26d6dd1084cf4ed` (`sha1sum polishedcrystal-3.2.3.gbc`, or `certutil -hashfile polishedcrystal-3.2.3.gbc SHA1` on Windows).
-
-**If the mod refuses your ROM**, it is not that build. The 3.2.3 release has more than one ROM (the regular one and a "faithful" one), and the source also builds debug ROMs; only the regular one is read, because the mod finds everything in it by address. A ROM of another Polished version (3.2.2, 3.3 or a beta), a patched ROM or a ROM hack of it is refused too. Download the regular `polishedcrystal-3.2.3.gbc` again from the release page and check its SHA-1.
+**If the mod refuses your ROM**, it is not that build. The 3.3.0 release has more than one ROM (the regular one and a "faithful" one), and the source also builds debug ROMs; only the regular one is read, because the mod finds everything in it by address. A ROM of another Polished version (3.2.3, which Gleaming 1.x reads, or a beta), a patched ROM or a ROM hack of it is refused too. Download the regular `polishedcrystal-3.3.0.gbc` again from the release page and check its SHA-1.
 
 ## 4. The cartridge, or the mod alone
 
@@ -46,14 +46,13 @@ The [latest Release](https://github.com/gpicart/gleaming-crystal/releases/latest
 
 Download `gleaming_crystal.g1rcart` and give it to the launcher where it offers cartridges. The cartridge is the game as I test it:
 
-- It pins **two mods**: Gleaming Crystal at this Release's version, and [Gmarc's Gen 2 Voxel Mod](https://github.com/gmarcmods/gmarcs_gen2_voxel_mod) at v1.0.19, the version I tested it with. The launcher downloads each one from its author's own Release and checks it against the sha256 the cartridge carries, so it refuses a zip that is not the one released. If one of them is missing, the cartridge's card offers to install it.
-- It is **sealed**: no other mod runs on it, and it refuses another version of either mod. **If you already had a newer Voxel Mod installed**, the cartridge stops with a mismatch and its card offers to install the pinned v1.0.19, which replaces yours: gen1recomp keeps one copy of each mod for every game. If you update the Voxel Mod from the launcher later, the cartridge stops again the same way. A new version of the Voxel Mod reaches the cartridge with a new release of Gleaming Crystal, once I have tested it.
-- The **3D starts on**. You can switch the Voxel Mod off, and on again, in the launcher's mod list while the cartridge is selected; the game then plays in 2D. The 3D makes the game slower to open (see the [README](../README.md#recommended-mods)).
-- It gives the game **its own save folder** (`saves/cart_gleaming_crystal/`), apart from plain Crystal's.
+- It pins **one mod**, Gleaming Crystal at this Release's version. The launcher downloads it from this Release and checks it against the sha256 the cartridge carries, so it refuses a zip that is not the one released. If the mod is missing, or installed at another version, the cartridge's card offers to install the right one.
+- It is **sealed**: no other mod runs on it, the Voxel Mod included, whether you have it installed or not.
+- It gives the game **its own save folder** (`saves/cart_gleaming_crystal_2/`), apart from plain Crystal's and from the 1.x cartridge's.
 
 ### The mod alone
 
-Download `gleaming_crystal-<version>.zip` and unzip it into gen1recomp's `mods/` folder. You should end up with `mods/gleaming_crystal/manifest.json`. Take this way if you want other mods beside Gleaming Crystal, or another version of the Voxel Mod: nothing is pinned, and you install and switch them yourself (the Voxel Mod from the launcher). Not every mod works with it (see the README's note under [Recommended mods](../README.md#recommended-mods)).
+Download `gleaming_crystal-<version>.zip` and unzip it into gen1recomp's `mods/` folder. You should end up with `mods/gleaming_crystal/manifest.json`. Take this way if you want other mods beside Gleaming Crystal: nothing is pinned, and you install and switch them yourself. Not every mod works with it (see the README's note under [Other mods](../README.md#other-mods)). **Gmarc's Gen 2 Voxel Mod has to be off**: with both on, Gleaming Crystal does not start and the launcher shows "Conflicts with" it.
 
 Without the cartridge the mod shares plain Crystal's save folder: CONTINUE can then open a save plain Crystal wrote. The mod tells you so and leaves that save's Pokemon as they are, but it is better not to mix the two.
 
@@ -65,7 +64,7 @@ To build the mod yourself:
 cart/build.sh <gen1recomp>/mods
 ```
 
-A cartridge written from that build (`cd <gen1recomp> && luajit <this repo>/cart/export_g1rcart.lua gleaming_crystal.g1rcart`) pins the mod already in `mods/` instead of a Release, and still the Voxel Mod's Release.
+A cartridge written from that build (`cd <gen1recomp> && luajit <this repo>/cart/export_g1rcart.lua gleaming_crystal.g1rcart`) pins the mod already in `mods/` instead of a Release.
 
 ## 5. First boot
 
@@ -75,14 +74,22 @@ Once in the game, the GUIDE row on your PC (and at the top of OPTIONS → GLEAMI
 
 ## Updating
 
-With the cartridge, give the launcher the new Release's `gleaming_crystal.g1rcart`; its card then offers to install the mods it pins. With the mod alone, delete the old `mods/gleaming_crystal/` folder and unzip the new Release in its place. Your saves are gen1recomp's, not the mod's, so they stay.
+With the cartridge, give the launcher the new Release's `gleaming_crystal.g1rcart`; its card then offers to install the mod it pins. With the mod alone, delete the old `mods/gleaming_crystal/` folder and unzip the new Release in its place. Your saves are gen1recomp's, not the mod's, so they stay.
 
 - When a new version reads more out of the ROM, it extracts the ROM again on its first boot (the same wait, with no bar). Nothing is asked of you.
 - A new version says in the [CHANGELOG](../CHANGELOG.md) whether saves of the one before still load.
 
+### From 1.x to 2.0
+
+- **You need the 3.3.0 ROM** (step 3). The mod asks for it once.
+- **Your 1.x save does not continue.** Polished Crystal 3.3.0's maps and events are not 3.2.3's, so 2.0 starts from a new game. CONTINUE on a 1.x save says so and leaves the save as it is.
+- **The 2.0 cartridge is a new one**, "Gleaming Crystal 2", beside the 1.x one in the launcher, and each keeps its own saves. gen1recomp keeps one copy of each mod, so going from one to the other, the card offers to install the version that cartridge pins.
+- **With the mod alone**, both versions use plain Crystal's save folder: start 2.0 in another slot if you want to keep a 1.x save, and switch the Voxel Mod off.
+- **To stay on 1.x**, keep your cartridge or its zip, and do not take the launcher's update to 2.0.
+
 ## Where it has been tried
 
-- **Linux**: this version was installed from its Release zip on a clean gen1recomp v0.4.7, following this page, to a new game, a save and a second boot that continues it. The import panel was stood in for by a script; everything else was as written here.
+- **Linux**: version 1.0.0 was installed from its Release zip on a clean gen1recomp v0.4.7, following this page, to a new game, a save and a second boot that continues it. The import panel was stood in for by a script; everything else was as written here.
 - **Windows**: this is where I play it.
 - **macOS and other systems**: untried. gen1recomp runs on them, and the mod should as well, since it is only Lua.
 
@@ -90,4 +97,4 @@ If you play on any of them, a report (working or not) helps.
 
 ## Reporting a problem
 
-[Open a bug report](https://github.com/gpicart/gleaming-crystal/issues/new?template=bug_report.md) with a screenshot if you can, the versions of Gleaming Crystal and gen1recomp, and the other mods you have installed. Do not report problems to the Polished Crystal, gen1recomp or Gen 2 Voxel Mod developers: they do not support this project.
+[Open a bug report](https://github.com/gpicart/gleaming-crystal/issues/new?template=bug_report.md) with a screenshot if you can, the versions of Gleaming Crystal and gen1recomp, and the other mods you have installed. Do not report problems to the Polished Crystal or gen1recomp developers: they do not support this project.

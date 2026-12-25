@@ -147,7 +147,30 @@ do
   local f = assert(io.open("cart/manifest.json"))
   local manifest = f:read("*a")
   f:close()
-  check(manifest:find('"version": "1.0.2"', 1, true) ~= nil, "the manifest's version is the one shown")
+  check(TitleView.versionText(manifest:match('"version": "([^"]+)"')) ~= nil, "the manifest has a version to show")
+end
+
+-- CONTINUE on a save of Gleaming 1.x: a notice, and nothing is loaded.
+do
+  local SaveGuard = require("cart.runtime.SaveGuard")
+  local Ask = require("cart.runtime.ui.Ask")
+  local stack = { list = {} }
+  function stack:push(s) self.list[#self.list + 1] = s end
+  function stack:pop() self.list[#self.list] = nil end
+  function stack:top() return self.list[#self.list] end
+  local onOld = { game = { stack = stack, input = input }, save = { gleamingCart = { v = 1 }, party = {} } }
+  local function noMon() end
+  check(TitleView.refuseOld(onOld, SaveGuard, Ask, noMon), "a 1.x save is refused")
+  local notice = stack:top()
+  check(notice and notice.notice and notice.text == SaveGuard.OLD_LINE_TEXT, "with the notice")
+  notice.delay = 0
+  input.pressed = { b = true }
+  notice:update()
+  input.pressed = {}
+  eq(#stack.list, 0, "which A or B closes, back on the menu")
+  eq(onOld.save.gleamingCart.v, 1, "the save is left as it was")
+  onOld.save = { gleamingCart = { v = SaveGuard.LINE }, party = {} }
+  check(not TitleView.refuseOld(onOld, SaveGuard, Ask, noMon), "2.0's own save goes on")
 end
 
 print(("polished cart title view: %d/%d checks passed"):format(checks.passed, checks.total))

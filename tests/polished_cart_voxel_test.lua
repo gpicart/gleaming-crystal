@@ -26,6 +26,13 @@ local function finder(handle) return function(id)
   return handle
 end end
 
+-- Gleaming 2.0 plays in 2D (docs/dev/voxel-off.md): the switch is off, and
+-- with it off the mod is not even looked for.  The rest is tested with it on.
+eq(Voxel.ENABLED, false, "3D is off")
+local found2D, why2D = Voxel.find(function() error("asked for the mod with the 3D off") end)
+check(found2D == nil and why2D == Voxel.OFF_REASON, "off: " .. tostring(why2D))
+Voxel.ENABLED = true
+
 check(Voxel.find(nil) == nil, "no mod.find: nothing")
 local found, why = Voxel.find(finder(nil))
 check(found == nil and why:find("not installed"), "absent or off: " .. tostring(why))
