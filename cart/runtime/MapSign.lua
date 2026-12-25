@@ -18,7 +18,7 @@ local MapSign = {}
 
 -- .CheckSpecialMap, and -1 (an excluded map or a gate).
 MapSign.NO_SIGN = {
-  SPECIAL_MAP = true, RADIO_TOWER = true, LAV_RADIO_TOWER = true, UNDERGROUND = true,
+  SPECIAL_MAP = true, RADIO_TOWER = true, LAV_RADIO_TOWER = true, UNDERGROUND_PATH = true,
   POWER_PLANT = true, SOUL_HOUSE = true, CINNABAR_LAB = true,
 }
 -- .CheckExcludedMap.

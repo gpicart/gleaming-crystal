@@ -321,7 +321,7 @@ do
   local names = { NATIONAL_PARK = "National Park", ROUTE_40 = "Route 40", ROUTE_29 = "Route 29",
     LAKE_OF_RAGE = "Lake of Rage", ROUTE_36 = "Route 36", ROUTE_32 = "Route 32", BLACKTHORN_CITY = "Blackthorn City",
     ROUTE_37 = "Route 37", UNION_CAVE_B2F = "Union Cave", MOUNT_MOON_SQUARE = "Mt. Moon",
-    WAREHOUSE_ENTRANCE = "Goldenrod City", GOLDENROD_DEPT_STORE_5F = "Goldenrod City",
+    GOLDENROD_UNDERGROUND = "Goldenrod City", GOLDENROD_DEPT_STORE_5F = "Goldenrod City",
     INDIGO_PLATEAU_POKECENTER_1F = "Indigo Plateau", DRAGONS_DEN_B1F = "Dragon's Den", OLIVINE_PORT = "Olivine City",
     VERMILION_PORT = "Vermilion City" }
   for _, e in ipairs(AgendaWeek.ENTRIES) do

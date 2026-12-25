@@ -1,7 +1,7 @@
 -- The Underground market.
 --
 -- Not Polished's: the cart's.  A seller in Goldenrod's Underground (the
--- shops' corridor, WAREHOUSE_ENTRANCE) with five rows a day, drawn from a
+-- shops' corridor, GOLDENROD_UNDERGROUND) with five rows a day, drawn from a
 -- pool by the day number and the trainer ID (Outbreaks.hash), so a reload
 -- does not reroll.  The shop is the engine's bargain shop flow (BargainShop:
 -- the intro, the buy list, one of each, "sold out" for a row bought), with
@@ -15,7 +15,7 @@
 -- vitamins, PP Up and PP Max) and the cart's (Bottle Cap and Ability Cap
 -- 10,000, Rare Candy 4,800).  No option.
 --
--- Mechanisms: an object added to WAREHOUSE_ENTRANCE with a one-command
+-- Mechanisms: an object added to GOLDENROD_UNDERGROUND with a one-command
 -- script (as GoldenrodPeople.lua adds its people), the script link's own
 -- command, and MartMenu.new wrapped for the cart's rows and lines.
 local GameClock = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or "cart/runtime")
@@ -34,7 +34,7 @@ Market.OP = "cart_market"
 Market.SCRIPT = "cart:people:market"
 Market.EVENT_CLEARED_RADIO_TOWER = 39
 -- In the corridor below the counters, facing the passers-by.
-Market.NPC = { map = "WAREHOUSE_ENTRANCE", x = 1, y = 23, sprite = "SPRITE_POKEFAN_M", movement = "STANDING_RIGHT" }
+Market.NPC = { map = "GOLDENROD_UNDERGROUND", x = 1, y = 23, sprite = "SPRITE_POKEFAN_M", movement = "STANDING_RIGHT" }
 
 -- Polished's ids, with the cart's price where Polished's is not a buying
 -- price (the caps sell to the shops for little) or not the tier's.

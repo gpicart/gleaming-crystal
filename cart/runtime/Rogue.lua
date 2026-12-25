@@ -128,7 +128,7 @@ Rogue.BOSS_SPRITES = {
   CHAMPION = "SPRITE_LANCE", RED = "SPRITE_RED",
   YELLOW = "SPRITE_YELLOW", LEAF = "SPRITE_LEAF", CAP = "SPRITE_PALMER", LASER = "SPRITE_WALKER",
 }
-Rogue.NURSE_SPRITE, Rogue.BALL_SPRITE = "SPRITE_NURSE", "SPRITE_BALL_CUT_FRUIT"
+Rogue.NURSE_SPRITE, Rogue.BALL_SPRITE = "SPRITE_NURSE", "SPRITE_BALL_CUT_TREE"
 Rogue.VENDOR_SPRITE = "SPRITE_CLERK"
 -- The ??? vendor's list, in the engine's marts as a BP mart past
 -- GoldenrodPeople's two.
@@ -294,7 +294,7 @@ end
 Rogue.FERRY = {
   { map = "SEAGALLOP_FERRY_SHAMOUTI_GATE", item = "ORANGETICKET", label = "Shamouti Isle" },
   { map = "SEAGALLOP_FERRY_NAVEL_GATE", item = "MYSTICTICKET", label = "Navel Rock" },
-  { map = "FARAWAY_ISLAND", item = "OLD_SEA_MAP", label = "Faraway Isle" },
+  { map = "FARAWAY_ISLAND_SOUTH", item = "OLD_SEA_MAP", label = "Faraway Isle" },
 }
 Rogue.FERRY_TRIAL, Rogue.FERRY_CANCEL = #Rogue.FERRY + 1, #Rogue.FERRY + 2
 Rogue.FERRY_TRIAL_LABEL, Rogue.FERRY_CANCEL_LABEL = "Trial Isle", "Cancel"

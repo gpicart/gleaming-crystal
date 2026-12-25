@@ -11,6 +11,7 @@
 -- wFollowInSync: `follow` with the two on the same cell.  The follower takes
 -- the leader's own step at the same time, instead of the cell the leader
 -- left, and each step squeaks (DoStepSideEffect).
+-- The rider is drawn over the cart (Objects.patchUnderfoot).
 --
 -- The other two half steps, left and right, are not in any list
 -- (ScriptLink.STEPS walks them).

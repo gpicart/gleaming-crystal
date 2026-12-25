@@ -49,7 +49,7 @@ end
 
 -- ------------------------------------------------------------ hand-made maps
 local template = { typeId = 1, type = "OBJECTTYPE_ITEMBALL", sight = 10, quantity = 0, item = 38,
-  sprite = "SPRITE_BALL_CUT_FRUIT", spriteId = 180, palette = "PAL_OW_YELLOW", paletteId = 8, movement = 6,
+  sprite = "SPRITE_BALL_CUT_TREE", spriteId = 180, palette = "PAL_OW_YELLOW", paletteId = 8, movement = 6,
   eventFlag = 1524, x = 5, y = 22, index = 3 }
 local maps = { UNION_CAVE_B1F_NORTH = { objects = { template } } }
 for _, b in ipairs(P.BALLS) do maps[b.map] = maps[b.map] or { objects = {} } end

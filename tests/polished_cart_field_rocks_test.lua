@@ -28,14 +28,14 @@ eq(baked:getPixel(0, 0), 16, "frame 0 (the fixed down facing) is the rock: the s
 eq(baked:getPixel(5, 15), 31, "down to the rock frame's last row")
 eq(baked:getPixel(3, 2 * 16 + 7), 23, "every frame is the rock")
 
-local sprites = { SPRITE_BOULDER_ROCK_FOSSIL = { id = "SPRITE_BOULDER_ROCK_FOSSIL", frames = 3,
-  image = "assets/generated/sprites/boulder_rock_fossil.png" } }
+local sprites = { SPRITE_BOULDER_ROCK = { id = "SPRITE_BOULDER_ROCK", frames = 3,
+  image = "assets/generated/sprites/boulder_rock.png" } }
 local maps = {
   CIANWOOD_CITY = { objects = {
-    { sprite = "SPRITE_BOULDER_ROCK_FOSSIL", polishedMovement = "SPRITEMOVEDATA_SMASHABLE_ROCK", movement = 0x18 },
-    { sprite = "SPRITE_BOULDER_ROCK_FOSSIL", polishedMovement = "SPRITEMOVEDATA_STRENGTH_BOULDER", movement = 0x19 },
-    { sprite = "SPRITE_BOULDER_ROCK_FOSSIL", polishedMovement = "SPRITEMOVEDATA_STANDING_LEFT" },
-    { sprite = "SPRITE_ICE_BOULDER", polishedMovement = "SPRITEMOVEDATA_STRENGTH_BOULDER" },
+    { sprite = "SPRITE_BOULDER_ROCK", polishedMovement = "SPRITEMOVEDATA_SMASHABLE_ROCK", movement = 0x18 },
+    { sprite = "SPRITE_BOULDER_ROCK", polishedMovement = "SPRITEMOVEDATA_STRENGTH_BOULDER", movement = 0x19 },
+    { sprite = "SPRITE_BOULDER_ROCK", polishedMovement = "SPRITEMOVEDATA_STANDING_LEFT" },
+    { sprite = "SPRITE_ICE_BOULDER_FOSSILS", polishedMovement = "SPRITEMOVEDATA_STRENGTH_BOULDER" },
   } },
 }
 eq(FieldRocks.apply(sprites, maps), 2, "one rock and one boulder moved")
@@ -44,11 +44,11 @@ eq(objs[1].sprite, "SPRITE_ROCK", "the smashable rock wears SPRITE_ROCK (the vox
 eq(objs[1].movement, 0x18, "and keeps its movement: the smash reads it")
 eq(objs[2].sprite, "SPRITE_BOULDER", "the Strength boulder wears SPRITE_BOULDER (his 'strength' model)")
 eq(objs[2].movement, 0x19, "and keeps its movement: the push reads it")
-eq(objs[3].sprite, "SPRITE_BOULDER_ROCK_FOSSIL", "anything else on the sheet (the fossil) keeps it")
-eq(objs[4].sprite, "SPRITE_ICE_BOULDER", "the Ice Path's boulders keep theirs")
+eq(objs[3].sprite, "SPRITE_BOULDER_ROCK", "anything else on the sheet (the sign) keeps it")
+eq(objs[4].sprite, "SPRITE_ICE_BOULDER_FOSSILS", "the Ice Path's boulders keep theirs")
 eq(sprites.SPRITE_ROCK.image, "assets/generated/sprites/cart_rock.png", "the rock's sheet beside the source")
 eq(sprites.SPRITE_ROCK.id, "SPRITE_ROCK", "its def's id is its name (the mod keys on it)")
-eq(sprites.SPRITE_BOULDER.image, sprites.SPRITE_BOULDER_ROCK_FOSSIL.image, "the boulder draws Polished's sheet")
+eq(sprites.SPRITE_BOULDER.image, sprites.SPRITE_BOULDER_ROCK.image, "the boulder draws Polished's sheet")
 eq(sprites.SPRITE_BOULDER.frames, 3, "the copies keep the source's fields")
 eq(FieldRocks.apply(sprites, maps), 0, "running it twice changes nothing")
 eq(FieldRocks.apply({}, maps), 0, "no source sheet: nothing")

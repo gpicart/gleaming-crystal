@@ -45,7 +45,7 @@ return function(game)
     for n, obj in ipairs(type(def) == "table" and def.objects or {}) do
       local want = WANT[obj.polishedMovement]
       if want then
-        L.check(obj.sprite ~= "SPRITE_BOULDER_ROCK_FOSSIL", "%s object %d (%s) is off the shared sheet", id, n,
+        L.check(obj.sprite ~= "SPRITE_BOULDER_ROCK", "%s object %d (%s) is off the shared sheet", id, n,
           obj.polishedMovement)
         if obj.sprite == want then counts[want] = counts[want] + 1
         else L.say("%s object %d (%s) is on %s", id, n, obj.polishedMovement, tostring(obj.sprite)) end

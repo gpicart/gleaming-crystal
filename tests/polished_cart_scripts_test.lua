@@ -30,7 +30,7 @@ local counts = Objects.normalize(map)
 local o = map.objects
 eq(o[1].movement, 0x08, "a name both games share keeps its number")
 eq(o[2].movement, 0x16, "POKEMON is $10 in Polished and $16 in Crystal")
-eq(o[3].movement, 0x06, "a Polished-only row takes the nearest Crystal one")
+eq(o[3].movement, 0x01, "a Polished-only row takes the nearest Crystal one (FacingCells.lua flips it)")
 eq(o[4].movement, 0x01, "an unknown name stands still")
 eq(counts.same, 2, "counted: same")
 eq(counts.nearest, 1, "counted: nearest")
@@ -69,18 +69,17 @@ check(visible(o[3], 3), "EVE|NITE shows at 03:00")
 check(not visible(o[3], 7), "and not in the morning")
 check(visible(o[1], 7), "always is always")
 
--- Piers' microphone: the third frame's tiles, never turned, 4 px down
+-- Piers' microphone: the third frame's tiles, never turned
 local mic = { objects = { { movement = "SPRITEMOVEDATA_MICROPHONE", timeOfDay = 255 } } }
 Objects.normalize(mic)
 eq(mic.objects[1].movement, 0x08, "the microphone draws the left frame's tiles")
 local FakeNPC = { new = function(_, def) return { facing = "down", def = def } end }
 Objects.patchMicrophone(FakeNPC)
-local micNpc = FakeNPC.new("WAREHOUSE_ENTRANCE", mic.objects[1])
+local micNpc = FakeNPC.new("GOLDENROD_UNDERGROUND", mic.objects[1])
 eq(micNpc.facing, "left", "the microphone faces left")
 check(micNpc.fixedFacing, "and talking to it does not turn it")
-eq(micNpc.spriteYOffset, 4, "FACING_MICROPHONE's 4 px drop")
-local person = FakeNPC.new("WAREHOUSE_ENTRANCE", o[1])
-check(not person.fixedFacing and not person.spriteYOffset, "other people are left alone")
+local person = FakeNPC.new("GOLDENROD_UNDERGROUND", o[1])
+check(not person.fixedFacing, "other people are left alone")
 
 -- ---------------------------------------------------------------- movement
 
@@ -502,25 +501,30 @@ eq(#ran, 1, "any other callasm is the engine's")
 
 -- The fruit trees: a sheet per facing, the object on its kind's sheet.
 local FruitTrees = dofile("cart/runtime/FruitTrees.lua")
-local fx, fy = FruitTrees.tileOrigin(0x09)
-eq(fx .. "," .. fy, "8,32", "tile $09 is the third frame's top right")
-fx, fy = FruitTrees.tileOrigin(0x0b)
-eq(fx .. "," .. fy, "8,40", "tile $0b its bottom right")
+local fx, fy = FruitTrees.tileOrigin(0x05)
+eq(fx .. "," .. fy, "8,16", "tile $05 is the second frame's top right")
+fx, fy = FruitTrees.tileOrigin(0x07)
+eq(fx .. "," .. fy, "8,24", "tile $07 its bottom right")
 eq(FruitTrees.kindFor(7) .. "," .. FruitTrees.kindFor(8), "APRICORN,BERRY", "apricorns before FIRST_BERRY_TREE")
-local spr = { SPRITE_BALL_CUT_FRUIT = { id = "SPRITE_BALL_CUT_FRUIT", image = "assets/generated/sprites/ball_cut_fruit.png", frames = 3 } }
+local spr = {
+  SPRITE_BLANK_FRUIT = { id = "SPRITE_BLANK_FRUIT", image = "assets/generated/sprites/blank_fruit.png", frames = 3 },
+  SPRITE_BALL_CUT_TREE = { id = "SPRITE_BALL_CUT_TREE", image = "assets/generated/sprites/ball_cut_tree.png",
+    paletteId = 57 } }
 local fruitMaps = { ROUTE_29 = { objects = {
-  { polishedMovement = "SPRITEMOVEDATA_FRUIT", movement = 1, sprite = "SPRITE_BALL_CUT_FRUIT", command = { op = "fruittree", args = { 8, 68 } } },
-  { polishedMovement = "SPRITEMOVEDATA_STANDING_DOWN", sprite = "SPRITE_BALL_CUT_FRUIT" },
+  { polishedMovement = "SPRITEMOVEDATA_FRUIT", movement = 1, sprite = "SPRITE_BLANK_FRUIT",
+    command = { op = "fruittree", args = { 8, 68 } } },
+  { polishedMovement = "SPRITEMOVEDATA_STANDING_DOWN", sprite = "SPRITE_BALL_CUT_TREE" },
 } } }
 eq(FruitTrees.apply(spr, fruitMaps), 1, "one fruit tree")
 local fruitObj = fruitMaps.ROUTE_29.objects[1]
 eq(fruitObj.sprite, "SPRITE_CART_FRUIT_BERRY", "on the berry sheet")
 eq(spr.SPRITE_CART_FRUIT_PICKED.image, "assets/generated/sprites/cart_fruit_picked.png",
   "the bare sheet beside the source")
-eq(fruitMaps.ROUTE_29.objects[2].sprite, "SPRITE_BALL_CUT_FRUIT", "an item ball keeps the ball")
+eq(fruitMaps.ROUTE_29.objects[2].sprite, "SPRITE_BALL_CUT_TREE", "an item ball keeps the ball")
 eq(FruitTrees.wanted(fruitObj, true), "SPRITE_CART_FRUIT_PICKED", "a picked tree is bare")
 eq(FruitTrees.apply(spr, fruitMaps), 0, "running it twice changes nothing")
 eq(spr.SPRITE_CART_FRUIT_SOIL.paletteId, 4, "the garden's soft soil wears the brown palette")
+eq(spr.SPRITE_CART_FRUIT_GROWING.paletteId, 57, "and its trees the cut tree's")
 -- The soft soil sheet: the mound in the source's shades, at each frame's bottom.
 local function fakeImage(w2, h)
   local px = {}
@@ -533,7 +537,7 @@ local fruitSource = fakeImage(16, 48)
 fruitSource:setPixel(0, 0, 0.6, 0.6, 0.6, 1)
 fruitSource:setPixel(1, 0, 0.3, 0.3, 0.3, 1)
 fruitSource:setPixel(2, 0, 0, 0, 0, 1)
-local soil = FruitTrees.bake(fruitSource, "SOIL", fakeImage)
+local soil = FruitTrees.bake(fakeImage(16, 48), "SOIL", fakeImage, fruitSource)
 eq(soil:getPixel(0, 0), 1, "the soil sheet's top is blank")
 eq(soil:getPixel(0, 11), 0, "its mound's edge is the darkest shade")
 eq(soil:getPixel(1, 11), 0.3, "its fill the middle one")

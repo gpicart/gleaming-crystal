@@ -16,7 +16,7 @@ local W = dofile(os.getenv("POLISHED_CART_DIR") .. "/tests/drivers/walking.lua")
 local P = dofile(os.getenv("POLISHED_CART_DIR") .. "/tests/drivers/route.lua")(L, W, "retrystep")
 local Mon = require("src.battle.gen2.Mon")
 
-local MAP = "UNDERGROUND_PATH_SWITCH_ROOM_ENTRANCES"
+local MAP = "GOLDENROD_UNDERGROUND_SWITCH_ROOM"
 local STEPS = { { 0, -1, "down" }, { 0, 1, "up" }, { -1, 0, "right" }, { 1, 0, "left" } }
 
 local function runtimeModule(name)

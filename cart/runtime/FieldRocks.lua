@@ -1,9 +1,9 @@
 -- Polished's breakable rocks and Strength boulders as the engine draws them.
 --
 -- Playtest (2026-11-18): in 3D the rocks Rock Smash breaks looked like the
--- Strength boulders.  Polished draws both (and the museum's fossil) from one
--- sheet, SPRITE_BOULDER_ROCK_FOSSIL, three standing frames: the boulder
--- (down), the rock (up) and the fossil (left).  Its movement rows pick the
+-- Strength boulders.  Polished draws both (and a sign) from one
+-- sheet, SPRITE_BOULDER_ROCK, three standing frames: the boulder
+-- (down), the rock (up) and a sign (left).  Its movement rows pick the
 -- frame: SPRITEMOVEDATA_SMASHABLE_ROCK faces UP, STRENGTH_BOULDER DOWN
 -- (data/sprites/map_objects.asm).  The cart writes Crystal's numbers for
 -- those rows (Objects.lua), and Crystal's rows both face down, because
@@ -23,8 +23,8 @@
 -- lower rock with a cleft), so in 3D they stop being flat cards too.
 local FieldRocks = {}
 
-FieldRocks.SPRITE = "SPRITE_BOULDER_ROCK_FOSSIL"
-FieldRocks.SOURCE = "boulder_rock_fossil.png"
+FieldRocks.SPRITE = "SPRITE_BOULDER_ROCK"
+FieldRocks.SOURCE = "boulder_rock.png"
 FieldRocks.ROCK_FILE = "cart_rock.png"
 FieldRocks.ROCK_FRAME = 1 -- the up frame
 FieldRocks.FRAMES = 3 -- the source sheet's

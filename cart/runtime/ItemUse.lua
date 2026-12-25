@@ -312,11 +312,11 @@ end
 
 -- ---------------------------------------------------------------- Basement Key
 
--- _BasementKey (engine/events/basement_key.asm): on the Warehouse Entrance,
+-- _BasementKey (engine/events/basement_key.asm): on the Goldenrod Underground,
 -- facing the door's cell (16, 6), the bag closes and the door's own script
 -- runs (BasementDoorScript, the sign there); anywhere else the key does
 -- nothing.  Reading the door does the same, so the bag is a second way in.
-ItemUse.BASEMENT_DOOR = { map = "WAREHOUSE_ENTRANCE", x = 16, y = 6 }
+ItemUse.BASEMENT_DOOR = { map = "GOLDENROD_UNDERGROUND", x = 16, y = 6 }
 
 -- The door's script key when the player faces it, else nil.
 function ItemUse.basementDoorScript(world)

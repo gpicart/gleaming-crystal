@@ -26,7 +26,7 @@ local CASES = {
   { 0x92, "BLACKTHORN_DRAGON_SPEECH_HOUSE", "nothing in" },
   { 0x98, "CHERRYGROVE_CITY", "Pok" },
   { 0x99, "CHERRYGROVE_CITY", "Mart" },
-  { 0x9a, "CELADON_DEPT_STORE_6F", "vending", menu = true },
+  { 0x9a, "CELADON_DEPT_STORE_ROOF", "vending", menu = true },
   { 0xd1, "GOLDENROD_DEPT_STORE_1F" },
 }
 local SIDES = { { 0, 1, "up" }, { 0, -1, "down" }, { 1, 0, "left" }, { -1, 0, "right" } }

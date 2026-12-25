@@ -258,13 +258,58 @@ local MON_PALETTE_ROWS = {
 -- (GRAY, RED, GREEN, WATER, YELLOW, BROWN, ROOF, TEXT), from the last bgSet,
 -- so a cut tree (COPY_BG_GREEN) wears the trees' colours; then WHITE and
 -- GRASS, GRAY's and GREEN's with the lightest colour twice.
+-- `copied` tells applySpritePalette that the colours are this map's
+-- (patchCopies).
 local function addCopies(set, bg)
   if not bg then return end
-  for slot = 1, 8 do set[#set + 1] = bg[slot] end
+  for slot = 1, 8 do
+    bg[slot].copied = true
+    set[#set + 1] = bg[slot]
+  end
   for _, slot in ipairs({ 1, MapPalettes.GREEN_SLOT }) do
     local c = bg[slot]
-    set[#set + 1] = { c[1], c[1], c[2], c[3] }
+    set[#set + 1] = { c[1], c[1], c[2], c[3], copied = true }
   end
+end
+
+-- A copied palette in a few letters: its own colours.
+function MapPalettes.copyKey(colors)
+  local parts = {}
+  for i = 1, 4 do parts[i] = ("%x.%x.%x"):format(unpack(colors[i])) end
+  return table.concat(parts, "-")
+end
+
+-- The engine keeps a sprite's baked image by period and palette id.  A
+-- copied palette's colours are the map's, so a cut tree baked in a cave kept
+-- the cave's colours in Violet City: those are kept by their colours too.
+-- And the copies follow the last map baked, which can be a neighbour, or the
+-- map before when this one was baked already: `ownBg` puts the map the
+-- player is on back.
+function MapPalettes.ownBg(world)
+  local pal, def = world.palettes and world.palettes.polished, world.map and world.map.def
+  if not (pal and def) then return end
+  local key = ("%s:%s:%s"):format(world.map.id, tostring(world.daytime), MapPalettes.overcast(pal, def))
+  local own = pal.ownBg
+  if not (own and own.key == key) then
+    if not MapPalettes.bgSet(pal, def, world.daytime or "DAY") then return end
+    own = { key = key, bg = pal.currentBg, sig = pal.currentBgSig }
+    pal.ownBg = own
+  end
+  pal.currentBg, pal.currentBgSig = own.bg, own.sig
+end
+
+function MapPalettes.patchCopies(World)
+  local paint = Patch.original(World, "applySpritePalette")
+  Patch.wrap(World, "applySpritePalette", function(self, entity, ...)
+    MapPalettes.ownBg(self)
+    local out = paint(self, entity, ...)
+    local sprite = entity and entity.sprite
+    local colors = sprite and sprite.objColors
+    if colors and colors.copied then
+      sprite:setObjPalette(colors, sprite.objGroup .. ":" .. MapPalettes.copyKey(colors))
+    end
+    return out
+  end)
 end
 
 -- The time-of-day object palettes: in the dark, under an overcast sky, or

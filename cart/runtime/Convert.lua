@@ -123,7 +123,9 @@ local Convert = {}
 --      the cart's own props.
 -- v68: Polished 3.3.0: its tile animations (TileAnims.lua), several tiles a
 --      row and in both VRAM banks, and `fast` layers.
-Convert.VERSION = 68
+-- v69: the fruit trees and the field's rocks on Polished 3.3.0's sheets
+--      (FruitTrees.lua, FieldRocks.lua).
+Convert.VERSION = 69
 Convert.MARKER = "cart-convert.complete"
 
 function Convert.markerText(cache)

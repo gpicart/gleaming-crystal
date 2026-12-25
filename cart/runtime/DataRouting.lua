@@ -25,6 +25,7 @@ local MapEvents = require(here .. "MapEvents")
 local Objects = require(here .. "Objects")
 local FruitTrees = require(here .. "FruitTrees")
 local FieldRocks = require(here .. "FieldRocks")
+local FacingCells = require(here .. "FacingCells")
 local RecordPlayerSprite = require(here .. "RecordPlayerSprite")
 local TutorSprite = require(here .. "TutorSprite")
 local Trainers = require(here .. "Trainers")
@@ -220,6 +221,8 @@ function DataRouting.apply(mod, cache)
   report[#report + 1] = ("%d fruit trees"):format(FruitTrees.apply(data.gen2Sprites, data.gen2Maps))
   -- The breakable rocks and the boulders on sprites of their own (FieldRocks.lua).
   report[#report + 1] = ("%d rocks and boulders"):format(FieldRocks.apply(data.gen2Sprites, data.gen2Maps))
+  -- The objects that are not one 16x16 frame (FacingCells.lua).
+  report[#report + 1] = ("%d objects drawn in cells"):format(FacingCells.apply(data.gen2Sprites, data.gen2Maps))
   -- The house's record player on a sheet of the cart's (RecordPlayerSprite.lua).
   if RecordPlayerSprite.apply(data.gen2Sprites) then report[#report + 1] = "the record player's sprite" end
   -- The move tutors on a sprite of their own, in purple (TutorSprite.lua).
