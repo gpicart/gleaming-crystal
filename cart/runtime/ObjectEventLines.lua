@@ -1,6 +1,6 @@
--- The people Polished 3.2.3 left on `ObjectEvent` (home/map.asm).
+-- The people Polished left on `ObjectEvent` (home/map.asm).
 --
--- An object_event whose script is ObjectEvent (00:2130) has nothing of its
+-- An object_event whose script is ObjectEvent has nothing of its
 -- own to say: talking to it runs `faceplayer` and `farjumptext
 -- _ObjectEventText`, a debug line that prints "Object event".  Polished
 -- gives that pointer to about a hundred objects, nearly all of them actors
@@ -9,14 +9,14 @@
 -- stand where the player can walk up to them on any load (gpicart,
 -- 2026-12-03, found the first):
 --
---   * Noisy Forest's boy (19,36), the owner of the lost Pikablu, shown
---     until EVENT_TOLD_ABOUT_PIKABLU.  He is the actor of the Pikablu's
---     own script (NoisyForestPikabluScript): `appear`, the walk up to the
---     player, the Odd Souvenir, `disappear`.  Standing there before it, he
---     waited five steps from his Pikablu.  He now waits hidden behind a
---     flag of the cart's, set on every arrival in the forest, so he is
---     seen only when the Pikablu is found and runs up from out of sight
---     (gpicart, 2026-12-07).  The story stays with Rocky Beach's boy.
+--   * The owner of the lost Pikablu in Noisy Forest (19,36), an Aroma Lady
+--     since 3.3.0 (a boy before), shown until EVENT_TOLD_ABOUT_PIKABLU.  She
+--     is the actor of the Pikablu's own script (NoisyForestPikabluScript):
+--     `appear`, the walk up to the player, the Odd Souvenir, `disappear`.
+--     Standing there before it, she waited five steps from her Pikablu.  She
+--     now waits hidden behind a flag of the cart's, set on every arrival in
+--     the forest, so she is seen only when the Pikablu is found and runs up
+--     from out of sight (gpicart, 2026-12-07).
 --   * The Battle Tower's picnicker outside (12,24), always there: one line.
 --
 -- Every other ObjectEvent object keeps the ROM's pointer, and the shared
@@ -25,19 +25,21 @@
 -- cart's, never prints "Object event".
 --
 -- Mechanisms: rows in data.gen2Maps, data.gen2Scripts and data.gen2Text,
--- written once (tagged), and a wrap of World:setMap that sets the boy's
--- flag on arrival in the forest.
+-- written once (tagged), and a wrap of World:setMap that sets the
+-- owner's flag on arrival in the forest.
 local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or "cart/runtime")
   :gsub("^%./", ""):gsub("[/\\]", ".") .. ".Patch")
 
+local PLACE = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "RomPlaces").keys
+
 local Lines = {}
 
--- ObjectEvent's script key in the cache (home/map.asm, 00:2130).
-Lines.OBJECT_EVENT = "00:2130"
-Lines.BOY = {
-  map = "NOISY_FOREST", x = 19, y = 36, sprite = "SPRITE_YOUNGSTER",
+-- ObjectEvent's script (home/map.asm).
+Lines.OBJECT_EVENT = PLACE["ObjectEvent"]
+Lines.OWNER = {
+  map = "NOISY_FOREST", x = 19, y = 36, sprite = "SPRITE_AROMA_LADY",
 }
--- The cart's flag that hides him (Boot.EVENT_BYTES keeps up to 4159).
+-- The cart's flag that hides her (Boot.EVENT_BYTES keeps up to 4159).
 Lines.HIDE_EVENT = 4130
 
 Lines.PICNICKER = {
@@ -68,9 +70,9 @@ function Lines.install(maps, scripts, text)
     scripts[Lines.OBJECT_EVENT] = { { op = "faceplayer" }, { op = "end" }, cartObjectEvent = true }
     n = n + 1
   end
-  local boy = find(maps and maps[Lines.BOY.map], Lines.BOY)
-  if boy and not boy.cartObjectEvent then
-    boy.cartObjectEvent, boy.eventFlag = true, Lines.HIDE_EVENT
+  local owner = find(maps and maps[Lines.OWNER.map], Lines.OWNER)
+  if owner and not owner.cartObjectEvent then
+    owner.cartObjectEvent, owner.eventFlag = true, Lines.HIDE_EVENT
     n = n + 1
   end
   local girl = find(maps and maps[Lines.PICNICKER.map], Lines.PICNICKER)
@@ -85,11 +87,11 @@ function Lines.install(maps, scripts, text)
   return n
 end
 
--- Hides the boy on every arrival in the forest: the Pikablu's script
+-- Hides the owner on every arrival in the forest: the Pikablu's script
 -- clears the flag (`appear`) and sets it again (`disappear`) within the
--- scene, so he is never left standing.
+-- scene, so she is never left standing.
 function Lines.arrive(world, mapId)
-  if mapId == Lines.BOY.map and world and world.events then
+  if mapId == Lines.OWNER.map and world and world.events then
     world.events:set(Lines.HIDE_EVENT, true)
     return true
   end

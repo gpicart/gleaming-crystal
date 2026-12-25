@@ -4,6 +4,7 @@
 -- POKEPORT_POLISHED_CACHE set, also against Polished's maps, texts and
 -- collision.
 package.path = "./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;" .. package.path
+local PLACE = require("cart.runtime.RomPlaces").keys
 
 local OrangeGyms = require("cart.runtime.OrangeGyms")
 local OrangeTalk = require("cart.runtime.OrangeTalk")
@@ -79,8 +80,8 @@ eq(scripts[OrangeTalk.key("guide")][1].op, OrangeGyms.OP, "the guide's scene")
 eq(scripts[OrangeTalk.key("guide")][1].what, "guide", "the guide's what")
 eq(scripts[OrangeTalk.key("oranges")][1].op, "jumptextfaceplayer", "an islander's line")
 ok(text[OrangeTalk.key("oranges")]:find("Valencia", 1, true), "the oranges' line")
-ok(text["3b:4dbb"]:find("Darach", 1, true), "Darach's TODO replaced")
-ok(text["2b:70d1"]:find("^Cy:"), "Cy's seen line")
+ok(text[PLACE["DarachMornDayText"]]:find("Darach", 1, true), "Darach's TODO replaced")
+ok(text[PLACE["GenericTrainerSightseersCyandvi1.SeenText"]]:find("^Cy:"), "Cy's seen line")
 ok(text[OrangeTalk.key("guide:done")], "the guide's lines")
 
 local ops = {}
@@ -168,7 +169,7 @@ if f then
   for _, t in ipairs(I.todo) do
     local raw = TX[t.key]
     raw = type(raw) == "table" and (raw.text or raw[1]) or raw
-    ok(type(raw) == "string" and raw:find("TODO", 1, true), t.who .. ": 3.2.3's line is TODO (" .. t.key .. ")")
+    ok(type(raw) == "string" and raw:find("TODO", 1, true), t.who .. ": Polished's line is TODO (" .. t.key .. ")")
     local o = M[t.map] and M[t.map].objects[t.object]
     local found
     if o then

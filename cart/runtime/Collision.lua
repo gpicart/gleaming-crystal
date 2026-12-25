@@ -1,12 +1,13 @@
 -- Polished's collision permissions (data/collision/collision_permissions.asm,
--- CollisionPermissionTable at 71:637d in polishedcrystal-3.2.3.sym).
+-- CollisionPermissionTable).
 --
 -- The engine's CollPermissions table is Crystal's.  Polished changed some
--- rows, and two of those bytes are on its maps: $d1, the elevator panel of
--- both Department Stores and the Rocket Hideout (a wall in Polished, floor in
+-- rows, and three of those bytes are on its maps: $d0, the leaves of the
+-- cherry trees (a wall since 3.3.0), $d1, the elevator panel of both
+-- Department Stores and the Rocket Hideout (a wall in Polished, floor in
 -- Crystal, so the player walked onto the buttons), and $01, the bottom row of
--- the PokéCom Center office, under its exit.  The spin tiles ($80-$84) are the third
--- (SpinTiles.lua).  The cart answers every byte from Polished's table, read
+-- the PokéCom Center office, under its exit.  The spin tiles ($80-$84) are
+-- another (SpinTiles.lua).  The cart answers every byte from Polished's table, read
 -- from the ROM and written here as the engine writes its own: 0 land,
 -- 1 water, 15 wall.
 --
@@ -37,7 +38,7 @@ Collision.TABLE = {
    0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
    0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
    0,  0,  0,  0,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,
-   0, 15,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
+  15, 15,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
    0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,
    0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0, 15,
 }

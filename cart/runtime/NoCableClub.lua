@@ -20,6 +20,7 @@
 --           else (NoCableClub.TEXTS).
 --
 -- POKECENTER_2F and its link rooms stay in the data, unreachable.
+local PLACE = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "RomPlaces").keys
 local NoCableClub = {}
 
 NoCableClub.FLOOR = "POKECENTER_2F"
@@ -78,7 +79,7 @@ function NoCableClub.install(maps)
 end
 
 -- The NPC lines that name the rooms upstairs, in the cart's words.  Each
--- row is the address of the ROM's text (as the cache keys gen2Text), the
+-- row is the ROM's text by label (RomPlaces.lua), the
 -- words the ROM's line opens with, and the line the cart prints instead.
 -- A line is only replaced while the ROM's still opens with `was`, so a ROM
 -- that moved its text keeps its own words.  Bill's Time Capsule lines in
@@ -90,7 +91,7 @@ NoCableClub.TEXTS = {
   -- (CherrygrovePokeCenter1FTeacherScript's own text): the ROM's line says
   -- the Communication Center upstairs is new and not finished.
   {
-    key = "2b:40be",
+    key = PLACE["CherrygrovePokeCenter1FTeacherScript#1"],
     was = "The Communication\nCenter upstairs",
     text = "The Communication\nCenter was built\11in Goldenrod, not\11here."
       .. "\12It's called the\nPokéCom Center.{DONE}",
@@ -98,7 +99,7 @@ NoCableClub.TEXTS = {
   -- The same teacher afterwards (CherrygrovePokeCenter1FTeacherScript.Text2):
   -- the ROM's line says she already traded there.
   {
-    key = "2b:40f3",
+    key = PLACE["CherrygrovePokeCenter1FTeacherScript.Text2"],
     was = "The Communication\nCenter upstairs",
     text = "The Communication\nCenter was built\11in Goldenrod, not\11here."
       .. "\12I traded Pokémon\nthere already!{DONE}",
@@ -107,7 +108,7 @@ NoCableClub.TEXTS = {
   -- (GoldenrodPokecenter1FGameboyKidText): the ROM's line sends him to the
   -- Colosseum upstairs for link battles, with records on the wall.
   {
-    key = "27:4dd9",
+    key = PLACE["GoldenrodPokecenter1FGameboyKidText"],
     was = "The Colosseum\nupstairs",
     text = "I came here for\nlink battles, but\11there's no\11Colosseum!"
       .. "\12Now I train for\nthe Battle Tower.\11I can't afford to\11lose there!{DONE}",

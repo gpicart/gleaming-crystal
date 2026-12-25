@@ -26,6 +26,7 @@ local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/
 local MODULE = ...
 local ROOT = (MODULE or "cart.runtime.UnownDoor"):gsub("UnownDoor$", "")
 
+local PLACE = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "RomPlaces").keys
 local Door = {}
 
 -- Polished's flags (constants/event_flags.asm, counted from 0).
@@ -36,8 +37,8 @@ Door.EVENT_CLIMAX_DONE = 2190 -- EVENT_RUINS_OF_ALPH_CLIMAX_DONE
 
 -- The scientist's .PrinterAvailable and the line the quake cuts ("You
 -- can--"): the branch goes right before it.
-Door.SCRIPT = "2a:6aac"
-Door.CUT_TEXT = "2a:6cd0"
+Door.SCRIPT = PLACE["RuinsOfAlphResearchCenterScientist3Script.PrinterAvailable"]
+Door.CUT_TEXT = PLACE["RuinsofAlphResearchCenterScientistInterruptedText"]
 Door.OPEN = "cart:unowndoor_open"
 
 local function lohi(n) return { n % 256, math.floor(n / 256) } end

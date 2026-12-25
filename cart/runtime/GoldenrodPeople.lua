@@ -41,6 +41,7 @@ local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/
 local MODULE = ...
 local ROOT = (MODULE or ""):gsub("GoldenrodPeople$", "")
 
+local PLACE = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "RomPlaces").keys
 local People = {}
 
 People.TEA_PRICE = 500
@@ -103,22 +104,23 @@ People.TAG = "goldenrodcasual"
 local RomLines = require(ROOT .. "RomLines")
 
 -- The lines that are Polished's: Celadon's mint tea lady and Mr. Hyper, by
--- their texts' addresses (text.lua), from the ROM (RomLines).
+-- their texts' labels (RomPlaces.lua), from the ROM (RomLines).
 local TEA_AND_HYPER = {
   -- A greeting that puts Celadon's line between the cart's.
   teaHello = function()
-    return "Oh, hello,\ndearie.\f" .. RomLines.line("3d:5cfa") .. "\fA cup is ¥{PRICE}.\nCare for one?"
+    local line = RomLines.line(PLACE["CeladonMansionManagerScript.Done#1"])
+    return "Oh, hello,\ndearie.\f" .. line .. "\fA cup is ¥{PRICE}.\nCare for one?"
   end,
-  teaWhich = "3d:5e06",
-  teaEgg = "3d:5d24",
-  teaServe = "3d:5e80",
-  teaChanged = "3d:5eaa",
-  teaBye = "3d:5de5",
-  hyperWhich = "46:7f57",
-  hyperDone = "46:7f67",
+  teaWhich = PLACE["CeladonMansionManagerScript.AcceptedText"],
+  teaEgg = PLACE["CeladonMansionManagerScript.Egg#1"],
+  teaServe = PLACE["CeladonMansionManagerScript.TeaIsReadyText"],
+  teaChanged = PLACE["CeladonMansionManagerScript.MonLooksDifferentText"],
+  teaBye = PLACE["CeladonMansionManagerScript.RefusedText"],
+  hyperWhich = PLACE["MrHyperScript.TextTrainWho"],
+  hyperDone = PLACE["MrHyperScript.TextGotStronger"],
   -- His first box, then the brother's own.
   hyperNoCaps = function()
-    local line = RomLines.line("46:7f2a")
+    local line = RomLines.line(PLACE["MrHyperScript.TextNoBottleCaps"])
     return (line:match("^(.-)\f") or line) .. "\fI sell them right\nhere, you know!"
   end,
 }
@@ -129,7 +131,7 @@ People.TEXT = RomLines.table(TEA_AND_HYPER, {
   teaRaise = "What should the\ntea bring out?",
   teaNature = "And which nature\nwould suit it?",
   teaSame = "{STRBUF} already\nhas that nature!\fThis cup is on\nthe house, dearie.",
-  -- Mr. Hyper's brother's own (his goodbye is after 46:7e45).
+  -- Mr. Hyper's brother's own (his goodbye is after MrHyperScript's).
   hyperHello = "I'm Mr. Hyper's\nbrother!\fHe trains Pokémon\nin Kanto, but I\vdo it right here!\fOne Bottle Cap and\nI'll Hyper Train\vall stats at once!\fI sell caps, and\nAbility Capsules\vand Patches too!",
   hyperAsk = "So, what'll it be?",
   hyperMore = "Anything else?",

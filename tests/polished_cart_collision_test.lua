@@ -14,6 +14,7 @@ local function eq(a, b, label)
 end
 
 eq(#Collision.TABLE, 256, "a byte per collision")
+eq(Collision.of(0xd0), 15, "$d0 cherry leaves: wall")
 eq(Collision.of(0xd1), 15, "$d1 elevator panel: wall")
 eq(Collision.of(0x01), 15, "$01: wall")
 eq(Collision.of(0x00), 0, "$00 floor: land")

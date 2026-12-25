@@ -1,4 +1,4 @@
--- The Orange Islands' talks: Polished 3.2.3's "TODO"
+-- The Orange Islands' talks: Polished's "TODO"
 -- lines replaced and fourteen islanders in the empty interiors, after
 -- gpicart's design (his Orange Islands plan in his earlier port, "the islanders'
 -- talks"; docs/dev/phase15-plan.md, point 6). OrangeTalk.lua reads
@@ -6,41 +6,72 @@
 --
 -- The lines are in English at 18 glyphs a line (\n a new line, \f a new
 -- box, \v a scroll), as every other line of the cart's extras.
+local PLACE = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "RomPlaces").keys
 local I = {}
 
 -- The ROM's TODO lines, by the map and object (or trainer) that shows them
--- and the text key 3.2.3 gives them; the test checks each key still reads
+-- and the place of the text (RomPlaces.lua); the test checks each key still reads
 -- "TODO" in the cache and still belongs to that object.
 I.todo = {
-  { map = "BEAUTIFUL_BEACH_VILLA", object = 1, field = "command", key = "3b:4dbb", who = "Darach by day",
+  { map = "BEAUTIFUL_BEACH_VILLA", object = 1, field = "command",
+    who = "Darach by day",
+    key = PLACE["DarachMornDayText"],
     text = "I am Darach, Lady\nCaitlin's butler.\fShe is here to\nrest by the sea.\vDo keep your voice\vdown, please." },
-  { map = "BEAUTIFUL_BEACH_VILLA", object = 2, field = "command", key = "3b:4dc0", who = "Darach at night",
+  { map = "BEAUTIFUL_BEACH_VILLA", object = 2, field = "command",
+    who = "Darach at night",
+    key = PLACE["DarachNiteText"],
     text = "Lady Caitlin has\nretired for the\vnight.\fI keep watch. The\nsea is loud after\vdark, but she\vsleeps well here." },
-  { map = "BEAUTIFUL_BEACH_VILLA", object = 3, field = "command", key = "3b:4dc5", who = "Caitlin",
+  { map = "BEAUTIFUL_BEACH_VILLA", object = 3, field = "command",
+    who = "Caitlin",
+    key = PLACE["CaitlinMornDayText"],
     text = "Oh. A visitor.\fThe waves here are\nso calm. I could\vnap all day.\fPerhaps one day\nwe shall battle.\vNot today, though." },
-  { map = "BEAUTIFUL_BEACH_VILLA", object = 4, field = "script", key = "3b:4dcb", who = "the night plant",
+  { map = "BEAUTIFUL_BEACH_VILLA", object = 4, field = "script",
+    who = "the night plant",
+    key = PLACE["CaitlinNiteScript#1"],
     text = "A potted plant.\nIt smells sweet\vat night." },
-  { map = "BEAUTIFUL_BEACH_VILLA", object = 5, field = "command", key = "3b:4dd0", who = "the diary",
+  { map = "BEAUTIFUL_BEACH_VILLA", object = 5, field = "command",
+    who = "the diary",
+    key = PLACE["DarachsBookText"],
     text = "It's a diary.\fDay 12. Darach\nmade tea again.\vThe sea is calm.\vI should stay\vanother week." },
-  { map = "WARM_BEACH_HOUSE", object = 1, field = "command", key = "3b:512c", who = "the grandfather",
+  { map = "WARM_BEACH_HOUSE", object = 1, field = "command",
+    who = "the grandfather",
+    key = PLACE["WarmBeachHouseGrampsText"],
     text = "That book holds\nShamouti's old\vprophecy.\fFire, ice and\nlightning: three\vislands, three\vtitans.\fAnd the sea's\nguardian keeps\vthem in harmony." },
-  { map = "WARM_BEACH_HOUSE", object = 2, field = "command", key = "3b:5131", who = "the grandmother",
+  { map = "WARM_BEACH_HOUSE", object = 2, field = "command",
+    who = "the grandmother",
+    key = PLACE["WarmBeachHouseGrannyText"],
     text = "Gramps tells that\nstory every night.\fI've heard it a\nthousand times!\vBut I still like\vhow it ends." },
-  { map = "IVYS_HOUSE", object = 1, field = "command", key = "47:6cae", who = "Faith",
+  { map = "IVYS_HOUSE", object = 1, field = "command",
+    who = "Faith",
+    key = PLACE["IvysHouseFaithText"],
     text = "Faith: Prof. Ivy\nis out on the\vbeach again.\fShe says the sea\nteaches more than\vany book." },
-  { map = "IVYS_HOUSE", object = 2, field = "command", key = "47:6cba", who = "Charity",
+  { map = "IVYS_HOUSE", object = 2, field = "command",
+    who = "Charity",
+    key = PLACE["IvysHouseCharityText"],
     text = "Charity: Have you\nmet Luana yet?\fHer gym is on\nthis island. She's\vtough but kind." },
-  { map = "SHAMOUTI_COAST", object = 5, field = "seenText", key = "2b:70d1", who = "Cy, seeing you",
+  { map = "SHAMOUTI_COAST", object = 5, field = "seenText",
+    who = "Cy, seeing you",
+    key = PLACE["GenericTrainerSightseersCyandvi1.SeenText"],
     text = "Cy: We came all\nthis way to see\vthe islands!" },
-  { map = "SHAMOUTI_COAST", object = 5, field = "winText", key = "2b:70da", who = "Cy, beaten",
+  { map = "SHAMOUTI_COAST", object = 5, field = "winText",
+    who = "Cy, beaten",
+    key = PLACE["GenericTrainerSightseersCyandvi1.BeatenText"],
     text = "Cy: Some\nvacation!" },
-  { map = "SHAMOUTI_COAST", object = 5, field = "afterText", key = "2b:70c8", who = "Cy, after",
+  { map = "SHAMOUTI_COAST", object = 5, field = "afterText",
+    who = "Cy, after",
+    key = PLACE["GenericTrainerSightseersCyandvi1#1"],
     text = "Cy: Vi wants to\nsee the shrine on\vFire Island next." },
-  { map = "SHAMOUTI_COAST", object = 6, field = "seenText", key = "2b:70f4", who = "Vi, seeing you",
+  { map = "SHAMOUTI_COAST", object = 6, field = "seenText",
+    who = "Vi, seeing you",
+    key = PLACE["GenericTrainerSightseersCyandvi2.SeenText"],
     text = "Vi: A battle on\nthe beach? How\vfun!" },
-  { map = "SHAMOUTI_COAST", object = 6, field = "winText", key = "2b:70fd", who = "Vi, beaten",
+  { map = "SHAMOUTI_COAST", object = 6, field = "winText",
+    who = "Vi, beaten",
+    key = PLACE["GenericTrainerSightseersCyandvi2.BeatenText"],
     text = "Vi: Well, that\nwas a surprise." },
-  { map = "SHAMOUTI_COAST", object = 6, field = "afterText", key = "2b:70eb", who = "Vi, after",
+  { map = "SHAMOUTI_COAST", object = 6, field = "afterText",
+    who = "Vi, after",
+    key = PLACE["GenericTrainerSightseersCyandvi2#1"],
     text = "Vi: Cy forgot the\nsunscreen again." },
 }
 

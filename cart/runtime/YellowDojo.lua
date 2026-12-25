@@ -22,6 +22,8 @@
 local MODULE = ...
 local ROOT = (MODULE or "cart.runtime.YellowDojo"):gsub("YellowDojo$", "")
 
+local RomPlaces = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "RomPlaces")
+local PLACE = RomPlaces.keys
 local YellowDojo = {}
 
 YellowDojo.MAP = "FIGHTING_DOJO"
@@ -32,12 +34,12 @@ YellowDojo.SPRITE = "SPRITE_YELLOW"
 -- gate (checkevent 760 before its weekday arms).
 YellowDojo.EVENT_BEAT_YELLOW = 1488
 YellowDojo.EVENT_DOJO_OPEN = 760
--- Polished's Friday Yellow (FightingDojo.asm): her talk script's arms.
-YellowDojo.BEATEN_SCRIPT = "22:69dd"
-YellowDojo.INTRO = "22:6dd3"
-YellowDojo.WIN = "22:6ffa"
+-- Polished's Friday Yellow (FightingDojo.asm): her lines.
+YellowDojo.DONE = PLACE["YellowText_Done"]
+YellowDojo.INTRO = PLACE["YellowText_Greeting"]
+YellowDojo.WIN = PLACE["YellowText_WinLoss"]
 YellowDojo.CLASS, YellowDojo.MEMBER = 144, 2
-YellowDojo.DAILY_FLAG = 101
+YellowDojo.DAILY_FLAG = RomPlaces.flags.ENGINE_GYM_LEADER_REMATCH_3
 YellowDojo.FRIDAY = 5
 YellowDojo.SCRIPT = "cart:yellowdojo"
 YellowDojo.WON_OP = "cart_yellow_dojo_won"
@@ -74,7 +76,7 @@ function YellowDojo.install(maps, scripts, sprites)
     { op = "faceplayer" },
     { op = "opentext" },
     { op = "checkflag", flag = YellowDojo.DAILY_FLAG, args = { YellowDojo.DAILY_FLAG, 0 } },
-    { op = "iftrue", script = YellowDojo.BEATEN_SCRIPT, args = { 0, 0 } },
+    { op = "iftrue_jumpopenedtext", text = YellowDojo.DONE, args = { 0, 0 } },
     { op = "writetext", text = YellowDojo.INTRO },
     { op = "waitbutton" },
     { op = "closetext" },

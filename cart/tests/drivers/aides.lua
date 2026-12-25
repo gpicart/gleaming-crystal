@@ -14,7 +14,7 @@ local W = dofile(os.getenv("POLISHED_CART_DIR") .. "/tests/drivers/walking.lua")
 local P = dofile(os.getenv("POLISHED_CART_DIR") .. "/tests/drivers/route.lua")(L, W, "aides")
 
 local MAP = "ROUTE_38_ECRUTEAK_GATE"
-local AIDE_SCRIPT = "1e:54ef" -- ProfOaksAide2Script
+local AIDE_SCRIPT = L.PLACE.ProfOaksAide2Script
 
 local function runtimeModule(name)
   for key, value in pairs(package.loaded) do
@@ -43,7 +43,7 @@ local function checkData(data, Items)
   end
   L.check(bells >= 1, "a script gives the Soothe Bell (%d rows)", bells)
   L.check(cords == 0, "no script gives the Linking Cord (%d rows)", cords)
-  local line = data.gen2Text and data.gen2Text["1e:5657"] or ""
+  local line = data.gen2Text and data.gen2Text[L.PLACE["ProfOaksAide2Script.Explain#1"]] or ""
   L.check(line:find("Soothe Bell", 1, true) and not line:find("Linking", 1, true),
     "the aide's explanation names the Soothe Bell: %q", line)
   local sold = false

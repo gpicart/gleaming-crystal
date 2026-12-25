@@ -13,6 +13,7 @@
 --
 -- Each fix checks the ROM's data first and leaves it alone when it is not
 -- what the cart expects.
+local PLACE = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "RomPlaces").keys
 local WideScenes = {}
 
 -- Movement bytes: 0x0d big_step UP, 0x0f big_step RIGHT, 0x47 step_end.
@@ -23,8 +24,12 @@ WideScenes.FIXES = {
     map = "NEW_BARK_TOWN", object = 2, sprite = "SPRITE_LYRA",
     from = { x = 1, y = 6 }, to = { x = 0, y = 8 },
     movements = {
-      ["29:41db"] = { from = { RIGHT, RIGHT, END }, to = { RIGHT, RIGHT, RIGHT, END } },
-      ["29:41de"] = { from = { RIGHT, UP, UP, RIGHT, END }, to = { RIGHT, UP, UP, UP, UP, RIGHT, END } },
+      [PLACE["Movement_LyraEnters_NBT"]] = {
+        from = { RIGHT, RIGHT, END }, to = { RIGHT, RIGHT, RIGHT, END },
+      },
+      [PLACE["Movement_LyraApproaches_NBT"]] = {
+        from = { RIGHT, UP, UP, RIGHT, END }, to = { RIGHT, UP, UP, UP, UP, RIGHT, END },
+      },
     },
   },
 }

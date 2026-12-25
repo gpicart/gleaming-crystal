@@ -5,6 +5,7 @@
 -- FieldMoveRules.malletUser is in polished_cart_fieldmoves_test.lua.
 --   luajit tests/polished_cart_tree_mallet_test.lua
 package.path = "./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;" .. package.path
+local PLACE = require("cart.runtime.RomPlaces").keys
 
 local S = require("tests.harness").suite("polished cart tree mallet")
 local check, eq = S.check, S.eq
@@ -82,14 +83,14 @@ eq(bike and bike.label, "BicycleIcon", "Polished's key items keep theirs")
 -- ------------------------------------------------------------ the tutor
 local function offer()
   return {
-    { op = "writetext", text = "2a:50ea" }, { op = "waitbutton" },
+    { op = "writetext", text = PLACE["Text_IlexForestTutorHeadbutt"] }, { op = "waitbutton" },
     { op = "checkitem", item = 225 },
     { op = "special", special = "Special_MoveTutor" },
   }
 end
 local scripts, text = { [TreeMallet.OFFER] = offer() }, {}
 eq(TreeMallet.patchScripts(scripts, text), true, "the offer is found")
-eq(scripts[TreeMallet.MOVED][1].text, "2a:50ea", "his offer moved, whole")
+eq(scripts[TreeMallet.MOVED][1].text, PLACE["Text_IlexForestTutorHeadbutt"], "his offer moved, whole")
 local rows = scripts[TreeMallet.OFFER]
 eq(rows[1].op, TreeMallet.CHECK_OP, "the bag first")
 eq(rows[2].op, "iftrue", "with a mallet")

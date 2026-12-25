@@ -73,7 +73,7 @@ return function(game)
   P.shot(game, "soul-house")
   -- Mr. Fuji's Silph Scope 2 line (B3F) names Violet Outskirts' ghost
   -- (cart/runtime/NpcHints.lua): the patched line in the game's own text.
-  local fuji = ((game.data or {}).gen2Text or {})["5e:5545"] or ""
+  local fuji = ((game.data or {}).gen2Text or {})[L.PLACE.MrFujiUseThisText] or ""
   L.check(fuji:find("north of\11Violet City", 1, true) ~= nil, "Mr. Fuji's scope line names Violet (%s)",
     short(fuji, 200))
   P.goTo(game, "LAVENDER_TOWN")

@@ -32,13 +32,20 @@ local Brains = require(ROOT .. "annex.Brains")
 local Arcade = require(ROOT .. "annex.Arcade")
 local RomLines = require(ROOT .. "RomLines")
 
+local PLACE = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "RomPlaces").keys
 local Annex = {}
 Annex.L = L
 Annex.Hall = Hall
--- The Battle Tower 1F's lines both games reuse (map texts of bank $30).
+-- The Battle Tower 1F's lines both games reuse.
 Annex.ROM = RomLines.table({
-  waiting = "30:40b3", void = "30:40d0", congrats = "30:412b", serveAgain = "30:416b",
-  choose = "30:4382", willSave = "30:4395", thisWay = "30:43d0", saveEnd = "30:4ecd",
+  waiting = PLACE["BattleTower1FContinueChallenge.ResumeChallenge#1"],
+  void = PLACE["BattleTower1FContinueChallenge.LeftWithoutSaving2#1"],
+  congrats = PLACE["BattleTower1FContinueChallenge.WonChallenge2#1"],
+  serveAgain = PLACE["Script_CommitBattleTowerResult.WeHopeToServeYouAgain#1"],
+  choose = PLACE["BattleTower1FReceptionistScript.Challenge#1"],
+  willSave = PLACE["BattleTower1FReceptionistScript.Challenge#2"],
+  thisWay = PLACE["Script_ReturnToBattleTowerChallenge#1"],
+  saveEnd = PLACE["Script_BattleRoomLoop.DontBattleNextOpponent#1"],
 }, {})
 Annex.OP = "cart_annex"
 Annex.PREFIX = "cart:annex:"

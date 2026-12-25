@@ -1,6 +1,7 @@
 -- Yellow's first Dojo rematch any day (cart/runtime/YellowDojo.lua).
 --   luajit tests/polished_cart_yellow_dojo_test.lua
 package.path = "./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;" .. package.path
+local PLACE = require("cart.runtime.RomPlaces").keys
 
 local S = require("tests.harness").suite("polished cart yellow dojo")
 local check, eq = S.check, S.eq
@@ -43,7 +44,7 @@ for _, r in ipairs(talk) do ops[#ops + 1] = r.op end
 local joined = table.concat(ops, ",")
 check(joined:find("loadtrainer,startbattle,reloadmapafterbattle,setflag," .. YD.WON_OP, 1, true) ~= nil,
   "the battle, the daily flag, the win recorded (" .. joined .. ")")
-eq(talk[4].script, "22:69dd", "beaten today: Polished's line")
+eq(talk[4].text, PLACE["YellowText_Done"], "beaten today: Polished's line")
 check(not YD.install(maps, scripts, {}), "once")
 eq(#maps.FIGHTING_DOJO.objects, 2, "one Yellow")
 check(not YD.install({}, scripts, {}), "no Dojo")

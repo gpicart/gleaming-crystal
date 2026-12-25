@@ -4,6 +4,7 @@
 -- refusals and the recalculation, the EV editor's limits per EV mode and
 -- the charge rule, the objects on their maps, and the editor's tilemap.
 package.path = "./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;" .. package.path
+local PLACE = require("cart.runtime.RomPlaces").keys
 
 local People = require("cart.runtime.GoldenrodPeople")
 local Stats = require("cart.runtime.battle.Stats")
@@ -101,15 +102,15 @@ end
 local T = People.TEXT
 -- The ROM's lines, as stand-ins with their slots (RomLines reads the cache).
 require("cart.runtime.RomLines").bind(nil, {
-  ["3d:5eaa"] = "Changed: {STRBUF}{DONE}",
-  ["46:7f67"] = "Trained:\v{STRBUF}{DONE}",
+  [PLACE["CeladonMansionManagerScript.MonLooksDifferentText"]] = "Changed: {STRBUF}{DONE}",
+  [PLACE["MrHyperScript.TextGotStronger"]] = "Trained:\v{STRBUF}{DONE}",
 })
 
 mon = quilava()
 local shown, paid = talk(People.talkTea, { pick = mon, answers = { true, 3, 4 } })
 eq(mon.dvs.nature, "JOLLY", "Speed row, fourth: Jolly")
 eq(paid, 500, "a tea: ¥500")
-eq(shown[#shown], "Changed: Quilava", "Celadon's last line (3d:5eaa)")
+eq(shown[#shown], "Changed: Quilava", "Celadon's last line (MonLooksDifferentText)")
 shown, paid = talk(People.talkTea, { pick = mon, answers = { true, 3, 4 } })
 eq(paid, 0, "its own nature: free")
 eq(shown[#shown], T.teaSame:gsub("{STRBUF}", "Quilava"), "the on-the-house line")
@@ -193,7 +194,7 @@ mon = quilava()
 local taken, opened
 shown, _, taken = talk(People.talkHyper, { pick = mon, caps = 2, answers = { 2, 3 } })
 eq(taken, 1, "TRAIN: one cap taken")
-eq(shown[#shown - 2], "Trained:\vQuilava", "Mr. Hyper's line (46:7f67)")
+eq(shown[#shown - 2], "Trained:\vQuilava", "Mr. Hyper's line (TextGotStronger)")
 eq(shown[#shown], T.hyperBye, "QUIT: goodbye")
 shown, _, taken = talk(People.talkHyper, { pick = mon, caps = 2, answers = { 2, 0 } })
 eq(taken, 0, "trained already: no cap taken")
