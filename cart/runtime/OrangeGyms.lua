@@ -9,7 +9,7 @@
 --   the island, and the island's door pointed at it.  The engine resolves
 --   warps by map id, so nothing else needs to know about it.  Shamouti's
 --   gym takes Azalea Gym's blocks through the Merchant's door (an empty
---   building in 3.2.3); Valencia's takes Violet Gym's through the locked
+--   building in Polished); Valencia's takes Violet Gym's through the locked
 --   door at (13,5), whose block has a wall's collision there: that block
 --   (used once, there) gets a door's collision in the routed tileset.
 -- * Fire and Lightning Islands: the cave is the trial; the trainers and the
@@ -460,11 +460,11 @@ function OrangeGyms.install(maps, scripts, text, sprites, tilesets)
       end
       if gym.guide then
         index = #def.objects + 1
-        local g = gym.map and gym.map.guide or { 7, 13 }
+        local g = gym.map.guide
         def.objects[index] = object(index, g[1], g[2], "SPRITE_GYM_GUY", "down", sprites,
           { scriptKey = OrangeGyms.key(gym, "guide"), cartOrange = gym.key .. ":guide" })
         added = added + 1
-        local st = gym.map and gym.map.statues or { { 3, 13 }, { 6, 13 } }
+        local st = gym.map.statues
         sign(def, st[1][1], st[1][2], OrangeGyms.key(gym, "statue"), gym.key .. ":statue1")
         sign(def, st[2][1], st[2][2], OrangeGyms.key(gym, "statue"), gym.key .. ":statue2")
       end

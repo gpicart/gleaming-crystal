@@ -114,14 +114,18 @@ return function(game)
   L.check(not P.npcAt(game.world, 13, 44), "Zapdos gone from the route")
   P.shot(game, "zapdos")
 
-  -- 2. Cerulean Cave: the guard at (2,10) stands until Blue is beaten; the
-  -- mouth at (2,9) is reached over the water.
+  -- 2. Cerulean Cave: the guard at (2,8) stands until Blue is beaten; the
+  -- mouth at (2,7) is reached over the water.
   P.flyTo(game, "SPAWN_CERULEAN", "CERULEAN_CITY", 19, 18, "down", "Cerulean")
-  L.check(not P.npcAt(game.world, 2, 10), "the cave's guard is gone (EVENT_BEAT_BLUE)")
+  L.check(not P.npcAt(game.world, 2, 8), "the cave's guard is gone (EVENT_BEAT_BLUE)")
   -- The cave's water is shut off from the city's streets: in by Route 24's
   -- river, Surfing south past the Nugget Bridge.
   P.leave(game, "up", "ROUTE_24")
   L.check(game.world.map.id == "ROUTE_24", "north to Route 24 (%s)", game.world.map.id)
+  -- Over the Nugget Bridge (its first row raises it over the river, its last
+  -- one lets the river pass) to the grass on its west bank.
+  P.walkTo(game, 20, 37)
+  P.walkTo(game, 15, 15)
   P.sail(game, "down", "CERULEAN_CITY")
   L.check(game.world.map.id == "CERULEAN_CITY" and game.world.map:isWaterCell(select(2, W.where(game.world)), select(3, W.where(game.world))),
     "down the river into Cerulean (%s)", game.world.map.id)

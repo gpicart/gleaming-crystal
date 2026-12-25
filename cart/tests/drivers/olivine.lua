@@ -97,10 +97,10 @@ return function(game)
       local w = game.world
       if w.choicebox and (w.lastText or ""):find("Berry", 1, true) then return "a" end
     end
-    L.check(P.npcAt(game.world, 3, 3) ~= nil, "Moomoo stands in the barn (SPRITE_MON_ICON)")
+    L.check(P.npcAt(game.world, 6, 3) ~= nil, "Moomoo stands in the barn (SPRITE_MON_ICON)")
     for i = 1, 8 do
       if game.world.events:get(EVENT_HEALED_MOOMOO) then fed = i - 1 break end
-      local pages = P.talkAt(game, 3, 3, "Moomoo")
+      local pages = P.talkAt(game, 6, 3, "Moomoo")
       L.say("Moomoo %d: %s", i, P.joined(pages):sub(1, 160))
     end
     P.input = nil

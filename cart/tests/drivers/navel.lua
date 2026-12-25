@@ -171,9 +171,21 @@ return function(game)
       end
     end
   end
-  for _, ball in ipairs({ { 12, 12, "SACRED_ASH" }, { 37, 12, "MASTER_BALL" } }) do
+  -- The map is its own neighbour to the north, 11 blocks over: up column `x`
+  -- and off its top row, the corridor goes on from its bottom row.
+  local function offTheTop(x)
+    K.maze(game, P, function() return W.route(game.world, x, 0) ~= nil end, "the top of column " .. x)
+    P.walkTo(game, x, 0)
+    W.step(game, "up", true)
+    P.settle(game)
+    local p = game.world.player
+    L.check(at("NAVEL_ROCK_INSIDE") and p.cellX == x - 22 and p.cellY > 40,
+      "off the top of column %d, on from the bottom (%d,%d)", x, p.cellX, p.cellY)
+  end
+  for _, ball in ipairs({ { 2, 12, "SACRED_ASH", tops = { 49, 37 } }, { 27, 12, "MASTER_BALL", tops = {} } }) do
     local id = itemId(ball[3])
     local before = (save.inventory or {})[id] or 0
+    for _, x in ipairs(ball.tops) do offTheTop(x) end
     K.maze(game, P, nextTo(ball[1], ball[2]), ball[3])
     P.talkAt(game, ball[1], ball[2], ball[3])
     P.settle(game)
@@ -308,15 +320,60 @@ return function(game)
   L.say("the ferry: %s", short(text(m), 500))
   L.check(at("FARAWAY_ISLAND_SOUTH"), "the Old Sea Map sails to Faraway Island (%s)", game.world.map.id)
   P.shot(game, "faraway")
-  local lawrence = P.npcAt(game.world, 3, 37)
+  local lawrence = P.npcAt(game.world, 3, 7)
   L.check(lawrence ~= nil, "Lawrence waits on Faraway Island")
+  -- The island is a maze over two maps, its corridors crossing the seam: the
+  -- two as one grid, the south below the north, and the way through it.
+  local Map = require("src.world.gen2.Map")
+  local NORTH = "FARAWAY_ISLAND_NORTH"
+  local seam = game.data.gen2Maps[NORTH].height * 2
+  local function open(x, y)
+    local def = game.data.gen2Maps[y < seam and NORTH or "FARAWAY_ISLAND_SOUTH"]
+    local cy = y < seam and y or y - seam
+    if x < 0 or cy < 0 or x >= def.width * 2 or cy >= def.height * 2 then return false end
+    return Map.defIsWalkableCell(def, game.data.gen2Tilesets[def.tileset], x, cy)
+  end
+  local function islandWay(sx, sy, gx, gy)
+    local from, queue, head = { [sy * 64 + sx] = {} }, { { sx, sy } }, 1
+    while queue[head] do
+      local x, y = queue[head][1], queue[head][2]
+      if x == gx and y == gy then break end
+      head = head + 1
+      for dir, d in pairs(Map.DELTA) do
+        local nx, ny = x + d[1], y + d[2]
+        if not from[ny * 64 + nx] and open(nx, ny) then
+          from[ny * 64 + nx] = { y * 64 + x, dir }
+          queue[#queue + 1] = { nx, ny }
+        end
+      end
+    end
+    local path, step = {}, from[gy * 64 + gx]
+    while step and step[1] do
+      table.insert(path, 1, step[2])
+      step = from[step[1]]
+    end
+    return path
+  end
+  local function islandTo(map, gx, gy)
+    local goal = map == NORTH and gy or gy + seam
+    for _ = 1, 20 do
+      local id, x, y = W.where(game.world)
+      if id == map and x == gx and y == gy then return true end
+      for _, dir in ipairs(islandWay(x, id == NORTH and y or y + seam, gx, goal)) do
+        W.step(game, dir, true)
+        if P.busy(game.world) or P.inBattle(game) then P.settle(game) break end
+      end
+    end
+  end
+  L.check(islandTo("FARAWAY_ISLAND_SOUTH", 3, 6), "through the island's maze to Lawrence")
   m = P.mark()
-  P.talkAt(game, 3, 37, "Lawrence")
+  P.talkAt(game, 3, 7, "Lawrence")
   P.settle(game)
   L.say("Lawrence: %s", short(text(m), 600))
   L.check(ev("BEAT_LAWRENCE_AGAIN"), "EVENT_BEAT_LAWRENCE_AGAIN")
   L.check(songs.LAWRENCE == "Music_ZinniaBattleORAS", "his song (%s)", tostring(songs.LAWRENCE))
-  L.check(P.npcAt(game.world, 3, 37) == nil, "Lawrence is gone")
+  L.check(P.npcAt(game.world, 3, 7) == nil, "Lawrence is gone")
+  L.check(islandTo(NORTH, 22, 9), "and back to the jungle's mouth")
   goTo("FARAWAY_JUNGLE")
   L.check(at("FARAWAY_JUNGLE"), "the jungle (%s)", game.world.map.id)
   local function findMew()
@@ -375,9 +432,10 @@ return function(game)
   L.check(caught and caught.species == "MEW", "Mew caught (%s)", tostring(caught and caught.species))
   L.check(caught and caught.level == 30, "at L30 (%s)", tostring(caught and caught.level))
   L.check(flag("ENGINE_PLAYER_CAUGHT_MEW"), "ENGINE_PLAYER_CAUGHT_MEW")
-  goTo("FARAWAY_ISLAND_SOUTH")
+  goTo(NORTH)
+  islandTo("FARAWAY_ISLAND_SOUTH", 12, 11)
   P.mark()
-  P.talkAt(game, 12, 42, "the sailor")
+  P.talkAt(game, 12, 12, "the sailor")
   P.settle(game)
   L.check(at("SEAGALLOP_FERRY_VERMILION_GATE"), "the ferry home (%s)", game.world.map.id)
   World.playBattleMusic = playBattleMusic

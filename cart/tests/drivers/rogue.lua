@@ -197,9 +197,9 @@ return function(game)
     tostring(menuRows))
   L.check(text:find("Trial Isle", 1, true), "the sailor asks (%s)", text:sub(1, 60))
   L.check(at(Rogue.ISLE), "on Trial Isle (%s)", game.world.map.id)
-  L.check(game.world.player.cellX == 29 and game.world.player.cellY == 27, "on the south shore")
+  L.check(game.world.player.cellX == 35 and game.world.player.cellY == 27, "on the south shore")
   P.shot(game, "isle")
-  P.walkTo(game, 27, 14)
+  P.walkTo(game, 33, 14)
   W.step(game, "up", true)
   P.settle(game)
   L.check(at(Rogue.LOBBY), "through the building's door into the lobby (%s)", game.world.map.id)
@@ -318,11 +318,11 @@ return function(game)
 
   -- 5. Back to Vermilion.
   if chained then
-    P.reach(game, Rogue.ISLE, 29, 26, "down", "the island's south shore")
+    P.reach(game, Rogue.ISLE, 35, 26, "down", "the island's south shore")
   else
-    into(Rogue.ISLE, 29, 26)
+    into(Rogue.ISLE, 35, 26)
   end
-  talk(29, 28, "the sailor back")
+  talk(35, 28, "the sailor back")
   L.check(at("SEAGALLOP_FERRY_VERMILION_GATE"), "back in Vermilion's ferry gate (%s)", game.world.map.id)
   P.settle(game)
   L.check(game.world.player.cellX == 6 and game.world.player.cellY == 2, "walked in from the pier (%d,%d)",

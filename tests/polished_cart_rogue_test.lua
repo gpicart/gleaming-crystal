@@ -663,8 +663,8 @@ if f then
     return x >= 0 and y >= 0 and x < def.width * 2 and y < def.height * 2
       and Map.defIsWalkableCell(def, TS[def.tileset], x, y)
   end
-  eq(coll(Rogue.ISLE, 27, 13), 0x71, "the building's door")
-  eq(coll(Rogue.ISLE, 28, 13), 0x71, "the building's door, right")
+  eq(coll(Rogue.ISLE, 33, 13), 0x71, "the building's door")
+  eq(coll(Rogue.ISLE, 34, 13), 0x71, "the building's door, right")
   local A = Rogue.AT
   ok(floor(Rogue.ISLE, A.isleLanding[1], A.isleLanding[2]), "the island's landing is floor")
   ok(floor(Rogue.ISLE, A.isleSailor[1], A.isleSailor[2]), "the island's sailor on floor")
@@ -708,7 +708,7 @@ if f then
   ok(lobby["6,10"], "the nurse is reached over the counter")
   ok(lobby["9,8"], "the records sign is reached")
   local isle = reach(Rogue.ISLE, A.isleLanding)
-  ok(isle["27,14"] and isle["29,16"], "the island's door and sign reached from the landing")
+  ok(isle["33,14"] and isle["35,16"], "the island's door and sign reached from the landing")
   ok(scripts[Rogue.key("door:9")] and scripts[Rogue.key("receptionist")] and text[Rogue.key("lost")],
     "the scripts and lines")
 

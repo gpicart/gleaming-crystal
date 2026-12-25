@@ -162,13 +162,13 @@ ok(sg.warps[1].destMap == "SHAMOUTI_ISLAND" and sg.warps[1].destWarp == 6, "its 
 ok(#sg.warps == 2 and sg.warps[1].x == 6 and sg.warps[2].x == 7 and sg.warps[2].y == 19
   and sg.warps[2].destMap == "SHAMOUTI_ISLAND", "from the door's two cells")
 local function cell(def, x, y) return def.blocks[math.floor(y / 2) * def.width + math.floor(x / 2) + 1] end
-eq(cell(sg, 6, 19), 0x57, "the door's block under the warps")
+eq(cell(sg, 6, 19), 0x6f, "the door's block under the warps")
 local rudyGuide
 for _, o in ipairs(sg.objects) do if o.cartOrange == "rudy:guide" then rudyGuide = o end end
 ok(rudyGuide and rudyGuide.x == 9 and rudyGuide.y == 18, "the guide by the door")
--- Every trainer and Rudy stand on the walkway ($54) or his platform ($40,
+-- Every trainer and Rudy stand on the walkway ($4e) or his platform ($40,
 -- $41), and every cell a trainer sees is walkway too.
-local function onWalk(x, y) local b = cell(sg, x, y); return b == 0x54 or b == 0x40 or b == 0x41 end
+local function onWalk(x, y) local b = cell(sg, x, y); return b == 0x4e or b == 0x40 or b == 0x41 end
 for _, o in ipairs(sg.objects) do
   ok(onWalk(o.x, o.y), ("%s stands on the walkway (%d,%d)"):format(tostring(o.cartOrange), o.x, o.y))
 end
@@ -349,6 +349,8 @@ if f then
   maps2.LIGHTNING_ISLAND_ROOF = OrangeGyms.deepcopy(M.LIGHTNING_ISLAND_ROOF)
   maps2.ICE_ISLAND_ROOF = OrangeGyms.deepcopy(M.ICE_ISLAND_ROOF)
   OrangeGyms.install(maps2, {}, {}, {}, tilesets2)
+  -- The shrines' guardians too: they stand on the leaders' roofs.
+  require("cart.runtime.OrangeTreasures").install(maps2, {}, {}, {}, OrangeGyms.object)
   for _, id in ipairs({ "SHAMOUTI_GYM", "VALENCIA_GYM", "FIRE_ISLAND_ROOF", "LIGHTNING_ISLAND_ROOF", "ICE_ISLAND_ROOF" }) do
     local def = maps2[id]
     local ts = tilesets2[def.tileset]

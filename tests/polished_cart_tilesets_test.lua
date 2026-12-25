@@ -371,24 +371,16 @@ local strip = Tilesets.artStrip(entry, function(w, h)
 end)
 eq(strip.w * 100 + strip.h, 8 * 100 + 64, "its strip: eight 8 by 8 rows")
 
--- Rudy's lagoon: a block redrawn in another palette (Tilesets.repaletted).
--- Only the tiles drawn in palette 6 move to 5; flips, bank and collision
--- stay the block's.
+-- Rudy's lagoon: a block of two halves (Tilesets.halves), the statue on
+-- planks: tiles, attributes and collision of each side's own block.
 do
-  local gym = { blocks = {}, attributes = {}, collision = {} }
-  for i = 1, 0x54 do gym.blocks[i] = {}; gym.attributes[i] = {}; gym.collision[i] = { 0, 0, 0, 0 } end
-  for i = 1, 16 do gym.blocks[0x1d + 1][i] = i; gym.attributes[0x1d + 1][i] = (i <= 2) and 1 or (6 + XFLIP) end
-  gym.collision[0x1d + 1] = { 7, 0, 7, 0 }
-  local spec = Tilesets.repaletted(0x54, 0x1d, 6, 5)
-  local saved = Tilesets.EXTRA_BLOCKS
-  Tilesets.EXTRA_BLOCKS = { TILESET_GYM = { spec } }
-  eq(Tilesets.addBlocks({ TILESET_GYM = gym }), 1, "the repaletted block added")
-  Tilesets.EXTRA_BLOCKS = saved
-  local attrs = gym.attributes[0x54 + 1]
-  eq(attrs[1], 1, "a tile in another palette kept")
-  eq(attrs[3], 5 + XFLIP, "palette 6 drawn in 5, the flip kept")
-  eq(gym.blocks[0x54 + 1][3], 3, "the same tile")
-  eq(table.concat(gym.collision[0x54 + 1], ","), "7,0,7,0", "the block's collision")
+  local spec = Tilesets.halves(0x100, 0x1d, 0x4e)
+  local tiles, coll = {}, {}
+  for i, pick in ipairs(spec.tiles) do tiles[i] = pick[1] .. ":" .. pick[2] end
+  for q, pick in ipairs(spec.coll) do coll[q] = pick[1] .. ":" .. pick[2] end
+  eq(spec.id, 0x100, "the id asked for")
+  eq(table.concat(tiles, " ", 1, 8), "29:1 29:2 78:3 78:4 29:5 29:6 78:7 78:8", "the left half beside the right half")
+  eq(table.concat(coll, " "), "29:1 78:2 29:3 78:4", "each side's collision")
 end
 
 -- The cart's ids start past the ROM's last block, so a new Polished version

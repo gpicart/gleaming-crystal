@@ -79,5 +79,23 @@ eq(Permissions.warpFacesDown(0x73), false, "awning: arrival keeps its facing")
 eq(Permissions.doorForcedDirection(0x71), "down", "door: still down")
 eq(Permissions.warpFacesDown(0x71), true, "door: still faces down")
 
+-- block 0: open water in 3.3.0's Kanto, the void of a cave elsewhere
+local WATER, WALL, VOID = { 0x29, 0x29, 0x29, 0x29 }, { 7, 7, 7, 7 }, { 0, 0, 0, 0 }
+local function sea(first)
+  local def = { id = "SEA", width = 2, height = 1, blocks = { 0, 1 }, borderBlock = 0 }
+  return def, { collision = { first, WALL } }
+end
+local def, tileset = sea(WATER)
+local coast = Map.new(def, tileset)
+eq(coast:cellCollision(0, 0), 0x29, "block 0 is water where the tileset says so")
+eq(coast:cellCollision(2, 0), 7, "block 1 is as before")
+eq(coast:cellCollision(-1, 0), 0x29, "and past the edge, the border block")
+eq(Map.defIsWaterCell(def, tileset, 1, 1), true, "the raw map says the same")
+eq(Map.defCellTile(def, tileset, 0, -1), 0x29, "past its edge too")
+eq(Map.defCellTile(def, tileset, 3, 0), 7, "and block 1 is as before")
+def, tileset = sea(VOID)
+eq(Map.new(def, tileset):cellCollision(0, 0), 0xff, "a cave's void stays shut")
+eq(Map.defIsWalkableCell(def, tileset, 0, 0), false, "on the raw map too")
+
 print(("polished_cart_collision_test: %d/%d"):format(passed, total))
 if passed ~= total then os.exit(1) end
