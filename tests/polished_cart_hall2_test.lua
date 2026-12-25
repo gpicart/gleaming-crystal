@@ -63,10 +63,10 @@ do
   local b = Brains.byKey("argenta")
   local tiers = { {}, {}, {}, {} }
   for i = 1, 60 do tiers[4][i] = { species = "SP" .. i, item = "X" } end
-  tiers[4][55] = { species = "MISMAGIUS", item = "LIFE_ORB" }
+  tiers[4][56] = { species = "MISMAGIUS", item = "LIFE_ORB" }
   tiers[4][12] = { species = "GENGAR", item = "LIFE_ORB" }
   local picks = Brains.team(tiers, b, "silver")
-  ok(picks and picks[1].tier == 3 and picks[1].index == 54, "silver: the index as written")
+  ok(picks and picks[1].tier == 3 and picks[1].index == 55, "silver: the index as written")
   picks = Brains.team(tiers, b, "gold")
   ok(picks and picks[1].index == 11, "gold: an index that is off falls back by species and item")
   tiers[4][30] = { species = "GENGAR", item = "LIFE_ORB" }
@@ -107,7 +107,7 @@ local function fakeEnv(opts)
   local tiers = { {}, {}, {}, {} }
   for t = 1, 4 do for i = 1, 60 do tiers[t][i] = { species = "SP" .. i, item = "X" } end end
   if not opts.noBrainSets then
-    tiers[4][55] = { species = "MISMAGIUS", item = "LIFE_ORB" }
+    tiers[4][56] = { species = "MISMAGIUS", item = "LIFE_ORB" }
     tiers[4][8] = { species = "GENGAR", item = "LIFE_ORB" }
   end
   function env.tower()
@@ -191,7 +191,7 @@ do
   eq(t and t.lossText, L.argenta.silver.lost, "her line when she loses")
   eq(t and t.winText, L.argenta.silver.won, "her line when she wins")
   eq(t and t.sprite, "SPRITE_AGATHA", "Agatha's sprite")
-  eq(env.picks[5][1].index, 54, "her Mismagius")
+  eq(env.picks[5][1].index, 55, "her Mismagius")
   eq(env.levels[5], Hall.level(7), "at the chosen type's rank's level (FIRE rank 7)")
   eq(env.evs[5], Hall.MAX_EV, "252 EVs")
   eq(env.trainers[4].class, "ARTIST", "the battle before: a Tower trainer")

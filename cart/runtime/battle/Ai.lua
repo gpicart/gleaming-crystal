@@ -1,4 +1,4 @@
--- Polished Crystal 3.2.3's trainer AI: which layers a
+-- Polished Crystal 3.3.0's trainer AI: which layers a
 -- trainer runs and how each scores a move.
 --
 -- Read from engine/battle/ai/move.asm (AIChooseMove: the class's layers,
@@ -193,6 +193,12 @@ end
 local function weather(b) return Abilities.weather(b) end
 local function ability(b, mon) return Abilities.get(b, mon) end
 local function abilityAgainst(b, attacker, target) return Abilities.against(b, attacker, target) end
+-- GetSolarizedWeather: the weather a battler's own moves meet.  Mega Sol
+-- makes it sun for its owner, whatever the field has.
+function Ai.weatherFor(b, mon)
+  if ability(b, mon) == "MEGA_SOL" then return "sun" end
+  return weather(b)
+end
 local function held(b, mon)
   local effect = HeldItems.held(b, mon)
   return effect
@@ -933,7 +939,7 @@ end
 S.EFFECT_ROOST = S.EFFECT_HEAL
 S.EFFECT_HEALING_LIGHT = function(cart, entry, score)
   local d = S.EFFECT_HEAL(cart, entry, score)
-  local w = weather(cart.b)
+  local w = Ai.weatherFor(cart.b, cart.b.enemy)
   if not w then return d end
   if w == "sun" then return d - 1 end
   return d + 1
@@ -1117,8 +1123,17 @@ S.EFFECT_HEAL_BELL = function(cart)
   return d - 2
 end
 
+-- Armor Tail blocks priority moves (3.3.0).  Sucker Punch has priority but
+-- an effect of its own; Mold Breaker gets both through (abilityAgainst).
+local function armorTail(b) return abilityAgainst(b, b.enemy, b.player) == "ARMOR_TAIL" end
+
+S.EFFECT_SUCKER_PUNCH = function(cart)
+  return armorTail(cart.b) and DISMISS or 0
+end
+
 S.EFFECT_PRIORITY_HIT = function(cart, entry)
   local b = cart.b
+  if armorTail(b) then return DISMISS end
   if Ai.enemyFaster(b) then return 0 end
   if vanished(b, b.player) then return DISMISS end
   if (entry.damage or 0) <= hp(cart.player) then return 0 end
@@ -1370,7 +1385,7 @@ S.EFFECT_BODY_SLAM = S.EFFECT_STOMP
 
 S.EFFECT_SOLAR_BEAM = function(cart)
   local b = cart.b
-  if b.weather == "sun" then return 0 end
+  if b.weather == "sun" or ability(b, b.enemy) == "MEGA_SOL" then return 0 end
   if not enemyHas(cart, "EFFECT_SUNNY_DAY") then return avoidIfProtect(cart) end
   return 2
 end

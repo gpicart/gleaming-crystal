@@ -141,8 +141,8 @@ do
   eq(#run("normal", 3), 1, "Normal: the ROM's team")
   eq(#run("hard", 0), 1, "Hard with no badge: the ROM's team")
   eq(#run("hard", 3), 2, "Hard with a badge: two")
-  check(Scaling.isBoss({ index = 4 }), "(class 4 is a boss)")
-  eq(#run("hard", 3, 4), 1, "a boss: its own tables, no company")
+  check(Scaling.isBoss({ index = 5 }), "(class 5 is a boss)")
+  eq(#run("hard", 3, 5), 1, "a boss: its own tables, no company")
 end
 
 -- ------------------------------------------------------------ the ROM's rows

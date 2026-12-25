@@ -1,7 +1,7 @@
 -- Polished's own rows on their weaker side, on DIFFICULTY Hard and Ultra
 -- (docs/dev/physical-special-plan.md, PR 3).
 --
--- Polished 3.2.3 writes the moves of some trainers' Pokemon by hand, and
+-- Polished writes the moves of some trainers' Pokemon by hand, and
 -- a few of them carry mostly attacks on the side the Pokemon is worse on
 -- (a special Magcargo with Flame Charge and Rock Slide).  Normal keeps
 -- every row as Polished wrote it.  On Hard and Ultra the rows below fight
@@ -56,6 +56,12 @@ row("RICH_BOY:3", 2, "CHANSEY", { "HYPER_VOICE", "FRESH_SNACK", "SWEET_KISS", "P
 row("SCHOOLBOY:5", 1, "ELECTRODE", { "SCREECH", "SONIC_BOOM", "THUNDERBOLT", "LIGHT_SCREEN" })
 -- Togekiss: Air Slash for Fly; ExtremeSpeed stays (priority).
 row("VETERANF:2", 3, "TOGEKISS", { "AIR_SLASH", "FRESH_SNACK", "AURA_SPHERE", "EXTREMESPEED" })
+-- Pidgeot (3.3.0 made it special: Sp. Atk 115, Attack 60): Gust for Fly and
+-- Aerial Ace (Air Slash comes at 62), Swift for the other Normal attack;
+-- Focus Blast (TM) for Steel Wing.  Ryan's keeps Quick Attack (priority).
+row("BIRD_KEEPER:3", 1, "PIDGEOT", { "TOXIC", "SWIFT", "ROAR", "GUST" })
+row("BIRD_KEEPER:3", 2, "PIDGEOT", { "SWIFT", "PROTECT", "FOCUS_BLAST", "GUST" })
+row("COOLTRAINERM:8", 1, "PIDGEOT", { "SWIFT", "QUICK_ATTACK", "ROAR", "GUST" })
 
 -- Plan B (docs/dev/immunity-plan-b-plan.md): Polished's own rows whose
 -- attacks one type is immune to (Ghost against Normal and Fighting, Normal

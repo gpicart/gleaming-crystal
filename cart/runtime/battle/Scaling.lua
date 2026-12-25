@@ -10,7 +10,7 @@
 -- party (SCALE FROM Party+Box: the party and the boxes), eggs left out,
 -- fainted mons counted; with fewer than three, the mean of those there are.
 --
--- DIFFICULTY (bosses only: classes 4 to 31, RIVAL0 left out, rematches
+-- DIFFICULTY (bosses only: classes 5 to 32, RIVAL0 left out, rematches
 -- included; Lyra's and Silver's first battles keep their levels and
 -- Lyra's has no EVs, Scaling.NO_RAISE and NO_TOUGHEN):
 --   Normal  the ROM's rows.
@@ -105,11 +105,11 @@ Scaling.CORD_LEVEL = 37
 Scaling.MAX_LEVEL = 100
 Scaling.MAX_EV = 252
 Scaling.MAX_DV = 15
--- Boss classes: FALKNER (4) to LYRA2 (31); RIVAL0 (27) is not one.  A
+-- Boss classes: FALKNER (5) to LYRA2 (32); RIVAL0 (28) is not one.  A
 -- class record with `boss = true` is one too (Rivals.lua), and Team
 -- Rocket's executives and Giovanni and Polished's named characters
 -- (Scaling.BOSS_CLASSES).
-Scaling.BOSS_FIRST, Scaling.BOSS_LAST, Scaling.RIVAL0 = 4, 31, 27
+Scaling.BOSS_FIRST, Scaling.BOSS_LAST, Scaling.RIVAL0 = 5, 32, 28
 -- Playtest (2026-11-16, gpicart): the two battles of the lab's day, before the
 -- player can have a second Pokemon, keep their levels on every LEVEL
 -- SCALING row: Lyra's first in Elm's lab (LYRA1_1 to LYRA1_3, one per
@@ -151,9 +151,9 @@ end
 
 -- Team Rocket's leaders count as bosses too (gpicart, 2026-11-25): class
 -- id -> Polished's class index (checked against the cache by the tests).
-Scaling.BOSS_CLASSES = { PROTON = 105, PETREL = 106, ARCHER = 107, ARIANA = 108, GIOVANNI = 109 }
+Scaling.BOSS_CLASSES = { PROTON = 106, PETREL = 107, ARCHER = 108, ARIANA = 109, GIOVANNI = 110 }
 -- Polished's named characters count as bosses too (gpicart's playtest,
--- 2026-11-27: Prof. Elm's battle was an ordinary trainer's): the three
+-- 2026-11-27: Prof. Elm's battle was an ordinary trainer's): the four
 -- player characters, the Kimono Girls, the professors, Eusine, Kiyo,
 -- Jessie & James, Psychic Inver (gpicart's playtest, 2026-12-03: his team
 -- did not scale) and the special trainers from Lorelei to Rei.  Not the
@@ -162,12 +162,12 @@ Scaling.BOSS_CLASSES = { PROTON = 105, PETREL = 106, ARCHER = 107, ARIANA = 108,
 -- Those that hold no item in Polished get the ordinary trainers' items on
 -- Hard and Ultra when no boss table names theirs (Challenge.lua).
 Scaling.SPECIAL_BOSSES = {
-  CARRIE = 1, CAL = 2, JACKY = 3, KIMONO_GIRL = 62,
-  PROF_OAK = 110, PROF_ELM = 111, PROF_IVY = 112, MYSTICALMAN = 113, KARATE_KING = 114, JESSIE_JAMES = 117,
-  LORELEI = 118, AGATHA = 119, STEVEN = 120, CYNTHIA = 121, INVER = 122, CHERYL = 123, RILEY = 124, BUCK = 125,
-  MARLEY = 126, MIRA = 127, ANABEL = 128, DARACH = 129, CAITLIN = 130, CANDELA = 131, BLANCHE = 132,
-  SPARK_T = 133, FLANNERY = 134, MAYLENE = 135, MARLON = 136, VALERIE = 137, KUKUI = 138, PIERS = 139,
-  KATY = 140, VICTOR = 141, BILL_T = 142, YELLOW = 143, WALKER = 144, IMAKUNI = 145, LAWRENCE = 146, REI = 147,
+  CAL = 1, CARRIE = 2, JACKY = 3, EUNA = 4, KIMONO_GIRL = 63,
+  PROF_OAK = 111, PROF_ELM = 112, PROF_IVY = 113, MYSTICALMAN = 114, KARATE_KING = 115, JESSIE_JAMES = 118,
+  LORELEI = 119, AGATHA = 120, STEVEN = 121, CYNTHIA = 122, INVER = 123, CHERYL = 124, RILEY = 125, BUCK = 126,
+  MARLEY = 127, MIRA = 128, ANABEL = 129, DARACH = 130, CAITLIN = 131, CANDELA = 132, BLANCHE = 133,
+  SPARK_T = 134, FLANNERY = 135, MAYLENE = 136, MARLON = 137, VALERIE = 138, KUKUI = 139, PIERS = 140,
+  LARRY = 141, VICTOR = 142, BILL_T = 143, YELLOW = 144, WALKER = 145, IMAKUNI = 146, LAWRENCE = 147, REI = 148,
 }
 for id, i in pairs(Scaling.SPECIAL_BOSSES) do Scaling.BOSS_CLASSES[id] = i end
 local bossIndex = {}

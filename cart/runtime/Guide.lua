@@ -211,8 +211,8 @@ Guide.ENTRIES = {
     text = "The old ghost master of the Elite Four, in Lavender's Soul House. One battle, and a TM for the win.",
     where = "The Soul House, Lavender Town.", opens = "Once you reach Lavender." },
   { cat = "Special trainers", title = "Kukui", when = { hof = true },
-    text = "Alola's professor, on the road to the League. He battles again after each Hall of Fame entry, " ..
-      "stronger once you have beaten the Elite Four twice.",
+    text = "Alola's professor, on the road to the League. He battles again after each Hall of Fame " ..
+      "entry, stronger once you have beaten the Elite Four twice.",
     where = "Route 22.", opens = "Once you reach Route 22." },
   { cat = "Special trainers", title = "Bill", when = { caught = { "RAIKOU", "ENTEI", "SUICUNE" } },
     text = "Bill himself wants a battle, once you have caught the three legendary beasts. One battle.",
@@ -231,10 +231,10 @@ Guide.ENTRIES = {
   { cat = "Special trainers", title = "Imakuni", when = { hof = true },
     text = "An odd man in Celadon University. One battle, and a Berry for the win.",
     where = "Celadon University, a classroom.", opens = "Once you reach Celadon." },
-  { cat = "Special trainers", title = "Katy", when = { hof = true },
-    text = "A Bug-type trainer in the Orange Islands' forest. She battles again after each Hall of Fame entry, " ..
-      "stronger once you have beaten the Elite Four twice, and gives a gift the first time.",
-    where = "Noisy Forest, Shamouti Island.", opens = "Once you can sail to the islands." },
+  { cat = "Special trainers", title = "Larry", when = { hof = true },
+    text = "Paldea's Normal-type Gym Leader, on Shamouti for business. He battles again after each Hall of Fame " ..
+      "entry, stronger once you have beaten the Elite Four twice, and gives a gift the first time.",
+    where = "The Tourist Center, Shamouti Island.", opens = "Once you can sail to the islands." },
   -- Legendaries (Polished's own events; the levels are the scripts', more
   -- with WILD SCALING).
   { cat = "Legendaries", title = "Raikou and Entei", species = { "RAIKOU", "ENTEI" }, when = { badges = 4 },

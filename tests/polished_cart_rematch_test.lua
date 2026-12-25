@@ -24,9 +24,9 @@ check(T.enabled({ gleamingOptions = { rematch = true } }), "on")
 
 -- ------------------------------------------------------------ the install
 local classes = {
-  YOUNGSTER = { index = 32 },
-  FALKNER = { index = 4 },
-  ARCHER = { index = 107 },
+  YOUNGSTER = { index = 33 },
+  FALKNER = { index = 5 },
+  ARCHER = { index = 108 },
   CAP = { index = 200, boss = true },
 }
 local function one(class, member, event, key)
@@ -35,16 +35,16 @@ end
 local maps = {
   ROUTE_30 = { objects = {
     { index = 1, sprite = "SPRITE_FISHER", scriptKey = "npc" },
-    { index = 2, trainer = { class = 32, member = 1, event = 763, scriptKey = "joey" } },
-    { index = 3, trainer = { class = 32, member = 6, event = 764, scriptKey = "generic" } },
-    { index = 4, trainer = { class = 32, member = 7, event = 765 } },
+    { index = 2, trainer = { class = 33, member = 1, event = 763, scriptKey = "joey" } },
+    { index = 3, trainer = { class = 33, member = 6, event = 764, scriptKey = "generic" } },
+    { index = 4, trainer = { class = 33, member = 7, event = 765 } },
     { index = 5, trainer = { class = 0, member = 0, event = 766, scriptKey = "noclass" } },
   } },
-  VIOLET_GYM = one(4, 1, 1, "leader"),
-  TEAM_ROCKET_BASE_B2F = one(107, 1, 2, "archer"),
+  VIOLET_GYM = one(5, 1, 1, "leader"),
+  TEAM_ROCKET_BASE_B2F = one(108, 1, 2, "archer"),
   ROUTE_28 = one(200, 1, 3, "cap"),
-  BATTLE_TOWER_1F = one(32, 2, 4, "tower"),
-  CART_TRIAL_ISLE_ROOM = one(32, 3, 5, "trial"),
+  BATTLE_TOWER_1F = one(33, 2, 4, "tower"),
+  CART_TRIAL_ISLE_ROOM = one(33, 3, 5, "trial"),
 }
 local scripts = {
   joey = { { op = "checkevent" }, { op = "jumptext", text = "joey" } },

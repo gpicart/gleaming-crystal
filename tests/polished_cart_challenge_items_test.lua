@@ -158,7 +158,7 @@ end
 -- ------------------------------------------------------------ the gate
 do
   local hiker = { class = { index = 40 }, member = 7, trainer = { party = { { species = "GEODUDE" } } } }
-  local falkner = { class = { index = 4 }, member = 1, trainer = { party = { { species = "PIDGEY" } } } }
+  local falkner = { class = { index = 5 }, member = 1, trainer = { party = { { species = "PIDGEY" } } } }
   local tower = { class = { index = 40 }, member = 1, trainer = { party = { { species = "ONIX", stats = {} } } } }
   eq(Challenge.kind(hiker, { difficulty = "normal" }, 5), nil, "Normal: nothing")
   eq(Challenge.kind(hiker, { difficulty = "hard" }, 0), nil, "Hard, no badge: an ordinary trainer is the ROM's")
@@ -166,7 +166,7 @@ do
   eq(Challenge.kind(hiker, { difficulty = "ultra" }, 1), "trainer", "Ultra as Hard")
   eq(Challenge.kind(falkner, { difficulty = "hard" }, 0), "boss", "Falkner: the boss tables, from no badge")
   eq(Challenge.kind(tower, { difficulty = "hard" }, 8), nil, "a prebuilt team: left alone")
-  eq(Challenge.kind({ class = { index = 27 }, member = 1, trainer = { party = {} } }, { difficulty = "hard" }, 3),
+  eq(Challenge.kind({ class = { index = 28 }, member = 1, trainer = { party = {} } }, { difficulty = "hard" }, 3),
     "trainer", "Rival0 is not a boss (Scaling's rule)")
   local data = { pokemon = SPECIES, moves = setmetatable({}, { __index = function(_, k) return moveDef(k) end }) }
   local team = hikerTeam()

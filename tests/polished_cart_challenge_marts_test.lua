@@ -16,7 +16,7 @@ local function has(list, id) for _, x in ipairs(list) do if x == id then return 
 eq(#Marts.tail("MART_VIOLET", 0, {}), 0, "no badge: nothing")
 local v1 = Marts.tail("MART_VIOLET", 1, {})
 eq(#v1, 22, "one badge at Violet: 18 type items and 4 berries")
-check(has(v1, "CHARCOAL") and has(v1, "PINK_BOW") and has(v1, "SITRUS_BERRY"), "Charcoal, Pink Bow, Sitrus")
+check(has(v1, "CHARCOAL") and has(v1, "FAIRYFEATHER") and has(v1, "SITRUS_BERRY"), "Charcoal, Fairy Feather, Sitrus")
 check(not has(v1, "LEFTOVERS"), "no Leftovers at one badge")
 eq(#Marts.tail("MART_VIOLET", 8, {}), 22, "Violet never gets the 4000 rows")
 local a = Marts.tail("MART_AZALEA", 2, { CHARCOAL = true })

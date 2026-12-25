@@ -18,17 +18,17 @@ local function trainers()
       r("CHARIZARD", nil, { "FLAMETHROWER", "HYPER_BEAM", "FOCUS_BLAST", "DRAGON_PULSE" }),
     } } } },
     RED = { trainers = { [1] = { party = {
-      r("PIKACHU"), r("ESPEON"), r("SNORLAX"),
-      { level = 87, species = "OMASTAR", item = "WISE_GLASSES", evs = { hp = 1 }, formId = 0,
-        personality = { nature = "MODEST", abilitySlot = 2, raw = 15 } },
-      { level = 87, species = "GYARADOS", item = "QUICK_CLAW", evs = { hp = 2 }, formId = 0,
-        personality = { nature = "ADAMANT", abilitySlot = 3, raw = 131 } },
-      r("CHARIZARD"),
+      { level = 86, species = "LAPRAS", item = "WHITE_HERB", evs = { hp = 1 }, formId = 0,
+        personality = { nature = "TIMID", abilitySlot = 1, raw = 15 } },
+      r("PIKACHU"), r("ESPEON"),
+      { level = 85, species = "MACHAMP", item = "ASSAULT_VEST", evs = { hp = 2 }, formId = 0,
+        personality = { nature = "ADAMANT", abilitySlot = 2, raw = 131 } },
+      r("SNORLAX"), r("CHARIZARD"),
     } } } },
     LEAF = { trainers = { [1] = { party = {
-      { level = 96, species = "LAPRAS" }, { level = 100, species = "VENUSAUR" },
-      { level = 98, species = "MOLTRES" }, { level = 95, species = "SYLVEON" },
-      { level = 98, species = "AERODACTYL" }, { level = 99, species = "MEW" },
+      { level = 96, species = "GENGAR" }, { level = 97, species = "KANGASKHAN" },
+      { level = 98, species = "MOLTRES" }, { level = 100, species = "VENUSAUR" },
+      { level = 95, species = "SYLVEON" }, { level = 99, species = "MEW" },
     } } } },
   } }
 end
@@ -46,21 +46,21 @@ eq(p[2].moves[1], "HYPER_BEAM", "Dragonite keeps Hyper Beam")
 local red = t.classes.RED.trainers[1].party
 local species = {}
 for i, row in ipairs(red) do species[i] = row.species end
-eq(table.concat(species, " "), "PIKACHU ESPEON SNORLAX VENUSAUR BLASTOISE CHARIZARD", "Red's six")
-eq(red[4].level, 87, "Venusaur: Omastar's level")
-eq(red[4].evs.hp, 1, "Venusaur: Omastar's EVs")
-eq(red[4].item, "MIRACLE_SEED", "Venusaur: its item")
-eq(red[4].moves[1], "GIGA_DRAIN", "Venusaur: its moves")
-eq(red[4].personality.abilitySlot, 3, "Venusaur: Thick Fat")
-eq(red[5].personality.raw, 0, "Blastoise: not shiny")
-eq(red[5].personality.nature, "MODEST", "Blastoise: Modest")
-eq(red[5].evs.hp, 2, "Blastoise: Gyarados's EVs")
+eq(table.concat(species, " "), "VENUSAUR PIKACHU ESPEON BLASTOISE SNORLAX CHARIZARD", "Red's six")
+eq(red[1].level, 86, "Venusaur: Lapras's level")
+eq(red[1].evs.hp, 1, "Venusaur: Lapras's EVs")
+eq(red[1].item, "MIRACLE_SEED", "Venusaur: its item")
+eq(red[1].moves[1], "GIGA_DRAIN", "Venusaur: its moves")
+eq(red[1].personality.abilitySlot, 3, "Venusaur: Thick Fat")
+eq(red[4].personality.raw, 0, "Blastoise: not shiny")
+eq(red[4].personality.nature, "MODEST", "Blastoise: Modest")
+eq(red[4].evs.hp, 2, "Blastoise: Machamp's EVs")
 -- Leaf takes Red's levels, her Venusaur at his ace's 90 (gpicart, 2026-12-07).
 local lv = {}
 for i, row in ipairs(t.classes.LEAF.trainers[1].party) do lv[i] = row.level end
-eq(table.concat(lv, " "), "85 90 87 84 87 88", "Leaf: Red's levels")
+eq(table.concat(lv, " "), "85 86 87 90 84 88", "Leaf: Red's levels")
 eq(BossEdits.prepare(t), 13, "a second call finds them done")
-eq(red[4].species, "VENUSAUR", "a second call leaves Venusaur")
+eq(red[1].species, "VENUSAUR", "a second call leaves Venusaur")
 t = trainers()
 t.classes.KOGA.trainers[1].party[3].species = "PINECO"
 eq(BossEdits.prepare(t), 12, "a row that moved is left alone")

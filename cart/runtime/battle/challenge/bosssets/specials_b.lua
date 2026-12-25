@@ -43,12 +43,15 @@ T.AGATHA1 = {
 T.AGATHA2 = copy(T.AGATHA1, { badges = 16,
   plan = "Gengar burns and holds a Focus Sash, Crobat pivots, Mismagius traps and sings the perish song,"
     .. " Marowak swords-dances and picks off with Shadow Sneak, Arbok paralyses, the last Gengar sweeps" })
+T.AGATHA2[4].form, T.AGATHA2[4].was, T.AGATHA2[4].kept = "ALOLAN_FORM", "TYPHLOSION", true
+T.AGATHA2[4].why = "her Marowak of the first battle; 3.3.0 gives the slot to a Hisuian Typhlosion"
 T.AGATHA2[3] = { "MISMAGIUS", item = "LEFTOVERS", ability = "LEVITATE", nature = "BOLD",
   moves = { "PERISH_SONG", "MEAN_LOOK", "PROTECT", "SHADOW_BALL" } }
 
 -- ------------------------------------------------------------ Anabel
 -- The Battle Tower's Salon Maiden, her second battle.
 T.ANABEL2 = {
+  order = { 2, 1, 3, 4, 5, 6 },
   badges = 16,
   plan = "Snorlax curses up, Slowking paralyses, Blastoise fires its launcher moves, Bellossom puts one"
     .. " to sleep and seeds, Politoed brings the rain, Mr. Mime calms its mind behind Filter",
@@ -111,13 +114,13 @@ T.BLANCHE1 = {
 -- Skarmory's Roar work together.
 T.BUCK1 = {
   badges = 16,
-  plan = "Umbreon poisons, confuses and hits with the foe's Attack (Foul Play), Golem hits and explodes,"
+  plan = "Umbreon poisons, confuses and hits with the foe's Attack (Foul Play), Golem (Alolan) hits and explodes,"
     .. " Poliwrath bulks up, Forretress lays Spikes, Skarmory Roars the player over them, Steelix curses"
     .. " up",
   { "UMBREON", item = "LEFTOVERS", ability = "INNER_FOCUS", nature = "CALM",
     moves = { "TOXIC", "PROTECT", "CONFUSE_RAY", "FOUL_PLAY" } },
   { "GOLEM", item = "HARD_STONE", ability = "STURDY", nature = "ADAMANT",
-    moves = { "EARTHQUAKE", "STONE_EDGE", "SUCKER_PUNCH", "EXPLOSION" } },
+    moves = { "EARTHQUAKE", "STONE_EDGE", "THUNDERPUNCH", "EXPLOSION" } },
   { "POLIWRATH", item = "SITRUS_BERRY", ability = "WATER_ABSORB", nature = "ADAMANT",
     moves = { "BULK_UP", "WATERFALL", "DRAIN_PUNCH", "ICE_PUNCH" } },
   { "FORRETRESS", item = "ROCKY_HELMET", ability = "STURDY", nature = "RELAXED",
@@ -188,7 +191,7 @@ T.CHERYL2 = {
     moves = { "SEISMIC_TOSS", "TOXIC", "PROTECT", "FRESH_SNACK" } },
   { "NIDOQUEEN", item = "LIFE_ORB", ability = "SHEER_FORCE", nature = "MODEST",
     moves = { "EARTH_POWER", "SLUDGE_BOMB", "ICE_BEAM", "FLAMETHROWER" } },
-  { "CLEFABLE", item = "PINK_BOW", ability = "MAGIC_GUARD", nature = "BOLD",
+  { "CLEFABLE", item = "FAIRYFEATHER", ability = "MAGIC_GUARD", nature = "BOLD",
     moves = { "ENCORE", "DAZZLINGLEAM", "FLAMETHROWER", "HEALINGLIGHT" } },
   { "WIGGLYTUFF", item = "SITRUS_BERRY", ability = "COMPETITIVE", nature = "ADAMANT",
     moves = { "CURSE", "PLAY_ROUGH", "BODY_SLAM", "FIRE_PUNCH" } },
@@ -286,28 +289,29 @@ T.IMAKUNI1 = {
     moves = { "COUNTER", "MIRROR_COAT", "ENCORE", "DESTINY_BOND" } },
 }
 
--- ------------------------------------------------------------ Katy
--- Noisy Forest.  Bugs, and her Teddiursa line.
-T.KATY1 = {
+-- ------------------------------------------------------------ Larry
+-- Shamouti Island's Tourist Center (3.3.0 put him in Katy's place): the
+-- Normal type, plain and well covered.
+T.LARRY1 = {
   badges = 12,
-  plan = "Ariados poisons and threatens Sucker Punch, Butterfree puts one to sleep, Shuckle Encores"
-    .. " and poisons, Kleavor swords-dances, Heracross hits with a Choice Scarf, Ursaring swords-dances",
-  { "ARIADOS", item = "POISON_BARB", ability = "INSOMNIA", nature = "ADAMANT",
-    moves = { "TOXIC", "POISON_JAB", "SUCKER_PUNCH", "LEECH_LIFE" } },
-  { "BUTTERFREE", item = "WISE_GLASSES", ability = "TINTED_LENS", nature = "TIMID",
-    moves = { "SLEEP_POWDER", "BUG_BUZZ", "PSYCHIC_M", "ENERGY_BALL" } },
-  { "SHUCKLE", item = "LEFTOVERS", ability = "SOLID_ROCK", nature = "BOLD",
-    moves = { "TOXIC", "ENCORE", "ROCK_SLIDE", "PROTECT" } },
-  { "KLEAVOR", item = "LIFE_ORB", ability = "SWARM", nature = "JOLLY",
-    moves = { "SWORDS_DANCE", "X_SCISSOR", "STONE_EDGE", "CLOSE_COMBAT" } },
-  { "HERACROSS", item = "CHOICE_SCARF", ability = "MOXIE", nature = "JOLLY",
-    moves = { "CLOSE_COMBAT", "MEGAHORN", "STONE_EDGE", "EARTHQUAKE" } },
+  plan = "Tauros covers what walls Normal with Sheer Force, Fearow dives and pivots, Arcanine bands,"
+    .. " Raticate and Ursaring swords-dance, Dudunsparce paralyses and dances",
+  { "TAUROS", item = "LIFE_ORB", ability = "SHEER_FORCE", nature = "JOLLY",
+    moves = { "BODY_SLAM", "EARTHQUAKE", "ROCK_SLIDE", "ZEN_HEADBUTT" } },
+  { "FEAROW", item = "SHARP_BEAK", ability = "SNIPER", nature = "JOLLY",
+    moves = { "BRAVE_BIRD", "DOUBLE_EDGE", "U_TURN", "ROOST" } },
+  { "ARCANINE", item = "CHOICE_BAND", ability = "INTIMIDATE", nature = "ADAMANT",
+    moves = { "FLARE_BLITZ", "EXTREMESPEED", "WILD_CHARGE", "CLOSE_COMBAT" } },
+  { "RATICATE", item = "SITRUS_BERRY", ability = "THICK_FAT", nature = "JOLLY",
+    moves = { "SWORDS_DANCE", "CRUNCH", "BODY_SLAM", "SUCKER_PUNCH" } },
   { "URSARING", item = "EVIOLITE", ability = "GUTS", nature = "ADAMANT",
-    moves = { "SWORDS_DANCE", "FACADE", "EARTHQUAKE", "CRUNCH" } },
+    moves = { "SWORDS_DANCE", "BODY_SLAM", "EARTHQUAKE", "CRUNCH" } },
+  { "DUDUNSPARCE", item = "LEFTOVERS", ability = "SERENE_GRACE", nature = "ADAMANT",
+    moves = { "DRAGON_DANCE", "BODY_SLAM", "EARTHQUAKE", "ROOST" } },
 }
-T.KATY2 = copy(T.KATY1, { badges = 16 })
-T.KATY2[6] = { "URSALUNA", item = "MUSCLE_BAND", ability = "GUTS", nature = "ADAMANT",
-  moves = { "SWORDS_DANCE", "FACADE", "EARTHQUAKE", "CRUNCH" } }
+T.LARRY2 = copy(T.LARRY1, { badges = 16 })
+T.LARRY2[5] = { "URSALUNA", item = "MUSCLE_BAND", ability = "GUTS", nature = "ADAMANT",
+  moves = { "SWORDS_DANCE", "BODY_SLAM", "EARTHQUAKE", "CRUNCH" } }
 
 -- ------------------------------------------------------------ Kukui
 -- Route 22, his Alolan team.
@@ -385,12 +389,12 @@ T.LORELEI2 = copy(T.LORELEI3, { badges = 16 })
 -- The Battle Tower.
 T.MARLEY2 = {
   badges = 12,
-  plan = "Arcanine intimidates and burns, Pidgeot strikes first, Raichu paralyses and hits, Crobat"
+  plan = "Arcanine intimidates and burns, Pidgeot never misses a Hurricane, Raichu paralyses and hits, Crobat"
     .. " pivots, Electrode explodes, Aerodactyl hits hard to finish",
   { "ARCANINE", item = "CHARCOAL", ability = "INTIMIDATE", nature = "ADAMANT",
     moves = { "FLARE_BLITZ", "EXTREMESPEED", "CLOSE_COMBAT", "WILL_O_WISP" } },
-  { "PIDGEOT", item = "SHARP_BEAK", ability = "KEEN_EYE", nature = "JOLLY",
-    moves = { "BRAVE_BIRD", "EXTREMESPEED", "U_TURN", "ROOST" } },
+  { "PIDGEOT", item = "SHARP_BEAK", ability = "NO_GUARD", nature = "TIMID",
+    moves = { "HURRICANE", "HYPER_VOICE", "U_TURN", "ROOST" } },
   { "RAICHU", item = "MAGNET", ability = "LIGHTNING_ROD", nature = "TIMID",
     moves = { "THUNDER_WAVE", "THUNDERBOLT", "FOCUS_BLAST", "ENCORE" } },
   { "CROBAT", item = "LIFE_ORB", ability = "INFILTRATOR", nature = "JOLLY",
@@ -421,7 +425,7 @@ T.MARLON2 = {
   { "CLOYSTER", item = "NEVERMELTICE", ability = "SKILL_LINK", nature = "ADAMANT",
     moves = { "ICICLE_CRASH", "ROCK_BLAST", "ICE_SHARD", "EXPLOSION" } },
 }
-T.MARLON3 = copy(T.MARLON2, { badges = 16 })
+T.MARLON3 = copy(T.MARLON2, { badges = 16, order = { 2, 3, 4, 5, 6, 1 } })
 
 -- ------------------------------------------------------------ Maylene
 -- The Celadon Cafe.  The Hitmons and Machamp.
@@ -603,7 +607,7 @@ T.STEVEN2.plan = "Skarmory lays Spikes and Roosts, Rhyperior swords-dances, Magn
   .. " Sandslash swords-dances, Aerodactyl hits first, Steelix curses up"
 T.STEVEN2[2] = { "RHYPERIOR", item = "SITRUS_BERRY", ability = "SOLID_ROCK", nature = "ADAMANT",
   moves = { "SWORDS_DANCE", "STONE_EDGE", "EARTHQUAKE", "MEGAHORN" } }
-T.STEVEN2[3] = { "MAGNEZONE", item = "MAGNET", ability = "ANALYTIC", nature = "MODEST",
+T.STEVEN2[3] = { "MAGNEZONE", add = 1, item = "MAGNET", ability = "ANALYTIC", nature = "MODEST",
   moves = { "THUNDERBOLT", "FLASH_CANNON", "TRI_ATTACK", "EXPLOSION" } }
 
 -- ------------------------------------------------------------ Valerie
@@ -618,7 +622,7 @@ T.VALERIE2 = {
     moves = { "REFLECT", "PSYCHIC_M", "DAZZLINGLEAM", "FOCUS_BLAST" } },
   { "AZUMARILL", item = "CHOICE_BAND", ability = "HUGE_POWER", nature = "ADAMANT",
     moves = { "AQUA_JET", "PLAY_ROUGH", "WATERFALL", "KNOCK_OFF" } },
-  { "RAPIDASH", item = "PINK_BOW", ability = "PASTEL_VEIL", nature = "JOLLY",
+  { "RAPIDASH", item = "FAIRYFEATHER", ability = "PASTEL_VEIL", nature = "JOLLY",
     moves = { "SWORDS_DANCE", "PLAY_ROUGH", "ZEN_HEADBUTT", "MEGAHORN" } },
   { "TOGEKISS", item = "WISE_GLASSES", ability = "SERENE_GRACE", nature = "TIMID",
     moves = { "AIR_SLASH", "DAZZLINGLEAM", "AURA_SPHERE", "FRESH_SNACK" } },
@@ -640,14 +644,14 @@ T.VICTOR1 = {
 -- The Fighting Dojo rematch: his birds grown.
 T.WALKER2 = {
   badges = 16,
-  plan = "Skarmory lays Spikes and Roars, Noctowl hexes, Pidgeot strikes first and pivots, Aerodactyl"
+  plan = "Skarmory lays Spikes and Roars, Noctowl hexes, Pidgeot never misses a Hurricane and pivots, Aerodactyl"
     .. " hits hard, Charizard dragon-dances, Xatu sets Reflect and closes",
   { "SKARMORY", item = "LEFTOVERS", ability = "STURDY", nature = "IMPISH",
     moves = { "SPIKES", "ROAR", "DRILL_PECK", "ROOST" } },
   { "NOCTOWL", item = "SPELL_TAG", ability = "TINTED_LENS", nature = "MODEST",
     moves = { "SHADOW_BALL", "PSYCHIC_M", "HURRICANE", "ROOST" } },
-  { "PIDGEOT", item = "SHARP_BEAK", ability = "KEEN_EYE", nature = "JOLLY",
-    moves = { "BRAVE_BIRD", "EXTREMESPEED", "U_TURN", "ROOST" } },
+  { "PIDGEOT", item = "SHARP_BEAK", ability = "NO_GUARD", nature = "TIMID",
+    moves = { "HURRICANE", "FOCUS_BLAST", "U_TURN", "ROOST" } },
   { "AERODACTYL", item = "CHOICE_BAND", ability = "ROCK_HEAD", nature = "JOLLY",
     moves = { "STONE_EDGE", "DOUBLE_EDGE", "EARTHQUAKE", "IRON_HEAD" } },
   { "CHARIZARD", item = "LIFE_ORB", ability = "BLAZE", nature = "JOLLY",
@@ -677,7 +681,7 @@ T.YELLOW2 = {
 }
 
 -- ------------------------------------------------------------ the other players
--- Polished's three player characters (CAL, CARRIE, JACKY): the one the
+-- Polished's four player characters (CAL, CARRIE, JACKY, EUNA): the one the
 -- player is not, met after the League.  The three starters are the icons;
 -- the other three are each one's own.
 local TYPHLOSION = { "TYPHLOSION", item = "CHARCOAL", ability = "FLASH_FIRE", nature = "ADAMANT",
@@ -714,14 +718,26 @@ T.CARRIE1 = {
 T.JACKY1 = {
   badges = 16,
   plan = "Feraligatr swords-dances, Meganium seeds and walls, Typhlosion hits hard, Magneton traps Steel"
-    .. " and paralyses, Overqwil swords-dances, Togetic hits with Serene Grace",
+    .. " and paralyses, Overqwil swords-dances, Togekiss hits with Serene Grace",
   FERALIGATR, MEGANIUM, TYPHLOSION,
   { "MAGNETON", item = "EVIOLITE", ability = "MAGNET_PULL", nature = "MODEST",
     moves = { "THUNDERBOLT", "FLASH_CANNON", "THUNDER_WAVE", "REFLECT" } },
   { "OVERQWIL", item = "LEFTOVERS", ability = "INTIMIDATE", nature = "ADAMANT",
     moves = { "SWORDS_DANCE", "CRUNCH", "POISON_JAB", "WATERFALL" } },
-  { "TOGETIC", item = "PINK_BOW", ability = "SERENE_GRACE", nature = "MODEST",
-    moves = { "DAZZLINGLEAM", "EXTRASENSORY", "FLAMETHROWER", "SHADOW_BALL" } },
+  { "TOGEKISS", item = "FAIRYFEATHER", ability = "SERENE_GRACE", nature = "MODEST",
+    moves = { "AIR_SLASH", "DAZZLINGLEAM", "FLAMETHROWER", "SHADOW_BALL" } },
+}
+T.EUNA1 = {
+  badges = 16,
+  plan = "Meganium seeds and walls, Typhlosion hits hard, Feraligatr swords-dances, Ampharos paralyses,"
+    .. " Donphan picks off with Ice Shard, Slowking plots and closes",
+  MEGANIUM, TYPHLOSION, FERALIGATR,
+  { "AMPHAROS", item = "MAGNET", ability = "STATIC", nature = "MODEST",
+    moves = { "THUNDER_WAVE", "THUNDERBOLT", "DRAGON_PULSE", "POWER_GEM" } },
+  { "DONPHAN", item = "ROCKY_HELMET", ability = "STURDY", nature = "ADAMANT",
+    moves = { "EARTHQUAKE", "ICE_SHARD", "KNOCK_OFF", "STONE_EDGE" } },
+  { "SLOWKING", item = "LEFTOVERS", ability = "REGENERATOR", nature = "MODEST",
+    moves = { "NASTY_PLOT", "SCALD", "PSYCHIC_M", "FIRE_BLAST" } },
 }
 
 return T

@@ -34,15 +34,15 @@ eq(Scaling.reference(save, "party"), 10, "SCALE FROM Party")
 eq(Scaling.reference(save, "boxes"), 46, "SCALE FROM Party+Box: 50, 50, 40")
 
 -- Bosses.
-eq(Scaling.isBoss({ index = 4 }), true, "Falkner is a boss")
-eq(Scaling.isBoss({ index = 31 }), true, "Lyra2 is a boss")
-eq(Scaling.isBoss({ index = 27 }), false, "RIVAL0 is not")
-eq(Scaling.isBoss({ index = 32 }), false, "a Youngster is not")
-eq(Scaling.isBoss({ index = 3 }), true, "Jacky is (a named character, 2026-11-27)")
-eq(Scaling.isBoss({ id = "PROF_ELM", index = 111 }), true, "Prof. Elm is (playtest 2026-11-27)")
-eq(Scaling.isBoss({ index = 62 }), true, "a Kimono Girl is")
-eq(Scaling.isBoss({ index = 115 }), false, "the Tower Tycoon is not (prebuilt)")
-eq(Scaling.isBoss({ index = 122 }), true, "Inver is (playtest 2026-12-03: his team did not scale)")
+eq(Scaling.isBoss({ index = 5 }), true, "Falkner is a boss")
+eq(Scaling.isBoss({ index = 32 }), true, "Lyra2 is a boss")
+eq(Scaling.isBoss({ index = 28 }), false, "RIVAL0 is not")
+eq(Scaling.isBoss({ index = 33 }), false, "a Youngster is not")
+eq(Scaling.isBoss({ index = 4 }), true, "Euna is (a named character, 2026-11-27)")
+eq(Scaling.isBoss({ id = "PROF_ELM", index = 112 }), true, "Prof. Elm is (playtest 2026-11-27)")
+eq(Scaling.isBoss({ index = 63 }), true, "a Kimono Girl is")
+eq(Scaling.isBoss({ index = 116 }), false, "the Tower Tycoon is not (prebuilt)")
+eq(Scaling.isBoss({ index = 123 }), true, "Inver is (playtest 2026-12-03: his team did not scale)")
 eq(Scaling.isBoss({ index = 0 }), false, "no class is not")
 -- Team Rocket's executives and Giovanni (gpicart, 2026-11-25).
 for id, index in pairs(Scaling.BOSS_CLASSES) do
@@ -301,7 +301,7 @@ local env = {
   rebuild = function(mon, species, level, keep) mon.species, mon.level = species, level rebuilt[#rebuilt + 1] = keep end,
   restat = function() restated = restated + 1 end,
 }
-local falkner = { class = { index = 4 }, trainer = { party = { { species = "CHARMANDER", moves = { "SCRATCH" } }, { species = "CHARMANDER" } } } }
+local falkner = { class = { index = 5 }, trainer = { party = { { species = "CHARMANDER", moves = { "SCRATCH" } }, { species = "CHARMANDER" } } } }
 env.settings = { difficulty = "normal", levelScaling = "off" }
 local t = team({ 9, 13 })
 eq(Scaling.trainerParty(falkner, t, env), 0, "Off and Normal: no raise")
@@ -328,7 +328,7 @@ do
   local function trainer(classId, index, id)
     return { class = { id = classId, index = index }, trainer = { id = id, party = { { species = "CHARMANDER" } } } }
   end
-  local function lyra(id) return trainer("LYRA1", 30, id) end
+  local function lyra(id) return trainer("LYRA1", 31, id) end
   local lyra1, lyra2 = lyra("LYRA1_1"), lyra("LYRA1_4")
   for _, difficulty in ipairs({ "normal", "hard", "ultra" }) do
     for _, mode in ipairs({ "bosses", "all" }) do
@@ -343,7 +343,7 @@ do
       for member = 1, 3 do
         local r = team({ 5 })
         local what = "Silver's Cherrygrove battle " .. member .. " (" .. difficulty .. ", " .. mode .. ")"
-        eq(Scaling.trainerParty(trainer("RIVAL0", 27, "RIVAL0" .. member), r, env), 0, what .. ": no raise")
+        eq(Scaling.trainerParty(trainer("RIVAL0", 28, "RIVAL0" .. member), r, env), 0, what .. ": no raise")
         eq(r[1].level, 5, "his Pokemon stays at 5")
         eq(r[1].statExp.attack, 0, what .. ": no EVs")
       end
@@ -356,11 +356,11 @@ do
   eq(Scaling.trainerParty(lyra2, l2, env) > 0, true, "Lyra's second battle is raised")
   eq(l2[1].statExp.attack, 252, "and toughened by DIFFICULTY")
   env.settings = { difficulty = "hard", levelScaling = "all" }
-  local silver2 = Scaling.trainerParty(trainer("RIVAL1", 28, "RIVAL1_1"), team({ 5 }), env)
+  local silver2 = Scaling.trainerParty(trainer("RIVAL1", 29, "RIVAL1_1"), team({ 5 }), env)
   eq(silver2 > 0, true, "Silver's second battle is raised")
   eq(Scaling.noRaise(lyra1) and not Scaling.noRaise(lyra2) and not Scaling.noRaise(nil), true, "noRaise")
-  local byClass = Scaling.noRaise({ class = 27 }) and Scaling.noRaise({ class = "RIVAL0" })
-  eq(byClass and not Scaling.noRaise({ class = 28 }), true, "noRaise by RIVAL0's class")
+  local byClass = Scaling.noRaise({ class = 28 }) and Scaling.noRaise({ class = "RIVAL0" })
+  eq(byClass and not Scaling.noRaise({ class = 29 }), true, "noRaise by RIVAL0's class")
   local cap1 = { class = { index = 300, boss = true }, trainer = { id = "CAP_1", party = { { species = "CHARMANDER" } } } }
   local c1 = team({ 5 })
   Scaling.trainerParty(cap1, c1, env)
@@ -417,7 +417,7 @@ Scaling.trainerParty(falkner, t, env)
 eq(ids(t[2].moves), "EMBER,TACKLE,LEER,MUD_SLAP", "a row without moves is not B's (Sets does it later)")
 env.pickMoves = nil
 env.save = { party = mons(30, 30, 30) }
-local youngster = { class = { index = 32 }, trainer = { party = { { species = "CHARMANDER" } } } }
+local youngster = { class = { index = 33 }, trainer = { party = { { species = "CHARMANDER" } } } }
 env.settings = { difficulty = "ultra", levelScaling = "all" }
 t = team({ 4 })
 eq(Scaling.trainerParty(youngster, t, env), 21, "All, a Youngster: 30 - 5 - 4")
@@ -428,7 +428,7 @@ env.settings = { levelScaling = "bosses" }
 t = team({ 95 })
 Scaling.trainerParty(falkner, t, env)
 eq(t[1].level, 100, "capped at 100")
-local tower = { class = { index = 4 }, trainer = { party = { { species = "CHARMANDER", stats = {} } } } }
+local tower = { class = { index = 5 }, trainer = { party = { { species = "CHARMANDER", stats = {} } } } }
 t = team({ 10 })
 eq(Scaling.trainerParty(tower, t, env), 0, "a prebuilt team is left alone")
 
@@ -437,7 +437,7 @@ eq(Scaling.trainerParty(tower, t, env), 0, "a prebuilt team is left alone")
 -- boss, Normal and the trainers before the first badge keep the ROM's row.
 do
   local function ordinary(classId, trainerId, rows)
-    return { class = { index = 32, id = classId }, trainer = { id = trainerId, party = rows or { { species = "CHARMANDER" } } } }
+    return { class = { index = 33, id = classId }, trainer = { id = trainerId, party = rows or { { species = "CHARMANDER" } } } }
   end
   local function one(species, level, item)
     local m = team({ level }, species)
@@ -505,7 +505,7 @@ do
   eq(m[1].species, "CHARMANDER", "before the first badge: the ROM's row")
   e.badges = 3
   m = one("CHARMANDER", 40)
-  Scaling.trainerParty({ class = { index = 4 }, trainer = { party = { { species = "CHARMANDER" } } } }, m, e)
+  Scaling.trainerParty({ class = { index = 5 }, trainer = { party = { { species = "CHARMANDER" } } } }, m, e)
   eq(m[1].species, "CHARMANDER", "Hard, Off: a boss keeps its rows")
   -- A row with its own moves keeps them, with the set picker's new ones.
   local moveDef2 = function(id) return ({ SCRATCH = { power = 40 }, FLAMETHROWER = { power = 90 } })[id] end
@@ -559,7 +559,7 @@ do
   eq(Scaling.evolve(pokemon, "PICHU", 30, 70, { trainer = true, form = "PICHU_SPIKY_EARED_FORM" }), "PICHU",
     "the spiky-eared Pichu stays")
   -- The Pokefans' Pikachu: raised and on Hard unraised.
-  local joshua = { class = { index = 32, id = "POKEFANM" }, trainer = { id = "JOSHUA", party = { { species = "PIKACHU" } } } }
+  local joshua = { class = { index = 33, id = "POKEFANM" }, trainer = { id = "JOSHUA", party = { { species = "PIKACHU" } } } }
   m = pika(40)
   Scaling.trainerParty(joshua, m, e)
   eq(m[1].species, "PIKACHU", "Joshua's Pikachu raised stays")
@@ -567,14 +567,14 @@ do
   m = pika(54)
   Scaling.trainerParty(joshua, m, e)
   eq(m[1].species, "PIKACHU", "  and on Hard at its own 54")
-  local ruth = { class = { index = 32, id = "POKEFANF" }, trainer = { id = "RUTH", party = { { species = "PIKACHU" } } } }
+  local ruth = { class = { index = 33, id = "POKEFANF" }, trainer = { id = "RUTH", party = { { species = "PIKACHU" } } } }
   m = pika(54)
   Scaling.trainerParty(ruth, m, e)
   eq(m[1].species, "PIKACHU", "Ruth's too")
   m = team({ 40 }, "CHARMANDER")
   Scaling.trainerParty(joshua, m, e)
   eq(m[1].species, "CHARIZARD", "  (a Pokefan's other Pokemon do)")
-  local twins = { class = { index = 32, id = "TWINS" }, trainer = { id = "DAYANDDANI1", party = { { species = "PIKACHU" } } } }
+  local twins = { class = { index = 33, id = "TWINS" }, trainer = { id = "DAYANDDANI1", party = { { species = "PIKACHU" } } } }
   m = pika(54)
   Scaling.trainerParty(twins, m, e)
   eq(m[1].species, "RAICHU", "another class's plain Pikachu evolves on Hard")
@@ -740,7 +740,7 @@ do
   pokemon.PORYGON2 = { evolutions = { { method = "EVOLVE_TRADE", item = "DUBIOUS_DISC", into = "PORYGON_Z" } } }
   pokemon.PORYGON_Z = {}
   pokemon.SNORLAX = {}
-  local inver = { class = { id = "INVER", index = 122 }, member = 1, trainer = { id = "INVER1", party = {
+  local inver = { class = { id = "INVER", index = 123 }, member = 1, trainer = { id = "INVER1", party = {
     { species = "PORYGON2", item = "EVIOLITE", moves = { "RECOVER" } }, { species = "SNORLAX", moves = { "REST" } } } } }
   local p = team({ 65, 65 })
   p[1].species, p[1].item, p[2].species = "PORYGON2", "EVIOLITE", "SNORLAX"

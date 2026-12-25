@@ -130,7 +130,7 @@ eq(legend and legend.count, 10, "ten Legendaries entries")
 eq(catOf(catsOn, "Places").count, 12, "Places keeps twelve")
 check(not rowOf(catsOn, "Johto trainers") and not rowOf(catsOn, "Kanto trainers"), "the two trainers' entries are gone")
 for _, t in ipairs({ "Steven", "Lorelei", "Valerie", "Rei", "Cynthia", "Agatha", "Kukui", "Bill", "Maylene",
-  "Flannery", "Victor", "Imakuni", "Katy" }) do
+  "Flannery", "Victor", "Imakuni", "Larry" }) do
   check(rowOf({ special }, t), t .. " has an entry")
 end
 check(not rowOf(catsOn, "Suicune").caught, "Suicune not caught on a fresh save")

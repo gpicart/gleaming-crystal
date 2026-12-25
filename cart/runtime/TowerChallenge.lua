@@ -174,15 +174,15 @@ end
 -- against.
 T.BRAIN_TEAMS = {
   TOWERTYCOON = {
-    silver = { { 3, 9, "GYARADOS", "CHOICE_BAND" }, { 2, 108, "RHYPERIOR", "ASSAULT_VEST" },
-      { 3, 82, "DRAGONITE", "LUM_BERRY" } },
-    gold = { { 3, 17, "ALAKAZAM", "FOCUS_SASH" }, { 3, 58, "SNORLAX", "LEFTOVERS" },
+    silver = { { 3, 9, "GYARADOS", "CHOICE_BAND" }, { 2, 109, "RHYPERIOR", "ASSAULT_VEST" },
+      { 3, 83, "DRAGONITE", "LUM_BERRY" } },
+    gold = { { 3, 17, "ALAKAZAM", "FOCUS_SASH" }, { 3, 59, "SNORLAX", "LEFTOVERS" },
       { 3, 25, "HERACROSS", "LIFE_ORB" } },
   },
   FACTORYHEAD = {
     silver = { { 3, 23, "SCIZOR", "CHOICE_BAND" }, { 3, 31, "MAGNEZONE", "ASSAULT_VEST" },
-      { 2, 102, "SKARMORY", "LEFTOVERS" } },
-    gold = { { 3, 86, "TYRANITAR", "LUM_BERRY" }, { 3, 30, "MAGNEZONE", "CHOICE_SPECS" },
+      { 2, 103, "SKARMORY", "LEFTOVERS" } },
+    gold = { { 3, 87, "TYRANITAR", "LUM_BERRY" }, { 3, 30, "MAGNEZONE", "CHOICE_SPECS" },
       { 2, 43, "SCIZOR", "LIFE_ORB" } },
   },
 }

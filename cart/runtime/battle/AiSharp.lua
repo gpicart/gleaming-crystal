@@ -1,6 +1,6 @@
 -- The sharper trainer AI of DIFFICULTY Hard and Ultra.
 --
--- None of this is Polished's: Polished 3.2.3's AI is Ai.lua, whole, and
+-- None of this is Polished's: Polished 3.3.0's AI is Ai.lua, whole, and
 -- DIFFICULTY Normal keeps it as it is.  On Hard and Ultra, for a trainer
 -- battle (not the Battle Tower's), this module answers three things through
 -- Ai.lua's seam (Ai.sharp):

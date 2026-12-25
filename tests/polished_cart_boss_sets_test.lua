@@ -54,7 +54,7 @@ do
     for k, v in pairs(extra or {}) do e[k] = v end
     return e
   end
-  local entry = { class = { id = "FALKNER", index = 4 }, member = 9, trainer = { id = "TEST1" } }
+  local entry = { class = { id = "FALKNER", index = 5 }, member = 9, trainer = { id = "TEST1" } }
   local p = party()
   eq(BossSets.build(entry, p, env("hard")), 5, "Hard at three badges: the ROM's three and both added")
   local names = {}
@@ -83,6 +83,16 @@ do
   eq(#p, 5, "Ultra: every added slot (six at most)")
   p = party()
   eq(BossSets.build(entry, p, env("hard", { johtoBadges = 0 })), 3, "Hard, no badge: the ROM's size")
+
+  -- `order`: ours fight in another order than the ROM's; each takes the
+  -- level of the row it names, and the last of ours is the ace.
+  BossSets.TEAMS.TEST1.order = { 2, 3, 1 }
+  p = party({ 14, 10, 11 })
+  BossSets.build(entry, p, env("hard", { johtoBadges = 1 }))
+  names = {}
+  for _, m in ipairs(p) do names[#names + 1] = m.species .. ":" .. m.level end
+  eq(table.concat(names, " "), "NATU:10 MURKROW:10 XATU:11 PIDGEOTTO:14", "order: the ROM rows 2, 3 and 1")
+  BossSets.TEAMS.TEST1.order = nil
 
   -- LEVEL SCALING: a written species is final, but 8 levels or more over
   -- its own level and past an evolution it evolves.
@@ -345,9 +355,10 @@ if f then
     check(found ~= nil, id .. " is a trainer of the ROM")
     if found then
       check(Scaling.isBoss({ id = found.classId, index = found.class.index }), id .. " is a boss")
-      local rows = found.trainer.party
+      local rows = BossSets.ordered(team, found.trainer.party)
       local romRows, added = BossSets.split(team)
-      eq(#romRows, #rows, id .. ": a row for every ROM Pokemon")
+      eq(#romRows, #found.trainer.party, id .. ": a row for every ROM Pokemon")
+      eq(#rows, #found.trainer.party, id .. ": its order names every ROM row")
       local badges = team.badges or 0
       local low, ace = math.huge, romLevel(rows[#rows] or {}, badges)
       for _, r in ipairs(rows) do low = math.min(low, romLevel(r, badges)) end
@@ -369,10 +380,10 @@ if f then
           level = Bosses.extraLevel(row.add, #added, low, ace)
         else
           k = k + 1
-          romRow = rows[k]
+          romRow = rows[k] or {}
           level = romLevel(romRow, badges)
           if romRow.species ~= sp then
-            changes = changes + 1
+            if not row.kept then changes = changes + 1 end
             eq(row.was, romRow.species, where .. ": `was` names the ROM's species")
           else
             check(row.was == nil, where .. ": not a change")
@@ -386,8 +397,9 @@ if f then
         if def then
           -- A regional form of the ROM's row (Rocket teams) has its own three.
           -- (A form of its own types: a trainer's cosmetic form learns as the species.)
-          local formName = romRow and romRow.species == sp and romRow.form and def.forms and def.forms[romRow.form]
-            and #(def.forms[romRow.form].types or {}) > 0 and romRow.form
+          -- A row's own form wins, as in the build.
+          local wears = row.form or (romRow and romRow.species == sp and romRow.form) or nil
+          local formName = wears and def.forms and def.forms[wears] and #(def.forms[wears].types or {}) > 0 and wears
           local form = formName and def.forms[formName]
           local abilities = form and form.abilities or def.abilities
           check(has(abilities, row.ability), where .. ": " .. tostring(row.ability) .. " is one of its abilities")
@@ -492,8 +504,9 @@ if f then
     end
   end
   -- Every boss class has its icons, and every icon is a species.
+  -- (INVER has no party in the ROM: the cart gives Inver the player's own.)
   for cid, class in pairs(T.classes) do
-    if Scaling.isBoss({ id = cid, index = class.index }) then
+    if Scaling.isBoss({ id = cid, index = class.index }) and next(class.trainers or {}) then
       check(BossSets.ICONS[cid] ~= nil, cid .. ": a boss class with icons")
     end
   end

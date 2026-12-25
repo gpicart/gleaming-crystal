@@ -19,15 +19,18 @@ T.FALKNER2 = {
     moves = { "X_SCISSOR", "EARTHQUAKE", "STONE_EDGE", "ROOST" } },
   { "DODRIO", item = "MUSCLE_BAND", ability = "EARLY_BIRD", nature = "JOLLY",
     moves = { "BRAVE_BIRD", "HI_JUMP_KICK", "KNOCK_OFF", "QUICK_ATTACK" } },
-  { "XATU", item = "TWISTEDSPOON", ability = "MAGIC_BOUNCE", nature = "TIMID",
+  { "XATU", was = "TOGEKISS", kept = true,
+    why = "his Natu grown; Polished 3.3.0 gives the slot to Togekiss",
+    item = "TWISTEDSPOON", ability = "MAGIC_BOUNCE", nature = "TIMID",
     moves = { "THUNDER_WAVE", "PSYCHIC_M", "U_TURN", "ROOST" } },
   { "HONCHKROW", item = "LIFE_ORB", ability = "MOXIE", nature = "ADAMANT",
     moves = { "SUCKER_PUNCH", "BRAVE_BIRD", "NIGHT_SLASH", "ROOST" } },
-  { "PIDGEOT", item = "SHARP_BEAK", ability = "NO_GUARD", nature = "HASTY",
-    moves = { "HURRICANE", "FOCUS_BLAST", "EXTREMESPEED", "ROOST" } },
+  { "PIDGEOT", item = "SHARP_BEAK", ability = "NO_GUARD", nature = "TIMID",
+    moves = { "HURRICANE", "FOCUS_BLAST", "HYPER_VOICE", "ROOST" } },
 }
 
 T.BUGSY2 = {
+  order = { 2, 1, 3, 4, 5, 6 },
   badges = 16,
   plan = "Heracross leads on a Sash, Ledian puts up Reflect and Encores, Yanmega speeds up and"
     .. " drains Water, Parasect spores and seeds, Pinsir and Scyther set up;"
@@ -47,18 +50,25 @@ T.BUGSY2 = {
 }
 
 T.WHITNEY2 = {
+  order = { 1, 3, 2, 5, 4, 6 },
   badges = 16,
   plan = "Stantler intimidates, puts up Reflect and quakes Steel, Clefable calms its mind, Ursaring"
     .. " sets up, Wigglytuff sings, Tauros hits with Sheer Force, Miltank still curls and rolls out",
-  { "STANTLER", item = "SITRUS_BERRY", ability = "INTIMIDATE", nature = "ADAMANT",
+  { "STANTLER", was = "LICKILICKY", kept = true,
+    why = "the team's Intimidate and Reflect lead",
+    item = "SITRUS_BERRY", ability = "INTIMIDATE", nature = "ADAMANT",
     moves = { "REFLECT", "EARTHQUAKE", "DOUBLE_EDGE", "ZEN_HEADBUTT" } },
   { "CLEFABLE", item = "LIFE_ORB", ability = "MAGIC_GUARD", nature = "BOLD",
     moves = { "CALM_MIND", "MOONBLAST", "FLAMETHROWER", "FRESH_SNACK" } },
-  { "URSARING", item = "SILK_SCARF", ability = "GUTS", nature = "ADAMANT",
+  { "URSARING", was = "GRANBULL", kept = true,
+    why = "her Teddiursa grown",
+    item = "SILK_SCARF", ability = "GUTS", nature = "ADAMANT",
     moves = { "SWORDS_DANCE", "DOUBLE_EDGE", "CLOSE_COMBAT", "CRUNCH" } },
   { "WIGGLYTUFF", item = "WISE_GLASSES", ability = "COMPETITIVE", nature = "MODEST",
     moves = { "SING", "HYPER_VOICE", "DAZZLINGLEAM", "ICE_BEAM" } },
-  { "TAUROS", item = "MUSCLE_BAND", ability = "SHEER_FORCE", nature = "JOLLY",
+  { "TAUROS", was = "CHANSEY", kept = true,
+    why = "the attacker her first team already has",
+    item = "MUSCLE_BAND", ability = "SHEER_FORCE", nature = "JOLLY",
     moves = { "BODY_SLAM", "EARTHQUAKE", "ROCK_SLIDE", "IRON_HEAD" } },
   { "MILTANK", item = "LEFTOVERS", ability = "THICK_FAT", nature = "IMPISH",
     moves = { "DEFENSE_CURL", "ROLLOUT", "BODY_SLAM", "FRESH_SNACK" } },
@@ -69,7 +79,8 @@ T.MORTY2 = {
   plan = "Gengar hits on a Sash and takes one down with Destiny Bond, Ninetales and Mismagius cover Water"
     .. " and Dark, Marowak sets up and picks off with Shadow Sneak, Noctowl sleeps and Hexes, the ace"
     .. " Gengar traps",
-  { "GENGAR", item = "FOCUS_SASH", ability = "CURSED_BODY", nature = "TIMID",
+  { "GENGAR", was = "CURSOLA", kept = true, why = "his Gengar pair, the last one traps",
+    item = "FOCUS_SASH", ability = "CURSED_BODY", nature = "TIMID",
     moves = { "SLUDGE_BOMB", "HEX", "DAZZLINGLEAM", "DESTINY_BOND" } },
   { "NINETALES", item = "CHARCOAL", ability = "FLASH_FIRE", nature = "TIMID",
     moves = { "FLAMETHROWER", "SHADOW_BALL", "ENERGY_BALL", "HEALINGLIGHT" } },
@@ -102,6 +113,7 @@ T.CHUCK2 = {
 }
 
 T.JASMINE2 = {
+  order = { 2, 3, 1, 4, 5 },
   badges = 16,
   plan = "Skarmory lays Spikes, Magnezone floats over Ground and explodes, Forretress"
     .. " poisons and explodes, Rhyperior and Steelix hit Fire with Earthquake, Scizor sets up with priority",
@@ -113,7 +125,7 @@ T.JASMINE2 = {
     moves = { "GYRO_BALL", "EARTHQUAKE", "TOXIC", "EXPLOSION" } },
   { "RHYPERIOR", item = "ASSAULT_VEST", ability = "SOLID_ROCK", nature = "ADAMANT",
     moves = { "EARTHQUAKE", "STONE_EDGE", "MEGAHORN", "ICE_PUNCH" } },
-  { "SCIZOR", item = "LIFE_ORB", ability = "TECHNICIAN", nature = "ADAMANT",
+  { "SCIZOR", add = 1, item = "LIFE_ORB", ability = "TECHNICIAN", nature = "ADAMANT",
     moves = { "SWORDS_DANCE", "BULLET_PUNCH", "X_SCISSOR", "KNOCK_OFF" } },
   { "STEELIX", item = "LEFTOVERS", ability = "SHEER_FORCE", nature = "ADAMANT",
     moves = { "CURSE", "IRON_HEAD", "EARTHQUAKE", "ROCK_SLIDE" } },
@@ -124,7 +136,9 @@ T.PRYCE2 = {
   plan = "Dewgong poisons and heals in the hail, Cloyster lays Spikes and explodes, Weavile sets up and"
     .. " breaks Sashes with a Technician Triple Axel, Ice Shard to finish, Glaceon brings hail and"
     .. " Blizzards, Lapras hits Poison with Psychic, Mamoswine sweeps",
-  { "DEWGONG", item = "LEFTOVERS", ability = "ICE_BODY", nature = "CALM",
+  { "DEWGONG", was = "NINETALES", kept = true,
+    why = "his Seel grown; Glaceon already brings the hail",
+    item = "LEFTOVERS", ability = "ICE_BODY", nature = "CALM",
     moves = { "TOXIC", "PROTECT", "ICE_BEAM", "SURF" } },
   { "CLOYSTER", item = "FOCUS_SASH", ability = "SKILL_LINK", nature = "ADAMANT",
     moves = { "SPIKES", "ICICLE_SPEAR", "ROCK_BLAST", "EXPLOSION" } },
@@ -290,17 +304,17 @@ T.BLAINE2 = {
 
 T.BLUE2 = {
   badges = 16,
-  plan = "Umbreon heals, hits Ghost and Fighting and turns a strong attacker's Attack on it with Foul"
-    .. " Play, Machamp never misses a DynamicPunch, Kabutops cuts Grass and has Aqua Jet, Exeggutor"
-    .. " sleeps, Arcanine intimidates, Blastoise fires Mega Launcher pulses",
+  plan = "Pidgeot never misses a Hurricane from its Sash, Umbreon heals, hits Ghost and Fighting and turns"
+    .. " a strong attacker's Attack on it with Foul Play, Exeggutor sleeps, Tyranitar tanks in its own"
+    .. " sand, Arcanine intimidates, Blastoise fires Mega Launcher pulses",
+  { "PIDGEOT", item = "FOCUS_SASH", ability = "NO_GUARD", nature = "TIMID",
+    moves = { "HURRICANE", "FOCUS_BLAST", "U_TURN", "ROOST" } },
   { "UMBREON", item = "LEFTOVERS", ability = "MAGIC_GUARD", nature = "CALM",
     moves = { "SHADOW_BALL", "PSYCHIC_M", "HEALINGLIGHT", "FOUL_PLAY" } },
-  { "MACHAMP", item = "ASSAULT_VEST", ability = "NO_GUARD", nature = "ADAMANT",
-    moves = { "DYNAMICPUNCH", "STONE_EDGE", "KNOCK_OFF", "BULLET_PUNCH" } },
-  { "KABUTOPS", item = "LIFE_ORB", ability = "BATTLE_ARMOR", nature = "ADAMANT",
-    moves = { "X_SCISSOR", "WATERFALL", "STONE_EDGE", "AQUA_JET" } },
   { "EXEGGUTOR", item = "SITRUS_BERRY", ability = "HARVEST", nature = "MODEST",
     moves = { "SLEEP_POWDER", "PSYCHIC_M", "GIGA_DRAIN", "SLUDGE_BOMB" } },
+  { "TYRANITAR", item = "ASSAULT_VEST", ability = "SAND_STREAM", nature = "ADAMANT",
+    moves = { "STONE_EDGE", "CRUNCH", "EARTHQUAKE", "ICE_PUNCH" } },
   { "ARCANINE", item = "CHARCOAL", ability = "INTIMIDATE", nature = "ADAMANT",
     moves = { "FLARE_BLITZ", "EXTREMESPEED", "WILD_CHARGE", "CLOSE_COMBAT" } },
   { "BLASTOISE", item = "WISE_GLASSES", ability = "MEGA_LAUNCHER", nature = "MODEST",
