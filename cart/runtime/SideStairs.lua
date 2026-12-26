@@ -13,6 +13,10 @@
 -- The ROM slides the sprite's height while it walks across; here the player
 -- goes straight to the landing cell, which draws the same diagonal.  The
 -- landing is checked, as the engine does for a ledge.
+--
+-- In Crystal $c0 to $c7 are a second set of side walls, so a stairs' tile
+-- also shut one of its sides.  Polished's HI_NYBBLE_SIDE_WALLS is $b0 alone
+-- (home/map.asm, GetMovementPermissions).
 local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or "cart/runtime")
   :gsub("^%./", ""):gsub("[/\\]", ".") .. ".Patch")
 local SideStairs = {}
@@ -54,7 +58,16 @@ function SideStairs.try(world, dir, frames)
   return true
 end
 
+function SideStairs.isStairs(coll)
+  return type(coll) == "number" and coll >= 0 and math.floor(coll % 256 / 16) == 0xc
+end
+
 function SideStairs.apply(Log)
+  local Permissions = require("src.world.gen2.Permissions")
+  local isSideWall = Patch.original(Permissions, "isSideWall")
+  Patch.wrap(Permissions, "isSideWall", function(coll)
+    return not SideStairs.isStairs(coll) and isSideWall(coll)
+  end)
   local World = require("src.world.gen2.World")
   local Player = require("src.world.gen2.Player")
   local tryLedgeJump = Patch.original(World, "tryLedgeJump")

@@ -52,8 +52,8 @@ eq(SideStairs.try(world, "left", 16), true, "and back down")
 eq(world.player.targetX .. "," .. world.player.targetY, "29,23", "to the city")
 eq(SideStairs.try(newWorld(31, 22), "right", 16), false, "facing away: a bump")
 eq(SideStairs.try(newWorld(29, 23, { { cellX = 31, cellY = 22 } }), "right", 16), false, "somebody on the landing")
-eq(SideStairs.try(newWorld(29, 23, { { cellX = 32, cellY = 22, moving = true, targetX = 31, targetY = 22 } }), "right", 16),
-  false, "or walking onto it")
+local walker = { cellX = 32, cellY = 22, moving = true, targetX = 31, targetY = 22 }
+eq(SideStairs.try(newWorld(29, 23, { walker }), "right", 16), false, "or walking onto it")
 
 -- The seam: the ledge's hop first, the stairs when there is none.
 SideStairs.apply()
@@ -62,6 +62,13 @@ world = newWorld(29, 23)
 eq(World.tryLedgeJump(world, "right"), true, "World:tryLedgeJump takes the stairs")
 eq(world.player.targetX, 31, "to the landing")
 eq(World.tryLedgeJump(newWorld(29, 23), "left"), false, "and refuses what is neither")
+
+-- $c0 to $c7 are side walls in Crystal and none in Polished.
+local Permissions = require("src.world.gen2.Permissions")
+eq(Permissions.isSideWall(0xc2), false, "the stairs are no side wall")
+eq(Permissions.isSideWall(0xb2), true, "$b2 still is")
+eq(Permissions.sideBlocks(0xc1), nil, "nothing shuts the way off them")
+eq(Permissions.neighborBlocks("down", 0xc2), nil, "nor the way onto them")
 
 print(("%d passed, %d failed"):format(passed, failed))
 os.exit(failed == 0 and 0 or 1)

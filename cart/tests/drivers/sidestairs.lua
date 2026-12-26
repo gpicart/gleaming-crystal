@@ -26,5 +26,8 @@ return function(game)
   L.check(W.step(game, "left"), "and the step back")
   W.at(world, "OLIVINE_CITY", 29, 23, "down in the city")
   L.check(W.route(world, 33, 22) ~= nil, "a way to the lighthouse's door from the city")
+  world:setMap("OLIVINE_CITY", 33, 22, "down")
+  W.settle(world)
+  L.check(W.route(world, 10, 8) ~= nil, "and back to the Gym from the yard")
   L.pass("Olivine's stairs to the lighthouse, both ways")
 end
