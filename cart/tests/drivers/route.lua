@@ -363,6 +363,10 @@ local function through(game, label, since2)
       idle = 0
       L.U.tap(game, key)
       L.U.wait(6)
+    elseif top and top.screenId == "Gen2EggHatchAnim" then
+      -- An egg hatching: its card (ui/HatchView.lua) waits for A.
+      idle = 0
+      L.U.tap(game, "a"); L.U.wait(6)
     elseif inBattle(game) then
       fight(game, label)
       idle = 0

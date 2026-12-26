@@ -56,6 +56,7 @@ Nothing from Polished Crystal is in this folder. The player supplies the ROM; th
 | `Weather.lua` | The rain drawn on the overworld |
 | `Bridges.lua` | The two-level bridges (Route 47, the Yellow Forest, Route 24) |
 | `SpinTiles.lua` | The spin tiles |
+| `SideStairs.lua` | The sideways stairs (Olivine's lighthouse yard) |
 | `FieldMoveRules.lua` | The field moves' rules: HM or TM in the bag, badges, the party menu's rows, the whirlpool |
 | `Region.lua` | Polished's three regions |
 | `Daily.lua` | The daily reset |
