@@ -94,10 +94,10 @@ return function(game)
   P.shot(game, "flower-shop")
 
   -- 2. Sudowoodo.
-  P.reach(game, "ROUTE_36", 20, 9, "right", "beside Route 36's weird tree")
+  P.reach(game, "ROUTE_36", 21, 10, "up", "beside Route 36's weird tree")
   local tree = P.npcAt(game.world, 21, 9)
   L.check(tree ~= nil, "the weird tree stands on Route 36")
-  game.world.player.facing = "right"
+  game.world.player.facing = "up"
   P.shot(game, "weird-tree")
   local used = game.world:useFieldItem("SQUIRTBOTTLE")
   L.check(used == "squirtbottle", "the Squirtbottle is used from the bag (%s)", tostring(used))

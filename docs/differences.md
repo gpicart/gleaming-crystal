@@ -86,6 +86,9 @@ For whoever comes from Gleaming 1.x or from Polished 3.2.3: these are not differ
 - **Silph Co. 3F's shop** opens as a standard mart with the standard lines; on the ROM it is a buy list with an employee's lines.
 - **Inver's gym**: the trainers' AI guesses damage with the normal type chart, so they pick moves as in a normal battle (the damage itself uses the inverse chart); the score counts every hit of a multi-hit move.
 - **New Game+ and the Music Player** are not in.
+- **Giovanni's Armored Mewtwo** does not start its battle with every stat raised one level, as it does on the ROM.
+- **3.3.0's lights and tracks**: the lamps and windows that light up at night, the glows, and the tracks people leave in the sand are not drawn.
+- **3.3.0's random rain** is not in: the mod's daily weather takes its place. The places where it always rains, and Zapdos's storm, are.
 - **A save exports to a cartridge `.sav` only with boxes 15 to 20 empty.** The mod has Polished's 20 boxes and a Crystal `.sav` has 14. gen1recomp's export keeps boxes 1 to 14 and drops the rest without a word, so the mod refuses an export while boxes 15 to 20 hold Pokemon, and says which boxes. Move those Pokemon to the first 14 boxes, then export. The mod can only refuse once it has loaded: an export from the launcher before any game was started this session goes through the engine alone, and loses those boxes. A `.sav` imported into the mod is plain Crystal's save: its Pokemon keep Crystal's stats (see [install.md](install.md#the-mod-alone)).
 - **Not tried with the mod**: the launcher's Box panel and gen1recomp's online play (trades, battles). They may work; nobody has played them with the mod.
 

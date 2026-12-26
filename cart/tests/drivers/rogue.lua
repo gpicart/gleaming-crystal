@@ -193,7 +193,8 @@ return function(game)
   end
   local text = talk(6, 4, "the Seagallop sailor")
   P.input = function() if game.world.choicebox then return "a" end end
-  L.check(menuRows and menuRows:find("Shamouti Isle,Trial Isle,Cancel", 1, true), "the ferry's menu (%s)",
+  -- (Navel Rock and Faraway Island between them, with their tickets.)
+  L.check(menuRows and menuRows:find("Shamouti Isle,.*Trial Isle,Cancel"), "the ferry's menu (%s)",
     tostring(menuRows))
   L.check(text:find("Trial Isle", 1, true), "the sailor asks (%s)", text:sub(1, 60))
   L.check(at(Rogue.ISLE), "on Trial Isle (%s)", game.world.map.id)

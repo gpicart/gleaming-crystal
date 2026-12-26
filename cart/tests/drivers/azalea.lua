@@ -275,7 +275,7 @@ return function(game)
         if path and (not best or #path < best[3]) then best = { x2, y2, #path } end
       end
     end
-    if best then W.goTo(game, best[1], best[2]) end
+    if best then P.walkTo(game, best[1], best[2]) end
     for i = 1, 400 do
       local top = game.stack:top()
       if top and top.battle then battle = top break end

@@ -363,6 +363,10 @@ local function through(game, label, since2)
       idle = 0
       L.U.tap(game, key)
       L.U.wait(6)
+    elseif top and top.screenId == "Gen2EggHatchAnim" then
+      -- An egg hatching: its card (ui/HatchView.lua) waits for A.
+      idle = 0
+      L.U.tap(game, "a"); L.U.wait(6)
     elseif inBattle(game) then
       fight(game, label)
       idle = 0
@@ -456,7 +460,9 @@ local function walkTo(game, x, y, noStandIn)
       local v = STEP[dir]
       local n = math.abs(ax - bx) + math.abs(ay - by)
       local straight = ax - bx == v[1] * n and ay - by == v[2] * n
-      if n > 1 and not (straight and (n == 2 or W.onIce(game.world.map, bx + v[1], by + v[2])))
+      -- Sideways stairs (SideStairs): two cells across and one up or down.
+      local stairs = math.abs(ax - bx) == 2 and math.abs(ay - by) == 1
+      if n > 1 and not stairs and not (straight and (n == 2 or W.onIce(game.world.map, bx + v[1], by + v[2])))
           and not W.onSpin(game.world.map, bx + v[1], by + v[2]) then
         return false
       end
@@ -609,8 +615,9 @@ local function climb(game, to, within, seen)
           if (b.map or b.destMap) == here and reachable(game.world, b) then back = back or b end
         end
         if back then takeWarp(game, back, here) end
-        if game.world.map.id ~= here then return false end
       end
+      -- A battle lost on the way ends in the last Center.
+      if game.world.map.id ~= here then return false end
     end
   end
   return false
@@ -718,7 +725,9 @@ local function talkFacing(game, x, y, face, label)
   local nx, ny = x + o[1], y + o[2]
   local world = game.world
   if not (world.map:isWalkableCell(nx, ny) and W.route(world, nx, ny)) then return false end
-  walkTo(game, nx, ny)
+  -- Somebody who came to battle on the way may stand on the cell now: the
+  -- caller tries another side.
+  if walkTo(game, nx, ny, true) == nil then return false end
   game.world.player.facing = face
   W.step(game, face, true)
   local since8 = game.world.lastText or false

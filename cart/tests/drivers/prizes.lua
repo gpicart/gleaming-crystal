@@ -57,7 +57,12 @@ return function(game)
   })
   save = game.save
   local pointsBefore = chained and (save.cartBattlePoints or 0) or 0
-  L.check(not chained or save[Prizes.KEY] == nil, "chain: no prize given yet")
+  -- A long run gets some of Elm's prizes on its own: put aside for the
+  -- checks below, back at the end.
+  local ownPrizes = chained and save[Prizes.KEY] or nil
+  for key, marks in pairs(ownPrizes and ownPrizes.rows or {}) do
+    for mark in pairs(marks) do L.say("chain: Elm paid %s at %s%% during the run", key, tostring(mark)) end
+  end
   save[Prizes.KEY] = nil
   save.cartBattlePoints = 0
   local GoldCap = runtimeModule("GoldCap")
@@ -162,11 +167,12 @@ return function(game)
   local fire, candy = count("FIRE_STONE"), count("RARE_CANDY")
   Prizes.state.queued, Prizes.state.called = nil, nil
   game.world.mapScenes.ELMS_LAB = 2
+  local m = P.mark()
   P.reach(game, "NEW_BARK_TOWN", 6, 5, "down", "New Bark, out of the lab")
   P.settle(game)
-  L.check(Prizes.state.queued and Phone.specialCallVar(save) == Prizes.CALL_ID,
+  -- The phone rings on a step, which the walk out can already have given.
+  L.check(Prizes.state.queued and (Prizes.state.called or Phone.specialCallVar(save) == Prizes.CALL_ID),
     "Elm's call in the engine's slot (%d)", Phone.specialCallVar(save))
-  local m = P.mark()
   local _, x0, y0 = W.where(game.world)
   for i = 1, 6 do
     if Prizes.state.called then break end
@@ -231,6 +237,7 @@ return function(game)
   Prizes.rows = rowsOf
   P.input = nil
   if chained then
+    save[Prizes.KEY] = ownPrizes
     save.cartBattlePoints = pointsBefore + (save.cartBattlePoints or 0)
     L.say("chain: the run's %d points and the prizes': %d", pointsBefore, save.cartBattlePoints)
   end

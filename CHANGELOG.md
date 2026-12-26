@@ -2,7 +2,7 @@
 
 The mod's version is the one in `cart/manifest.json`, which the launcher reads and the cartridge pins. It follows [semantic versioning](https://semver.org/): a fix is a patch, new content or a new option is a minor version, and a change that older saves cannot load is a major one.
 
-## 2.0.0 (2026-12-25)
+## 2.0.0 (2026-12-26)
 
 Gleaming Crystal on **Polished Crystal 3.3.0**. Coming from 1.x, four things change before you play:
 
@@ -30,6 +30,7 @@ The 1.x line stays on 3.2.3 and gets fixes only. What is new:
   - **Zapdos brings a storm** to Routes 9 and 10 while it is there, and Polished's rainy places start once the Slowpoke Well is clear, each always with rain or always with a thunderstorm. The mod's daily weather stays in place of 3.3.0's own random rain, and keeps off Route 3, where the cable car passes.
   - **The Orange gyms and Trial Isle on 3.3.0's maps**: Rudy's lagoon is rebuilt with the wood of 3.3.0's gyms, with piles under its walkways; Luana, her trainers, the guide and the statues stand in place in Violet Gym's new room; and Trial Isle's two buildings moved with the island and wear Indigo Plateau's new colours.
   - **Kanto's sea is open again**: 3.3.0 draws the water of Routes 19 to 21, the river north of Cerulean and more with a block the engine takes for a wall, so you could not surf there.
+- **Olivine's lighthouse can be reached**: 3.3.0 joins its yard to the city with stairs that climb sideways, a tile the engine does not know, so you bumped into the rail and the story stopped there. They work both ways now.
 - **What 3.3.0's gyms and caves need of the engine**: the boulders of Chuck's gym fall and shut his waterfall (without it you could not reach him), a cave's lit mouth is a door you walk out of facing the right way, a critical capture shows its four stars again, and Route 23's last three guards check their badges.
 - **The way to Danny and Cissy is never shut**: the guardian on each shrine's roof stood where, with the gym's first trainer beaten and back in place, nobody could walk past. It stands a step to the side.
 - **The GUIDE has the cable car, the aquarium and the fossils**, and the credits name the versions: Gleaming Crystal 2, based on Polished Crystal 3.3.

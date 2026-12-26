@@ -10,6 +10,8 @@ return function(L)
   local Permissions = require("src.world.gen2.Permissions")
   local okSpin, SpinTiles = pcall(require, "mods.gleaming_crystal.runtime.SpinTiles")
   if not okSpin then SpinTiles = { next = function() return nil end } end
+  local okStairs, SideStairs = pcall(require, "mods.gleaming_crystal.runtime.SideStairs")
+  if not okStairs then SideStairs = { landing = function() return nil end } end
   local DELTA = { down = { 0, 1 }, up = { 0, -1 }, right = { 1, 0 }, left = { -1, 0 } }
 
   local function onIce(map, x, y)
@@ -154,7 +156,11 @@ return function(L)
           -- refused step is a jump of two cells (Route 45's ledges).
           local hops = Permissions.ledgeFacings(map:cellCollision(cx, cy))
           local jx, jy = cx + 2 * d[1], cy + 2 * d[2]
-          if hops and hops[d[3]] and open(cx, cy, jx, jy) then
+          local hop = hops and hops[d[3]]
+          -- Sideways stairs (.TryStairs): two cells across, one up or down.
+          local sx, sy = SideStairs.landing(map:cellCollision(cx, cy), d[3], cx, cy)
+          if sx then hop, jx, jy = true, sx, sy end
+          if hop and open(cx, cy, jx, jy) then
             key = jy * w + jx
             if from[key] == nil then
               from[key] = { cur, d[3] }

@@ -146,12 +146,13 @@ return function(game)
   -- ------------------------------------------------ 2: LITTLE won
   WANT = { 1, 2, 3 }
   local caps = count(Cup.PRIZE)
+  local points = tonumber(save.cartBattlePoints) or 0
   said = steward("LITTLE")
   L.say("the cup: %s", said:sub(1, 400))
   L.check(Cup.state.last == "won", "the LITTLE cup won (%s, %s wins)", tostring(Cup.state.last),
     tostring(Cup.state.wins))
   L.check(said:find("Fight 3 of 3", 1, true), "three fights")
-  L.check((tonumber(save.cartBattlePoints) or 0) == Cup.BP_CUP, "8 BP (%s)", tostring(save.cartBattlePoints))
+  L.check((tonumber(save.cartBattlePoints) or 0) == points + Cup.BP_CUP, "8 BP (%s)", tostring(save.cartBattlePoints))
   L.check(count(Cup.PRIZE) == caps + 1, "a Bottle Cap (%d -> %d)", caps, count(Cup.PRIZE))
   L.check(Counters.value(save, "cups") == "1", "RECORDS 2: CUPS 1")
   L.check(#Cup.agendaRows(save, day) == 0, "the AGENDA row gone")
@@ -181,7 +182,7 @@ return function(game)
     tostring(Cup.state.wins))
   L.check(count(Cup.PRIZE) == caps + 1, "a second Bottle Cap (the first MONOTYPE cup)")
   L.check(Counters.value(save, "cups") == "2", "RECORDS 2: CUPS 2")
-  L.check((tonumber(save.cartBattlePoints) or 0) == 2 * Cup.BP_CUP, "16 BP in all")
+  L.check((tonumber(save.cartBattlePoints) or 0) == points + 2 * Cup.BP_CUP, "16 BP in all")
   P.shot(game, "cup")
 
   -- What each battle held: the trainer, and every item on both sides.

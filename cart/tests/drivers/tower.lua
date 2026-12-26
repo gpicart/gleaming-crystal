@@ -44,6 +44,7 @@ return function(game)
   local function short(s, n) return (s:gsub("\n", " ")):sub(1, n or 300) end
   local ScriptMenu = require("src.ui.gen2.ScriptMenu")
   local Save = require("src.core.gen2.Save")
+  local Missions = require("mods.gleaming_crystal.runtime.Missions")
   local Mon = require("src.battle.gen2.Mon")
 
   -- The party: four strong mons with distinct items and a Mewtwo.
@@ -222,7 +223,10 @@ return function(game)
   L.check(brainTeam == "GYARADOS,RHYPERIOR,DRAGONITE", "Palmer's silver team (%s)", tostring(brainTeam))
   L.check(count("ABILITYPATCH") >= 1, "the Ability Patch")
   L.check(st.towerCur == 21 and st.towerTop == 21, "the streak 21, its record 21 (%d, %d)", st.towerCur, st.towerTop)
-  L.check((save.cartBattlePoints or 0) == 34, "the run's 34 points (%d)", save.cartBattlePoints or 0)
+  -- The day's mission can be won here too (Missions.lua), with its points.
+  local mission = said:find("Mission complete", 1, true) and Missions.BP or 0
+  L.check((save.cartBattlePoints or 0) == 34 + mission, "the run's 34 points, and %d of a mission (%d)",
+    mission, save.cartBattlePoints or 0)
   L.check(BattleTower.challengeState(save) == 0, "the state back to 0")
   local levels = {}
   for i, mon in ipairs(save.party) do levels[i] = mon.level end
