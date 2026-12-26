@@ -572,12 +572,21 @@ return function(game)
     end
     return text4
   end
+  -- A phone call can ring on the way (Cap's tips): then talk once more.
+  local function talkPast(p, label)
+    local text8 = talkTo(p, label)
+    if text8:find("Click!", 1, true) then
+      L.say("%s: the phone rang on the way; talking again", label)
+      text8 = talkTo(p, label)
+    end
+    return text8
+  end
   local function first(t) return (t:gsub("[\n\v]", " "):sub(1, 14)) end
   local function flat(t) return (t:gsub("[\n\v]", " "):gsub(" / ", " "):gsub("%s+", " ")) end
   L.say("stand-in: warped from floor to floor to talk to the tower's people")
   L.say("stand-in: no trainer sees while the driver walks to the people")
   for i, p in ipairs(h.place.people) do
-    local text5 = talkTo(p, ("person %d (%s)"):format(i, p.map))
+    local text5 = talkPast(p, ("person %d (%s)"):format(i, p.map))
     L.check(flat(text5):find(first(p.text), 1, true) ~= nil, "%s (%d,%d): the frightened line (%s)", p.map, p.x, p.y,
       text5:sub(1, 60))
   end
@@ -717,7 +726,7 @@ return function(game)
             if o.x == pp.x and o.y == pp.y and not o.cartDaily and not game.world:objectTimeVisible(o) then here = false end
           end
           if here then
-            local text7 = talkTo(pp, ("%s person %d"):format(place.name, i))
+            local text7 = talkPast(pp, ("%s person %d"):format(place.name, i))
             L.check(flat(text7):find(first(pp.text), 1, true) ~= nil, "%s (%d,%d): the frightened line (%s)", pp.map,
               pp.x, pp.y, text7:sub(1, 60))
           else
@@ -761,6 +770,9 @@ return function(game)
   local p2 = Heist.posts(h2.place)
   posts = p2
   if chained then
+    -- Only counted here: the walk in ends in front of the first grunt.
+    L.say("stand-in: no trainer sees while the driver walks to the next squad")
+    game.world.checkTrainerBattle = function() return false end
     P.enter(game, h2.map, p2[1].x, p2[1].y + 1, "up", "the next squad")
   else
     game.world:warpToMapId(h2.map, arrival(h2.map, { p2[1].x, p2[1].y }))
@@ -768,6 +780,7 @@ return function(game)
   P.settle(game)
   local n = 0
   for _, c in ipairs(p2) do if c.map == h2.map and P.npcAt(game.world, c.x, c.y) then n = n + 1 end end
+  game.world.checkTrainerBattle = nil
   L.check(n == 4, "the squad in full (%d)", n)
   L.check(song() == Heist.SONG, "Team Rocket's song at %s (%s)", h2.map, tostring(song()))
   P.shot(game, "next")

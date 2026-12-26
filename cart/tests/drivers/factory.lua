@@ -43,6 +43,7 @@ return function(game)
   local function short(s, n) return (s:gsub("\n", " ")):sub(1, n or 300) end
   local ScriptMenu = require("src.ui.gen2.ScriptMenu")
   local Save = require("src.core.gen2.Save")
+  local Missions = require("mods.gleaming_crystal.runtime.Missions")
 
   -- Chain mode (phase 32, the long run's extras): the run's save, walked
   -- into the lobby; the run's points come back after.
@@ -228,6 +229,8 @@ return function(game)
   if tries == 1 then
     L.check(st.swapCount == 1, "one swap counted (%d)", st.swapCount or -1)
     local n, rest = points(said)
+    -- The day's mission can be won here too (Missions.lua), with its points.
+    if (resumed .. said):find("Mission complete", 1, true) then rest = rest + Missions.BP end
     L.check(n == 6 and (save.cartBattlePoints or 0) == firstPoints + rest,
       "the run's points: %d + %d over %d battles (%d)", firstPoints, rest, n, save.cartBattlePoints or 0)
   end

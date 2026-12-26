@@ -109,6 +109,7 @@ return function(game)
   local tid = DailyObjects.trainerId(save)
   local rec = F.record(save)
   rec.start, rec.beat, rec.first, rec.second = day, nil, nil, nil
+  rec.invited = nil -- a long run can have had the invitation on its own
   L.say("stand-in: the finale starts today (%d)", day)
   local function today() return (F.now(game)) end
   -- Chain mode walks; stand-in mode warps (unlogged, as it always did).
