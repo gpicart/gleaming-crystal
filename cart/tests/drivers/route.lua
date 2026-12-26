@@ -615,8 +615,9 @@ local function climb(game, to, within, seen)
           if (b.map or b.destMap) == here and reachable(game.world, b) then back = back or b end
         end
         if back then takeWarp(game, back, here) end
-        if game.world.map.id ~= here then return false end
       end
+      -- A battle lost on the way ends in the last Center.
+      if game.world.map.id ~= here then return false end
     end
   end
   return false

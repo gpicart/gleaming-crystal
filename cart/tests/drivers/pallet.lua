@@ -249,7 +249,19 @@ return function(game)
       L.say("the Helix Fossil taken: %s", tostring(P.has(game, "HELIX_FOSSIL")))
     end
   end
-  P.climb(game, "ROUTE_4", cave)
+  -- With EXTRAS on, a day's heist can be in here and its four Rockets fight at
+  -- the party's level: a lost battle ends in the last Center, and the bot
+  -- comes back for the ones left, as a player would.
+  for _ = 1, 6 do
+    P.climb(game, "ROUTE_4", cave)
+    if game.world.map.id == "ROUTE_4" then break end
+    L.say("out of Mt. Moon, back in from Pewter")
+    -- The bot fights with no items and no plan: the lead comes back stronger.
+    L.assist(game, 100)
+    P.flyTo(game, "SPAWN_PEWTER", "PEWTER_CITY", 13, 28, "down", "Pewter")
+    leave("right", "ROUTE_3")
+    goTo("MOUNT_MOON_1F")
+  end
   P.onArrive = nil
   L.check(game.world.map.id == "ROUTE_4", "through Mt. Moon to Route 4 (%s)", game.world.map.id)
 
