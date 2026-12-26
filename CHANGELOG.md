@@ -2,7 +2,7 @@
 
 The mod's version is the one in `cart/manifest.json`, which the launcher reads and the cartridge pins. It follows [semantic versioning](https://semver.org/): a fix is a patch, new content or a new option is a minor version, and a change that older saves cannot load is a major one.
 
-## 2.0.0 (2026-12-25)
+## 2.0.0 (2026-12-26)
 
 Gleaming Crystal on **Polished Crystal 3.3.0**. Coming from 1.x, four things change before you play:
 
