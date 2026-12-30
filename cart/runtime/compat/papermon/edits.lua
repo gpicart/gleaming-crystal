@@ -290,7 +290,7 @@ function props.boulder(p)
     local drawn=Shores.build(base,f,taken)
 ]==], [==[
     local drawn=Shores.build(base,f,taken)
-    if terrace then Terraces.ponds(base,dry,level) end
+    if terrace then Terraces.ponds(f,base,dry,level) end
 ]==] },
   { [==[
         if o.kind=="fir" or o.kind=="bush" or o.kind=="oak" or o.kind=="shrub" or o.kind=="sapling" then
@@ -371,6 +371,7 @@ function props.boulder(p)
             end
         end
     end
+    if terrace then Terraces.skirts(f,terrace,corners,rim,high,queue) end
 ]==] },
   { [==[
         for i=1,row.n,10 do
@@ -406,6 +407,7 @@ function props.boulder(p)
     if terrace then
         local sea=lift
         lift=function(x,z) return terrace.lift(x,z)+(sea and sea(x,z) or 0) end
+        lift,terrace.follow=module("gleaming_ramps").join(f,terrace,base,front,lift,terrace.follow)
     end
     return {base=base,front=front,ranges=ranges,ground=identity,lift=lift,followHeight=terrace and terrace.follow,camera="follow",
 ]==] },
@@ -521,6 +523,11 @@ edits.johto = {
     local block=image and ts and ts.blocks[i]
 ]==], [==[
     local block=image and ts and module("gleaming").block(ts,ts.blocks[i])
+]==] },
+  { [==[
+        world:drawPeople(1/dpi,drawBillboard)
+]==], [==[
+        module("gleaming").people(world,1/dpi,drawBillboard)
 ]==] },
   { [==[
     else Light.finish() end

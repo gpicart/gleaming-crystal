@@ -97,6 +97,39 @@ end
 eq(count, 354, "Polished's buildings")
 eq(unknown, 0, "each of a kind it can draw")
 
+-- What Papermon's own modules give ours, as far as these two ask.
+local stubs = { mesh = { indoorRise = 0.6, indoorDepth = 0.8 } }
+local function run(name)
+  local chunk = assert(loadstring(ours(Maps.FOLDER .. name .. ".lua"), name))
+  return chunk({}, function(other) return stubs[other] or {} end)
+end
+
+-- People are drawn without the tiles the game paints over them.
+local Gleaming = run("gleaming")
+local painted, seen = 0, nil
+local world = setmetatable({}, { __index = {
+  drawBgPriorityOver = function() painted = painted + 1 end,
+  drawPeople = function(self, scale) seen = scale; self:drawBgPriorityOver() end,
+} })
+Gleaming.people(world, 2, function() end)
+eq(seen, 2, "the people are drawn")
+eq(painted, 0, "with nothing painted over them")
+world:drawBgPriorityOver()
+eq(painted, 1, "and the 2D paints again afterwards")
+world.drawPeople = function() error("stop", 0) end
+eq(select(2, pcall(Gleaming.people, world, 1)), "stop", "an error goes on up")
+eq(rawget(world, "drawBgPriorityOver"), nil, "and leaves nothing behind")
+
+-- A shrine's gate: its beam and its posts are its own, the path is not.
+local field = { w = 12, h = 8, g = { w = 6 }, tile = function(x, z) return x == 2 and z == 0 and 90015 or 0 end }
+local claims, items = 0, {}
+run("gleaming_props").gates(field, function(_, _, w, h) claims = claims + w * h return true end,
+  function(o) items[#items + 1] = o end)
+eq(#items, 1, "one gate")
+eq(items[1] and items[1].foot, 48, "standing on the third row of cells")
+eq(claims, 28, "sixteen tiles of beam, twelve of posts")
+eq(field.path[2] and field.path[3] and not field.path[1], true, "the path goes on under it")
+
 local dir = os.getenv("PAPERMON_DIR")
 if dir then
   local sources, missing = Maps.sources(function(file) return slurp(dir .. "/" .. file) end, ours)
