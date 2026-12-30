@@ -37,6 +37,11 @@ local kinds={
         {6,7,1,15},{10,11,1,15},{15,16,1,3,4,15}}),crown=16},
     shrub={art=art(31,{{0,1,1,4,6,14},{1,2,1,15},{16,17,3,13},{17,19,6,10},{19,20,3,13},{20,25,2,14},
         {25,30,3,13},{30,31,4,12}}),crown=16,stem=true},
+    potted={art=art(31,{{0,1,5,11},{1,2,3,13},{2,3,2,14},{3,5,1,15},{9,11,1,15},{11,12,2,15},{12,14,1,15},{14,15,1,14},
+        {15,16,2,13},{16,17,3,10},{17,18,6,10},{18,19,4,12},{19,20,3,13},{20,24,2,14},{24,29,3,13},{29,30,4,12},
+        {30,31,5,11}}),crown=16,stem=true},
+    bin={art={2,1,11,14,{{0,1,4,7},{1,2,2,9},{2,3,1,10},{12,13,1,10},{13,14,2,9}}},
+        builder="catalogue_objects_b.ship_bin"},
     crib={art=art(32,{})},
     onix={art=art(40,{
         {0,4},{4,5,2,5,19,26},{5,6,1,6,19,28},{6,7,0,7,18,28},{7,8,0,9,17,29},{8,9,0,11,14,30},{9,10,1,11,14,30},
@@ -60,6 +65,8 @@ local lists={
     TILESET_BATTLE_TOWER_INSIDE={{"palm",0x28,0x38,0x48,0x58}},
     TILESET_POKECENTER={{"palm",0x0a,0x1a,0x2a,0x3a}},
     TILESET_POKECOM_CENTER={{"palm",0x06,0x16,0x26,0x36},{"lowPalm",0x06,0x16,0x36}},
+    TILESET_GAME_CORNER={{"potted",0x20,0x30,0x40,0x50}},
+    TILESET_LIGHTHOUSE={{"bin",0x48,0x58}},
     TILESET_GATE={{"shrub",0x60,0x70,gate,{0x7b,0x104}}},
     TILESET_MUSEUM={{"shrub",0x0c,0x1c,0x0e,0x1e}},
     TILESET_HOME_DECOR_STORE={{"fan",0x10,0x20,{0x30,0x40}},{"onix",0x55,0x05,0x25,0x44,0x44}}
@@ -93,22 +100,27 @@ local function placed(name,x,z)
     local kind=kinds[name]
     local a,down=kind.art,z%2*8
     return {key="gleaming_"..name,builder=kind.builder or "gleaming."..name,floor=kind.floor or "clear",
-        x=x/2,z=floor(z/2),w=kind.w or 1,h=math.ceil((down+a[4])/16),art={0,down,a[3],a[4],a[5]}}
+        x=x/2,z=floor(z/2),w=kind.w or 1,h=math.ceil((down+a[2]+a[4])/16),art={a[1],down+a[2],a[3],a[4],a[5]}}
 end
 
--- Side counters are longer than Crystal's: its short one would stand on the
+-- Side counters are longer than Crystal's: its short ones would stand on the
 -- first two cells and leave a step.
+local short={gate_stub=true,mart_counter_stub_l=true}
 local function whole(g,list)
     local out={}
     for _,o in ipairs(list) do
-        local below=o.key=="gate_stub" and g:cell(o.x,o.z+o.h)
+        local below=short[o.key] and g:cell(o.x,o.z+o.h)
         if not below or below.walkable then out[#out+1]=o end
     end
     return out
 end
 
--- Open sky seen over the edge of a roof stays down.
-local sky={TILESET_CELADON_MANSION={[0x02]=true,[0x47]=true,[0x120]=true,[0x121]=true}}
+-- What stays down though nobody walks on it: open sky seen over the edge of a
+-- roof, and the last row of a hall's floor.
+local sky={
+    TILESET_CELADON_MANSION={[0x02]=true,[0x47]=true,[0x120]=true,[0x121]=true},
+    TILESET_BATTLE_TOWER_INSIDE={[0x01]=true,[0x10]=true,[0x11]=true,[0x13]=true,[0x18]=true,[0x19]=true}
+}
 -- A tileset Crystal has nothing for knows a counter by its collision only.
 -- Its corners do not have it, so they take it from the piece they touch.
 local function joined(g,at,c)
@@ -123,19 +135,42 @@ local function joined(g,at,c)
         end
     end
 end
+-- Polished left one cell of a counter open to walk on, out of reach.
+local function mended(g,c)
+    if not (c.walkable and c.tiles) or Mask.solid(g.tilesetId,c).name~="counter" then return end
+    for d=-1,1,2 do
+        local n=g:cell(c.x+d,c.z)
+        if not (n and n.tiles) or n.walkable then return end
+        for i=1,4 do if n.tiles[i]~=c.tiles[i] then return end end
+    end
+    c.walkable=false
+end
 local function mark(g,at)
     local open,own=sky[g.ts.base],module("gleaming").of(g.ts)
-    if not open and own then return end
     local found={}
     for z=0,g.h-1 do
         for x=0,g.w-1 do
             local c=g:cell(x,z)
-            if open then
-                c.sky=open[at(2*x,2*z)] and open[at(2*x+1,2*z)] and open[at(2*x,2*z+1)] and open[at(2*x+1,2*z+1)]
-            elseif c.coll==7 and z>0 and joined(g,at,c) then found[#found+1]=c end
+            c.sky=open and open[at(2*x,2*z)] and open[at(2*x+1,2*z)] and open[at(2*x,2*z+1)] and open[at(2*x+1,2*z+1)]
+            if own then mended(g,c) end
+            if not (own or c.sky) and c.coll==7 and z>0 and joined(g,at,c) then found[#found+1]=c end
         end
     end
     for _,c in ipairs(found) do c.counter=true end
+end
+
+-- The nearest wall of the row painted like the wall that shows over a table,
+-- so the portholes stay where they are drawn.
+function Rooms.twin(g,walls,x,z)
+    local c=g.gleaming and g:cell(x,z)
+    if not (c and c.tiles) then return end
+    for d=1,g.w-1 do
+        for _,i in ipairs({x-d,x+d}) do
+            local wall=i>=0 and i<g.w and walls[z*g.w+i]
+            local t=wall and not wall.filled and wall.sx==i and g:cell(i,z).tiles
+            if t and t[1]==c.tiles[1] and t[2]==c.tiles[2] then return i end
+        end
+    end
 end
 
 -- The list of things to stand up, with this map's own.

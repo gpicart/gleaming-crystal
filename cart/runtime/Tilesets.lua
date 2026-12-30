@@ -1125,8 +1125,8 @@ end
 -- holds them (not one block: every block): tileset id -> { [source sheet
 -- index] = an `art` pick (pickTile's), with `anim` = { an 8-string tile
 -- per timer value 0-7 } when it moves }.
--- Playtest (2026-12-02): Cerulean's and Celadon's fountain (TownArt.lua).
-Tilesets.REDRAWN = { TILESET_KANTO = (function()
+-- Playtest (2026-12-02): Cerulean's fountain (TownArt.lua).
+Tilesets.REDRAWN = { TILESET_KANTO_NORTH = (function()
   local out = {}
   for r, tiles in ipairs(TownArt.KANTO_FOUNTAIN_TILES) do
     for c, index in ipairs(tiles) do

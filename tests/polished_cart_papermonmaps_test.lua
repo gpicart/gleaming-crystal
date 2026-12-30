@@ -222,6 +222,30 @@ local roof = room("TILESET_CELADON_MANSION", { [0] = { 0x47, 0x47 }, [1] = { 0x4
 Rooms.list(roof, {})
 eq(roof:cell(0, 0).sky, true, "open sky")
 eq(roof:cell(1, 0).sky or false, false, "beside the floor of the roof")
+local martStub = { key = "mart_counter_stub_l", x = 0, z = 0, w = 1, h = 2 }
+eq(#Rooms.list(room("TILESET_MART", {}, 2, 4), { martStub }), 0, "nor is the Dept. Store's cut in two")
+
+-- One row of a map: Crystal's numbers, and whether it can be walked on.
+local function row(cells)
+  local grid = { w = #cells, h = 1, gleaming = true, tilesetId = 1 }
+  for i, c in ipairs(cells) do c.x, c.z = i - 1, 0 end
+  grid.cell = function(_, x, z) return z == 0 and cells[x + 1] or nil end
+  return grid
+end
+local port, plain = { 2, 3, 18, 18 }, { 0, 0, 18, 18 }
+local cabin = row({ { tiles = { 0, 0, 9, 10 } }, { tiles = port }, { tiles = plain }, { tiles = { 2, 3, 9, 10 } } })
+local walls = { [1] = { sx = 1 }, [2] = { sx = 2 } }
+eq(Rooms.twin(cabin, walls, 0, 0), 2, "plain wall over a table")
+eq(Rooms.twin(cabin, walls, 3, 0), 1, "a porthole over a table")
+cabin.gleaming = nil
+eq(Rooms.twin(cabin, walls, 0, 0), nil, "Crystal's rooms as they are")
+
+-- The buoys stand in their water; the cart's fountain is known by its name.
+local pushed = {}
+local sea = { w = 6, h = 2, g = { tileset = "TILESET_KANTO", w = 3 },
+  tile = function(x, z) return z == 0 and (x == 0 and 90051 or x == 3 and 90052) or 1 end }
+Props.groves(sea, function() return true end, function(o) pushed[#pushed + 1] = o.kind .. o.x end)
+eq(table.concat(pushed, " "), "buoy0 fountain3", "a buoy and the fountain")
 
 local dir = os.getenv("PAPERMON_DIR")
 if dir then

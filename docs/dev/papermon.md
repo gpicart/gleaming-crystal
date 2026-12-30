@@ -72,8 +72,8 @@ its own of both, so alone it leaves seams, flat houses and spikes on floors.
 | `gleaming` | A cart tile in Crystal's number; the house's decorating cursor; Crystal's own maps for its catalogue |
 | `gleaming_tiles` | The numbers, by Polished's tileset, tile and flips. From 90001 up are things Crystal has not |
 | `gleaming_buildings`, `gleaming_facades`, `gleaming_roofs` | Where the 354 buildings stand, their kinds and their roofs |
-| `gleaming_rooms` | Indoors: potted plants and the crib by Polished's own tiles, counters in one piece, a roof's sky |
-| `gleaming_props`, `gleaming_machines` | Trees, palms, pillars, graves, rocks; the Magnet Tunnel's consoles and drills |
+| `gleaming_rooms` | Indoors: potted plants, bins and the crib by Polished's own tiles, counters in one piece, the wall over a table, what stays flat |
+| `gleaming_props`, `gleaming_machines` | Trees, palms, pillars, graves, rocks, buoys, Cerulean's fountain (by the name the cart gives its drawn tiles); the Magnet Tunnel's consoles and drills |
 | `gleaming_terraces` | Heights outdoors: stairs, cliffs, bridges, ponds |
 | `gleaming_ramps` | High ground that goes on into a flat map: it slopes down over its last three cells |
 

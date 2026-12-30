@@ -1,8 +1,8 @@
 -- Town pieces the cart draws itself, over Polished's own tiles.
 --
 -- Playtest (2026-12-02, "the fountain doesn't look right and isn't
--- animated"): Cerulean's and Celadon's fountain.  Polished draws it in
--- grey on 3 by 2 tiles ($6b-$6d over $7b-$7d of TILESET_KANTO) with no
+-- animated"): Cerulean's fountain.  Polished draws it in grey on 3 by 2
+-- tiles ($108-$10a over $118-$11a of TILESET_KANTO_NORTH) with no
 -- water and no animation, and in 3D it stood as two flat
 -- discs, one over the other.  The cart draws a round basin of water with
 -- an upper bowl on a pedestal and a jet, on the same six tiles, and moves
@@ -22,7 +22,7 @@ local TownArt = {}
 TownArt.KANTO_FOUNTAIN_PALETTE = 3
 -- The tiles it is drawn over, source sheet indexes (bank * 256 + tile), by
 -- row and column of the drawing.
-TownArt.KANTO_FOUNTAIN_TILES = { { 0x6b, 0x6c, 0x6d }, { 0x7b, 0x7c, 0x7d } }
+TownArt.KANTO_FOUNTAIN_TILES = { { 0x108, 0x109, 0x10a }, { 0x118, 0x119, 0x11a } }
 -- 24 by 16, one drawing per frame.
 TownArt.KANTO_FOUNTAIN = {
   {

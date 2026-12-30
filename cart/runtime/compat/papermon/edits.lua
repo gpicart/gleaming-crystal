@@ -475,6 +475,13 @@ local contact,radiance
 }
 
 edits.crystal_mask = {
+  -- The cabins' tables and chairs against a plain wall and its foot.
+  { [==[
+    [19]={["2,3,9,10"]={"desk",8},["16,16,10,12"]={"desk",8},["19,62,54,43"]={"shelf",4},["54,43,59,60"]={"shelf"},
+]==], [==[
+    [19]={["2,3,9,10"]={"desk",8},["16,16,10,12"]={"desk",8},["19,62,54,43"]={"shelf",4},["54,43,59,60"]={"shelf"},
+        ["0,0,9,10"]={"desk",8},["0,0,10,12"]={"desk",8},["2,3,10,12"]={"desk",8},["0,0,84,85"]={"seat",8},
+]==] },
   { [==[
     if not tiles then return edge and wall or c.counter and counter or object,true end
 ]==], [==[
@@ -484,6 +491,12 @@ edits.crystal_mask = {
 }
 
 edits.crystal_rooms = {
+  { [==[
+                            sx=(open or part) and i or donor.sx,sz=z,filled=not open}
+]==], [==[
+                            sx=(open or part) and i or blend and module("gleaming_rooms").twin(g,walls,i,z) or donor.sx,
+                            sz=z,filled=not open}
+]==] },
   { [==[
     local claimed,props=collect(g,matches or {},image)
 ]==], [==[
