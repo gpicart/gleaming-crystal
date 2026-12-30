@@ -51,15 +51,16 @@ local known={
     FARAWAY_ISLAND_SOUTH={rise=12,face={[44]="front"},north={[0]=0,[1]=0,[3]=1,[5]=2,[7]=3,[12]=3,[13]=3,[14]=3,
         [16]=2,[17]=2,[24]=0,[25]=0},
         {3,0,1},{5,0,2},{7,0,3},{10,0,3}},
-    ROUTE_48={rise=16,all=6},
+    ROUTE_48={rise=16,all=6,{2,20,2}},
     NAVEL_ROCK_OUTSIDE={rise=16,{12,16,1},{10,9,1},{12,10,2},{10,15,1},{15,15,1}},
 }
 
 -- Levels the drawing does not tell, {x, z, level}: the hill two maps share,
 -- with the levels across the seam, and bridges high over the water.
 local seams={
-    ROUTE_47={rise=16,pins={{50,18,6},{18,14,6},{21,0,6},{24,10,5},{13,17,7}},north={[21]=6,[22]=6,[23]=6,[24]=6,
-        [25]=6,[26]=6,[27]=6,[28]=6,[29]=6,[30]=6,[31]=6,[32]=6}},
+    ROUTE_47={rise=16,pins={{50,18,6},{18,14,6},{21,0,6},{24,10,5},{13,17,7},{33,0,6}},
+        north={[21]=6,[22]=6,[23]=6,[24]=6,[25]=6,[26]=6,[27]=6,[28]=6,[29]=6,[30]=6,[31]=6,[32]=6,
+        [33]=6,[34]=6,[35]=6}},
     RUGGED_ROAD_NORTH={rise=16,pins={{10,15,6},{24,15,6},{29,11,6}},south={[4]=4,[5]=4,[6]=4,[7]=4,[9]=6,[10]=6,
         [11]=6,[12]=6,[13]=6,[14]=6,
         [16]=4,[17]=4,[18]=4,[19]=4,[20]=4,[21]=4,[23]=6,[24]=6,[25]=6,[26]=6,[27]=6}},
@@ -606,7 +607,7 @@ local function given(hill,ids,list,w)
         local r=ids[s[2]*w+s[1]]
         if r then r.y=s[3]*hill.rise end
     end
-    for _,r in ipairs(list) do r.y=hill.all and hill.all*hill.rise or r.y or 0 end
+    for _,r in ipairs(list) do r.y=r.y or hill.all and not r.wet and hill.all*hill.rise or 0 end
 end
 
 -- Gives every piece of ground its height; the flights that climb are left.
@@ -653,13 +654,20 @@ function Terraces.build(f,T,rim,high)
         corners=hang(f,level,rock,runs),steps=steps,lift=lift,follow=follow}
 end
 
+-- The level of the water at a point. A bank stands between two tiles.
+local function wetLevel(f,level,x,z)
+    local u,v=floor(x+.01),floor(z+.01)
+    if not Shores.wet(f,u,v) then u,v=floor(x-.01),floor(z-.01) end
+    return level(u,v)
+end
+
 -- Shores draws all water at the level of the sea: lift the ponds up there.
-function Terraces.ponds(mesh,first,level)
+function Terraces.ponds(f,mesh,first,level)
     local at=mesh.indices
     for i=1,#at,3 do
         local a,b,c=mesh.vertices[at[i]],mesh.vertices[at[i+1]],mesh.vertices[at[i+2]]
         if at[i]>first and at[i+1]>first and at[i+2]>first then
-            local y=level(floor((a[1]+b[1]+c[1])/3*2),floor((a[3]+b[3]+c[3])/3*2))
+            local y=wetLevel(f,level,(a[1]+b[1]+c[1])/3*2,(a[3]+b[3]+c[3])/3*2)
             for _,k in ipairs(y>0 and {at[i],at[i+1],at[i+2]} or {}) do
                 local v=mesh.vertices[k]
                 if not v.lifted then v[2],v.lifted=v[2]+y/16,true end
@@ -685,6 +693,33 @@ function Terraces.under(mesh,g,c,terrace)
     Parts.at(mesh,nil,c.x,c.z,o.x,o.z):top(0,16,0,16,y,0,0,16,16,1)
 end
 
+-- Rock hangs from the highest ground it touches, so its edge can end in the
+-- air over lower ground, or beside a loose rock. Close those sides down to
+-- the sea; what falls under the ground is hidden by it.
+local sides={{0,1,4,3,1,2,.9},{0,-1,2,1,4,3,.78},{-1,0,1,4,2,3,.82},{1,0,3,2,4,1,.8}}
+local ends={{0,0},{1,0},{1,1},{0,1}}
+function Terraces.skirts(f,terrace,corners,rim,high,queue)
+    local function rocky(k) return rim[k] or high[k] or terrace.mounds[k] end
+    local function close(x,z,own,s)
+        local u,v=x+s[1],z+s[2]
+        if u<0 or v<0 or u>=f.w or v>=f.h then return end
+        local a,b=own[s[3]],own[s[4]]
+        local y=terrace.level(u,v)
+        local near=rocky(v*f.w+u) and {corners(u,v)} or {y,y,y,y}
+        if a>near[s[5]]+1 or b>near[s[6]]+1 then
+            local p,q=ends[s[3]],ends[s[4]]
+            queue((floor(z/2)+1)*16,4,(x+p[1])/2,(z+p[2])/2,(x+q[1])/2,(z+q[2])/2,a,b,x/2,z/2,s[7])
+        end
+    end
+    for k=0,f.w*f.h-1 do
+        if rocky(k) then
+            local x,z=k%f.w,floor(k/f.w)
+            local own={corners(x,z)}
+            for _,s in ipairs(sides) do close(x,z,own,s) end
+        end
+    end
+end
+
 -- Four treads and four risers, two rows of the drawing each.
 function Terraces.stairs(mesh,x,z,flight)
     local p=Parts.at(mesh,nil,x,z)
@@ -697,6 +732,10 @@ function Terraces.stairs(mesh,x,z,flight)
         local y,v=flight.top-i*flight.rise,start+i*deep
         p:top(0,16,v,v+deep,y,0,v,16,deep/2,1)
         p:front(0,16,y-flight.rise,y,v+deep,0,v+deep/2,16,deep/2,1)
+        -- The rock beside them climbs straight: close the steps' sides.
+        local w,foot=v+deep,y-flight.rise-1
+        p:plane(p:pt(0,y,v),p:pt(0,y,w),p:pt(0,foot,w),p:pt(0,foot,v),0,v,1,deep,.8)
+        p:plane(p:pt(16,y,w),p:pt(16,y,v),p:pt(16,foot,v),p:pt(16,foot,w),15,v,1,deep,.78)
     end
 end
 
@@ -712,6 +751,7 @@ function Terraces.edges(p,terrace,rim,f,tx,tz)
         if X<0 or Z<0 or X>=f.w or Z>=f.h or rim[Z*f.w+X] and not terrace.mounds[Z*f.w+X] then return end
         local o=f.cell(X,Z)
         local low=crossing(o) and not planks and dz==0 and 0 or terrace.level(X,Z)
+        if o.water then low=low+Shores.low end
         return low<y and not isStair(f.cell(X,Z)) and (planks and max(low-y,-5) or low-y)
     end
     local s,n,w,e=drop(0,1),drop(0,-1),drop(-1,0),drop(1,0)

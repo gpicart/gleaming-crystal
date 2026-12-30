@@ -44,6 +44,18 @@ function Gleaming.block(ts,block)
     return out
 end
 
+-- The game paints some tiles over people: the planks of a bridge seen from
+-- below, an arch, the top of a door. Here all of those stand up and hide
+-- people by themselves, and the flat copy would float around the player.
+local function nothing() end
+function Gleaming.people(world,scale,billboard)
+    local kept=rawget(world,"drawBgPriorityOver")
+    world.drawBgPriorityOver=nothing
+    local ok,err=pcall(world.drawPeople,world,scale,billboard)
+    world.drawBgPriorityOver=kept
+    if not ok then error(err,0) end
+end
+
 -- The square over the spot chosen while decorating the house. The cart leaves
 -- its cells on the world and draws a flat one unless told it is `drawn`.
 local tableTop=11/16

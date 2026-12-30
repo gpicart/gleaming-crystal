@@ -34,11 +34,29 @@ function Props.single(tile,x,z,add)
     return true
 end
 
+-- A shrine's gate spans a path eight tiles wide. The path goes on under it,
+-- and what shows beside its posts is half a tree each.
+function Props.gates(f,claim,push)
+    f.path={}
+    for z=0,f.h-6,2 do
+        for x=0,f.w-8,2 do
+            if f.tile(x,z)==90015 and claim(x,z,8,2) then
+                claim(x,z+2,2,3)
+                claim(x+6,z+2,2,3)
+                local path=z/2*f.g.w+x/2+1
+                f.path[path],f.path[path+1]=true,true
+                push({kind="gate",x=x,z=z,w=8,h=6,foot=(z/2+3)*16})
+            end
+        end
+    end
+end
+
 -- Groves overlap row by row, so a crown takes its own two rows and only the
 -- nearest tree shows a trunk. What is left of a trunk painted under another
 -- crown goes back to being ground.
 function Props.groves(f,claim,push)
     local tile=f.tile
+    Props.gates(f,claim,push)
     for z=0,f.h-2,2 do
         for x=0,f.w-2,2 do
             if tile(x,z)==90050 then push({kind="searock",x=x,z=z,w=2,h=2,foot=(z/2+1)*16}) end
@@ -83,6 +101,7 @@ end
 
 -- The floor beside a thing, where it is none of the kinds crystal_land lends.
 function Props.beside(f,T,x,z,under,taken,rim,high)
+    if f.path and f.path[z*f.g.w+x] then return {x,z+1} end
     for _,d in ipairs({{-1,0},{1,0},{0,1},{-2,0},{2,0}}) do
         local u,v=x+d[1],z+d[2]
         local c=f.g:cell(u,v)
@@ -127,6 +146,21 @@ function fronds(p)
     end
 end
 
+-- Two posts, a roof beam over them, and the lintel with the plaque. A row of
+-- the drawing is a height over the feet of the posts, on its row 39.
+local function gate(p,block)
+    local function up(v) return (39-v)/rise end
+    local function beam(x,X,v,V,z,Z) block(p,x,X,up(V),up(v),z,Z,x,v,X-x,0,V-v) end
+    for _,x in ipairs({9,49}) do
+        beam(x,x+6.5,25,39,32,39)
+        beam(x+1,x+5.5,8,25,33,38)
+    end
+    beam(4,60,6,8,33,38)
+    beam(5,59,11,15,34,37)
+    beam(16,48,6,16,33.5,37.5)
+    block(p,0,64,up(6),up(3),31,40,0,0,64,3,3)
+end
+
 -- Round things and boxes for the outdoor maps, drawn with crystal_land's own
 -- two tools. `whole` is true when the foot of the thing is in sight.
 function Props.install(props,turned,block)
@@ -159,6 +193,7 @@ function Props.install(props,turned,block)
     function props.searock(p)
         turned(p,{1,0,14,15},8,8.5,{{-3,6},{1,6.2,.9},{5,4.6,1.02},{7,1.8,1.1,.5}},.85,10)
     end
+    function props.gate(p) gate(p,block) end
     function props.crate(p) block(p,1,15,0,9,3,15,1,1,14,6,8) end
     function props.pillar(p,_,_,full)
         local z=full and 24 or 8

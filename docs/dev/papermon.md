@@ -74,6 +74,7 @@ its own of both, so alone it leaves seams, flat houses and spikes on floors.
 | `gleaming_buildings`, `gleaming_facades`, `gleaming_roofs` | Where the 354 buildings stand, their kinds and their roofs |
 | `gleaming_props`, `gleaming_machines` | Trees, palms, pillars, graves, rocks; the Magnet Tunnel's consoles and drills |
 | `gleaming_terraces` | Heights outdoors: stairs, cliffs, bridges, ponds |
+| `gleaming_ramps` | High ground that goes on into a flat map: it slopes down over its last three cells |
 
 The pixels are always the live picture's. `edits.crystal_light` also mends
 floors that turn black after the window changes size, which Papermon does alone
@@ -81,6 +82,11 @@ too.
 
 **For a new Papermon**, run the test with `PAPERMON_DIR=<its mods/papermon>`: it
 says which pair no longer fits. Change that pair, then `PapermonMaps.TESTED`.
+
+The game also paints some tiles over people (a bridge seen from below, an
+arch). In 3D those things stand and hide people by themselves, so
+`Gleaming.people` leaves that paint out while Papermon draws the actors.
+
 **To fix a place**, change its tile's number in `gleaming_tiles`, its row in
 `gleaming_buildings`, or its level in `known` and `seams` of
 `gleaming_terraces`.
