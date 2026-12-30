@@ -121,13 +121,15 @@ Options.ROWS = {
   { key = "voxelBackPic", values = { false, true }, default = false, page = true,
     upper = "3D back pic", caps = { [true] = "On", [false] = "Off" },
     when = function() return require(here .. "compat.Voxel").state.api ~= nil end },
-  -- BATTLE HUD (docs/dev/battle-hud-plan.md): in a battle the voxel
-  -- mod stages on the map, the cart's cards and buttons (3D,
-  -- ui/BattleCards.lua) or the mod's own HUD (CLASSIC).  Only on the page
-  -- with the mod installed.  3D by default.
+  -- BATTLE HUD (docs/dev/battle-hud-plan.md): in a battle the voxel mod
+  -- stages on the map, or Papermon in its scenes (compat/Papermon.lua), the
+  -- cart's cards and buttons (3D, ui/BattleCards.lua) or the mod's own HUD
+  -- (CLASSIC).  Only on the page with one of them on.  3D by default.
   { key = "battleHud", values = { "3d", "classic" }, default = "3d", page = true,
     upper = "Battle HUD", caps = { ["3d"] = "3D", classic = "Classic" },
-    when = function() return require(here .. "compat.Voxel").state.api ~= nil end },
+    when = function()
+      return require(here .. "compat.Voxel").state.api ~= nil or require(here .. "compat.Papermon").present()
+    end },
   -- GYM FIELD (docs/dev/gym-battlefield-plan.md): in 3D, a gym's battles
   -- on the cart's battlefield (compat/VoxelField.lua) or on the gym's own
   -- floor, as the mod stages them.  Only on the page with the mod

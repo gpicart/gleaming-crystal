@@ -97,7 +97,9 @@ local CacheFormat = {}
 --     four held item marks (icons.lua `heldItem.rows`), the fourth player's
 --     colours on the Pokegear (pokegear_ui.lua `obPals`) and the scripts a
 --     `memcall` runs.
-CacheFormat.VERSION = 43
+-- v44 (Papermon's battles): the back pics keep the white of a body cut at
+--     the waist (Pokemon.lua matteBack).
+CacheFormat.VERSION = 44
 CacheFormat.MARKER_FORMAT = "rom-cache-v" .. CacheFormat.VERSION .. "-polished:"
 
 -- { key, label shown in the progress bar, extractor method, files }

@@ -2,6 +2,11 @@
 
 The mod's version is the one in `cart/manifest.json`, which the launcher reads and the cartridge pins. It follows [semantic versioning](https://semver.org/): a fix is a patch, new content or a new option is a minor version, and a change that older saves cannot load is a major one.
 
+## Unreleased
+
+- **Battles in 3D with Papermon.** With Nexhas28's Papermon Battle Scenes 1.15.2 on, battles in its 3D scenes show Gleaming's own HUD: the power, accuracy and category of a move, the weather, and Polished's names and colours. BATTLE HUD goes back to Papermon's (CLASSIC). Polished's Pokemon stand at the size their Pokedex gives, new species and regional forms included, and the places Polished adds have a fitting scene: its beaches, forests, volcano and snowy mountain, and the Orange Islands' gyms.
+- **Back pictures keep their white.** Pokemon with a white body, such as Sirfetch'd or Alolan Vulpix, were see-through from behind over anything but a white ground. The first start after updating reads the ROM again.
+
 ## 2.0.0 (2026-12-26)
 
 Gleaming Crystal on **Polished Crystal 3.3.0**. Coming from 1.x, four things change before you play:

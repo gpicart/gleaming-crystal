@@ -12,7 +12,8 @@ stays in the repository, off, for the day it is brought to 3.3.0
 - `Voxel.ENABLED = false` in `cart/runtime/compat/Voxel.lua`. `Voxel.find`
   then answers that there is no 3D before it looks for the mod, so nothing is
   registered and every other module reads `Voxel.state.api == nil`: the 3D
-  rows (CLOUDS, 3D BACK PIC, BATTLE HUD, GYM FIELD, FIELD FX) are not shown.
+  rows (CLOUDS, 3D BACK PIC, BATTLE HUD, GYM FIELD, FIELD FX) are not shown
+  (BATTLE HUD is with [Papermon](papermon.md) on).
 - `conflicts` in `cart/manifest.json` names `gmarcs_gen2_voxel_mod`. Without
   it, a player with both mods on would see Crystal's shapes on Polished's
   tiles, because the cart renumbers them. With it, gen1recomp refuses to start

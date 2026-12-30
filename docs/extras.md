@@ -341,6 +341,10 @@ The game keeps its own clock, in the save, instead of reading the PC's. A day la
 - **Left and right turn a page.** In the marts' buy lists (the TM counters, the house's catalogue clerk and the Battle Point counters too), the item PC's Withdraw and Toss, the furniture catalogue, Kurt's Apricorn menu and the house's longer menus, **LEFT** and **RIGHT** jump a page up or down; on the last page the cursor lands on the last row. Where left and right already do something they keep it: the bag changes pockets, the Game Corners' prize counters change shelves, and "How many?" still counts ten at a time.
 - **CATCH RATE.** A row on the GLEAMING page, after RIDE MUSIC: **Off** (the ROM's, the default), **Marks** or **Percent**. In a wild battle, each ball in the bag's Balls pocket shows, left of its count, how likely a throw of it is to catch the Pokemon in front of you right now: its HP and status, the ball's own rule (the turn for a Timer or a Quick Ball, the level, the weight, the time of day, the species caught before) and the critical capture all count. Marks: ★ under 20%, ★★ from 20%, ★★★ from 60%, MAX when the catch is certain (the Master Ball, or a rate at its cap). Percent: the whole number, 1% at least, 100% only when certain. The number is the game's own roll multiplied out, not an estimate. Nothing is shown in a trainer battle, in the catching lesson, at a Pokemon in the middle of Fly or Dig, or outside a battle.
 
+## Battles in 3D with Papermon
+
+Nexhas28's Papermon Battle Scenes (a mod of its own, not in this download) draws battles in 3D scenes. With it on, those battles show Gleaming's HUD, Polished's Pokemon stand at their Pokedex size, and the places Polished adds have a scene that fits. BATTLE HUD, in the mod's options, picks Gleaming's cards (3D) or Papermon's (CLASSIC). It needs gen1recomp 0.4.20 or newer, and its own BATTLE SPRITES on ORIGINAL.
+
 ## Hints for hidden events
 
 A few of Polished's optional events had nothing in the game pointing at them. Now:

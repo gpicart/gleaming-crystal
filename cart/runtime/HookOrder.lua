@@ -44,6 +44,9 @@ HookOrder.CHAINS = {
     ItemIcon = -10,    -- arms the icon around the engine's own give
     SpeakerTab = -15,  -- arms a trainer's name tab around trainertext
   },
+  -- Papermon's scene asks whether the HUD shows: the last moment to reach its
+  -- tables before it prepares a frame, so the cart's link goes first.
+  ["battle.status_hud_visible"] = { Papermon = 10 },
   -- A trainer's party: the cart's own fighters return their party first;
   -- the visitors raise what comes back; Shinies marks the dressed team and
   -- Nicknames names the rivals' Pokemon on it;

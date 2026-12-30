@@ -438,6 +438,20 @@ function Pokemon:readPicAnim(row, name, bank, framesAddress, tiles, stream)
     frames = frames, bitmasks = bitmasks, play = play, idle = idle }
 end
 
+-- A back pic with its page clear.  The picture is cut at the waist, so the
+-- white that touches its bottom edge is the body going on below, never the
+-- page: matteColor0 floods from all four edges, so it runs on a copy with a
+-- black row under the last one.  (Until v44 a white-bodied back pic, like
+-- Sirfetch'd's, was hollow over any ground that is not white.)
+function Pokemon.matteBack(image)
+  local width, height = image:getWidth(), image:getHeight()
+  local framed = ImageWriter.blank(width, height + 1, 0, 0, 0, 1)
+  ImageWriter.blit(framed, image, 0, 0)
+  ImageWriter.matteColor0(framed)
+  ImageWriter.blit(image, framed, 0, 0, 0, 0, width, height)
+  return image
+end
+
 -- Front and back pics of one pic row, written as PNGs.  Returns the paths
 -- (nil where the pic did not decode), the front size in tiles and the
 -- animation row (nil when it did not read back: counted in stats).
@@ -463,7 +477,9 @@ function Pokemon:readPicRow(row, name, stats)
         local pixels = {}
         for i = 1, size * size / 4 do pixels[i] = stream[i] or 0 end
         pixels = ImageWriter.columnsToRows(pixels, pic.tiles, pic.tiles)
-        self:save(ImageWriter.matteColor0(ImageWriter.decode2bpp(pixels, size, size)), relative)
+        local image = ImageWriter.decode2bpp(pixels, size, size)
+        local matte = pic.folder == "back" and Pokemon.matteBack or ImageWriter.matteColor0
+        self:save(matte(image), relative)
       end)
       if ok then
         paths[pic.key] = "assets/generated/" .. relative

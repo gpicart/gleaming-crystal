@@ -1,0 +1,180 @@
+-- Papermon's Battle Scenes beside the cart (cart/runtime/compat/Papermon.lua,
+-- PapermonPics.lua, PapermonVenues.lua; docs/dev/papermon.md): finding its
+-- tables, the HUD's layout and fall-back, the Pokemon's sizes and gaps, the
+-- scenes, and the back pics' white (src/polished/Pokemon.lua matteBack).
+package.path = "./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;" .. package.path
+
+local passed, total = 0, 0
+local function eq(a, b, label)
+  total = total + 1
+  if a == b then passed = passed + 1
+  else print(("FAIL: %s (got %s, want %s)"):format(label, tostring(a), tostring(b))) end
+end
+
+local Papermon = require("cart.runtime.compat.Papermon")
+local Pics = require("cart.runtime.compat.PapermonPics")
+local Venues = require("cart.runtime.compat.PapermonVenues")
+local BattleCards = require("cart.runtime.ui.BattleCards")
+local VoxelBattle = require("cart.runtime.compat.VoxelBattle")
+
+-- An ImageData of `rows`: "." clear, "o" white, "#" black.
+local ImageData = {}
+ImageData.__index = ImageData
+local function picture(rows)
+  local img = setmetatable({ w = #rows[1], h = #rows, at = {} }, ImageData)
+  for y = 0, img.h - 1 do for x = 0, img.w - 1 do
+    local c = rows[y + 1]:sub(x + 1, x + 1)
+    img.at[y * img.w + x] = c == "#" and { 0, 0, 0, 1 } or { 1, 1, 1, c == "." and 0 or 1 }
+  end end
+  return img
+end
+function ImageData:getDimensions() return self.w, self.h end
+function ImageData:getWidth() return self.w end
+function ImageData:getHeight() return self.h end
+function ImageData:getPixel(x, y) return unpack(self.at[y * self.w + x]) end
+function ImageData:setPixel(x, y, ...) self.at[y * self.w + x] = { ... } end
+function ImageData:mapPixel(fn)
+  for k, c in pairs(self.at) do self.at[k] = { fn(k % self.w, math.floor(k / self.w), unpack(c)) } end
+end
+local function text(img)
+  local out = {}
+  for y = 0, img.h - 1 do
+    local line = {}
+    for x = 0, img.w - 1 do
+      local r, _, _, a = img:getPixel(x, y)
+      line[#line + 1] = a == 0 and "." or r == 0 and "#" or "o"
+    end
+    out[#out + 1] = table.concat(line)
+  end
+  return table.concat(out, "/")
+end
+
+-- ------------------------------------------------------------ its tables
+
+local function fakePapermon()
+  local calls = {}
+  local function note(name) return function() calls[#calls + 1] = name end end
+  local cards, size = {}, { own = {}, foe = {} }
+  for _, name in ipairs(Papermon.CARD_FNS) do cards[name] = note(name) end
+  function size.height(species) return species == "ABRA" and 0.9 or nil end
+  function size.fit(_, species) return size.height(species) end
+  function size.tall() end
+  local venues = { venue = function(_, env) return env == "ROUTE" and "route" or "indoors" end,
+    forState = function() end }
+  local animated = { own = { update = note("own") }, foe = { update = note("foe") } }
+  local cutouts = { [false] = {}, [true] = {} }
+  local scene = { hudHook = function() end }
+  function scene.cutoutImage(d) return cutouts[true][d] end
+  function scene.prepare(st) return animated, venues, st end
+  function scene.compose() return cards, size end
+  local prepare = scene.prepare
+  local function drawScene() return scene end
+  return { draw = function() return drawScene() end, scene = scene, cards = cards, size = size, venues = venues,
+    animated = animated, cutouts = cutouts, calls = calls, prepare = prepare }
+end
+
+local fake = fakePapermon()
+local found = Papermon.modules(fake.draw)
+for _, name in ipairs({ "scene", "cards", "size", "venues", "animated", "cutouts" }) do
+  eq(found and found[name], fake[name], "its " .. name .. " is found")
+end
+local none, why = Papermon.modules(function() return passed end)
+eq(none, nil, "nothing without Papermon")
+eq(type(why), "string", "and why")
+
+-- ------------------------------------------------------------ the HUD
+
+local s, w, h = Papermon.frame(1280, 720)
+eq(s, 3, "three window pixels a HUD pixel at 720p")
+eq(w .. "x" .. h, "426x240", "the frame in HUD pixels")
+eq(Papermon.frame(1920, 1080), 4, "1080p")
+eq(Papermon.frame(200, 100), 1, "never under one")
+local L = Papermon.layout(w, h)
+eq(L.message.x + 160 <= w, true, "the message box is inside, at the right")
+eq(L.player.y + BattleCards.PLAYER_H <= L.message.y, true, "the player's card is over the message box")
+
+Papermon.installCards(fake.cards)
+eq(Papermon.installCards(fake.cards), false, "the cards are replaced once")
+local on, drawn = true, 0
+Papermon.on = function() return on and not Papermon.state.failed end
+Papermon.state.Log = { say = function() drawn = drawn + 1 end }
+fake.cards.message()
+eq(#fake.calls, 0, "with the cart's HUD on, Papermon's box is not drawn")
+on = false
+fake.cards.message()
+eq(fake.calls[1], "message", "off, its own")
+on = true
+fake.cards.commands(nil)
+eq(Papermon.state.failed, true, "an error drawing turns the cart's HUD off")
+eq(fake.calls[2], "commands", "and Papermon draws its own")
+eq(drawn, 1, "with one log line")
+
+-- A move held for a swap: the scene does not see it, the list does.
+Papermon.state.failed = false
+local seen, held
+local scene = { prepare = function(st) seen, held = st.moveSwapIndex, Papermon.state.held return true end,
+  compose = function() error("x") end }
+Papermon.installSwap(scene)
+local battle = { phase = "moves", moveSwapIndex = 2 }
+Papermon.state.battle = battle
+eq(scene.prepare(battle), true, "the scene's answer comes back")
+eq(seen, nil, "the scene draws without the held move")
+eq(held, 2, "the list has it")
+eq(battle.moveSwapIndex, 2, "and the battle keeps it")
+eq(pcall(scene.compose), false, "an error goes on")
+eq(battle.moveSwapIndex, 2, "with the held move back")
+
+-- ------------------------------------------------------------ sizes
+
+local dex = { entries = { HAPPINY = { height = 6 }, EXEGGUTOR = { height = 20 } },
+  forms = { EXEGGUTOR = { ALOLAN_FORM = { height = 109 } } } }
+eq(Pics.metres(dex, "HAPPINY"), 0.6, "a new species' height")
+eq(Pics.metres(dex, "EXEGGUTOR", "ALOLAN_FORM"), 10.9, "a form's own")
+eq(Pics.metres(dex, "NOBODY"), nil, "no entry")
+local mons = { player = { species = "EXEGGUTOR", form = "ALOLAN_FORM" }, enemy = { species = "EXEGGUTOR" } }
+Pics.installSizes(fake.size, dex, function(side) return mons[side] end, function(mon) return mon and mon.form end)
+eq(fake.size.fit(fake.size.own, "EXEGGUTOR"), 10.9, "ours stands at its form's height")
+eq(fake.size.fit(fake.size.foe, "EXEGGUTOR"), 2, "the foe at its own")
+eq(fake.size.height("ABRA"), 0.9, "Papermon's height without an entry of ours")
+
+-- ------------------------------------------------------------ gaps
+
+VoxelBattle.PIC_GAPS["back/test"] = { { 2, 2 } }
+local pic = picture({ ".....", ".###.", ".#o#.", ".#o#.", ".###." })
+eq(Pics.cutGaps(pic, "back/test"), true, "a listed gap is cut")
+eq(text(pic), "...../.###./.#.#./.#.#./.###.", "with the white joined to it")
+eq(Pics.cutGaps(picture({ "ooo", "o#o", "ooo" }), "back/test"), false, "a page not cleared yet is Papermon's")
+eq(Pics.cutGaps(pic, "back/other"), false, "no gap listed")
+eq(Pics.pathOf({ picCache = { ["a.png"] = pic } }, pic), "a.png", "a picture's path")
+
+local player = picture({ ".....", ".###.", ".#.#.", ".#.#." })
+Pics.fillBody(player)
+eq(text(player), "...../.###./.#o#./.#o#.", "the player's own white is put back, down to the waist")
+
+package.loaded["src.import.ImageWriter"] = nil
+local newImageData = function(iw, ih)
+  local rows = {}
+  for y = 1, ih do rows[y] = (" "):rep(iw):gsub(" ", ".") end
+  return picture(rows)
+end
+love = love or {}
+love.image = { newImageData = newImageData }
+local Pokemon = require("src.polished.Pokemon")
+eq(text(Pokemon.matteBack(picture({ "ooooo", "o###o", "#ooo#", "#ooo#" }))), "...../.###./#ooo#/#ooo#",
+  "a white body cut at the waist stays white")
+eq(text(Pokemon.matteBack(picture({ "ooo", "o#o", "o#o" }))), ".../.#./.#.", "the page goes, down its sides")
+
+-- ------------------------------------------------------------ scenes
+
+local own = fake.venues.venue
+Venues.install(fake.venues)
+local venue = fake.venues.venue
+eq(venue("SHAMOUTI_GYM", "INDOOR", "", {}), "gym.water", "Rudy's gym")
+eq(venue("WARM_BEACH", "ROUTE", "", {}), "beach", "a beach")
+eq(venue("WARM_BEACH", "ROUTE", "", { surfing = true }), "sea", "and its sea")
+eq(venue("SHAMOUTI_ISLAND", "TOWN", "", {}), own("SHAMOUTI_ISLAND", "TOWN"), "on land, its own guess")
+eq(venue("FARAWAY_ISLAND_SOUTH", "ISOLATED", "", {}), "route", "an island is not a room")
+eq(venue("VIOLET_GYM", "INDOOR", "", nil), "indoors", "a map it knows is asked to it")
+
+print(("polished_cart_papermon_test: %d/%d"):format(passed, total))
+if passed ~= total then os.exit(1) end

@@ -1522,6 +1522,11 @@ return function(mod)
   row("compat.Voxel.apply", function()
     require(runtime .. "compat.Voxel").apply(mod, Log)
   end)
+  -- With Papermon's Battle Scenes on, its 3D battles show the cart's HUD
+  -- and Polished's own Pokemon (docs/dev/papermon.md).
+  row("compat.Papermon.apply", function()
+    require(runtime .. "compat.Papermon").apply(mod, Options, cache, Log)
+  end)
   -- The debug menu (docs/dev/debug-menu.md): only a dev build
   -- (cart/build.sh --dev) has the debug/ folder.  The release has none, and
   -- this row finds nothing to load and does nothing.  The one place the
