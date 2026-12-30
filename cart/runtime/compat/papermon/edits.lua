@@ -159,6 +159,7 @@ local lab={
 ]==], [==[
 end
 registry["gleaming.grave"]=module("gleaming_props").graveBuilder
+module("gleaming_rooms").install(registry)
 local lab={
 ]==] },
 }
@@ -473,11 +474,20 @@ local contact,radiance
 ]==] },
 }
 
+edits.crystal_mask = {
+  { [==[
+    if not tiles then return edge and wall or c.counter and counter or object,true end
+]==], [==[
+    if c.sky then return FLAT,true end
+    if not tiles then return edge and wall or c.counter and counter or object,true end
+]==] },
+}
+
 edits.crystal_rooms = {
   { [==[
     local claimed,props=collect(g,matches or {},image)
 ]==], [==[
-    local claimed,props=collect(g,module("gleaming_props").graves(g,matches or {}),image)
+    local claimed,props=collect(g,module("gleaming_rooms").list(g,module("gleaming_props").graves(g,matches or {})),image)
 ]==] },
 }
 
@@ -491,6 +501,12 @@ edits.crystal_rules = {
 }
 
 edits.crystal_scene = {
+  -- Rooms measured for Crystal's furniture; Polished moved it.
+  { [==[
+    return room and g.w==room.w and g.h==room.h and room
+]==], [==[
+    return room and not g.gleaming and g.w==room.w and g.h==room.h and room
+]==] },
   { [==[
         local kind,height=Scene.borderKind(g.tileset,g.ts.blocks[i],g.ts.collision and g.ts.collision[i])
 ]==], [==[

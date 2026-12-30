@@ -12,7 +12,7 @@ local fronds
 -- {kind, width, height} in tiles, by the number of the first one.
 local whole={
     [90001]={"boulder",2,2},[90003]={"palm",4,4},[90004]={"crate",2,2},[90005]={"bollard",2,2},
-    [90006]={"pine",1,2},[90007]={"sign",2,2},[90008]={"board",2,2}
+    [90006]={"pine",1,2},[90007]={"sign",2,2},[90008]={"board",2,2},[90009]={"kiosk",2,2}
 }
 -- A crown over its own foot, or half hidden behind the next crown.
 local stacked={[90020]="jungle",[90021]="trunked",[90022]="pillar"}
@@ -161,6 +161,27 @@ local function gate(p,block)
     block(p,0,64,up(6),up(3),31,40,0,0,64,3,3)
 end
 
+-- A notice under a pitched roof, on one post. A row of the drawing is a
+-- height over the foot of the post, on its row 16.
+local function kiosk(p,block)
+    local front=15
+    local function up(v) return (front+1-v)/rise end
+    local function at(x,v,z) return p:pt(x,up(v),z) end
+    block(p,6,10,0,up(13),front-4,front,6,13,4,0,3)
+    block(p,1,15,up(13),up(6),front-7,front-1,1,7,14,0,6)
+    local function face(a,b,c)
+        p.m:tri(at(a[1],a[2],front),at(b[1],b[2],front),at(c[1],c[2],front),p.u+a[1]/16,p.v+a[2]/16,
+            p.u+b[1]/16,p.v+b[2]/16,p.u+c[1]/16,p.v+c[2]/16,1.08)
+    end
+    face({8,0},{16,4.4},{0,4.4})
+    p:front(0,16,up(7),up(4.4),front,0,4.4,16,2.6,1.08)
+    local back=front-9
+    p:plane(at(0,4.4,back),at(8,0,back),at(8,0,front),at(0,4.4,front),3,4,2,1,1)
+    p:plane(at(8,0,back),at(16,4.4,back),at(16,4.4,front),at(8,0,front),11,4,2,1,.9)
+    p:plane(at(0,4.4,back),at(0,4.4,front),at(0,7,front),at(0,7,back),1,5,2,1,.8)
+    p:plane(at(16,4.4,front),at(16,4.4,back),at(16,7,back),at(16,7,front),13,5,2,1,.75)
+end
+
 -- Round things and boxes for the outdoor maps, drawn with crystal_land's own
 -- two tools. `whole` is true when the foot of the thing is in sight.
 function Props.install(props,turned,block)
@@ -194,6 +215,7 @@ function Props.install(props,turned,block)
         turned(p,{1,0,14,15},8,8.5,{{-3,6},{1,6.2,.9},{5,4.6,1.02},{7,1.8,1.1,.5}},.85,10)
     end
     function props.gate(p) gate(p,block) end
+    function props.kiosk(p) kiosk(p,block) end
     function props.crate(p) block(p,1,15,0,9,3,15,1,1,14,6,8) end
     function props.pillar(p,_,_,full)
         local z=full and 24 or 8

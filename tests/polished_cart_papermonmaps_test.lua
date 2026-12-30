@@ -183,6 +183,46 @@ for _ = 1, 5 do game:update() end
 eq(table.concat(asked, ","), "map A,set T,map B,map C", "each map once, and its tileset")
 eq(updates, 6, "and the game goes on")
 
+-- Indoors: plants by Polished's own tiles, wherever they start; the short
+-- counter only where it ends; the sky of a roof stays down.
+stubs.catalogue_geometry = { pixel = function(x, y) return { x, y, 0, 0 } end }
+stubs.crystal_mask = {}
+local cut = { 0, 0, 16, 23, {} }
+stubs.catalogue_cutouts = { palm_floor = { 0, 0, 16, 32, {} }, bedroom_plant = { cut, cut, cut } }
+stubs.gleaming = { of = function() return true end }
+local Rooms = run("gleaming_rooms")
+local function room(base, columns, w, h)
+  local sources, blocks, tiles = {}, {}, {}
+  for z = 0, h * 2 - 1 do for x = 0, w * 2 - 1 do tiles[z * w * 2 + x] = columns[x] and columns[x][z + 1] or 1 end end
+  for i = 0, 0x160 do sources[i + 1] = i end
+  for bz = 0, h / 2 - 1 do for bx = 0, w / 2 - 1 do
+    local block = {}
+    for i = 0, 15 do block[i + 1] = tiles[(bz * 4 + math.floor(i / 4)) * w * 2 + bx * 4 + i % 4] end
+    blocks[#blocks + 1] = block
+  end end
+  local index, cells = {}, {}
+  for i = 1, #blocks do index[i] = i - 1 end
+  return { w = w, h = h, def = { width = w / 2 }, blocks = index,
+    ts = { base = base, sources = sources, blocks = blocks },
+    cell = function(_, x, z)
+      if x < 0 or z < 0 or x >= w or z >= h then return end
+      cells[z * w + x] = cells[z * w + x] or { x = x, z = z, coll = 7, walkable = z == h - 1 }
+      return cells[z * w + x]
+    end }
+end
+local house = room("TILESET_JOHTO_HOUSE", { [0] = { 1, 0x135, 0x137, 0x5c }, [2] = { 0x130, 0x132, 0x4e, 0x5e } }, 4, 2)
+local found = Rooms.list(house, {})
+eq(#found, 2, "two plants")
+eq(found[1].key .. found[1].x .. found[1].z .. found[1].art[2], "gleaming_bush008", "the bush, half a cell lower")
+eq(found[2].key .. found[2].x .. found[2].z .. found[2].h, "gleaming_palm102", "the palm, two cells tall")
+local stub = { key = "gate_stub", x = 0, z = 0, w = 1, h = 2 }
+eq(#Rooms.list(room("TILESET_GATE", {}, 2, 4), { stub }), 0, "a counter that goes on is one piece")
+eq(#Rooms.list(room("TILESET_GATE", {}, 2, 2), { stub }), 1, "a short one stays")
+local roof = room("TILESET_CELADON_MANSION", { [0] = { 0x47, 0x47 }, [1] = { 0x47, 0x47 } }, 2, 2)
+Rooms.list(roof, {})
+eq(roof:cell(0, 0).sky, true, "open sky")
+eq(roof:cell(1, 0).sky or false, false, "beside the floor of the roof")
+
 local dir = os.getenv("PAPERMON_DIR")
 if dir then
   local sources, missing = Maps.sources(function(file) return slurp(dir .. "/" .. file) end, ours)
