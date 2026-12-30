@@ -1,5 +1,5 @@
 -- PapermonClassic.lua: what the cart knows, on Papermon's own battle cards
--- (BATTLE HUD: CLASSIC; compat/Papermon.lua installs it).
+-- (BATTLE HUD: CLASSIC, the default with it; compat/Papermon.lua installs it).
 --
 -- Papermon's cards show the type and the PP of the picked move only.  Here
 -- they also say each move's PP and effectiveness, the picked one's category,
@@ -20,6 +20,8 @@ Classic.STATS = {
   attack = "ATK", defense = "DEF", specialAttack = "SPA", specialDefense = "SPD",
   speed = "SPE", accuracy = "ACC", evasion = "EVA",
 }
+-- Names too long for the weather's plate.
+Classic.WEATHER = { sandstorm = "SAND" }
 Classic.GOLD = { 1, .86, .42 }
 Classic.LOW = { 1, .62, .40 }
 Classic.GREY = { .62, .66, .74 }
@@ -27,6 +29,8 @@ Classic.UP = { .42, .92, .46 }
 Classic.DOWN = { 1, .45, .40 }
 Classic.NONE = { .78, .80, .86 }
 Classic.PLATE = { .045, .065, .125, .90 }
+-- A move held for a swap.
+Classic.HELD = { .46, .34, .08, .96 }
 Classic.BUTTON_W, Classic.BUTTON_H = 218, 46
 Classic.PANEL_W, Classic.PANEL_H = 184, 100
 -- The types Papermon has no colour for.
@@ -97,8 +101,11 @@ local function ppOf(state, move)
   return pp, most, most and most > 0 and pp <= most / 4
 end
 
-local function drawButton(state, move, typeColor, l, t)
+local function drawButton(state, move, typeColor, l, t, held)
   local label = Classic.state.tools.label
+  if held then
+    Classic.state.tools.plate(slanted(l, t, Classic.BUTTON_W, Classic.BUTTON_H, 12), Classic.HELD, Classic.GOLD)
+  end
   if not (move and move.id and move.id ~= "") then return label("-", l + 109, t + 11, 19, .5) end
   local def = state.game.data.moves[move.id]
   local info = BattleCards.moveInfo(state, move, BattleCards.state.hud)
@@ -109,7 +116,8 @@ local function drawButton(state, move, typeColor, l, t)
   local off = pp <= 0 or info.disabled
   label((def and def.name) or move.id, l + 32, t + 3, 18, 0, Classic.BUTTON_W - 44, off and Classic.GREY or nil)
   label("PP", l + 27, t + 26, 12, 0, nil, off and Classic.GREY or Classic.GOLD)
-  label(pp .. "/" .. tostring(most or pp), l + 48, t + 25, 13, 0, nil, off and Classic.GREY or low and Classic.LOW or nil)
+  local ink = off and Classic.GREY or low and Classic.LOW or nil
+  label(pp .. "/" .. tostring(most or pp), l + 48, t + 25, 13, 0, nil, ink)
   drawMark(state, move.id, l + Classic.BUTTON_W - 16, t + 33)
 end
 
@@ -157,11 +165,12 @@ local function drawPanel(state, move, typeColor, right, bottom)
   label(info.accuracy and tostring(info.accuracy) or "--", x + 121, y + 69, 16, 0)
 end
 
--- Papermon's `moves`: its grid, with the cart's buttons and panel.
-function Classic.moves(state, x, y, typeColor)
+-- Papermon's `moves`: its grid, with the cart's buttons and panel; `held` is
+-- the row picked with SELECT.
+function Classic.moves(state, x, y, typeColor, held)
   local moves, slot = state:playerMoves() or {}, state.moveIndex or 1
   local left = Classic.state.tools.grid(x, y, Classic.BUTTON_W, Classic.BUTTON_H, slot, function(i, l, t)
-    drawButton(state, moves[i], typeColor, l, t)
+    drawButton(state, moves[i], typeColor, l, t, i == held)
   end)
   local move = moves[slot]
   if move and move.id and move.id ~= "" then drawPanel(state, move, typeColor, left, y) end
@@ -227,7 +236,7 @@ function Classic.weather(state, left, right, top)
   G.setColor(1, 1, 1, 1)
   hud:drawWeather(weather, state.palettes and state.palettes.battleObjects, 0, 0)
   G.pop()
-  Classic.state.tools.label(tostring(weather):upper(), x + 50, top + 19, 14, 0, w - 60)
+  Classic.state.tools.label(Classic.WEATHER[weather] or tostring(weather):upper(), x + 50, top + 19, 14, 0, w - 60)
 end
 
 -- SELECT's item over the buttons, which end at (x, y).

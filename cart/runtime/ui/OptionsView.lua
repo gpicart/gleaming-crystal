@@ -261,8 +261,8 @@ function OptionsView.describe(row, menu)
     local value = O.get(save, key)
     out.text = O.capsValue(key, value)
     out.desc = O.describe(key, value) or out.desc
-    out.default = O.capsValue(key, def.default)
-    out.changed = value ~= def.default
+    out.default = O.capsValue(key, O.default(key))
+    out.changed = value ~= O.default(key)
     out.locked = (not def.page) or O.locked(save, key)
     if out.locked then out.kind = "locked"
     elseif cartSwitch(def) then out.kind = "switch"; out.on = out.text == "On"

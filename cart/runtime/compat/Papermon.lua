@@ -9,7 +9,8 @@
 --
 --   * the HUD: its card module's functions draw ui/BattleCards.lua's pieces
 --     (BATTLE HUD: 3D) or its own as they are (CLASSIC);
---   * the icon on its own cards (CLASSIC): Polished's, the form's own;
+--   * on its own cards (CLASSIC), Polished's icon, the form's own, and the
+--     cart's data (PapermonClassic.lua);
 --   * the Pokemon's sizes, gaps and animated sprites (PapermonPics.lua);
 --   * the scene of the maps Polished adds (PapermonVenues.lua).
 --
@@ -262,9 +263,11 @@ end
 function Papermon.extra(name, ...)
   local st = Papermon.state
   if not PapermonClassic.state.tools then return false end
-  love.graphics.push("all")
+  local G = love.graphics
+  local depth = G.getStackDepth()
+  G.push("all")
   local ok, err = pcall(PapermonClassic[name], ...)
-  love.graphics.pop()
+  while G.getStackDepth() > depth do G.pop() end
   if ok then return true end
   PapermonClassic.state.tools = nil
   if st.Log then st.Log.say("papermon: its own cards without the cart's data (%s)", tostring(err)) end
@@ -288,7 +291,7 @@ function Papermon.installClassic(cards)
     Papermon.extra("quick", state, x, y)
   end
   cards.moves = function(state, x, y)
-    if not Papermon.extra("moves", state, x, y, cards.typeColor) then moves(state, x, y) end
+    if not Papermon.extra("moves", state, x, y, cards.typeColor, Papermon.state.held) then moves(state, x, y) end
   end
 end
 
@@ -330,16 +333,21 @@ function Papermon.installScenes(modules)
   end
 end
 
+-- Whether the cart draws the move list: on its HUD, or on Papermon's.
+function Papermon.ownsMoves()
+  return Papermon.on() or PapermonClassic.state.tools ~= nil
+end
+
 -- With a move held for a swap (SELECT) Papermon shows Crystal's own list in
--- the corner; the cart's list marks the held row, so the scene draws without
--- knowing of it and drawMoves puts it back.
+-- the corner; the cart's lists mark the held row (`state.held`), so the scene
+-- draws without knowing of it.
 function Papermon.installSwap(scene)
   if type(scene.prepare) ~= "function" or type(scene.compose) ~= "function" then return end
   for _, name in ipairs({ "prepare", "compose" }) do
     local own = scene[name]
     scene[name] = function(...)
       local st, battle = Papermon.state, name == "prepare" and (...) or Papermon.state.battle
-      if type(battle) ~= "table" or battle.phase ~= "moves" or not Papermon.on() then return own(...) end
+      if type(battle) ~= "table" or battle.phase ~= "moves" or not Papermon.ownsMoves() then return own(...) end
       st.held, battle.moveSwapIndex = battle.moveSwapIndex, nil
       local result = { pcall(own, ...) }
       battle.moveSwapIndex, st.held = st.held, nil

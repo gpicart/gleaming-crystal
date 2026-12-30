@@ -124,6 +124,48 @@ eq(battle.moveSwapIndex, 2, "and the battle keeps it")
 eq(pcall(scene.compose), false, "an error goes on")
 eq(battle.moveSwapIndex, 2, "with the held move back")
 
+-- ------------------------------------------------------------ the cart's data on its cards
+
+local Classic = require("cart.runtime.compat.PapermonClassic")
+local Options = require("cart.runtime.Options")
+eq(Classic.toolsOf(function() return passed end), nil, "no tools in a function that is not its list")
+local label, plate, grid = function() end, function() end, function() end
+local tools = Classic.toolsOf(function() return label, plate, grid end)
+eq(tools and tools.label, label, "its label is found")
+eq(tools and tools.grid, grid, "and its grid")
+
+local depth = 0
+love = love or {}
+love.graphics = { getStackDepth = function() return depth end,
+  push = function() depth = depth + 1 end, pop = function() depth = depth - 1 end }
+Papermon.on = function() return false end
+local list = {}
+local heldRow
+local classic = fakePapermon()
+Papermon.installCards(classic.cards)
+Classic.state.tools = tools
+Classic.moves = function(_, _, _, _, row) list[#list + 1] = "ours" heldRow = row end
+Papermon.state.held = 3
+eq(Papermon.ownsMoves(), true, "with the tools the cart draws the list on its cards")
+classic.cards.moves({}, 0, 0)
+eq(list[1], "ours", "the cart's list")
+eq(heldRow, 3, "with the held row")
+eq(#classic.calls, 0, "and not Papermon's")
+Classic.moves = function() love.graphics.push() error("x") end
+classic.cards.moves({}, 0, 0)
+eq(classic.calls[1], "moves", "an error leaves Papermon's list")
+eq(depth, 0, "with the graphics stack as it was")
+eq(Papermon.ownsMoves(), false, "and the cart's data off")
+Papermon.state.held = nil
+
+local present = Papermon.present
+Papermon.present = function() return true end
+eq(Options.get({}, "battleHud"), "classic", "Papermon's cards by default with it")
+eq(Options.get({ gleamingOptions = { battleHud = "3d" } }, "battleHud"), "3d", "a choice stays")
+Papermon.present = function() return false end
+eq(Options.get({}, "battleHud"), "3d", "the cart's without it")
+Papermon.present = present
+
 -- ------------------------------------------------------------ sizes
 
 local dex = { entries = { HAPPINY = { height = 6 }, EXEGGUTOR = { height = 20 } },
