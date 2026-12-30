@@ -30,9 +30,16 @@ Credits.LINES = {
   G1R_URL1 = "    GITHUB.COM/",
   G1R_URL2 = "    BRYANTHABOI/",
   G1R_URL3 = "     GEN1RECOMP",
+  -- So does Papermon's, for the modules that work inside its 3D map
+  -- (compat/PapermonMaps.lua).
+  PAPERMON_BASED = "BASED ON NEXHAS28'S",
+  PAPERMON = "      PAPERMON",
+  PAPERMON_URL1 = "    GITHUB.COM/",
+  PAPERMON_URL2 = " NEXHAS28/PAPERMON",
 }
 Credits.ORDER = { "GLEAMING", "MOD_BY", "AUTHOR", "BASED_ON", "POLISHED", "RANGI", "CONTRIBUTORS",
-  "G1R_BASED", "G1R_POKEMON", "G1R_RECOMP", "G1R_PROJECT", "G1R_BOIS", "G1R_URL1", "G1R_URL2", "G1R_URL3" }
+  "G1R_BASED", "G1R_POKEMON", "G1R_RECOMP", "G1R_PROJECT", "G1R_BOIS", "G1R_URL1", "G1R_URL2", "G1R_URL3",
+  "PAPERMON_BASED", "PAPERMON", "PAPERMON_URL1", "PAPERMON_URL2" }
 
 -- The act, as script bytes: a cleared banner, scene 0 (the first mon), four
 -- groups of four rows at most, each held 12 passes like the engine's.
@@ -50,6 +57,7 @@ local function act(C, ids)
   group(ids.BASED_ON, ids.POLISHED, ids.RANGI, ids.CONTRIBUTORS)
   group(ids.G1R_BASED, ids.G1R_POKEMON, ids.G1R_RECOMP, ids.G1R_PROJECT)
   group(ids.G1R_BOIS, ids.G1R_URL1, ids.G1R_URL2, ids.G1R_URL3)
+  group(ids.PAPERMON_BASED, ids.PAPERMON, ids.PAPERMON_URL1, ids.PAPERMON_URL2)
   return s
 end
 

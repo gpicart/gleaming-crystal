@@ -1,12 +1,12 @@
-# Papermon's battle scenes
+# Papermon beside the cart
 
 [Papermon](https://github.com/Nexhas28/papermon) by Nexhas28 is two mods: the
-map in 3D (`papermon`) and the battles in 3D scenes (`papermon_battles`). This
-page is about the second one beside Gleaming 2.0, checked with 1.15.2 on
-gen1recomp v0.4.24. Nothing of Papermon is copied here and none of its files
-change; without it, none of this runs.
+map in 3D (`papermon`) and the battles in 3D scenes (`papermon_battles`). Both
+were checked beside Gleaming 2.0 with 1.15.2 on gen1recomp v0.4.24. The player
+installs the original: none of its files are here or change, and without it
+none of this runs. The battles come first, then [the map](#the-map-in-3d).
 
-## What the cart changes in it
+## What the cart changes in the battles
 
 | Papermon alone | With the cart | Where |
 |---|---|---|
@@ -50,3 +50,47 @@ choice keeps it.
   its scenes at all.
 
 `tests/polished_cart_papermon_test.lua` covers the bridge without LOVE.
+
+## The map in 3D
+
+Papermon knows a map by Crystal's tileset names and tile numbers. The cart has
+its own of both, so alone it leaves seams, flat houses and spikes on floors.
+
+`compat/PapermonMaps.lua` finds Papermon's module loader as an upvalue of the
+`papermon:hd` pipeline (`drawWorld`, `crystal`, `johto`, `module`) on
+`game.ready` and answers what that loader reads:
+
+- **eleven of its own modules**, read from the player's copy and changed on the
+  way by `compat/papermon/edits.lua`: pairs of its lines and ours. Every pair
+  has to be found, once and in order, or none is used: Papermon stays as it is
+  and the log says which file and which pair;
+- **the cart's modules**, `compat/papermon/gleaming*.lua`. They are chunks
+  called with Papermon's `mod` and `module`, like its own, and in its style:
+
+| Module | What it has |
+|---|---|
+| `gleaming` | A cart tile in Crystal's number; the house's decorating cursor; Crystal's own maps for its catalogue |
+| `gleaming_tiles` | The numbers, by Polished's tileset, tile and flips. From 90001 up are things Crystal has not |
+| `gleaming_buildings`, `gleaming_facades`, `gleaming_roofs` | Where the 354 buildings stand, their kinds and their roofs |
+| `gleaming_props`, `gleaming_machines` | Trees, palms, pillars, graves, rocks; the Magnet Tunnel's consoles and drills |
+| `gleaming_terraces` | Heights outdoors: stairs, cliffs, bridges, ponds |
+
+The pixels are always the live picture's. `edits.crystal_light` also mends
+floors that turn black after the window changes size, which Papermon does alone
+too.
+
+**For a new Papermon**, run the test with `PAPERMON_DIR=<its mods/papermon>`: it
+says which pair no longer fits. Change that pair, then `PapermonMaps.TESTED`.
+**To fix a place**, change its tile's number in `gleaming_tiles`, its row in
+`gleaming_buildings`, or its level in `known` and `seams` of
+`gleaming_terraces`.
+
+What is left: rain does not show in the 3D, Cinnabar Island's cliffs stay low,
+and the side walls by Route 47's stairs are a little uneven.
+
+`tests/polished_cart_papermonmaps_test.lua` covers it without LOVE.
+
+These modules are based on Nexhas28's Papermon
+(https://github.com/Nexhas28/papermon), Copyright (C) 2026 Nexhas28, under
+GPLv3 with its attribution term (Section 7(b)): the credit stands in the README
+and in the credits roll.

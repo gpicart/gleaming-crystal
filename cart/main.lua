@@ -1527,6 +1527,10 @@ return function(mod)
   row("compat.Papermon.apply", function()
     require(runtime .. "compat.Papermon").apply(mod, Options, cache, Log)
   end)
+  -- With Papermon's map in 3D on, it knows Polished's maps too.
+  row("compat.PapermonMaps.apply", function()
+    require(runtime .. "compat.PapermonMaps").apply(mod, Log)
+  end)
   -- The debug menu (docs/dev/debug-menu.md): only a dev build
   -- (cart/build.sh --dev) has the debug/ folder.  The release has none, and
   -- this row finds nothing to load and does nothing.  The one place the

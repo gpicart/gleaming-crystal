@@ -26,6 +26,7 @@ You need gen1recomp v0.4.7 or newer, Pokemon Crystal 1.1 imported by the launche
 ## Credits
 
 - **Polished Crystal** is by Rangi42 and many contributors ([CREDITS.md](https://github.com/Rangi42/polishedcrystal/blob/v3.3.0/CREDITS.md)), built on [pokecrystal](https://github.com/pret/pokecrystal) by pret.
+- **Papermon**, which Gleaming can play beside, is by Nexhas28: based on Nexhas28's Papermon (https://github.com/Nexhas28/papermon).
 - **gen1recomp** is by BOIS CLUB GAMES, LLC.
 - **Gleaming Crystal**, GleamingUI and my extras are by me (gpicart). License: GPLv3 with the additional terms in [LICENSE.md](https://github.com/gpicart/gleaming-crystal/blob/main/LICENSE.md).
 
