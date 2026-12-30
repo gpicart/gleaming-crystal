@@ -124,9 +124,12 @@ Options.ROWS = {
   -- BATTLE HUD (docs/dev/battle-hud-plan.md): in a battle the voxel mod
   -- stages on the map, or Papermon in its scenes (compat/Papermon.lua), the
   -- cart's cards and buttons (3D, ui/BattleCards.lua) or the mod's own HUD
-  -- (CLASSIC).  Only on the page with one of them on.  3D by default.
+  -- (CLASSIC).  Only on the page with one of them on.  3D by default, and
+  -- CLASSIC with Papermon, whose cards carry the cart's data
+  -- (compat/PapermonClassic.lua; gpicart, 2026-12-30).
   { key = "battleHud", values = { "3d", "classic" }, default = "3d", page = true,
     upper = "Battle HUD", caps = { ["3d"] = "3D", classic = "Classic" },
+    defaultNow = function() return require(here .. "compat.Papermon").present() and "classic" or nil end,
     when = function()
       return require(here .. "compat.Voxel").state.api ~= nil or require(here .. "compat.Papermon").present()
     end },
@@ -353,7 +356,7 @@ Options.state = { save = nil }
 function Options.default(key)
   local row = Options.BY_KEY[key]
   if row == nil then return nil end
-  return row.default
+  return row.defaultNow and row.defaultNow() or row.default
 end
 
 local function valid(row, value)
@@ -378,7 +381,7 @@ function Options.get(save, key)
     local value = t[key]
     if value ~= nil and valid(row, value) then return value end
   end
-  return row.default
+  return Options.default(key)
 end
 
 -- Rows whose rule keeps something built from the option (MOVESETS puts

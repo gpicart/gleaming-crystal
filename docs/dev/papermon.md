@@ -10,8 +10,8 @@ change; without it, none of this runs.
 
 | Papermon alone | With the cart | Where |
 |---|---|---|
-| Its cards: no power, accuracy, category or weather; Crystal's icons | The cart's cards and buttons (`ui/BattleCards.lua`), message box at the bottom right | `compat/Papermon.lua` |
-| BATTLE HUD: CLASSIC | Papermon's cards, with Polished's icon of the form and its colours | `Papermon.withIcon` |
+| Its cards: no power, accuracy, category or weather; Crystal's icons | BATTLE HUD: CLASSIC (the default with it): its cards with Polished's icon of the form, and on them each move's PP and effectiveness, the picked one's category, power and accuracy, the held move of a swap, stat stages, shiny star, weather and SELECT's item | `Papermon.withIcon`, `compat/PapermonClassic.lua` |
+| | BATTLE HUD: 3D: the cart's cards and buttons (`ui/BattleCards.lua`), message box at the bottom right | `compat/Papermon.lua` |
 | Heights from Crystal's Pokedex: new species as big as they come, forms like the plain species | Polished's heights, the form's own | `PapermonPics.installSizes` |
 | White left between a tail and the body | The gaps already listed in `VoxelBattle.PIC_GAPS` | `PapermonPics.installGaps` |
 | The player's face and hands see-through before the send-out | Their white put back | `PapermonPics.fillBody` |
@@ -34,6 +34,12 @@ the functions they hold, at the first battle, from the
 `battle.status_hud_visible` hook (the scene asks it before it prepares a
 frame). A new version that renames them, or an error while drawing, leaves one
 line in the log and Papermon's own HUD for the session.
+
+`PapermonClassic.lua` draws with Papermon's own `label`, `plate` and `grid`,
+upvalues of its `moves`, so fonts and plates match. Without them, or after an
+error, its cards stay as Papermon draws them, with one log line. The default
+comes from `defaultNow` on the `battleHud` row (`Options.lua`); a save with a
+choice keeps it.
 
 ## What is left
 

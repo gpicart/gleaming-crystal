@@ -343,7 +343,7 @@ The game keeps its own clock, in the save, instead of reading the PC's. A day la
 
 ## Battles in 3D with Papermon
 
-Nexhas28's Papermon Battle Scenes (a mod of its own, not in this download) draws battles in 3D scenes. With it on, those battles show Gleaming's HUD, Polished's Pokemon stand at their Pokedex size, and the places Polished adds have a scene that fits. BATTLE HUD, in the mod's options, picks Gleaming's cards (3D) or Papermon's (CLASSIC). It needs gen1recomp 0.4.20 or newer, and its own BATTLE SPRITES on ORIGINAL.
+Nexhas28's Papermon Battle Scenes (a mod of its own, not in this download) draws battles in 3D scenes. With it on, its cards also show what Gleaming's do: each move's PP and how well it works (with EFFECTIVENESS on), the category, power and accuracy of the one you point at, the stat changes, the weather, a star on a shiny and SELECT's item. Polished's Pokemon stand at their Pokedex size, and the places Polished adds have a scene that fits. BATTLE HUD, in the mod's options, picks Papermon's cards (CLASSIC, the default with it) or Gleaming's (3D). It needs gen1recomp 0.4.20 or newer, and its own BATTLE SPRITES on ORIGINAL.
 
 ## Hints for hidden events
 
