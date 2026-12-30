@@ -21,6 +21,7 @@ local ROOT = (debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or 
   :gsub("^%./", ""):gsub("[/\\]", ".") .. "."
 local HookOrder = require(ROOT .. "HookOrder")
 local BattleCards = require(ROOT .. "ui.BattleCards")
+local PapermonClassic = require(ROOT .. "compat.PapermonClassic")
 local PapermonPics = require(ROOT .. "compat.PapermonPics")
 local PapermonVenues = require(ROOT .. "compat.PapermonVenues")
 local Papermon = {}
@@ -257,15 +258,51 @@ local function replace(cards, name, mine)
   end
 end
 
+-- PapermonClassic[name](...) over its own cards, until one fails.
+function Papermon.extra(name, ...)
+  local st = Papermon.state
+  if not PapermonClassic.state.tools then return false end
+  love.graphics.push("all")
+  local ok, err = pcall(PapermonClassic[name], ...)
+  love.graphics.pop()
+  if ok then return true end
+  PapermonClassic.state.tools = nil
+  if st.Log then st.Log.say("papermon: its own cards without the cart's data (%s)", tostring(err)) end
+  return false
+end
+
+-- The cart's data on its own cards (CLASSIC); under `replace`, so it only
+-- draws while the cart's HUD does not.
+function Papermon.installClassic(cards)
+  PapermonClassic.state.tools = PapermonClassic.toolsOf(cards.moves)
+  local team, commands, moves = cards.team, cards.commands, cards.moves
+  local left
+  cards.team = function(party, visible, edge, top, player)
+    if player then left = edge elseif left and Papermon.state.battle then
+      Papermon.extra("weather", Papermon.state.battle, left, edge, Papermon.state.cardTop or 24)
+    end
+    return team(party, visible, edge, top, player)
+  end
+  cards.commands = function(state, x, y)
+    commands(state, x, y)
+    Papermon.extra("quick", state, x, y)
+  end
+  cards.moves = function(state, x, y)
+    if not Papermon.extra("moves", state, x, y, cards.typeColor) then moves(state, x, y) end
+  end
+end
+
 function Papermon.installCards(cards)
   if cards.gleaming then return false end
   cards.gleaming = true
+  Papermon.installClassic(cards)
   local ownCard = cards.card
   cards.card = function(state, side, ...)
     -- Called just before `team`, once a side: `team` draws both cards.
-    Papermon.state.battle = state
+    Papermon.state.battle, Papermon.state.cardTop = state, select(2, ...)
     if Papermon.on() then return end
-    return Papermon.withIcon(ownCard, state, side, ...)
+    Papermon.withIcon(ownCard, state, side, ...)
+    Papermon.extra("overCard", state, side, ...)
   end
   replace(cards, "team", function(_, _, _, _, player)
     if player and Papermon.state.battle then Papermon.drawCards(Papermon.state.battle) end
