@@ -176,7 +176,7 @@ eq(TileAnimLayers.row(turning, { kind = TileAnimLayers.KIND, fast = true, frames
 eq(TileAnimLayers.row(calm, { kind = "water" }, 2), 2, "the engine's own layers are left alone")
 
 -- The border: the cart layers its block draws.
-local BF = { fillBlock = function() return 7 end, blockFor = function(_, fill) return fill end }
+local BF = { fillBlock = function() return 7 end }
 local bts = { blocks = { [8] = { 1, 1, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } },
   cartAnim = { { tile = 2, sheet = "w.png" }, { tile = 9, sheet = "x.png" } } }
 local bl = TileAnimLayers.borderLayers({}, bts, BF)

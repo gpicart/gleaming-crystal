@@ -86,7 +86,7 @@ function TileAnimLayers.borderLayers(def, tileset, BorderFill)
   if not cart then return nil end
   local fill = BorderFill.fillBlock(def)
   if fill == false then return nil end
-  local block = tileset.blocks and tileset.blocks[BorderFill.blockFor(0, fill) + 1]
+  local block = tileset.blocks and tileset.blocks[fill + 1]
   if not block then return nil end
   local drawn = {}
   for i = 1, 16 do drawn[block[i] or 0] = true end
@@ -142,7 +142,7 @@ end
 function TileAnimLayers.applyBorder(World)
   local okB, BorderFill = pcall(require, "src.world.gen2.BorderFill")
   if not (okB and type(BorderFill) == "table" and BorderFill.bake and BorderFill.fillBlock
-      and BorderFill.blockFor and World.borderWaterFrame and World.borderRows) then
+      and World.borderWaterFrame and World.borderRows) then
     return false
   end
   local borderWaterFrame = Patch.original(World, "borderWaterFrame")
