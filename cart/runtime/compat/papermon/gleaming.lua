@@ -103,4 +103,38 @@ function Gleaming.reference()
     end
     return reference or nil
 end
+
+-- Reading those records is most of a second at the first map outdoors.
+-- Each call reads one of them ahead, and says whether any is left.
+function Gleaming.ahead()
+    local maps,tilesets,at={},{},0
+    local function wanted(id)
+        if not maps[id] then maps[id]=true;maps[#maps+1]=id end
+    end
+    module("crystal_rules").venues(wanted)
+    module("catalogue_patterns")(wanted,nothing,nothing)
+    return function()
+        local own=Gleaming.reference()
+        at=at+1
+        local map=own and maps[at] and own.maps[maps[at]]
+        if map and not tilesets[map.tileset] then
+            tilesets[map.tileset]=own.tilesets[map.tileset] or true
+        end
+        return own and at<#maps or false
+    end
+end
+
+-- Beyond the sides of the summit of Mt. Silver Papermon laid the snow of the
+-- map's border, a white slab beside the open sky. There is sky there too.
+local skies={SILVER_CAVE_ROOM_3=81}
+function Gleaming.border(fill,world,g)
+    local def=g.gleaming and skies[g.id] and world.maps[g.id]
+    if not def then return fill(world,g) end
+    local own=def.borderBlock
+    def.borderBlock=skies[g.id]
+    local ok,image=pcall(fill,world,g)
+    def.borderBlock=own
+    if not ok then error(image,0) end
+    return image
+end
 return Gleaming

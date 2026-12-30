@@ -130,6 +130,99 @@ eq(items[1] and items[1].foot, 48, "standing on the third row of cells")
 eq(claims, 28, "sixteen tiles of beam, twelve of posts")
 eq(field.path[2] and field.path[3] and not field.path[1], true, "the path goes on under it")
 
+-- The Bell Tower's roof is laid out as the 2D draws it; no other place is.
+stubs.crystal_grid = { fallback = function(g) return "drawing of " .. g.id end }
+local Props = run("gleaming_props")
+eq(Props.picture({ gleaming = true, id = "TIN_TOWER_ROOF" }), "drawing of TIN_TOWER_ROOF", "the roof, as drawn")
+eq(Props.picture({ id = "TIN_TOWER_ROOF" }), nil, "not in Crystal's own")
+eq(Props.picture({ gleaming = true, id = "ROUTE_29" }), nil, "nor anywhere else")
+
+-- Beyond the summit there is sky, and the map keeps its own border.
+local summit = { borderBlock = 123 }
+local maps, border = { maps = { SILVER_CAVE_ROOM_3 = summit } }, nil
+local g = { gleaming = true, id = "SILVER_CAVE_ROOM_3" }
+eq(Gleaming.border(function() border = summit.borderBlock return "image" end, maps, g), "image", "the border is made")
+eq(border, 81, "of sky")
+eq(summit.borderBlock, 123, "and the map's stays")
+eq(select(2, pcall(Gleaming.border, function() error("stop", 0) end, maps, g)), "stop", "an error goes on up")
+eq(summit.borderBlock, 123, "with the border back")
+
+-- A big ice stone between two heights stands on the lower one, all of it.
+stubs.mesh.new = function() return { vertices = { { 0, 0, 0 } } } end
+stubs.crystal_rocks = { outcrop = function() return true end }
+local height
+stubs.gleaming_terraces = { append = function(_, rock) height = rock.vertices[1][2] end }
+local Machines = run("gleaming_machines")
+local cave = { tilesetId = 29, w = 4, blocks = { 0x19, 0 }, border = 0, def = { width = 2 } }
+function cave.cell(_, x, z) return x >= 0 and x < 4 and z >= 0 and z < 2 and { walkable = x > 1 } or nil end
+local heights = {}
+for x = 0, 3 do heights[x], heights[4 + x] = 16, 32 end
+local function stone(x, z) Machines.outcrop({}, {}, cave, { x = x, z = z }, heights) return height end
+eq(stone(1, 0), 1, "the stone's back cell, on the lower ground")
+eq(stone(1, 1), 1, "and its front cell, beside the higher, on the same")
+cave.tilesetId = 1
+eq(stone(1, 1), 2, "a small rock stands on the ground beside it")
+
+-- Crystal's maps are read one a frame, once each, while the 3D is on.
+local asked = {}
+local function registry(kind)
+  return { get = function(_, id) asked[#asked + 1] = kind .. id return { tileset = "T" } end }
+end
+stubs.crystal_rules = { venues = function(sample) sample("A") sample("B") sample("A") end }
+stubs.catalogue_patterns = function(sample) sample("C") sample("B") end
+local crystal = { content = { maps = registry("map "), tilesets = registry("set ") } }
+local reading = assert(loadstring(ours(Maps.FOLDER .. "gleaming.lua"), "gleaming"))(
+  { datasets = { open = function() return crystal end } }, function(name) return stubs[name] or {} end)
+local shown, updates = false, 0
+local game = { update = function() updates = updates + 1 end }
+Maps.warm(game, reading.ahead(), function() return shown end)
+game:update()
+eq(#asked, 0, "nothing is read with the 3D off")
+shown = true
+for _ = 1, 5 do game:update() end
+eq(table.concat(asked, ","), "map A,set T,map B,map C", "each map once, and its tileset")
+eq(updates, 6, "and the game goes on")
+
+-- Indoors: plants by Polished's own tiles, wherever they start; the short
+-- counter only where it ends; the sky of a roof stays down.
+stubs.catalogue_geometry = { pixel = function(x, y) return { x, y, 0, 0 } end }
+stubs.crystal_mask = {}
+local cut = { 0, 0, 16, 23, {} }
+stubs.catalogue_cutouts = { palm_floor = { 0, 0, 16, 32, {} }, bedroom_plant = { cut, cut, cut } }
+stubs.gleaming = { of = function() return true end }
+local Rooms = run("gleaming_rooms")
+local function room(base, columns, w, h)
+  local sources, blocks, tiles = {}, {}, {}
+  for z = 0, h * 2 - 1 do for x = 0, w * 2 - 1 do tiles[z * w * 2 + x] = columns[x] and columns[x][z + 1] or 1 end end
+  for i = 0, 0x160 do sources[i + 1] = i end
+  for bz = 0, h / 2 - 1 do for bx = 0, w / 2 - 1 do
+    local block = {}
+    for i = 0, 15 do block[i + 1] = tiles[(bz * 4 + math.floor(i / 4)) * w * 2 + bx * 4 + i % 4] end
+    blocks[#blocks + 1] = block
+  end end
+  local index, cells = {}, {}
+  for i = 1, #blocks do index[i] = i - 1 end
+  return { w = w, h = h, def = { width = w / 2 }, blocks = index,
+    ts = { base = base, sources = sources, blocks = blocks },
+    cell = function(_, x, z)
+      if x < 0 or z < 0 or x >= w or z >= h then return end
+      cells[z * w + x] = cells[z * w + x] or { x = x, z = z, coll = 7, walkable = z == h - 1 }
+      return cells[z * w + x]
+    end }
+end
+local house = room("TILESET_JOHTO_HOUSE", { [0] = { 1, 0x135, 0x137, 0x5c }, [2] = { 0x130, 0x132, 0x4e, 0x5e } }, 4, 2)
+local found = Rooms.list(house, {})
+eq(#found, 2, "two plants")
+eq(found[1].key .. found[1].x .. found[1].z .. found[1].art[2], "gleaming_bush008", "the bush, half a cell lower")
+eq(found[2].key .. found[2].x .. found[2].z .. found[2].h, "gleaming_palm102", "the palm, two cells tall")
+local stub = { key = "gate_stub", x = 0, z = 0, w = 1, h = 2 }
+eq(#Rooms.list(room("TILESET_GATE", {}, 2, 4), { stub }), 0, "a counter that goes on is one piece")
+eq(#Rooms.list(room("TILESET_GATE", {}, 2, 2), { stub }), 1, "a short one stays")
+local roof = room("TILESET_CELADON_MANSION", { [0] = { 0x47, 0x47 }, [1] = { 0x47, 0x47 } }, 2, 2)
+Rooms.list(roof, {})
+eq(roof:cell(0, 0).sky, true, "open sky")
+eq(roof:cell(1, 0).sky or false, false, "beside the floor of the roof")
+
 local dir = os.getenv("PAPERMON_DIR")
 if dir then
   local sources, missing = Maps.sources(function(file) return slurp(dir .. "/" .. file) end, ours)

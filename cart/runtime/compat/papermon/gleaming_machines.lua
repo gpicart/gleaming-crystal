@@ -104,21 +104,44 @@ function Machines.bank(base,front,beds,g,c,heights)
     p:plane(p:pt(0,8,11),p:pt(16,8,11),p:pt(16,0,16),p:pt(0,0,16),0,9,16,7,1)
     return true
 end
+
 -- Crystal keeps loose rocks at the lowest level. These stand on the ground
 -- around them, which the closest open cell gives.
-local function around(g,c,heights)
-    for reach=1,4 do
-        local best
-        for _,d in ipairs({{0,1},{1,0},{-1,0},{0,-1}}) do
-            local x,z=c.x+d[1]*reach,c.z+d[2]*reach
+local sides={{0,1},{1,0},{-1,0},{0,-1}}
+local function lowest(g,cells,heights,reach)
+    local best
+    for _,c in ipairs(cells) do
+        for _,d in ipairs(sides) do
+            local x,z=c[1]+d[1]*reach,c[2]+d[2]*reach
             local o=g:cell(x,z)
             local y=o and o.walkable and not o.warp and heights[z*g.w+x]
             if y and (not best or y<best) then best=y end
         end
-        if best then return best/16 end
+    end
+    return best
+end
+
+-- The blocks Papermon draws as one stone, two cells wide and deep. The four
+-- cells are one height, or the void shows under the stone.
+local whole={[0x19]=true,[0x3b]=true,[0x0b]=true}
+local function footprint(g,c)
+    if g.tilesetId~=29 then return {{c.x,c.z}} end
+    local bx,bz=math.floor(c.x/2),math.floor(c.z/2)
+    local block=g.blocks and g.blocks[bz*g.def.width+bx+1]
+    if not whole[block==0 and g.border or block] then return {{c.x,c.z}} end
+    local x,z=bx*2,bz*2
+    return {{x,z},{x+1,z},{x,z+1},{x+1,z+1}}
+end
+
+local function around(g,c,heights)
+    local cells=footprint(g,c)
+    for reach=1,4 do
+        local y=lowest(g,cells,heights,reach)
+        if y then return y/16 end
     end
     return 0
 end
+
 function Machines.outcrop(front,beds,g,c,heights)
     local rock=Mesh.new(g.image)
     if not Rocks.outcrop(rock,g,c) then return false end

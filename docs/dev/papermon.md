@@ -72,6 +72,7 @@ its own of both, so alone it leaves seams, flat houses and spikes on floors.
 | `gleaming` | A cart tile in Crystal's number; the house's decorating cursor; Crystal's own maps for its catalogue |
 | `gleaming_tiles` | The numbers, by Polished's tileset, tile and flips. From 90001 up are things Crystal has not |
 | `gleaming_buildings`, `gleaming_facades`, `gleaming_roofs` | Where the 354 buildings stand, their kinds and their roofs |
+| `gleaming_rooms` | Indoors: potted plants and the crib by Polished's own tiles, counters in one piece, a roof's sky |
 | `gleaming_props`, `gleaming_machines` | Trees, palms, pillars, graves, rocks; the Magnet Tunnel's consoles and drills |
 | `gleaming_terraces` | Heights outdoors: stairs, cliffs, bridges, ponds |
 | `gleaming_ramps` | High ground that goes on into a flat map: it slopes down over its last three cells |
@@ -90,6 +91,22 @@ arch). In 3D those things stand and hide people by themselves, so
 **To fix a place**, change its tile's number in `gleaming_tiles`, its row in
 `gleaming_buildings`, or its level in `known` and `seams` of
 `gleaming_terraces`.
+
+Three things come from single maps: the Bell Tower's roof is laid out as the 2D
+draws it (`Props.picture`), the summit of Mt. Silver has sky beyond its sides
+instead of its border's snow (`Gleaming.border`), and a big ice stone, four
+cells of one block, stands at one height (`footprint` in `gleaming_machines`).
+
+**Indoors**, a thing's height comes from its tiles' numbers, by vote in each
+cell (`solids` in Papermon's `crystal_mask`). Half a table on one number and
+half on another is a step in the table: give all of it one number. Papermon's
+own rooms measured by hand (the player's bedroom, Elm's lab) are for Crystal's
+furniture, so `crystal_scene` leaves them out here. A plant is a list of tiles
+in `gleaming_rooms`, top to bottom.
+
+Papermon's catalogue points at Crystal's own maps, some 5 ms each to read.
+`PapermonMaps.warm` reads one a frame from the title on while the 3D is on; the
+first map outdoors waited over a second for all of them.
 
 What is left: rain does not show in the 3D, Cinnabar Island's cliffs stay low,
 and the side walls by Route 47's stairs are a little uneven.
