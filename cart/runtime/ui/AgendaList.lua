@@ -78,6 +78,14 @@ function AgendaList.fitTitle(text, max)
   return table.concat(out)
 end
 
+-- A row's title for `max` pixels, and whether it goes in the small font: one
+-- too long for the game's font that fits there; a longer one is cut.
+function AgendaList.titleFor(text, max)
+  text = tostring(text or "")
+  local small = 8 * Agenda.width(text) > max and SmallFont.width(text) <= max
+  return small and text or AgendaList.fitTitle(text, max), small
+end
+
 -- What the right of a row shows: { kind = "tick" | "count" | "progress",
 -- text, w } or nil.  A count or a progress beats the tick, so a done
 -- mission still reads "3/3".
@@ -106,7 +114,8 @@ function AgendaList.rows(rows, scroll)
     local titleMax = room - 2 - (mark and (mark.w + 2) or 0)
     local detailMax = room - 2 - ((mark and mark.kind == "progress") and (mark.w + 2) or 0)
     local detail = Agenda.fit(r, function(t) return SmallFont.width(t) <= detailMax end)
-    out[i] = { icon = r.icon, title = AgendaList.fitTitle(r.title, titleMax),
+    local title, small = AgendaList.titleFor(r.title, titleMax)
+    out[i] = { icon = r.icon, title = title, small = small,
       detail = SmallFont.fit(detail or "", detailMax), mark = mark, done = r.done and true or false,
       progress = r.progress, map = r.map }
   end
@@ -155,10 +164,11 @@ end
 -- after the title is 3 px past its cells.
 function AgendaList.weekLine(line)
   local room = AgendaList.RIGHT - AgendaList.LINE_X + 1
-  local title = AgendaList.fitTitle(line.title, 96)
-  local detailMax = room - (8 * Agenda.width(title) - 1) - 3
-  return { icon = line.icon, title = title, detail = SmallFont.fit(tostring(line.detail or ""), detailMax),
-    map = line.map }
+  local title, small = AgendaList.titleFor(line.title, 96)
+  local width = small and SmallFont.width(title) or 8 * Agenda.width(title) - 1
+  local detailMax = room - width - 3
+  return { icon = line.icon, title = title, small = small, map = line.map,
+    detail = SmallFont.fit(tostring(line.detail or ""), detailMax) }
 end
 
 -- The lines in view: rows `scroll + 1` .. `scroll + WEEK_ROWS`.
@@ -187,6 +197,12 @@ local function text(str, px, py, paper, ink)
   love.graphics.translate(px, py)
   Chrome.printThrough(str, 0, 0, { paper, paper, paper, ink }, false, true)
   love.graphics.pop()
+end
+
+-- A laid out row's title, in the font AgendaList.titleFor gave it.
+local function title(row, px, py, paper, ink)
+  if row.small then return SmallFont.print(row.title, px, py + 1, ink) end
+  text(row.title, px, py, paper, ink)
 end
 
 local function tick(x, y)
@@ -242,7 +258,7 @@ function AgendaList.draw(view, interface)
       G.rectangle("fill", AgendaList.X + 2, y + AgendaList.ROW_H - 1, AgendaList.W - 4, 1)
     end
     AgendaIcons.tile(row.icon, AgendaList.ICON_X, y)
-    text(row.title, AgendaList.TEXT_X, y + 1, bg, fg)
+    title(row, AgendaList.TEXT_X, y + 1, bg, fg)
     SmallFont.print(row.detail or "", AgendaList.TEXT_X, y + 9, C.grey)
     local mark = row.mark
     if mark and mark.kind == "tick" then
@@ -311,7 +327,7 @@ function AgendaList.drawWeek(view, interface)
     setColour(bg)
     G.rectangle("fill", AgendaList.X, y, AgendaList.W, AgendaList.WEEK_ROW_H)
     AgendaIcons.small(line.icon, AgendaList.ICON_X, y + 2)
-    text(line.title, AgendaList.LINE_X, y + 2, bg, C.ink)
+    title(line, AgendaList.LINE_X, y + 2, bg, C.ink)
     SmallFont.print(line.detail or "", R - SmallFont.width(line.detail or ""), y + 3, C.grey)
   end
   G.setColor(1, 1, 1, 1)

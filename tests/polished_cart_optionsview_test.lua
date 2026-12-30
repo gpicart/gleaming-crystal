@@ -215,6 +215,13 @@ do
   local room, x = OptionsView.labelRoom(long, false)
   check(x + room * 8 <= OptionsView.valueLeft(long), "the label stops before the value")
   check(room >= 1, "and keeps some room")
+  local function small(label, text, hot)
+    return OptionsView.smallLabel({ kind = "link", label = label, text = text, hot = hot }, false)
+  end
+  check(not small("Suicune", "Not yet"), "a short label in the game's font")
+  check(small("Raikou and Entei", "Not yet"), "a long one in the small font")
+  check(small("Raikou and Entei", "Not yet", true), "also while picked")
+  check(not small(("A label "):rep(9), "Not yet"), "one too long for both is cut and scrolls")
   local plain = { kind = "plain" }
   eq(select(2, OptionsView.labelRoom(plain, true)), OptionsView.TILE_LABEL_X, "Back lines up with the tiled labels")
 end

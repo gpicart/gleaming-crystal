@@ -303,6 +303,11 @@ eq(Options.mixedCase("AUTO (FILL HUD)"), "Auto (fill HUD)", "a code kept")
 eq(Options.mixedCase("DISPLAY (60HZ)"), "Display (60Hz)", "Hz")
 eq(Options.mixedCase("4 OPTIONS"), "4 options", "a count first")
 eq(Options.mixedCase("GBC"), "GBC", "a palette code")
+eq(Options.mixedCase("3D"), "3D", "3D keeps its capital")
+eq(Options.mixedCase("DISPLAY 3D"), "Display 3D", "3D inside a label")
+eq(Options.mixedCase("POKÉDEX SIZES"), "Pokédex sizes", "the accent is part of the word")
+eq(Options.mixedCase("FOLLOWING POKÉMON"), "Following Pokémon", "a name keeps its capital")
+eq(Options.mixedCase("CAF\195\137"), "Caf\195\169", "an accent in another word")
 eq(Options.mixedCase("Speed"), "Speed", "already mixed: untouched")
 do
   local calls = 0

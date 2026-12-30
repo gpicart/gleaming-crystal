@@ -219,6 +219,10 @@ do
     local used = 8 * Agenda.width(r.title) + (r.mark and r.mark.w + 2 or 0)
     check(used <= room, "row " .. i .. "'s title fits: " .. r.title)
   end
+  local whole, isSmall = AgendaList.titleFor("Catch Electric types", 96)
+  eq(whole, "Catch Electric types", "a long title is whole")
+  check(isSmall, "in the small font")
+  eq(select(2, AgendaList.titleFor("Rematch", 96)), false, "a short one in the game's")
   eq(laid[1].mark.kind, "count", "a count at the right")
   eq(laid[2].mark.text, "2/5", "a progress")
   eq(laid[3].mark.kind, "tick", "a tick on a done row")
