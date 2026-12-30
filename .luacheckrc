@@ -19,6 +19,8 @@ exclude_files = {
 -- checks in one chunk is their shape, not a tangle, so the complexity limit
 -- (W561) is for the cart and the tools only.
 files["tests/**"] = { max_cyclomatic_complexity = false }
+-- Its lines are Papermon's own, quoted to be found (docs/dev/papermon.md).
+files["cart/runtime/compat/papermon/edits.lua"] = { max_line_length = false }
 -- The drivers hand state to each other through globals (the story chain).
 files["cart/tests/drivers/**"] = {
   max_cyclomatic_complexity = false,

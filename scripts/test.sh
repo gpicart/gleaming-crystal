@@ -187,6 +187,7 @@ run "Cart: Silver Cave's faces from the map's top edge in 3D (playtest)" "$LUA" 
 run "Cart: doors in a wall at floor level in 3D (playtest)" "$LUA" tests/polished_cart_voxel_doors_test.lua
 run "Cart: battle pictures' white pockets in 3D (playtest)" "$LUA" tests/polished_cart_voxel_cutout_test.lua
 run "Cart: Papermon's battle scenes (docs/dev/papermon.md)" "$LUA" tests/polished_cart_papermon_test.lua
+run "Cart: Papermon's map in 3D (docs/dev/papermon.md)" "$LUA" tests/polished_cart_papermonmaps_test.lua
 run "Cart: people sitting on seats in 3D (playtest)" "$LUA" tests/polished_cart_voxel_seats_test.lua
 run "Cart: wall decorations on the front only in 3D (playtest)" "$LUA" tests/polished_cart_voxel_walltops_test.lua
 run "Cart: snow and ice edges, Snowtop snow and lava flat in 3D (3D suspects review)" "$LUA" tests/polished_cart_voxel_edges_test.lua

@@ -77,7 +77,8 @@ You need gen1recomp v0.4.7 or newer, Pokemon Crystal 1.1 and the Polished Crysta
 
 ### Other mods
 
-- **Gmarc's Gen 2 Voxel Mod does not work with 2.0**: the launcher asks you to disable it first. To play in 3D, use Gleaming 1.x.
+- **Gmarc's Gen 2 Voxel Mod does not work with 2.0**: the launcher asks you to disable it first. To play in 3D, use Papermon, or Gleaming 1.x.
+- **Nexhas28's [Papermon](https://github.com/Nexhas28/papermon) works with 2.0**: the map and the battles in 3D ([extras.md](docs/extras.md#the-map-in-3d-with-papermon)).
 - Most gen1recomp mods expect Crystal's maps and Pokemon, and mods with followers or visible wild Pokemon do not work well with it yet. Try another mod on a new save, and check a problem without Gleaming Crystal before you report it to its author.
 
 ## Reporting a problem
@@ -92,6 +93,7 @@ Please do not report problems to the Polished Crystal or gen1recomp developers: 
 - Polished Crystal is built on [pokecrystal](https://github.com/pret/pokecrystal), the pret disassembly of Pokemon Crystal.
 - **gen1recomp** is by BOIS CLUB GAMES, LLC.
 - **Gen 2 Voxel Mod**, which Gleaming 1.x plays beside, is by Gmarc.
+- **Papermon** is by Nexhas28. The part of Gleaming that works inside its 3D map is based on Nexhas28's Papermon (https://github.com/Nexhas28/papermon) and is under its license, GPLv3 with an attribution term.
 - **Gleaming Crystal**, GleamingUI and my extras are by me, built with AI assistance (see below).
 
 ### Use of AI
@@ -121,7 +123,7 @@ The license covers only this project's own code, tests, tools and documents. It 
 - **Pokemon Crystal**: its code, names, text, graphics and music. Pokemon and all related names and content are the property of Nintendo, Creatures Inc. and GAME FREAK inc. The player supplies a ROM they own, and gen1recomp imports it on their computer.
 - **Polished Crystal** by Rangi42 and its contributors: its text, graphics, music, maps and data. The player supplies the Polished Crystal 3.3.0 ROM, and the mod reads it on their computer. Polished Crystal is published without a license; this project is based on it with Rangi42's OK. Where the mod plays Polished's rules, its code was written for gen1recomp by reading Polished's public source, and the names it uses to find things in the ROM come from that source too: those rules and names remain Rangi42's and the contributors', as do the few short in-game names or lines that appear in the code as fallbacks.
 - **gen1recomp** itself, which is not in this repository and keeps its own license, including its proprietary Launcher.
-- **Other mods**, such as Gmarc's Gen 2 Voxel Mod: none of their files are copied here.
+- **Other mods**, such as Gmarc's Gen 2 Voxel Mod: none of their files are copied here. `cart/runtime/compat/papermon/edits.lua` quotes the lines of Papermon it looks for.
 
 ## For developers
 

@@ -20,7 +20,7 @@ The notes kept here are the ones a reader of the code needs:
 - [releasing.md](releasing.md): how a version goes from `main` to a Release.
 - [voxel-off.md](voxel-off.md): why 2.0 has no 3D view, what keeps it off and
   how to turn it on again.
-- [papermon.md](papermon.md): battles in Papermon's 3D scenes with the cart's
+- [papermon.md](papermon.md): Papermon's map in 3D on Polished's maps, and battles in Papermon's 3D scenes with the cart's
   HUD and Polished's Pokemon.
 - [economy.md](economy.md): every price and prize of the mod's extras.
 

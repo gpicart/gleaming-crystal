@@ -35,7 +35,7 @@ eq(C.SCRIPT[22], 0, "")
 local tail = Credits.tailIndex(C)
 eq(C.SCRIPT[tail], 3, "the copyright still follows")
 eq(C.SCRIPT[#C.SCRIPT], C.END, "and the roll still ends")
-eq(#C.SCRIPT, 23 + 7 + 3 * 2 + 2 + 3 * (4 * 2 + 2), "seven bytes of cue and four groups added")
+eq(#C.SCRIPT, 23 + 7 + 3 * 2 + 2 + 4 * (4 * 2 + 2), "seven bytes of cue and five groups added")
 do
   local words = {}
   for _, key in ipairs({ "G1R_BASED", "G1R_POKEMON", "G1R_RECOMP", "G1R_PROJECT", "G1R_BOIS" }) do
@@ -45,6 +45,10 @@ do
     "gen1recomp's sentence, whole")
   eq((Credits.LINES.G1R_URL1 .. Credits.LINES.G1R_URL2 .. Credits.LINES.G1R_URL3):gsub(" ", ""),
     "GITHUB.COM/BRYANTHABOI/GEN1RECOMP", "and its address")
+  eq((Credits.LINES.PAPERMON_BASED .. Credits.LINES.PAPERMON):gsub(" +", " "),
+    "BASED ON NEXHAS28'S PAPERMON", "Papermon's sentence, whole")
+  eq((Credits.LINES.PAPERMON_URL1 .. Credits.LINES.PAPERMON_URL2):gsub(" ", ""),
+    "GITHUB.COM/NEXHAS28/PAPERMON", "and its address")
 end
 for _, line in pairs(Credits.LINES) do
   total = total + 1
