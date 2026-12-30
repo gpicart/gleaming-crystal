@@ -714,6 +714,10 @@ return function(mod)
   row("TileAnimLayers.apply", function()
     require(runtime .. "compat.TileAnimLayers").apply()
   end)
+  -- Block 0 drawn as itself: Kanto's sea, Johto's trees.
+  row("BlockZero.apply", function()
+    require(runtime .. "BlockZero").apply(require("src.world.gen2.BorderFill"), require("src.world.gen2.World"))
+  end)
   -- RELEARN, the Move Maniac's reminder, HM moves
   -- forgettable.
   row("ui.RelearnList.apply", function()
