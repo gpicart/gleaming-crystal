@@ -63,6 +63,13 @@ function MonCard.typeName(t)
   return t:sub(1, 1):upper() .. t:sub(2):lower()
 end
 
+-- A type's colour from battle_ui.types, or nil: a Pokemon's Psychic is
+-- PSYCHIC_TYPE, the table's key PSYCHIC.
+function MonCard.typeColour(colours, id)
+  if not colours then return nil end
+  return colours[id] or colours[(tostring(id):gsub("_TYPE$", ""))]
+end
+
 -- Dark ink on a light colour, white on a dark one.
 function MonCard.inkOn(c)
   local lum = 0.299 * c[1] + 0.587 * c[2] + 0.114 * c[3]
@@ -87,18 +94,30 @@ end
 
 -- The types' pills from (x, y), a second one on the next line when the
 -- two do not fit before `right`.  `colours` by type constant.  Returns the
--- y under the last line and the x after the first line's last pill.
+-- y under the last line, the x after the first line's last pill and the x
+-- after the last line's.
 function MonCard.typePills(out, types, colours, x, y, right)
   local cx, cy, firstEnd = x, y, x
   for i, t in ipairs(types or {}) do
     local label = MonCard.typeName(t)
     local w = MonCard.pillWidth(label)
     if i > 1 and cx + w > right then cx, cy = x, cy + MonCard.PILL_H end
-    MonCard.pill(out, label, cx, cy, (colours or {})[t] or COL.grey)
+    MonCard.pill(out, label, cx, cy, MonCard.typeColour(colours, t) or COL.grey)
     cx = cx + w + 2
     if cy == y then firstEnd = cx - 2 end
   end
-  return cy + MonCard.PILL_H, firstEnd
+  return cy + MonCard.PILL_H, firstEnd, cx - 2
+end
+
+-- The y of a card's level, `x` its left edge: beside the first line of
+-- types; under it when a long type ("Electric" at Lv100) reaches the level
+-- and the second line has the room.  `y` is the types' top; the rest is
+-- typePills' answer.
+function MonCard.levelY(x, y, under, firstEnd, lastEnd)
+  local second = y + MonCard.PILL_H
+  if firstEnd <= x - 1 then return y + 2 end
+  if under <= second or lastEnd <= x - 1 then return second + 2 end
+  return y + 2
 end
 
 -- The gender's mark and colour, or nil.
@@ -213,9 +232,11 @@ function MonCard.card(out, card, x, y, colours, opts)
   -- The level sits at the right of the first line of types; a second type
   -- that does not fit beside the first and the level goes under it.
   local typesRight = math.min(left + L.typesRight, right - levelW - 2)
-  MonCard.typePills(out, card.types, colours, left, y + L.types, typesRight)
+  local under, firstEnd, lastEnd = MonCard.typePills(out, card.types, colours, left, y + L.types, typesRight)
   if level then
-    out[#out + 1] = { small = level, x = right - levelW, y = y + L.types + 2, colour = COL.ink }
+    local levelX = right - levelW
+    out[#out + 1] = { small = level, x = levelX, colour = COL.ink,
+      y = MonCard.levelY(levelX, y + L.types, under, firstEnd, lastEnd) }
   end
   if card.itemName then
     MonCard.glyph(out, MonCard.POUCH, left, y + L.item, COL.grey)

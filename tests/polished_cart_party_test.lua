@@ -53,6 +53,24 @@ eq(out[3].y, 83 + MonCard.PILL_H, "the second one under the first")
 out = {}
 below = MonCard.typePills(out, { "BUG", "FLYING" }, {}, 100, 83, 160)
 eq(below, 83 + MonCard.PILL_H, "two that fit share a line")
+local pink = { 248, 88, 136 }
+out = {}
+MonCard.typePills(out, { "PSYCHIC_TYPE" }, { PSYCHIC = pink }, 100, 83, 160)
+eq(out[1].rect, pink, "PSYCHIC_TYPE takes the colour kept as PSYCHIC")
+eq(MonCard.typeColour(nil, "FIRE"), nil, "no table, no colour")
+
+-- The card's level beside the types, or under a long one.
+local function levelY(types, level)
+  local list = {}
+  MonCard.card(list, { level = level, types = types, moves = {} }, 0, 0, {})
+  for _, d in ipairs(list) do
+    if d.small == "Lv" .. level then return d.y - MonCard.CARD.types - 2 end
+  end
+end
+eq(levelY({ "FIRE" }, 100), 0, "a short type: the level beside it")
+eq(levelY({ "PSYCHIC_TYPE" }, 20), 0, "Psychic at Lv20 fits")
+eq(levelY({ "ELECTRIC" }, 100), MonCard.PILL_H, "Electric at Lv100: the level under it")
+eq(levelY({ "ELECTRIC", "STEEL" }, 100), MonCard.PILL_H, "beside a short second type")
 
 -- ------- the draw list
 local function find(list, pred)

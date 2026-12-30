@@ -102,7 +102,7 @@ end
 -- A type's colour: battle_ui keys Psychic as PSYCHIC, the chart as
 -- PSYCHIC_TYPE.
 function TypeChart.colour(colours, id)
-  return colours[id] or colours[(tostring(id):gsub("_TYPE$", ""))] or TypeChart.COLOURS.tag
+  return MonCard.typeColour(colours, id) or TypeChart.COLOURS.tag
 end
 
 -- A tag: { rect } and { small } entries in MonCard's draw list, `w` wide

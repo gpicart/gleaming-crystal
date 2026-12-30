@@ -140,6 +140,7 @@ OptionsView.ENGINE_DESC = {
   zoom = "How close the map is drawn.",
   voidFill = "What shows past the map's edge.",
   tilt = "Tilts the view of the map.",
+  tapToMove = "Tap a place on the map to walk there.",
   print = "How dark the Printer prints.",
   touchControls = "The on-screen buttons.",
   touchLayout = "Moves and sizes the on-screen buttons.",
@@ -440,6 +441,16 @@ function OptionsView.labelRoom(item, top)
   return math.max(1, math.floor((left - 3 - x) / 8)), x
 end
 
+-- Whether a label goes in the small font: the game's font has no room for
+-- it (counted as on the picked row, so that it does not change under the
+-- cursor) and the small one has.
+function OptionsView.smallLabel(item, top)
+  local hot = setmetatable({ hot = true }, { __index = item })
+  local room = OptionsView.labelRoom(hot, top)
+  local _, n = tostring(item.label):gsub("[^\128-\191]", "")
+  return n > room and SmallFont.width(item.label) <= room * 8
+end
+
 -- ------------------------------------------------------------ drawing
 
 local function setColour(c)
@@ -515,6 +526,17 @@ local function switch(xe, y, on)
   love.graphics.circle("fill", kx + 3.5, y + 4.5, 3.5)
 end
 
+-- A row's label: a long one in the small font, or cut (it scrolls while
+-- picked) when it does not fit there either.
+local function drawLabel(item, top, ty, paper)
+  local room, x = OptionsView.labelRoom(item, top)
+  local ink = item.kind == "locked" and COL.grey or COL.ink
+  if OptionsView.smallLabel(item, top) then return SmallFont.print(item.label, x, ty + 1, ink) end
+  local Marquee = require("src.ui.Marquee")
+  local key = tostring(item.row and (item.row.id or item.row.label) or item.label)
+  text(item.hot and Marquee.scroll(item.label, room, key) or Marquee.clip(item.label, room), x, ty, paper, ink)
+end
+
 -- One row.  `item` is a model entry.
 function OptionsView.drawRow(item, top)
   local y, h = item.y, item.h
@@ -529,12 +551,8 @@ function OptionsView.drawRow(item, top)
     fill(item.tile.colour, OptionsView.TILE_X, y + 1, 12, 11, 3)
     glyph(item.tile.glyph, OptionsView.TILE_X + 1, y + 1, COL.white)
   end
-  local room, x = OptionsView.labelRoom(item, top)
-  local Marquee = require("src.ui.Marquee")
-  local key = tostring(item.row and (item.row.id or item.row.label) or item.label)
-  local label = item.hot and Marquee.scroll(item.label, room, key) or Marquee.clip(item.label, room)
   local ty = y + math.floor((h - 8) / 2) + 1
-  text(label, x, ty, paper, item.kind == "locked" and COL.grey or COL.ink)
+  drawLabel(item, top, ty, paper)
   local xe, vy = OptionsView.RIGHT, ty + 1
   local value = item.text and OptionsView.fitValue(item.text)
   local valueInk = item.hot and COL.ink or COL.grey

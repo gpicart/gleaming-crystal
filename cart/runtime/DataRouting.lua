@@ -180,6 +180,13 @@ DataRouting.filled = {}
 -- left Crystal's (RomTextFixes.fit).
 DataRouting.fitted = {}
 
+-- The bag's submenu words in mixed case, in place: "GIVE" -> "Give".
+function DataRouting.packWords(words)
+  for i, word in ipairs(type(words) == "table" and words or {}) do
+    if not word:find("%l") then words[i] = word:sub(1, 1) .. word:sub(2):lower() end
+  end
+end
+
 function DataRouting.apply(mod, cache)
   local game = mod.game
   local data = game and game.data
@@ -202,10 +209,8 @@ function DataRouting.apply(mod, cache)
       or route.key
   end
   -- The pack's submenu words come from Crystal's packSubmenu (Polished's
-  -- extractor writes none); its last row reads Quit, as MenuStrings' QUIT
-  -- gave it on v0.4.2.
-  local sub = data.gen2EventTables and data.gen2EventTables.packSubmenu
-  if type(sub) == "table" and sub[5] == "QUIT" then sub[5] = "Quit" end
+  -- extractor writes none): "USE" reads Use, as Polished writes them.
+  DataRouting.packWords(data.gen2EventTables and data.gen2EventTables.packSubmenu)
   report[#report + 1] = ("%d special calls given a when"):format(DataRouting.specialCallWhen(data.gen2EventTables))
   -- Maps in a group with a roof draw the tileset variant baked with it.
   local retargeted = Tilesets.retarget(data.gen2Maps, data.gen2Tilesets, data.gen2Roofs)

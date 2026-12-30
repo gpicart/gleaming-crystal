@@ -33,6 +33,7 @@ local MODULE = ...
 local ROOT = (MODULE or "cart.runtime.ui.DexNavView"):gsub("ui%.DexNavView$", "")
 local SmallFont = require(ROOT .. "ui.SmallFont")
 local DexNavIcons = require(ROOT .. "ui.DexNavIcons")
+local MonCard = require(ROOT .. "ui.MonCard")
 
 local DexNavView = {}
 
@@ -345,7 +346,7 @@ end
 local function typePills(types, ctx, x, y)
   local ui = ctx and ctx.battleUi
   for _, t in ipairs(types) do
-    local c = (ui and ui.types and ui.types[t]) or COL.grey
+    local c = MonCard.typeColour(ui and ui.types, t) or COL.grey
     local label = DexNavView.typeName(t)
     local w = SmallFont.width(label) + 8
     fill(c, x, y, w, 10, 4)

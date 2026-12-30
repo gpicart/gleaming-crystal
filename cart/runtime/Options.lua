@@ -588,23 +588,29 @@ Options.KEEP_CAPS = { HUD = "HUD", BG = "BG", FPS = "FPS", FX = "FX", SFX = "SFX
   VSYNC = "VSync", PC = "PC", HZ = "Hz", ["3D"] = "3D", EXP = "Exp.", IV = "IV", EV = "EV",
   GBC = "GBC", DMG = "DMG", GBA = "GBA", SGB = "SGB", CGB = "CGB", GB = "GB", CRT = "CRT", LCD = "LCD",
   NTSC = "NTSC", TV = "TV", RGB = "RGB", HD = "HD", AI = "AI", BP = "BP", TM = "TM", HM = "HM" }
+-- Names with a capital wherever they stand.  \1 stands for the accented E,
+-- so that it is one letter for Lua's patterns (Options.mixedCase).
+Options.PROPER = { ["POK\1DEX"] = "Pok\1dex", ["POK\1MON"] = "Pok\1mon" }
+local ACUTE_UPPER, ACUTE_LOWER = "\195\137", "\195\169"
+
+local function lowered(word) return (word:lower():gsub("\1", ACUTE_LOWER)) end
+
+local function mixedWord(word, first)
+  local upper = word:upper()
+  if Options.KEEP_CAPS[upper] then return Options.KEEP_CAPS[upper] end
+  if Options.PROPER[upper] then return (Options.PROPER[upper]:gsub("\1", ACUTE_LOWER)) end
+  if upper:match("^%d+HZ$") then return upper:sub(1, -3) .. "Hz" end
+  if first then return word:sub(1, 1) .. lowered(word:sub(2)) end
+  return lowered(word)
+end
+
 function Options.mixedCase(text)
   if type(text) ~= "string" or text:find("%l") then return text end
-  return (text:gsub("()([%a][%w]*)", function(at, word)
-    local first = not text:sub(1, at - 1):find("%w")
-    local upper = word:upper()
-    local out
-    if Options.KEEP_CAPS[upper] then
-      out = Options.KEEP_CAPS[upper]
-    elseif upper:match("^%d+HZ$") then
-      out = upper:sub(1, -3) .. "Hz"
-    elseif first then
-      out = word:sub(1, 1) .. word:sub(2):lower()
-    else
-      out = word:lower()
-    end
-    return out
-  end))
+  text = text:gsub(ACUTE_UPPER, "\1")
+  local mixed = text:gsub("()([%w\1]+)", function(at, word)
+    return mixedWord(word, not text:sub(1, at - 1):find("[%w\1]"))
+  end)
+  return (mixed:gsub("\1", ACUTE_UPPER))
 end
 
 -- Mixes a list of OPTIONS rows in place, once each: the label, the value

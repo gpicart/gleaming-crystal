@@ -6,6 +6,7 @@ The mod's version is the one in `cart/manifest.json`, which the launcher reads a
 
 - **Battles in 3D with Papermon.** With Nexhas28's Papermon Battle Scenes 1.15.2 on, battles in its 3D scenes show Gleaming's own HUD: the power, accuracy and category of a move, the weather, and Polished's names and colours. BATTLE HUD goes back to Papermon's (CLASSIC). Polished's Pokemon stand at the size their Pokedex gives, new species and regional forms included, and the places Polished adds have a fitting scene: its beaches, forests, volcano and snowy mountain, and the Orange Islands' gyms.
 - **Back pictures keep their white.** Pokemon with a white body, such as Sirfetch'd or Alolan Vulpix, were see-through from behind over anything but a white ground. The first start after updating reads the ROM again.
+- **Menus tidied up.** The Psychic tag has its colour again in the party, the summary, the Pokedex, the DexNav and the PC. The bag's menu reads Use, Give, Toss and Sel like its Quit. Long names in the GUIDE, the AGENDA and OPTIONS go in the small font instead of being cut ("Raikou and Entei"), other mods' options keep "Pokédex" and "3D", and a long type no longer touches the level in the party.
 
 ## 2.0.0 (2026-12-26)
 
