@@ -230,4 +230,10 @@ function Props.graveBuilder(p)
     box(1,15,0,3/rise,-7,0,1,11,14,2,3)
     box(3,13,3/rise,14/rise,-6,-3,3,1,10,1,9)
 end
+-- The Bell Tower's roof is drawn whole, slope and all: raised as rock, tile by
+-- tile, it came apart. Papermon's plain relief keeps it in one piece.
+local pictures={TIN_TOWER_ROOF=true}
+function Props.picture(g)
+    return g.gleaming and pictures[g.id] and module("crystal_grid").fallback(g)
+end
 return Props

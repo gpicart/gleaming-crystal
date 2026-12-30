@@ -698,15 +698,19 @@ end
 -- the sea; what falls under the ground is hidden by it.
 local sides={{0,1,4,3,1,2,.9},{0,-1,2,1,4,3,.78},{-1,0,1,4,2,3,.82},{1,0,3,2,4,1,.8}}
 local ends={{0,0},{1,0},{1,1},{0,1}}
+local function pick(i,a,b,c,d) return i==1 and a or i==2 and b or i==3 and c or d end
 function Terraces.skirts(f,terrace,corners,rim,high,queue)
-    local function rocky(k) return rim[k] or high[k] or terrace.mounds[k] end
-    local function close(x,z,own,s)
+    local mounds=terrace.mounds
+    local function rocky(k) return rim[k] or high[k] or mounds[k] end
+    -- How far a side comes down: the rock beside it, or the ground there.
+    local function foot(u,v,i)
+        if rocky(v*f.w+u) then return pick(i,corners(u,v)) end
+        return terrace.level(u,v)
+    end
+    local function close(x,z,s,a,b)
         local u,v=x+s[1],z+s[2]
-        if u<0 or v<0 or u>=f.w or v>=f.h then return end
-        local a,b=own[s[3]],own[s[4]]
-        local y=terrace.level(u,v)
-        local near=rocky(v*f.w+u) and {corners(u,v)} or {y,y,y,y}
-        if a>near[s[5]]+1 or b>near[s[6]]+1 then
+        if u<0 or v<0 or u>=f.w or v>=f.h or a==0 and b==0 then return end
+        if a>foot(u,v,s[5])+1 or b>foot(u,v,s[6])+1 then
             local p,q=ends[s[3]],ends[s[4]]
             queue((floor(z/2)+1)*16,4,(x+p[1])/2,(z+p[2])/2,(x+q[1])/2,(z+q[2])/2,a,b,x/2,z/2,s[7])
         end
@@ -714,8 +718,11 @@ function Terraces.skirts(f,terrace,corners,rim,high,queue)
     for k=0,f.w*f.h-1 do
         if rocky(k) then
             local x,z=k%f.w,floor(k/f.w)
-            local own={corners(x,z)}
-            for _,s in ipairs(sides) do close(x,z,own,s) end
+            local a,b,c,d=corners(x,z)
+            for i=1,4 do
+                local s=sides[i]
+                close(x,z,s,pick(s[3],a,b,c,d),pick(s[4],a,b,c,d))
+            end
         end
     end
 end

@@ -130,6 +130,59 @@ eq(items[1] and items[1].foot, 48, "standing on the third row of cells")
 eq(claims, 28, "sixteen tiles of beam, twelve of posts")
 eq(field.path[2] and field.path[3] and not field.path[1], true, "the path goes on under it")
 
+-- The Bell Tower's roof is laid out as the 2D draws it; no other place is.
+stubs.crystal_grid = { fallback = function(g) return "drawing of " .. g.id end }
+local Props = run("gleaming_props")
+eq(Props.picture({ gleaming = true, id = "TIN_TOWER_ROOF" }), "drawing of TIN_TOWER_ROOF", "the roof, as drawn")
+eq(Props.picture({ id = "TIN_TOWER_ROOF" }), nil, "not in Crystal's own")
+eq(Props.picture({ gleaming = true, id = "ROUTE_29" }), nil, "nor anywhere else")
+
+-- Beyond the summit there is sky, and the map keeps its own border.
+local summit = { borderBlock = 123 }
+local maps, border = { maps = { SILVER_CAVE_ROOM_3 = summit } }, nil
+local g = { gleaming = true, id = "SILVER_CAVE_ROOM_3" }
+eq(Gleaming.border(function() border = summit.borderBlock return "image" end, maps, g), "image", "the border is made")
+eq(border, 81, "of sky")
+eq(summit.borderBlock, 123, "and the map's stays")
+eq(select(2, pcall(Gleaming.border, function() error("stop", 0) end, maps, g)), "stop", "an error goes on up")
+eq(summit.borderBlock, 123, "with the border back")
+
+-- A big ice stone between two heights stands on the lower one, all of it.
+stubs.mesh.new = function() return { vertices = { { 0, 0, 0 } } } end
+stubs.crystal_rocks = { outcrop = function() return true end }
+local height
+stubs.gleaming_terraces = { append = function(_, rock) height = rock.vertices[1][2] end }
+local Machines = run("gleaming_machines")
+local cave = { tilesetId = 29, w = 4, blocks = { 0x19, 0 }, border = 0, def = { width = 2 } }
+function cave.cell(_, x, z) return x >= 0 and x < 4 and z >= 0 and z < 2 and { walkable = x > 1 } or nil end
+local heights = {}
+for x = 0, 3 do heights[x], heights[4 + x] = 16, 32 end
+local function stone(x, z) Machines.outcrop({}, {}, cave, { x = x, z = z }, heights) return height end
+eq(stone(1, 0), 1, "the stone's back cell, on the lower ground")
+eq(stone(1, 1), 1, "and its front cell, beside the higher, on the same")
+cave.tilesetId = 1
+eq(stone(1, 1), 2, "a small rock stands on the ground beside it")
+
+-- Crystal's maps are read one a frame, once each, while the 3D is on.
+local asked = {}
+local function registry(kind)
+  return { get = function(_, id) asked[#asked + 1] = kind .. id return { tileset = "T" } end }
+end
+stubs.crystal_rules = { venues = function(sample) sample("A") sample("B") sample("A") end }
+stubs.catalogue_patterns = function(sample) sample("C") sample("B") end
+local crystal = { content = { maps = registry("map "), tilesets = registry("set ") } }
+local reading = assert(loadstring(ours(Maps.FOLDER .. "gleaming.lua"), "gleaming"))(
+  { datasets = { open = function() return crystal end } }, function(name) return stubs[name] or {} end)
+local shown, updates = false, 0
+local game = { update = function() updates = updates + 1 end }
+Maps.warm(game, reading.ahead(), function() return shown end)
+game:update()
+eq(#asked, 0, "nothing is read with the 3D off")
+shown = true
+for _ = 1, 5 do game:update() end
+eq(table.concat(asked, ","), "map A,set T,map B,map C", "each map once, and its tileset")
+eq(updates, 6, "and the game goes on")
+
 local dir = os.getenv("PAPERMON_DIR")
 if dir then
   local sources, missing = Maps.sources(function(file) return slurp(dir .. "/" .. file) end, ours)

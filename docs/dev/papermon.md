@@ -91,6 +91,15 @@ arch). In 3D those things stand and hide people by themselves, so
 `gleaming_buildings`, or its level in `known` and `seams` of
 `gleaming_terraces`.
 
+Three things come from single maps: the Bell Tower's roof is laid out as the 2D
+draws it (`Props.picture`), the summit of Mt. Silver has sky beyond its sides
+instead of its border's snow (`Gleaming.border`), and a big ice stone, four
+cells of one block, stands at one height (`footprint` in `gleaming_machines`).
+
+Papermon's catalogue points at Crystal's own maps, some 5 ms each to read.
+`PapermonMaps.warm` reads one a frame from the title on while the 3D is on; the
+first map outdoors waited over a second for all of them.
+
 What is left: rain does not show in the 3D, Cinnabar Island's cliffs stay low,
 and the side walls by Route 47's stairs are a little uneven.
 

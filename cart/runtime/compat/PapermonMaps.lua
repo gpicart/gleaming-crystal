@@ -16,6 +16,7 @@
 local ROOT = (debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or "cart/runtime")
   :gsub("^%./", ""):gsub("[/\\]", ".") .. "."
 local edits = require(ROOT .. "compat.papermon.edits")
+local Patch = require(ROOT .. "Patch")
 local PapermonMaps = {}
 
 PapermonMaps.PIPELINE = "papermon:hd"
@@ -105,14 +106,34 @@ function PapermonMaps.attach(draw, mod)
   return true
 end
 
+-- Reads Crystal's maps for Papermon's catalogue one a frame, from the title
+-- on, instead of all at the first map.  `on` says whether its 3D is on.
+function PapermonMaps.warm(game, step, on)
+  local update, left = game.update, true
+  Patch.wrap(game, "update", function(self, ...)
+    if left and on() then
+      local ok, more = pcall(step)
+      left = ok and more
+    end
+    return update(self, ...)
+  end)
+end
+
 function PapermonMaps.apply(mod, Log)
   local tried = false
   mod.events:on("game.ready", function()
-    local record = not tried and require("src.render.Pipelines").get(PapermonMaps.PIPELINE)
+    local Pipelines = require("src.render.Pipelines")
+    local record = not tried and Pipelines.get(PapermonMaps.PIPELINE)
     if not record then return end
     tried = true
     local ok, done, why = pcall(PapermonMaps.attach, record.drawWorld, mod)
-    if ok and done then Log.say("papermon: Polished's maps in its 3D")
+    if ok and done then
+      Log.say("papermon: Polished's maps in its 3D")
+      local step
+      ok, step = pcall(function() return PapermonMaps.loader(record.drawWorld)("gleaming").ahead() end)
+      if ok then
+        PapermonMaps.warm(mod.game, step, function() return Pipelines.level(PapermonMaps.PIPELINE) > 0 end)
+      end
     else
       Log.say("papermon: its 3D map as it is (%s; checked with %s)", tostring(ok and why or done), PapermonMaps.TESTED)
     end

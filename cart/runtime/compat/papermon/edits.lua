@@ -243,6 +243,15 @@ function props.boulder(p)
         if o.kind=="fir" or o.kind=="bush" or Extra.leafy[o.kind] then n=n+1 end
 ]==] },
   { [==[
+    local base,front=Mesh.new(image),Mesh.new(image)
+    local f=Shores.field(g)
+]==], [==[
+    local base,front=Mesh.new(image),Mesh.new(image)
+    local picture=Extra.picture(g)
+    if picture then return picture end
+    local f=Shores.field(g)
+]==] },
+  { [==[
     local corners,high,rim=relief(f,T,taken)
 ]==], [==[
     local corners,high,rim=relief(f,T,taken)
@@ -523,6 +532,11 @@ edits.johto = {
     local block=image and ts and ts.blocks[i]
 ]==], [==[
     local block=image and ts and module("gleaming").block(ts,ts.blocks[i])
+]==] },
+  { [==[
+        local ok,image=pcall(fill,world,entry.g)
+]==], [==[
+        local ok,image=pcall(module("gleaming").border,fill,world,entry.g)
 ]==] },
   { [==[
         world:drawPeople(1/dpi,drawBillboard)
