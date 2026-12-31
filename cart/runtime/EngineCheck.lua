@@ -28,8 +28,11 @@
 -- harmless to the cart: MapNameSign.draw (Crystal's sign in a TTF font;
 -- the cart draws its own banner) and Sound.playCry (Yellow's partner
 -- cry; only the pokedex driver wraps it); the rest is Gen 3, Yellow,
--- Switch/iOS, mod threads and fenced draw hooks.  The drivers and
--- tools/upstream.sh stay on COMMIT.
+-- Switch/iOS, mod threads and fenced draw hooks.  v0.4.21 to v0.4.31
+-- are mostly the DS games; they change four symbols (OptionsMenu.new,
+-- World.bgEventAt, stepBody and tryLedgeJump, for TAP TO MOVE), and the
+-- cart's wrappers still fit; suites and drivers ran on v0.4.31.  The
+-- drivers and tools/upstream.sh stay on COMMIT.
 local EngineCheck = {}
 
 EngineCheck.RELEASE = "0.4.7"
@@ -49,6 +52,17 @@ EngineCheck.ALSO = {
   { release = "0.4.18", commit = "ef5998e416fdba9b3c2dd0e881c074df22596ca7" },
   { release = "0.4.19", commit = "a8123881f51123e182965594268b7735914b4c48" },
   { release = "0.4.20", commit = "ed201a9c35ca04aea5cc5cbd255173ede3058e1c" },
+  { release = "0.4.21", commit = "771e78ace83c56de49dad7b1cf83ac0a7b48d9b0" },
+  { release = "0.4.22", commit = "a41713b657a45e57a777ff7f21f9732e31cae2bd" },
+  { release = "0.4.23", commit = "5310ef3e7014e1ab5063e16e46bc919f599f435c" },
+  { release = "0.4.24", commit = "1c2f7b1c17af802ce37d51e10f789d7f26ee4c3d" },
+  { release = "0.4.25", commit = "4563dd4609bb15ca00f5e48345bd16227d45be8f" },
+  { release = "0.4.26", commit = "82a1fdfc39206cb93d0c5e37783bca037eccbe98" },
+  { release = "0.4.27", commit = "cc8a29a7a310dac7dc06b1c88b7c8d0d1bf7094d" },
+  { release = "0.4.28", commit = "6b66a1789c76f192572cf881987f65a509be4fd1" },
+  { release = "0.4.29", commit = "1cdddd7db12e73c421d0fa1813a8f62f531f31ac" },
+  { release = "0.4.30", commit = "7fcd438f0986172b22fe671be95a7b7e03b0acf5" },
+  { release = "0.4.31", commit = "c6327b282af467b4ea405975cbc51d4e9bf36441" },
 }
 
 -- The engine's version string, as its Version module reports it.
