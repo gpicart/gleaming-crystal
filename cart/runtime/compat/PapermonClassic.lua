@@ -13,6 +13,7 @@ local ROOT = (debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or 
 local BattleCards = require(ROOT .. "ui.BattleCards")
 local Hud = require(ROOT .. "ui.Hud")
 local StatTags = require(ROOT .. "ui.StatTags")
+local InfoPanel = require(ROOT .. "battle.InfoPanel")
 local Classic = {}
 
 Classic.TOOLS = { "label", "plate", "grid" }
@@ -37,6 +38,9 @@ Classic.PANEL_W, Classic.PANEL_H = 184, 100
 Classic.TYPES = { FAIRY = { .93, .52, .72 }, UNKNOWN_T = { .40, .56, .52 } }
 Classic.state = { tools = nil }
 
+-- The INFO panel on these cards; it draws with this module's pieces.
+function Classic.info() return require(ROOT .. "compat.PapermonInfo") end
+
 -- Papermon's drawing functions among the upvalues of its `moves`, or nil.
 function Classic.toolsOf(moves)
   local found, i = {}, 1
@@ -53,9 +57,10 @@ function Classic.toolsOf(moves)
 end
 
 -- A parallelogram leaning as Papermon's do, `lean` pixels over its height.
-local function slanted(x, y, w, h, lean)
+function Classic.slanted(x, y, w, h, lean)
   return { x + lean, y, x + w, y, x + w - lean, y + h, x, y + h }
 end
+local slanted = Classic.slanted
 
 -- ------------------------------------------------------------ the moves
 
@@ -72,6 +77,8 @@ local function arrow(x, y, up, colour, size)
   G.setColor(colour)
   G.polygon("fill", x - s, y - d * .8, x + s, y - d * .8, x, y + d)
 end
+
+Classic.arrow = arrow
 
 local function cross(x, y)
   local G = love.graphics
@@ -220,31 +227,46 @@ function Classic.overCard(state, side, edge, top)
   -- The foe's card has its lower strip only for a status or the caught ball.
   local strip = player or (state.hudStatus and state:hudStatus(mon, side))
     or (state.caughtMarkerVisible and state:caughtMarkerVisible())
+  if InfoPanel.isOpen(state) then return Classic.info().underCard(state, side, edge, top + (strip and 93 or 69)) end
   drawStages(state, side, player and edge + 112 or edge - 384, top + (strip and 93 or 69))
+end
+
+-- The weather's icon at (x, y).
+function Classic.weatherIcon(state, x, y)
+  local G = love.graphics
+  G.push()
+  G.translate(x, y)
+  G.scale(2)
+  G.setColor(1, 1, 1, 1)
+  BattleCards.state.hud:drawWeather(state.battle.weather, state.palettes and state.palettes.battleObjects, 0, 0)
+  G.pop()
 end
 
 -- The weather, between the two cards.
 function Classic.weather(state, left, right, top)
+  if InfoPanel.isOpen(state) then return Classic.info().field(state, (left + right) / 2, top) end
   local hud, weather = BattleCards.state.hud, state.battle and state.battle.weather
   if not (hud and weather and Hud.WEATHER[weather]) then return end
-  local w, G = 112, love.graphics
+  local w = 112
   local x = (left + right) / 2 - w / 2
   Classic.state.tools.plate(slanted(x, top + 8, w, 40, 10), Classic.PLATE)
-  G.push()
-  G.translate(x + 14, top + 12)
-  G.scale(2)
-  G.setColor(1, 1, 1, 1)
-  hud:drawWeather(weather, state.palettes and state.palettes.battleObjects, 0, 0)
-  G.pop()
+  Classic.weatherIcon(state, x + 14, top + 12)
   Classic.state.tools.label(Classic.WEATHER[weather] or tostring(weather):upper(), x + 50, top + 19, 14, 0, w - 60)
 end
 
--- SELECT's item over the buttons, which end at (x, y).
+-- SELECT's item over the buttons, which end at (x, y): its top, and its left
+-- edge when there is one.
+Classic.QUICK_W = 268
+function Classic.quickTop(y) return y - 2 * 46 - 8 - 38 end
+function Classic.quickLeft(state, x)
+  return BattleCards.quickHint(state) and x - Classic.QUICK_W or nil
+end
+
 function Classic.quick(state, x, y)
   local hint = BattleCards.quickHint(state)
   if not hint then return end
-  local tools, w = Classic.state.tools, 268
-  local l, t = x - w + 8 - 8, y - 2 * 46 - 8 - 38
+  local tools, w = Classic.state.tools, Classic.QUICK_W
+  local l, t = x - w, Classic.quickTop(y)
   tools.plate(slanted(l, t, w, 30, 8), Classic.PLATE)
   love.graphics.setColor(.80, .24, .20, .96)
   love.graphics.polygon("fill", slanted(l + 3, t + 3, 74, 24, 6))
@@ -252,5 +274,9 @@ function Classic.quick(state, x, y)
   tools.label(hint.name, l + 86, t + 5, 16, 0, 118)
   tools.label("×" .. tostring(hint.count), l + w - 14, t + 5, 16, 1, 44, Classic.GOLD)
 end
+
+-- START's hint over the buttons, and what stands there while INFO is open.
+function Classic.start(state, x, y) Classic.info().hint(state, x, y) end
+function Classic.back(state, x, y) Classic.info().back(state, x, y) end
 
 return Classic

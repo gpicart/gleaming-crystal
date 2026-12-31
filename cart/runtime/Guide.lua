@@ -177,6 +177,10 @@ Guide.ENTRIES = {
     text = "SELECT on the battle menu uses again the last item you used from the bag in a battle. " ..
       "The battle menu shows which item.",
     where = "Any battle.", opens = "Always." },
+  { cat = "Battles", title = "Battle INFO", module = "battle.InfoPanel",
+    text = "START on the battle menu shows each Pokemon's ability, changed stats and effects, and the turns " ..
+      "left of screens and weather. A foe's ability shows once it has worked.",
+    where = "Any battle but the Bug Contest.", opens = "Always." },
   { cat = "Battles", title = "Pic loop", module = "battle.PicLoop",
     text = "With the classic pics, a Pokémon plays its Crystal animation again and again, with a short " ..
       "pause between moves: in battle, in its summary and in the Pokédex.",

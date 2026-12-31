@@ -550,6 +550,11 @@ return function(mod)
   row("battle.QuickItem.apply", function()
     require(runtime .. "battle.QuickItem").apply(Log, mod)
   end)
+  -- START on the battle menu: abilities, stat changes, effects and turns
+  -- (over SELECT's wrap, so an open panel takes its key too).
+  row("battle.InfoPanel.apply", function()
+    require(runtime .. "battle.InfoPanel").apply(Log)
+  end)
   -- PIC LOOP: the classic front pics animate for the whole battle.
   row("battle.PicLoop.apply", function()
     require(runtime .. "battle.PicLoop").apply(Options, Log)

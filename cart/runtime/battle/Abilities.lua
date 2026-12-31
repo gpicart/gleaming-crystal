@@ -227,9 +227,15 @@ function A.name(id)
   return (id:lower():gsub("_", " "):gsub("(%a)(%w*)", function(a, r) return a:upper() .. r end))
 end
 
+-- The abilities that have shown in battle, by Pokemon (battle/InfoPanel.lua).
+local shownAbility = setmetatable({}, { __mode = "k" })
+function A.show(mon, id) shownAbility[mon] = id end
+function A.seen(mon, id) return id ~= nil and shownAbility[mon] == id end
+
 -- The banner: Polished slides the ability out from the battler's side;
 -- here it is a line in the text box (the only visual of the phase).
 function A.banner(b, mon)
+  A.show(mon, A.raw(b, mon))
   if st.shown and st.shown[mon] then return end
   if st.shown then st.shown[mon] = true end
   st.stats.banners = st.stats.banners + 1
@@ -1244,6 +1250,8 @@ local function movesHooks()
     end)
     A.setAbility(b, attacker, theirs)
     A.setAbility(b, defender, mine)
+    A.show(attacker, theirs)
+    A.show(defender, mine)
     for _, mon in ipairs({ attacker, defender }) do
       local own = b:volatile(mon)
       own.flashFire, own.cartUnburden, own.cartCudChew = nil, nil, nil
