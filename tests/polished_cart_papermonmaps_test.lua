@@ -403,6 +403,9 @@ stubs.gleaming_works.place({ g = room("TILESET_JOHTO_COAST", stall, 4, 4), w = 8
   function(x, z, w, h) claimed[#claimed + 1] = x .. z .. w .. h return true end, keep)
 eq(made[1] and made[1].kind, "stall", "a stall")
 eq(table.concat(claimed, " "), "0084 0423 6423", "its roof and its two posts")
+local props = {}
+stubs.gleaming_works.install(props, nil, nil, nil)
+eq(props.bench, nil, "Papermon's own bench stays its own")
 
 local dir = os.getenv("PAPERMON_DIR")
 if dir then
