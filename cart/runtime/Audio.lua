@@ -26,7 +26,8 @@
 --     like these (Schemas.lua).
 --   * Ids: audio.musicOrder becomes Polished's, through `audio`, so a
 --     script's `playmusic` and `musicfadeout` operand names the song
---     directly.  audio.sfxOrder stays Crystal's, with Polished's own
+--     directly; Cap's and Laser's own songs (audio/RivalSongs.lua) go after
+--     Polished's.  audio.sfxOrder stays Crystal's, with Polished's own
 --     effects after it (Audio.sfxOrder): the engine plays many effects by
 --     Crystal's number.  A script's `playsound` operand is renamed
 --     (ScriptLink.sfxId).
@@ -42,6 +43,7 @@
 -- never Crystal's sound.
 local here = (...):match("^(.-)[^%.]+$")
 local Translate = require(here .. "audio.Translate")
+local RivalSongs = require(here .. "audio.RivalSongs")
 
 local Audio = {}
 
@@ -394,13 +396,14 @@ function Audio.apply(mod, cache)
       added = added + 1
     end
   end
+  for label, def in pairs(RivalSongs.defs(index.waves)) do music:register(label, def) end
 
   local audio = mod.content.audio
   audio:override("programFile", cache:assetPath(Audio.PROGRAMS))
   audio:override("bankOrder", index.bankOrder)
   audio:override("drumkits", { bank = Audio.DRUM_BANK, address = 0x4000,
     name = "Polished's Drumkits in Crystal's format" })
-  audio:override("musicOrder", polished.musicOrder)
+  audio:override("musicOrder", RivalSongs.order(polished.musicOrder))
 
   local mapSongs, maps = Audio.mapSongs(data.gen2Maps, polished.musicOrder, defs)
   local mapRegistry = mod.content.map_songs

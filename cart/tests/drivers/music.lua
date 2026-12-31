@@ -55,8 +55,8 @@ return function(game)
   L.check(audio.drumkits and audio.drumkits.bank == 0x80 and audio.drumkits.address == 0x4000,
     "the drumkits are the cart's bank $80")
   L.check(audio.bankOrder[1] == 0x80, "and that bank is in the bank order")
-  L.check(#audio.musicOrder == 194 and audio.musicOrder[195] == nil,
-    "the song order is Polished's (%d songs)", #audio.musicOrder)
+  L.check(#audio.musicOrder == 200 and audio.musicOrder[195] == "Music_GleamingCapEncounter",
+    "the song order is Polished's 194 and Cap's and Laser's six (%d songs)", #audio.musicOrder)
   local chips, missing = 0, {}
   for i, name in ipairs(audio.musicOrder) do
     local def = audio.songs[name]
@@ -68,7 +68,7 @@ return function(game)
       end
     end
   end
-  L.check(#missing == 0, "every Polished song is a translated program with 13 waves (%d; missing: %s)",
+  L.check(#missing == 0, "every song is a program with 13 waves (%d; missing: %s)",
     chips, table.concat(missing, ", "))
 
   -- 2. New Bark.
@@ -164,7 +164,8 @@ return function(game)
   local before = ChipAudio.stats().worker
   local list = { "Music_NewBarkTown", "Music_JohtoWildBattle", "Music_JohtoTrainerBattle",
     "Music_RivalBattle", "Music_ProfOak", "Music_LookRival", "Music_Route30",
-    "Music_GymLeaderBattleSwSh", "Music_LavenderTownFRLG" }
+    "Music_GymLeaderBattleSwSh", "Music_LavenderTownFRLG", "Music_GleamingCapBattle",
+    "Music_GleamingLaserBattle" }
   for _, name in ipairs(list) do
     if audio.songs[name] then
       Music.play(data, name, true, { reason = "driver" })

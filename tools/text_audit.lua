@@ -93,6 +93,8 @@ Audit.SKIP_FILES = {
   ["cart/runtime/BattleTexts.lua"] = "the engine's battle ids, mapped to the ROM's labels",
   ["cart/runtime/RadioTexts.lua"] = "the engine's radio lines, mapped to the ROM's labels",
   ["cart/runtime/voxel/HouseScan.lua"] = "the house scan's report for tools/voxel_houses.lua, never shown in the game",
+  ["cart/runtime/audio/CapSongs.lua"] = "Cap's songs in note notation (audio/CrystalSong.lua), never shown",
+  ["cart/runtime/audio/LaserSongs.lua"] = "Laser's songs in note notation (audio/CrystalSong.lua), never shown",
 }
 
 -- Files whose lines another reader pages two at a time, whatever the
