@@ -16,7 +16,7 @@ You need gen1recomp v0.4.7 or newer, Pokemon Crystal 1.1 imported by the launche
 
 ## Compatibility
 
-- Engine `>=0.4.7`, tested on v0.4.7 to v0.4.20. The mod changes the engine from the inside, so a newer engine may break it: it still loads, and says so in the log.
+- Engine `>=0.4.7`, tested on v0.4.7 to v0.4.31. The mod changes the engine from the inside, so a newer engine may break it: it still loads, and says so in the log.
 - Profile `total_conversion`, with `engine_internals`.
 - **Gmarc's Gen 2 Voxel Mod has to be off**: 2.0 plays in 2D, and the two refuse to run together. The 3D is on Gleaming Crystal 1.x.
 - **A save from 1.x does not continue**: 2.0 is a new game, on Polished Crystal 3.3.0.
