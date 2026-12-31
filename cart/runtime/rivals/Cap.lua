@@ -66,7 +66,8 @@ Cap.battles = {
     map = "ROUTE_31_VIOLET_GATE", at = { 1, 3 }, facing = "right",
     triggers = { { 3, 4 }, { 4, 4 }, { 3, 5 }, { 4, 5 } }, leave = { 0, 4 },
     when = { always = true }, lapse = { event = 740 }, canLose = true,
-    items = { "POTION" }, evs = 40,
+    -- No potion and no raise (TrainerBag.EMPTY, Scaling.NO_RAISE).
+    items = {}, evs = 40,
     party = {
       mon(7, "MAREEP", { "TACKLE", "GROWL", "THUNDER_WAVE" }),
       mon(8, "SQUIRTLE", { "TACKLE", "LEER", "WATER_GUN" }, "ORAN_BERRY"),

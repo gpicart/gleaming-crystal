@@ -66,7 +66,10 @@ TrainerBag.KEEP = { WILL = true, KOGA = true, BRUNO = true, KAREN = true, CHAMPI
 local function classOfAny(trainer) return trainer.classId or trainer.class end
 
 -- The battles with no bag: a class whole, or one party by its id.
-TrainerBag.EMPTY = { classes = { RIVAL0 = true }, members = { LYRA1_1 = true, LYRA1_2 = true, LYRA1_3 = true } }
+TrainerBag.EMPTY = {
+  classes = { RIVAL0 = true },
+  members = { LYRA1_1 = true, LYRA1_2 = true, LYRA1_3 = true, CAP_1 = true },
+}
 
 function TrainerBag.empty(trainer)
   if type(trainer) ~= "table" then return false end

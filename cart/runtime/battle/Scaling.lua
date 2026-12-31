@@ -11,7 +11,7 @@
 -- fainted mons counted; with fewer than three, the mean of those there are.
 --
 -- DIFFICULTY (bosses only: classes 5 to 32, RIVAL0 left out, rematches
--- included; Lyra's and Silver's first battles keep their levels and
+-- included; Lyra's, Silver's and Cap's first battles keep their levels and
 -- Lyra's has no EVs, Scaling.NO_RAISE and NO_TOUGHEN):
 --   Normal  the ROM's rows.
 --   Ultra   252 EVs in each of the six stats and every DV 15.
@@ -117,7 +117,11 @@ Scaling.BOSS_FIRST, Scaling.BOSS_LAST, Scaling.RIVAL0 = 5, 32, 28
 -- Cherrygrove (the whole RIVAL0 class, one row per starter, not a boss, so
 -- LEVEL SCALING All raised it as an ordinary trainer).  gpicart's playtest
 -- of 2026-12-08: only LYRA1_1 was listed, and RIVAL0 was raised on All.
-Scaling.NO_RAISE = { LYRA1_1 = true, LYRA1_2 = true, LYRA1_3 = true }
+-- Cap's first at Violet's gate too (gpicart's playtest, 2026-12-31): raised
+-- to 10 his Mareep swapped Tackle for Swift and got Thundershock, and
+-- Totodile's team lost every simulated battle.  A catch-up's raise is
+-- HouseVisitors', apart from this.
+Scaling.NO_RAISE = { LYRA1_1 = true, LYRA1_2 = true, LYRA1_3 = true, CAP_1 = true }
 Scaling.NO_RAISE_CLASSES = { RIVAL0 = true }
 -- Cap's and Laser's first battles (the can-lose ones): their EVs are what a
 -- player has by then (Rivals: battle `evs`), so DIFFICULTY does not raise
