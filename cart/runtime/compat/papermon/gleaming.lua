@@ -18,6 +18,8 @@ end
 -- Tiles the cart draws itself have no place on Polished's sheet, only a name.
 local named={["kfountain:1:1"]=90052}
 local function build(ts)
+    local lab=module("gleaming_lab")
+    if ts.base==lab.base then return lab.sheet(ts) end
     local sheet=module("gleaming_tiles")[ts.base]
     if not sheet then return false end
     local tiles,attrs={},ts.tileAttrs or {}

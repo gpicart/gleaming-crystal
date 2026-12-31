@@ -76,7 +76,7 @@ its own of both, so alone it leaves seams, flat houses and spikes on floors.
 `papermon:hd` pipeline (`drawWorld`, `crystal`, `johto`, `module`) on
 `game.ready` and answers what that loader reads:
 
-- **eleven of its own modules**, read from the player's copy and changed on the
+- **fourteen of its own modules**, read from the player's copy and changed on the
   way by `compat/papermon/edits.lua`: pairs of its lines and ours. Every pair
   has to be found, once and in order, or none is used: Papermon stays as it is
   and the log says which file and which pair;
@@ -91,9 +91,12 @@ its own of both, so alone it leaves seams, flat houses and spikes on floors.
 | `gleaming_rooms` | Indoors: potted plants, bins and the crib by Polished's own tiles, counters in one piece, the wall over a table, what stays flat |
 | `gleaming_tall` | Furniture two cells tall, by indoor tileset: fridges, dressers, bookcases, machines |
 | `gleaming_things` | The small things Polished adds outdoors: berry trees, mailboxes, lamps, tombs, statues |
-| `gleaming_works` | The bigger ones: Goldenrod Harbor's tower and boats, Olivine's bunting, Cherrygrove Bay's cherry tree, Route 23's galleries |
-| `gleaming_props`, `gleaming_machines` | Trees, palms, pillars, graves, rocks, buoys, Cerulean's fountain (by the name the cart gives its drawn tiles); the Magnet Tunnel's consoles and drills |
+| `gleaming_works` | The bigger ones: Goldenrod Harbor's tower, stalls and boats, Cinnabar's ruin, Olivine's bunting, Cherrygrove Bay's cherry tree, Route 23's galleries |
+| `gleaming_props`, `gleaming_machines` | Trees, palms, pillars, graves, rocks, buoys, Cerulean's fountain (by the name the cart gives its drawn tiles); the Magnet Tunnel's consoles and drills; loose stones, carts and rails in caves |
 | `gleaming_terraces` | Heights outdoors: stairs, cliffs, bridges, ponds |
+| `gleaming_cliffs` | The rock of a wall of several levels, its drawing repeated once a level |
+| `gleaming_ledges` | Cliff Edge's gate, the one cave with walls of several levels; runs of stairs in any cave |
+| `gleaming_lab` | The Cinnabar Lab and the Pokemon Mansion: how high each tile of their tileset stands, tanks and machines |
 | `gleaming_ramps` | High ground that goes on into a flat map: it slopes down over its last three cells |
 
 The pixels are always the live picture's. `edits.crystal_light` also mends
@@ -115,6 +118,19 @@ Three things come from single maps: the Bell Tower's roof is laid out as the 2D
 draws it (`Props.picture`), the summit of Mt. Silver has sky beyond its sides
 instead of its border's snow (`Gleaming.border`), and a big ice stone, four
 cells of one block, stands at one height (`footprint` in `gleaming_machines`).
+
+**Heights outdoors** come from the stairs: each flight is one level a cell, and
+`settle` adds them up from the sea or the next map. What no stairs tell goes in
+`seams` (`pins` = {x, z, level}, and the next map's levels along `north` and
+`south`). A bridge has two states in the game, walked on (`0xb2`, `0xb3`) and
+passed under (water): check both. `0x33` is a waterfall, `0x3b` only a current.
+In this camera a rise of one level hides the cell behind it, so ground that
+rises towards the player stays flat on purpose: Snowtop's south, Sinjoh Ruins
+and Cerulean Cape have such edges.
+
+**A tileset Crystal has nothing for** has all its solid tiles four rows high,
+walls too. `gleaming_lab` is the way out: an id of its own, the sheet's own tile
+numbers, and `solids` and `mixed` by those numbers.
 
 **Indoors**, a thing's height comes from its tiles' numbers, by vote in each
 cell (`solids` in Papermon's `crystal_mask`). Half a table on one number and
@@ -139,8 +155,8 @@ Papermon's catalogue points at Crystal's own maps, some 5 ms each to read.
 `PapermonMaps.warm` reads one a frame from the title on while the 3D is on; the
 first map outdoors waited over a second for all of them.
 
-What is left: rain does not show in the 3D, Cinnabar Island's cliffs stay low,
-and the side walls by Route 47's stairs are a little uneven.
+What is left: rain does not show in the 3D, and the side walls by Route 47's stairs
+are a little uneven.
 
 `tests/polished_cart_papermonmaps_test.lua` covers it without LOVE.
 
