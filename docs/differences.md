@@ -63,7 +63,7 @@ These play as the ROM does, because the ROM's behaviour is what a player of Poli
 
 ## What 3.3.0 changed
 
-For whoever comes from Gleaming 1.x or from Polished 3.2.3: these are not differences from the ROM. Polished Crystal 3.3.0 changed them, most of them bugs of 3.2.3, and the mod plays them as 3.3.0 does.
+For whoever comes from Gleaming 1.0 or from Polished 3.2.3: these are not differences from the ROM. Polished Crystal 3.3.0 changed them, most of them bugs of 3.2.3, and the mod plays them as 3.3.0 does.
 
 - **The Heavy Ball** changes the catch rate for its own throw only, not for the rest of the battle, and its weight bands end at 204.8, 307.2 and 409.6 kg.
 - **The Moon Ball** works on every Pokemon that evolves with a Moon Stone, Eevee among them.

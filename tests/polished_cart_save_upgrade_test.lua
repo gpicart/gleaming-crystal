@@ -1,4 +1,4 @@
--- A 1.x save brought into 2.0 (cart/runtime/SaveUpgrade.lua,
+-- A 1.0 save brought into 1.2 (cart/runtime/SaveUpgrade.lua,
 -- docs/dev/old-saves-plan.md): the sixteen saves of tests/fixtures/old_saves
 -- go through it whole and as Pokemon only, and small made-up saves check
 -- each rule.  With POKEPORT_POLISHED_CACHE the names are looked up in
@@ -42,11 +42,11 @@ end
 
 local function testRefusals()
   check(U.whole(nil) == nil and U.whole({}) == nil, "nothing, or no player, is refused")
-  check(U.whole(old({ gleamingCart = { v = 2 } })) == nil, "a 2.0 save is refused")
+  check(U.whole(old({ gleamingCart = { v = 2 } })) == nil, "a 1.2 save is refused")
   check(U.whole(old({ gleamingCart = { foreign = true } })) == nil, "a save that is not Gleaming's is refused")
   check(U.whole(old({ gleamingCart = {} })) ~= nil, "a stamp from before the number comes in")
   local new = U.whole(old())
-  check(same(new.gleamingCart, { v = 2, from = 1 }), "the new save is stamped as 2.0's, from 1.x")
+  check(same(new.gleamingCart, { v = 2, from = 1 }), "the new save is stamped as 1.2's, from 1.0")
 end
 
 -- ------------------------------------------------------------ flags

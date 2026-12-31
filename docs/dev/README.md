@@ -18,7 +18,7 @@ The notes kept here are the ones a reader of the code needs:
 - [audit.md](audit.md): the check that the repository holds no launcher, no
   ROM data and no Polished text.
 - [releasing.md](releasing.md): how a version goes from `main` to a Release.
-- [voxel-off.md](voxel-off.md): why 2.0 has no 3D view, what keeps it off and
+- [voxel-off.md](voxel-off.md): why 1.2 has no 3D view, what keeps it off and
   how to turn it on again.
 - [papermon.md](papermon.md): Papermon's map in 3D on Polished's maps, and battles in Papermon's 3D scenes with the cart's
   HUD and Polished's Pokemon.
@@ -76,7 +76,7 @@ coding:
 - [Plan: Mt. Silver in 3D and the battle with Red](mt-silver-epic-plan.md)
 - [Plan: the naming screen, redesigned](naming-plan.md)
 - [Plan: a second wave of new moves](new-moves-wave2-plan.md)
-- [Plan: bring a 1.x save into Gleaming 2.0](old-saves-plan.md)
+- [Plan: bring a 1.0 save into Gleaming 1.2](old-saves-plan.md)
 - [Plan: the OPTIONS screens, redesigned](options-plan.md)
 - [Plan: the three treasures, Melody and Drake on the Orange Islands](orange-treasures-plan.md)
 - [Plan: the party menu and the summary, redesigned](party-summary-plan.md)
@@ -92,7 +92,7 @@ coding:
 - [Plan: a free cursor on the Pokégear's map and on Fly](pokegear-free-cursor-plan.md)
 - [Plan: the Pokégear's Map and Radio cards](pokegear-map-radio-plan.md)
 - [Plan: the Pokégear's phone card](pokegear-phone-plan.md)
-- [Plan: Gleaming 2.0 on Polished Crystal 3.3.0, in 2D](polished-3-3-0-plan.md)
+- [Plan: Gleaming 1.2 on Polished Crystal 3.3.0, in 2D](polished-3-3-0-plan.md)
 - [Plan: Polished's battle animations](polished-anims-plan.md)
 - [Plan: the Game Corners' prize counter](prize-corner-plan.md)
 - [Plan: show SELECT's item on the battle menu](quick-item-hint-plan.md)

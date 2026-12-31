@@ -7,8 +7,8 @@ twice, once the public repository exists (`docs/dev/full-cart-plan.md`, PR 2):
 - `mods/gpicart@gleaming_crystal/`: the mod alone, the Release's
   `gleaming_crystal-<version>.zip`.
 - `carts/gpicart@gleaming_crystal_2/`: the sealed+ cart, pinning the mod.  Its
-  id is not 1.x's (`gleaming_crystal`), so the launcher keeps 2.0's saves apart
-  and never updates a 1.x cartridge into a game its save cannot play.
+  id is not 1.0's (`gleaming_crystal`), so the launcher keeps 1.2's saves apart
+  and never updates a 1.0 cartridge into a game its save cannot play.
 
 This folder holds what does not change between releases: each entry's fixed
 `meta.json` fields and its `description.md`. `tools/release.sh` writes the
@@ -41,6 +41,4 @@ On 2026-12-01, against the index's `main`: both entries, as `tools/release.sh`
 wrote them, pass `node scripts/validate.mjs`, `check-duplicates.mjs` and
 `check-blocklist.mjs`. Not checked: `check-links.mjs` and the nightly release
 job, which need the public repository and its Release. No thumbnail in the
-entry yet (it is optional; a `.png` or `.jpg` up to 2 MB, which doubles as the
-cart's label preview): `cart/label.png`, the label the cartridge and the
-bundle carry, is the picture to send as it.
+entry (it is optional), and the cartridge has no label art.

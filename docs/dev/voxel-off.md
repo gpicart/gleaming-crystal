@@ -1,7 +1,7 @@
-# The 3D view, off in 2.0
+# The 3D view, off in 1.2
 
-Gleaming 1.x (branch `1.x`, Polished 3.2.3) plays beside Gmarc's Gen 2 Voxel
-Mod. Gleaming 2.0 does not: 454 of Polished 3.3.0's 605 maps changed, 11
+Gleaming 1.0 (branch `1.x`, Polished 3.2.3) plays beside Gmarc's Gen 2 Voxel
+Mod. Gleaming 1.2 does not: 454 of Polished 3.3.0's 605 maps changed, 11
 tilesets are new and many were redrawn, and the shapes, levels, buildings and
 battlefields the cart hands the mod were made by hand for 3.2.3's. The code
 stays in the repository, off, for the day it is brought to 3.3.0
@@ -29,7 +29,7 @@ against a ROM cache (the hand-made buildings, the gyms' battlefields) waits for
 `Voxel.ENABLED`, since those are 3.2.3's drawings.
 
 What the 3D did, row by row and place by place, is in
-[the 1.x line's extras.md](https://github.com/gpicart/gleaming-crystal/blob/1.x/docs/extras.md).
+[the 1.0 line's extras.md](https://github.com/gpicart/gleaming-crystal/blob/1.x/docs/extras.md).
 
 ## Turning it on again
 

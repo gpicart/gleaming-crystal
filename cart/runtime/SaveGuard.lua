@@ -18,8 +18,9 @@
 --     Pokemon are not converted (now or on a later load), and the player is
 --     told once the world is settled.
 --
--- The stamp's `v` is the line of Gleaming the save belongs to.  1.x played on
--- Polished 3.2.3, whose maps, events and flags are not 3.3.0's, so a 1.x save
+-- The stamp's `v` is the line of Gleaming the save belongs to, not its
+-- version: 1 is 1.0, 2 is 1.2.  1.0 played on
+-- Polished 3.2.3, whose maps, events and flags are not 3.3.0's, so a 1.0 save
 -- does not go on as it is: the main menu's CONTINUE asks how to bring it over
 -- (SaveGuard.oldLine, OldSaves.lua) and leaves it untouched.
 local Patch = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "Patch")
@@ -98,7 +99,7 @@ function SaveGuard.judge(save, eachMon)
   return "foreign", "no mark of the cart"
 end
 
--- Whether the save was made with an older line of Gleaming (1.x): one of
+-- Whether the save was made with an older line of Gleaming (1.0): one of
 -- the cart's, stamped with a lower `v` or from before the stamp.
 function SaveGuard.oldLine(save, eachMon)
   if SaveGuard.judge(save, eachMon) ~= "carts" then return false end

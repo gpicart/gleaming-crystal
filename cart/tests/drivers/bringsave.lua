@@ -1,15 +1,15 @@
--- A 1.x save brought into 2.0 from the main menu (docs/dev/
+-- A 1.0 save brought into 1.2 from the main menu (docs/dev/
 -- old-saves-plan.md, PR 2), on the saves of tests/fixtures/old_saves.
 --
 --   POLISHED_ROM=<rom> tools/cart_run.sh cart/tests/drivers/bringsave.lua
 --
---   1. No 2.0 save: the "1.x save" row, the list, the question.
+--   1. No 1.2 save: the "1.0 save" row, the list, the question.
 --   2. Whole save: its card on the main menu, CONTINUE, a SAVE, and the save
 --      loaded again.
 --   3. Only Pokemon: a new game in a slot of its own, with them in the PC;
---      the 2.0 save before it is still in its slot.
---   4. CONTINUE on a 1.x save goes to its question.
---   5. The 1.x files are byte for byte what they were.
+--      the 1.2 save before it is still in its slot.
+--   4. CONTINUE on a 1.0 save goes to its question.
+--   5. The 1.0 files are byte for byte what they were.
 -- The slots it makes are deleted at the end.
 local L = dofile(os.getenv("POLISHED_CART_DIR") .. "/tests/drivers/lib.lua")
 local SaveData = require("src.core.SaveData")
@@ -42,7 +42,7 @@ local function tap(game, ...)
   end
 end
 
--- A fixture's bytes in a slot of the mod alone, or of the 1.x cartridge.
+-- A fixture's bytes in a slot of the mod alone, or of the 1.0 cartridge.
 local function plant(fixture, cart)
   local f = assert(io.open(FIXTURES .. fixture .. ".save", "rb"))
   local bytes = f:read("*a")
@@ -161,7 +161,7 @@ return function(game)
 
   SaveData.setActiveSlot("crystal", alone.slot)
   local menu = mainMenu(game)
-  L.check(menu.list.items[1].value == "continue", "the 1.x save's card")
+  L.check(menu.list.items[1].value == "continue", "the 1.0 save's card")
   tap(game, "a")
   local view = game.stack:top()
   L.check(view.screenId == "GleamingOldSaves" and view.picking, "CONTINUE goes to its question")
@@ -175,5 +175,5 @@ return function(game)
   for _, id in ipairs({ alone.slot, slot, newSlot }) do SaveData.deleteSlot("crystal", id) end
   SaveData.deleteCartSlot(CART, cart.slot)
   if activeBefore then SaveData.setActiveSlot("crystal", activeBefore) end
-  L.pass("a 1.x save brought both ways")
+  L.pass("a 1.0 save brought both ways")
 end

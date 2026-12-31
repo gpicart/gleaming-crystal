@@ -3,7 +3,7 @@
 Saves written by earlier versions of the cart, kept as that version wrote
 them. `tests/polished_old_saves_test.lua` loads each one through today's
 load path (decode, migrate, normalize, validate) in every PR's battery, and
-`cart/tests/drivers/oldsaves.lua` brings four of them to 2.0 and continues
+`cart/tests/drivers/oldsaves.lua` brings four of them to 1.2 and continues
 them in the game (with `OLD_SAVES_CHAIN=1`, six, for the story drivers to
 play on from).
 

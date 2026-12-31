@@ -5,7 +5,7 @@
 -- Three of tests/fixtures/old_saves/ (the oldest, one from the middle and
 -- the newest late save) and phase 32's deepest (phase 33), each read the way
 -- the game reads a save file (decode, migrate, normalize, validate: nothing
--- may be quarantined), brought to 2.0 as the main menu brings one
+-- may be quarantined), brought to 1.2 as the main menu brings one
 -- (SaveUpgrade.lua) and continued; then a few steps, and START's Pokémon,
 -- Bag and the cart's own rows opened and closed.  The unit test
 -- (tests/polished_old_saves_test.lua) checks every fixture without LOVE;
@@ -79,7 +79,7 @@ local function bring(name)
   Save.normalize(data)
   L.check(Save.emptyReport(Save.validate(data)), "%s: nothing quarantined on load", name)
   local new, why = runtimeModule("runtime.SaveUpgrade").whole(data)
-  L.check(new, "%s comes into 2.0 (%s)", name, tostring(why))
+  L.check(new, "%s comes into 1.2 (%s)", name, tostring(why))
   return new
 end
 

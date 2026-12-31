@@ -1,4 +1,4 @@
--- Bringing a 1.x save from the main menu (cart/runtime/OldSaves.lua and
+-- Bringing a 1.0 save from the main menu (cart/runtime/OldSaves.lua and
 -- ui/OldSavesView.lua, docs/dev/old-saves-plan.md, PR 2), with the engine's
 -- slots over the stub's files.  No LOVE, no ROM: the real run is
 -- cart/tests/drivers/bringsave.lua.
@@ -25,7 +25,7 @@ local function fixture(name)
   return bytes
 end
 
--- A fixture in a new slot of the mod alone, or of the 1.x cartridge.
+-- A fixture in a new slot of the mod alone, or of the 1.0 cartridge.
 local function plant(name, cart)
   local slot = cart and SaveData.createCartSlot(OldSaves.CART) or not cart and SaveData.createSlot("crystal")
   local path = ("saves/%s/%s.lua"):format(cart and "cart_" .. OldSaves.CART or "crystal", slot)
@@ -49,7 +49,7 @@ local function rows()
 end
 
 -- Nothing to bring: no row, and looking for it writes nothing.
-eq(#OldSaves.find(), 0, "no 1.x save")
+eq(#OldSaves.find(), 0, "no 1.0 save")
 eq(#rows(), 1, "no row")
 
 local alone, cart = plant("phase32-house", false), plant("phase32-red", true)
@@ -58,7 +58,7 @@ SaveData.setActiveSlot("crystal", used)
 local entries = OldSaves.find()
 eq(#entries, 2, "the mod alone's and the cartridge's")
 check(entries[1].cart == nil and entries[1].slot == alone.slot, "the mod alone's first")
-check(entries[2].cart == OldSaves.CART and entries[2].slot == cart.slot, "then the 1.x cartridge's")
+check(entries[2].cart == OldSaves.CART and entries[2].slot == cart.slot, "then the 1.0 cartridge's")
 eq(rows()[2].value, OldSaves.ROW.value, "the row, after the engine's")
 eq(OldSaves.active(entries), nil, "CONTINUE would not open one")
 
@@ -67,10 +67,10 @@ local game = { data = {}, modStatus = { loaded = {} } }
 local slot = OldSaves.whole(game, entries[1])
 eq(slot, used, "the empty slot in use is taken")
 local brought = Save.load("crystal")
-check(brought and brought.gleamingCart.v == SaveGuard.LINE, "it is the one CONTINUE opens, stamped as 2.0's")
+check(brought and brought.gleamingCart.v == SaveGuard.LINE, "it is the one CONTINUE opens, stamped as 1.2's")
 eq(monCount(brought), monCount(entries[1].save), "with its Pokemon")
 check(brought.meta.playthroughId ~= (entries[1].save.meta or {}).playthroughId, "a game of its own")
-eq(#OldSaves.find(), 2, "and not a 1.x save")
+eq(#OldSaves.find(), 2, "and not a 1.0 save")
 
 -- Again: the slot in use has a save now, so another one is made.
 local second = OldSaves.whole(game, entries[2])
@@ -108,13 +108,13 @@ local own = SaveData.activeSlot("crystal")
 check(own ~= second and fresh[OldSaves.MARK] == nil, "SAVE takes one")
 Save.save(fresh)
 eq(SaveData.activeSlot("crystal"), own, "once")
-eq(SaveData.readSlotSource("crystal", second), kept, "the 2.0 save that was in use is as it was")
+eq(SaveData.readSlotSource("crystal", second), kept, "the 1.2 save that was in use is as it was")
 start()
 check(monCount(fresh) == 0 and fresh[OldSaves.MARK] == nil, "a plain NEW GAME brings nothing")
 local started, none = OldSaves.newGame({ save = { party = {}, boxes = {} } }, function() error("started") end)
 check(started == false and none == "none", "a save with no Pokemon starts nothing")
 
--- In the 2.0 cartridge: its own slots, the same 1.x saves.
+-- In the 1.2 cartridge: its own slots, the same 1.0 saves.
 SaveData.setCart("gleaming_crystal_2", "abc")
 eq(#OldSaves.find(), 2, "the cartridge finds both")
 local inCart = OldSaves.whole(game, entries[1])
@@ -207,9 +207,9 @@ local function noMon() end
 check(TitleView.openOld({}, OldSaves.ROW.value, deps, record, noMon) and opened[1] == "all", "the row opens the list")
 SaveData.setActiveSlot("crystal", alone.slot)
 check(TitleView.openOld({ save = { gleamingCart = { v = 1 } } }, "continue", deps, record, noMon)
-  and opened[2].slot == alone.slot, "CONTINUE on a 1.x save opens its question")
+  and opened[2].slot == alone.slot, "CONTINUE on a 1.0 save opens its question")
 check(not TitleView.openOld({ save = { gleamingCart = { v = 2 } } }, "continue", deps, record, noMon),
-  "2.0's own save goes on")
+  "1.2's own save goes on")
 check(not TitleView.openOld({}, "new", deps, record, noMon), "and so does New Game")
 
 print(("old saves: %d/%d"):format(checks.passed, checks.total))

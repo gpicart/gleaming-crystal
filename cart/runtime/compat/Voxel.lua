@@ -1,6 +1,6 @@
 -- The cart beside Gmarc's Gen 2 Voxel Mod (docs/dev/phase23-plan.md).
 --
--- OFF in Gleaming 2.0 (docs/dev/voxel-off.md): the shapes, levels and models
+-- OFF in Gleaming 1.2 (docs/dev/voxel-off.md): the shapes, levels and models
 -- were made for Polished 3.2.3's tiles and maps and are not redone for 3.3.0.
 -- Voxel.ENABLED keeps this module out, and the manifest lists the mod under
 -- `conflicts`, so the launcher says so instead of drawing a broken 3D.
@@ -27,7 +27,7 @@ local here = ((...) or "cart.runtime.compat.Voxel"):match("^(.-)[^%.]+$")
 
 -- Whether the cart plays beside the voxel mod (docs/dev/voxel-off.md).
 Voxel.ENABLED = false
-Voxel.OFF_REASON = "3D is off in Gleaming 2.0"
+Voxel.OFF_REASON = "3D is off in Gleaming 1.2"
 
 Voxel.MOD_ID = "gmarcs_gen2_voxel_mod"
 Voxel.API_VERSION = 1

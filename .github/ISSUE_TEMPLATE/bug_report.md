@@ -11,7 +11,7 @@ labels: bug
 
 **What Polished Crystal does**
 
-<!-- What the same moment does on the same Polished Crystal ROM (3.3.0 for Gleaming 2.0, 3.2.3 for 1.x) in an emulator, if you know. Check docs/differences.md first: the differences listed there are known. -->
+<!-- What the same moment does on the same Polished Crystal ROM (3.3.0 for Gleaming 1.2, 3.2.3 for 1.0) in an emulator, if you know. Check docs/differences.md first: the differences listed there are known. -->
 
 **Where**
 
@@ -23,13 +23,13 @@ labels: bug
 
 **Versions**
 
-- Gleaming Crystal: <!-- the mod's version: the launcher's mod list shows it, or "version" in mods/gleaming_crystal/manifest.json, e.g. 2.0.0 -->
+- Gleaming Crystal: <!-- the mod's version: the launcher's mod list shows it, or "version" in mods/gleaming_crystal/manifest.json, e.g. 1.2.0 -->
 - gen1recomp: <!-- the release, e.g. v0.4.7 (the mod needs v0.4.7 or newer) -->
 - System: <!-- Windows, macOS, Linux, handheld... -->
 
 **Other mods installed**
 
-<!-- Every other mod you have on, with its version (on Gleaming 1.x, the Gen 2 Voxel Mod too), or "none". If you can, check whether the problem also happens with them off. -->
+<!-- Every other mod you have on, with its version (on Gleaming 1.0, the Gen 2 Voxel Mod too), or "none". If you can, check whether the problem also happens with them off. -->
 
 **Options**
 

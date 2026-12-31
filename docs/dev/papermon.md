@@ -2,7 +2,7 @@
 
 [Papermon](https://github.com/Nexhas28/papermon) by Nexhas28 is two mods: the
 map in 3D (`papermon`) and the battles in 3D scenes (`papermon_battles`). Both
-were checked beside Gleaming 2.0 with 1.15.2 on gen1recomp v0.4.24. The player
+were checked beside Gleaming 1.2 with 1.15.2 on gen1recomp v0.4.24. The player
 installs the original: none of its files are here or change, and without it
 none of this runs. The battles come first, then [the map](#the-map-in-3d).
 
