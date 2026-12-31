@@ -9,7 +9,7 @@
 #                                          by hand; never a Release asset
 #   <out>/gleaming_crystal.g1rcart         the launcher's cartridge
 #   <out>/cart-gleaming_crystal.zip        (--github) the cartridge as a Lua-free
-#                                          cart bundle (cart.json and label.png), for
+#                                          cart bundle (cart.json alone), for
 #                                          the mod index's cart listing
 #   <out>/index-listing/                   (--github) the two mod index entries, mods/ and
 #                                          carts/, from docs/dev/index-listing/
@@ -130,20 +130,19 @@ fi
 # are written only with --github (a local pin is no download).
 BUNDLE=""
 if [ -n "$GITHUB" ]; then
-# The cart bundle: cart.json and the label art it names (cart/label.png) at
-# the zip's root, and nothing else.  The mod index's CI opens the zip a cart listing points at and fails
+# The cart bundle: cart.json at the zip's root, and
+# nothing else.  The mod index's CI opens the zip a cart listing points at and fails
 # on any .lua, and the mod's own zip is in the same Release, so the listing
 # names this one with downloadURL (docs/dev/index-listing/).  The name does
 # not start with the mod's id, so no tool that picks "<id>*.zip" takes it for
 # the mod.  The engine's cartkit checks it as the index would, offline.
 BUNDLE="$OUT/cart-$ID.zip"
-cp "$WORK/cart/label.png" "$WORK/bundle/label.png"
 python3 .upstream/tools/cartkit.py --quiet validate "$WORK/bundle" --strict >/dev/null
 python3 -I - "$WORK/bundle" "$BUNDLE" "$STAMP" <<'PY'
 import os, sys, time, zipfile
 src, out, stamp = sys.argv[1], sys.argv[2], int(sys.argv[3])
 with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-    for name in ("cart.json", "label.png"):
+    for name in ("cart.json",):
         info = zipfile.ZipInfo(name, time.gmtime(max(stamp, 315532800))[:6])
         info.create_system = 3
         info.external_attr = 0o100644 << 16

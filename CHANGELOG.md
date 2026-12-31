@@ -9,7 +9,7 @@ Gleaming Crystal on **Polished Crystal 3.3.0**. Coming from 1.0:
 - **It needs the 3.3.0 ROM** (`polishedcrystal-3.3.0.gbc`); the 3.2.3 one is refused. See [install.md](docs/install.md#3-the-polished-crystal-330-rom).
 - **Your save has to be brought over**, from the main menu's "1.0 save" row.
 - **The 3D is Papermon's now.** The 3D view with Gmarc's Gen 2 Voxel Mod was made for 3.2.3's maps, and most of them were redrawn. That mod and Gleaming 1.2 refuse to run together, and the launcher says which one to disable. It goes on working with 1.0.
-- **The cartridge is a new one**, "Gleaming Crystal 1.2", with a save folder and a label of its own. The 1.0 cartridge keeps its saves and is not updated into this one. It runs Gleaming Crystal alone, in 2D: for Papermon, install the mod alone.
+- **The cartridge is a new one**, "Gleaming Crystal 1.2", with a save folder of its own and no label art. The 1.0 cartridge keeps its saves and is not updated into this one. It runs Gleaming Crystal alone, in 2D: for Papermon, install the mod alone.
 
 1.0 stays on 3.2.3 and gets fixes only. What is new:
 
