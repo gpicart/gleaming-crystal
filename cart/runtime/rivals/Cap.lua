@@ -26,16 +26,17 @@ Cap.palette = { { 222, 165, 123 }, { 66, 115, 231 } }
 Cap.base = "RIVAL1"
 Cap.sprite = "SPRITE_PALMER"
 Cap.spritePalette = "PAL_OW_BLUE"
--- He walks up to the player to Laser's song, Zinnia's ORAS encounter
--- (gpicart, 2026-11-09 08:09), and leaves to it; the XY rival theme in battle.
--- Hoenn's champion theme is his song from the Route 26 battle, the last
--- before the League, on: Vermilion, the house and Mt. Silver's summit
--- (gpicart, 2026-11-25 the summit; 2026-11-30 from the League's door).
+-- His own songs (audio/CapSongs.lua; gpicart, 2026-12-31, in place of
+-- Zinnia's encounter, the XY rival theme and Hoenn's champion theme): he
+-- walks up to the player to his encounter song and leaves to it.  The full
+-- team's version is his song from the Route 26 battle, the last before the
+-- League, on: Vermilion, the house and Mt. Silver's summit (gpicart,
+-- 2026-11-25 the summit; 2026-11-30 from the League's door).
 Cap.music = {
-  encounter = "Music_ZinniaEncounterORAS",
-  departure = "Music_ZinniaEncounterORAS",
-  battle = "Music_RivalBattleXY",
-  summit = "Music_ChampionBattleRSE",
+  encounter = "Music_GleamingCapEncounter",
+  departure = "Music_GleamingCapEncounter",
+  battle = "Music_GleamingCapBattle",
+  summit = "Music_GleamingCapChampion",
   summitFrom = 5,
 }
 -- He waits three or more steps away and walks up with the song playing,

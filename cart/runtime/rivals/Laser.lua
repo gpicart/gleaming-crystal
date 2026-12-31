@@ -1,8 +1,8 @@
 -- Laser, the second of gpicart's extra rivals.  Not in
 -- Polished Crystal 3.2.3: gpicart's addition, designed for his port
 -- (his earlier port's rival-laser plan: the character, the
--- team, the cells, the walk-up, the Walker's picture in purple and
--- Zinnia's music; docs/dev/phase15-plan.md).
+-- team, the cells, the walk-up and the Walker's picture in purple;
+-- docs/dev/phase15-plan.md).
 --
 -- The record's shape is the one Rivals.lua reads; see the header there.
 -- Events are Polished's numbers: 743 EVENT_BEAT_MORTY, 745 _CHUCK, 73
@@ -28,16 +28,17 @@ Laser.palette = { { 230, 140, 115 }, { 132, 49, 181 } }
 Laser.base = "RIVAL1"
 Laser.sprite = "SPRITE_WALKER"
 Laser.spritePalette = "PAL_OW_PURPLE"
--- Zinnia's ORAS songs; she has no departure song, so the encounter plays
--- again when he leaves (gpicart, 2026-11-02).  Sinnoh's champion theme is
--- his song from the Blackthorn battle, the last before the League, on:
+-- His own songs (audio/LaserSongs.lua; gpicart, 2026-12-31, in place of
+-- Zinnia's two and Sinnoh's champion theme).  The encounter plays again
+-- when he leaves (gpicart, 2026-11-02).  The full team's version is his
+-- song from the Blackthorn battle, the last before the League, on:
 -- Lavender, the house and Mt. Silver's summit (gpicart, 2026-11-25 the
 -- summit; 2026-11-30 from the League's door).
 Laser.music = {
-  encounter = "Music_ZinniaEncounterORAS",
-  departure = "Music_ZinniaEncounterORAS",
-  battle = "Music_ZinniaBattleORAS",
-  summit = "Music_ChampionBattleDPPt",
+  encounter = "Music_GleamingLaserEncounter",
+  departure = "Music_GleamingLaserEncounter",
+  battle = "Music_GleamingLaserBattle",
+  summit = "Music_GleamingLaserChampion",
   summitFrom = 4,
 }
 -- He waits three or more steps away, mostly off screen, and walks up with

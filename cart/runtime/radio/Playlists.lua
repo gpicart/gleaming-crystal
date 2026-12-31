@@ -2,7 +2,8 @@
 --
 -- Not Polished's: the lists and the titles are the cart's.  Every label is a
 -- `Music_*` song of Polished 3.3.0 that phase 3 translated into the cart's
--- chip blob (Audio.lua), so it plays through Music.play like any map theme.
+-- chip blob (Audio.lua), or one of Cap's and Laser's own battle songs
+-- (audio/RivalSongs.lua), so it plays through Music.play like any map theme.
 -- The ROM has no display titles; these are the cart's, at most 16
 -- characters, so "♪ " and the title fit the radio card's box and the song
 -- banner (18 tiles).
@@ -111,6 +112,10 @@ Playlists.BATTLE = {
   { "Music_ZinniaBattleORAS", "Zinnia (ORAS)" },
   { "Music_WallyBattleORAS", "Wally (ORAS)" },
   { "Music_FinalPokemonBW", "Final Pokémon" },
+  { "Music_GleamingCapBattle", "Cap's Battle" },
+  { "Music_GleamingCapChampion", "Cap, Full Team" },
+  { "Music_GleamingLaserBattle", "Laser's Battle" },
+  { "Music_GleamingLaserChampion", "Laser, Full Team" },
 }
 
 -- The list of a station id.

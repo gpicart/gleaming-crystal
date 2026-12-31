@@ -143,13 +143,16 @@ do
 end
 
 -- ------------------------------------------------------------ the cache
+local own = require("cart.runtime.audio.RivalSongs").defs()
 local cacheDir = os.getenv("POKEPORT_POLISHED_CACHE")
 if cacheDir then
   local ok, audio = pcall(dofile, cacheDir .. "/data/generated/cart_audio.lua")
   check(ok and type(audio) == "table" and type(audio.songs) == "table", "the cache's songs")
   if ok then
     for _, list in ipairs({ Playlists.CHILL, Playlists.BATTLE }) do
-      for _, row in ipairs(list) do check(audio.songs[row[1]] ~= nil, "in the cache: " .. row[1]) end
+      for _, row in ipairs(list) do
+        check(audio.songs[row[1]] ~= nil or own[row[1]] ~= nil, "in the cache or the cart's own: " .. row[1])
+      end
     end
   end
 else
