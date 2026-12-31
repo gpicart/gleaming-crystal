@@ -18,6 +18,7 @@ none of this runs. The battles come first, then [the map](#the-map-in-3d).
 | The player's face and hands see-through before the send-out | Their white put back | `PapermonPics.fillBody` |
 | Black/White animated sprites by Polished's dex number (another species) | By national number; forms and later species keep Polished's picture | `PapermonPics.installSprites` |
 | Maps it does not know are a cave, a room or a meadow | The scene that fits (beaches, forests, volcano, snow, the Orange Islands' gyms) | `PapermonVenues.MAPS` |
+| A move's palette flash turns the arena into its negative, and a shake after it keeps it; a Pokemon that lights up is a white cut-out; bubbles are hollow | The arena goes dark or light, the Pokemon keep their colours under a veil, the bubbles are filled | `PapermonFx.lua` |
 
 The yes or no box, the stats of a level up and the move to forget are the
 engine's own, over the scene.
@@ -41,6 +42,20 @@ upvalues of its `moves`, so fonts and plates match. Without them, or after an
 error, its cards stay as Papermon draws them, with one log line. The default
 comes from `defaultNow` on the `battleHud` row (`Options.lua`); a save with a
 choice keeps it.
+
+### The colours of the moves
+
+A Game Boy move flashes by permuting palettes against a white screen, and
+Papermon applies the same bytes to a painted arena. `PapermonFx.frame` wraps
+the scene's `prepare`: it puts the animation's `bg.bgp` away for the length of
+the call, so the pictures are drawn in their own colours, and answers the
+arena's range itself through `bgpRange` (`PapermonFx.arena`). A byte darker at
+its white end than at its black one is a negative, and there the background
+counts: the arena goes dark. A shake with no flash asks for the swatch to be
+written again, because Papermon keeps the last one. A Pokemon's own shade
+(`shadeColors`) is a veil of white or black, and a palette put on the whole
+Pokemon (Dazzling Gleam) goes in halfway. It is for every move, Crystal's and
+Polished's too; the 2D screen does not change.
 
 ## What is left
 
