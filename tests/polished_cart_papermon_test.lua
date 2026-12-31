@@ -158,6 +158,27 @@ eq(depth, 0, "with the graphics stack as it was")
 eq(Papermon.ownsMoves(), false, "and the cart's data off")
 Papermon.state.held = nil
 
+-- The arrows follow its two by two cards, not the cart's column.
+local hooks = {}
+local hudHere, gridHere = {}, {}
+Papermon.apply({ hooks = { wrap = function(_, name, fn) hooks[name] = fn end } }, Options, nil, nil)
+local askHud, askGrid = hooks["battle.status_hud_visible"], hooks["battle.move_grid_navigation"]
+local function no() return false end
+Papermon.state.tried = true
+askHud(function() return true end, hudHere)
+eq(askGrid(no, hudHere), false, "a list until its cards draw the moves")
+classic.cards.moves(hudHere, 0, 0)
+eq(askGrid(no, hudHere), true, "two by two once they do")
+eq(askGrid(no, gridHere), false, "only in that battle")
+Papermon.on = function() return true end
+Papermon.drawMoves = function() end
+local column = fakePapermon()
+Papermon.installCards(column.cards)
+askHud(function() return true end, hudHere)
+column.cards.moves(hudHere, 0, 0)
+eq(askGrid(no, hudHere), false, "the cart's column stays a list")
+Papermon.on = function() return false end
+
 local present = Papermon.present
 Papermon.present = function() return true end
 eq(Options.get({}, "battleHud"), "classic", "Papermon's cards by default with it")

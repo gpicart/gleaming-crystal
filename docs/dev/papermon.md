@@ -10,6 +10,7 @@ none of this runs. The battles come first, then [the map](#the-map-in-3d).
 
 | Papermon alone | With the cart | Where |
 |---|---|---|
+| Up and down walk the four moves in a row, sideways on its cards | Each arrow goes its own way on its cards; the list of BATTLE HUD: 3D stays a column | `Papermon.gridMoves`, the engine's `battle.move_grid_navigation` |
 | Its cards: no power, accuracy, category or weather; Crystal's icons | BATTLE HUD: CLASSIC (the default with it): its cards with Polished's icon of the form, and on them each move's PP and effectiveness, the picked one's category, power and accuracy, the held move of a swap, stat stages, shiny star, weather and SELECT's item | `Papermon.withIcon`, `compat/PapermonClassic.lua` |
 | | BATTLE HUD: 3D: the cart's cards and buttons (`ui/BattleCards.lua`), message box at the bottom right | `compat/Papermon.lua` |
 | Heights from Crystal's Pokedex: new species as big as they come, forms like the plain species | Polished's heights, the form's own | `PapermonPics.installSizes` |
