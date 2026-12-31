@@ -47,15 +47,38 @@ function Gleaming.block(ts,block)
     return out
 end
 
+-- The cart draws what people ride or stand on a row early and that much lower
+-- (Objects.patchUnderfoot). How far below its feet such a thing really is.
+local cast
+local function sunk(wx,wz)
+    for _,npc in ipairs(cast or {}) do
+        local down=npc.spriteYOffset or 0
+        if down>=16 and npc.px and npc.px+8==wx and npc.py+16==wz then return down end
+    end
+    return 0
+end
+
+-- The map and the triangles of the furniture that fills the actor's cell: a
+-- ball on a table two cells deep.
+function Gleaming.rest(maps,wx,wz)
+    wz=wz+sunk(wx,wz)
+    for i=1,#maps do
+        local map=maps[i]
+        local e=map.entry
+        local x,z=math.floor(wx/16)-map.x,math.floor((wz-8)/16)-map.z
+        if x>=0 and z>=0 and x<e.w and z<e.h then return map,e.scene.rests and e.scene.rests[z*e.w+x] end
+    end
+end
+
 -- The game paints some tiles over people: the planks of a bridge seen from
 -- below, an arch, the top of a door. Here all of those stand up and hide
 -- people by themselves, and the flat copy would float around the player.
 local function nothing() end
 function Gleaming.people(world,scale,billboard)
     local kept=rawget(world,"drawBgPriorityOver")
-    world.drawBgPriorityOver=nothing
+    world.drawBgPriorityOver,cast=nothing,world.npcs
     local ok,err=pcall(world.drawPeople,world,scale,billboard)
-    world.drawBgPriorityOver=kept
+    world.drawBgPriorityOver,cast=kept,nil
     if not ok then error(err,0) end
 end
 

@@ -3,7 +3,7 @@
 --
 --   POLISHED_ROM=<rom> tools/cart_run.sh cart/tests/drivers/cap.lua
 --
--- Every scene: Zinnia's encounter song first, as he walks up (Laser's).
+-- Every scene: his own encounter song first, as he walks up.
 -- 1. Route 31's gate to Violet with no badge: the "!", the walk up, his
 --    line, the can-lose battle lost on purpose (a lone L3 Sentret), the
 --    party healed and the story on, Cap gone.  The flag cleared again and
@@ -77,7 +77,7 @@ return function(game)
   L.check(class and class.index == 0xE8, "the CAP class at $E8 (%s)", class and tostring(class.index))
   L.check(class.pic and class.pic:find("towertycoon", 1, true), "with the Tower Tycoon's picture (%s)",
     tostring(class.pic))
-  L.check(class.battleTheme == "Music_RivalBattleXY", "and the rival's XY battle theme")
+  L.check(class.battleTheme == "Music_GleamingCapBattle", "and his own battle theme")
   L.check(#(class.trainers or {}) == 6, "six parties")
   local pals = data.gen2Palettes or data.palettes
   local pal = pals and pals.trainers and pals.trainers.CAP
@@ -105,15 +105,15 @@ return function(game)
       P.shot(game, "intro-" .. intros)
     end
   end
-  -- The songs each scene plays: Zinnia's encounter as he walks up (gpicart,
-  -- 2026-11-09 08:09), and again as he leaves.
+  -- The songs each scene plays: his encounter song as he walks up, and again
+  -- as he leaves.
   local songs = {}
   local playMusic = Rivals.playMusic
   Rivals.playMusic = function(w, label)
     songs[#songs + 1] = label
     return playMusic(w, label)
   end
-  -- The battle song: the XY rival theme, then Hoenn's champion theme from
+  -- The battle song: his own, then the full team's version from
   -- Route 26, the last before the League, on (gpicart, 2026-11-30).
   local World = require("src.world.gen2.World")
   local playBattleMusic = World.playBattleMusic
@@ -129,7 +129,7 @@ return function(game)
     P.walkTo(game, cell[1], cell[2])
     P.through(game, label)
     P.settle(game)
-    L.check(songs[1] == "Music_ZinniaEncounterORAS", "battle %d: Zinnia's encounter song as he comes (%s)", n,
+    L.check(songs[1] == "Music_GleamingCapEncounter", "battle %d: his encounter song as he comes (%s)", n,
       tostring(songs[1]))
     local wantSong = n >= cap.music.summitFrom and cap.music.summit or cap.music.battle
     L.check(battleSong == wantSong, "battle %d: the battle to %s (%s)", n, wantSong, tostring(battleSong))
@@ -262,7 +262,7 @@ return function(game)
   L.say("catch-up: %s", text:sub(1, 300))
   L.check(text:find("walked right", 1, true), "his catch-up line (%s)", text:sub(1, 120))
   L.check(text:find("drawing board", 1, true), "and Route 36's own goodbye")
-  L.check(firstSong == "Music_ZinniaEncounterORAS", "his music as he comes (%s)", tostring(firstSong))
+  L.check(firstSong == "Music_GleamingCapEncounter", "his music as he comes (%s)", tostring(firstSong))
   L.check(Rivals.won(game.save, cap, 2), "battle 2's flag")
   L.check(game.world.map.id == "VIOLET_CITY", "still in Violet")
   local entry = P.log[logBefore + 1]

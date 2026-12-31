@@ -35,6 +35,13 @@ sound	Music_MeetEvilTrainer	Gen 1's PlayTrainerMusic in OverworldController; the
 sound	Music_MeetFemaleTrainer	Gen 1's PlayTrainerMusic in OverworldController; the Gen 2 world plays the class's encounter music itself
 sound	Music_MeetMaleTrainer	Gen 1's PlayTrainerMusic in OverworldController; the Gen 2 world plays the class's encounter music itself
 sound	Music_PkmnHealed	Gen 1's heal animation in OverworldController; the Gen 2 world's healAnim plays Polished's own jingle
+# the cart's own songs, assembled at load
+sound	Music_GleamingCapEncounter	Cap's own song (cart/runtime/audio/CapSongs.lua), not one of the ROM's
+sound	Music_GleamingCapBattle	Cap's own song (cart/runtime/audio/CapSongs.lua), not one of the ROM's
+sound	Music_GleamingCapChampion	Cap's own song (cart/runtime/audio/CapSongs.lua), not one of the ROM's
+sound	Music_GleamingLaserEncounter	Laser's own song (cart/runtime/audio/LaserSongs.lua), not one of the ROM's
+sound	Music_GleamingLaserBattle	Laser's own song (cart/runtime/audio/LaserSongs.lua), not one of the ROM's
+sound	Music_GleamingLaserChampion	Laser's own song (cart/runtime/audio/LaserSongs.lua), not one of the ROM's
 
 # text: Crystal's capitals in engine code the cart does not show (the screen is
 # the cart's, or the function that prints the label is replaced)

@@ -204,9 +204,9 @@ if f then
   end
 end
 
--- The summit's songs: a champion theme each, different (gpicart, 2026-11-25).
-eq(Rivals.byKey("cap").music.summit, "Music_ChampionBattleRSE", "Cap battles to RSE's champion theme")
-eq(Rivals.byKey("laser").music.summit, "Music_ChampionBattleDPPt", "Laser to DPPt's")
+-- The summit's songs: the full team's version of each one's own battle song.
+eq(Rivals.byKey("cap").music.summit, "Music_GleamingCapChampion", "Cap battles to his full team's song")
+eq(Rivals.byKey("laser").music.summit, "Music_GleamingLaserChampion", "Laser to his")
 local Playlists = require("cart.runtime.radio.Playlists")
 for _, who in ipairs({ "cap", "laser" }) do
   check(Playlists.title(Rivals.byKey(who).music.summit) ~= nil, who .. "'s summit song is a listed song")

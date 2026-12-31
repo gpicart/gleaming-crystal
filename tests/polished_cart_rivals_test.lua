@@ -194,8 +194,8 @@ eq(laserActive(), "5", "the Elite Four beaten: Lavender")
 lwon.laser5 = true
 eq(laserActive(), "", "and none after the last")
 ok(Laser.walkUp == true, "he walks up from off screen")
-eq(Laser.music.encounter, "Music_ZinniaEncounterORAS", "Zinnia's encounter song")
-eq(Laser.music.battle, "Music_ZinniaBattleORAS", "and her battle song")
+eq(Laser.music.encounter, "Music_GleamingLaserEncounter", "his own encounter song")
+eq(Laser.music.battle, "Music_GleamingLaserBattle", "and his own battle song")
 eq(Laser.trainerName, "Laser", "his name, without the accent the font does not draw")
 eq(Laser.palette[2][1] .. "," .. Laser.palette[2][2] .. "," .. Laser.palette[2][3], "132,49,181",
   "the jacket in purple (RGB555 16,6,22)")
@@ -236,10 +236,15 @@ end
 eq(Laser.battles[1].canLose, true, "Laser's first battle can be lost")
 ok(Laser.battles[4].when.badge == "RISING", "Blackthorn waits for the badge, not Clair's flag")
 
+local RivalSongs = require("cart.runtime.audio.RivalSongs")
 -- Every rival who walks up waits three or more steps from his triggers.
 for _, rival in ipairs(Rivals.list()) do
   ok(rival.walkUp == true, rival.key .. " walks up")
-  eq(rival.music.encounter, "Music_ZinniaEncounterORAS", rival.key .. ": Zinnia's encounter song as he comes")
+  local own = RivalSongs[rival.class]
+  eq(rival.music.encounter, own.encounter, rival.key .. ": his own encounter song as he comes")
+  eq(rival.music.departure, own.encounter, rival.key .. ": and as he leaves")
+  eq(rival.music.battle, own.battle, rival.key .. ": his own battle song")
+  eq(rival.music.summit, own.champion, rival.key .. ": and his full team's")
   for i in ipairs(rival.battles) do
     for _, p in ipairs(Rivals.places(rival, i)) do
       local bt = p[1]
@@ -309,7 +314,7 @@ ok(rec and rec.index == 0xE8 and rec.boss == true, "the record: index and boss")
 eq(rec.pic, "assets/towertycoon.png", "Palmer's picture")
 eq(rec.evs, 144, "RIVAL1's EVs")
 eq(rec.ai, base.ai, "RIVAL1's AI layers")
-eq(rec.battleTheme, "Music_RivalBattleXY", "the rival's battle theme")
+eq(rec.battleTheme, "Music_GleamingCapBattle", "his own battle theme")
 eq(trainers.palettes.CAP[2][3], 231, "the coat in blue")
 eq(#rec.trainers, 6, "one member per battle")
 eq(rec.trainers[6].party[6].personality.nature, "MODEST", "the final Blastoise's nature")
@@ -318,7 +323,7 @@ eq(rec.trainers[1].name, "Cap", "his name")
 local lrec = trainers.classes.LASER
 ok(lrec and lrec.index == 0xE9 and lrec.boss == true, "Laser's record: index and boss")
 eq(lrec.pic, "assets/walker.png", "the Walker's picture")
-eq(lrec.battleTheme, "Music_ZinniaBattleORAS", "Zinnia's battle theme")
+eq(lrec.battleTheme, "Music_GleamingLaserBattle", "his own battle theme")
 eq(lrec.trainers[1].name, "Laser", "Laser's name")
 eq(#lrec.trainers, 5, "five members")
 eq(trainers.palettes.LASER[2][3], 181, "the jacket in purple")
@@ -760,7 +765,7 @@ do
   -- The speaker shown by the turns: he faces the other, who looks down;
   -- from the notice he faces the player and the other faces him.
   eq(table.concat(log, " "),
-    "m:Music_ZinniaEncounterORAS laser>d t1 laser>l cap>d t2 cap>r laser>d t3 laser>l cap>d t4 "
+    "m:Music_GleamingCapEncounter laser>d t1 laser>l cap>d t2 cap>r laser>d t3 laser>l cap>d t4 "
     .. "!cap player>r cap>l t5 cap>r t6 wlaser xlaser cap>l t7 wcap xcap m:map", "the west gate plays in order")
   ok(seen, "and is seen")
   local f2 = Rivals.flags({}).scenes

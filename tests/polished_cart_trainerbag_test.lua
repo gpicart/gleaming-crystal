@@ -136,6 +136,9 @@ do
     TrainerBag.apply(b, { hard = true, boss = true })
     eq(#b.trainer.items, 0, id .. " on Hard: no potion")
   end
+  local cap = battle({ { level = 8 } }, {}, { class = "CAP", member = "CAP_1" })
+  TrainerBag.apply(cap, { hard = true, boss = true })
+  eq(#cap.trainer.items, 0, "Cap's first battle on Hard: no potion")
   local r = battle({ { level = 5 } }, { "POTION" }, { class = "RIVAL0", member = "RIVAL01" })
   eq(TrainerBag.apply(r, { hard = true, boss = false }), 1, "Silver in Cherrygrove: the bag emptied")
   eq(#r.trainer.items, 0, "no items")

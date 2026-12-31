@@ -7,7 +7,7 @@
 -- each of his five battles from its moment of the story (the ROM's events
 -- and the Rising Badge set as stand-ins): the player warped next to the
 -- trigger cells and walked onto one, Laser walking up from three or more
--- cells away with Zinnia's encounter song playing first, his lines, the
+-- cells away with his own encounter song playing first, his lines, the
 -- battle won, the flag set and Laser gone.
 -- Route 33 is also seen with Morty beaten (lapsed) and Blackthorn with
 -- Clair beaten but no badge yet (Laser not there).
@@ -62,7 +62,7 @@ return function(game)
   local class = classes.LASER
   L.check(class and class.index == 0xE9, "the LASER class at $E9 (%s)", class and tostring(class.index))
   L.check(class.pic and class.pic:find("walker", 1, true), "with the Walker's picture (%s)", tostring(class.pic))
-  L.check(class.battleTheme == "Music_ZinniaBattleORAS", "and Zinnia's battle theme")
+  L.check(class.battleTheme == "Music_GleamingLaserBattle", "and his own battle theme")
   L.check(#(class.trainers or {}) == 5, "five parties")
   local pals = data.gen2Palettes or data.palettes
   local pal = pals and pals.trainers and pals.trainers.LASER
@@ -87,8 +87,8 @@ return function(game)
     return playMusic(w, label)
   end
 
-  -- The battle song each battle opens to: Zinnia's, then Sinnoh's
-  -- champion theme from Blackthorn, the last before the League, on
+  -- The battle song each battle opens to: his own, then the
+  -- full team's version from Blackthorn, the last before the League, on
   -- (gpicart, 2026-11-30).
   local World = require("src.world.gen2.World")
   local playBattleMusic = World.playBattleMusic
@@ -191,7 +191,7 @@ return function(game)
     for _, w in ipairs(mo.words) do
       L.check(text:find(w, 1, true), "battle %d: his line has %q", mo.n, w)
     end
-    L.check(songs[1] == "Music_ZinniaEncounterORAS", "battle %d: Zinnia's encounter song first (%s)", mo.n,
+    L.check(songs[1] == "Music_GleamingLaserEncounter", "battle %d: his encounter song first (%s)", mo.n,
       tostring(songs[1]))
     local wantSong = mo.n >= laser.music.summitFrom and laser.music.summit or laser.music.battle
     L.check(battleSong == wantSong, "battle %d: the battle to %s (%s)", mo.n, wantSong, tostring(battleSong))

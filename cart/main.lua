@@ -1124,6 +1124,10 @@ return function(mod)
   row("OlivineGymTrainers.apply", function()
     require(runtime .. "OlivineGymTrainers").apply(mod, Log)
   end)
+  -- Route 31's Finch no longer spots the player: spoken to, he battles.
+  row("RouteLeaders.apply", function()
+    require(runtime .. "RouteLeaders").apply(mod, Log)
+  end)
   -- The sixteen leaders' gym rematches after Red, and the
   -- Day-Care couple's daughter (the egg-move tutor).
   row("LeaderRematches.apply", function()
