@@ -260,6 +260,8 @@ eq(table.concat(pushed, " "), "buoy0 fountain3", "a buoy and the fountain")
 
 -- What Polished adds outdoors stands: berry trees, mailboxes, street lamps.
 stubs.gleaming_rooms = Rooms
+stubs.crystal_shores = { low = -3, kind = function(_, _, z) return z > 1 and "water" or nil end }
+stubs.gleaming_works = run("gleaming_works")
 local Things = run("gleaming_things")
 local function things(base, columns)
   local grid, list = room(base, columns, 4, 2), {}
@@ -272,6 +274,24 @@ eq(things("TILESET_JOHTO_MODERN", { [2] = { 1, 1, 0x4c, 0x5c }, [3] = { 1, 1, 0x
 eq(things("TILESET_KANTO", { [0] = { 0x10a, 0x11a }, [1] = { 0x10a, 0x11b } }), "thing00/16", "a mailbox")
 eq(things("TILESET_JOHTO_COAST", { [4] = { 0x109, 0x11d, 0x10e, 0x11e } }), "thing40/32", "a street lamp")
 eq(things("TILESET_HOTEL", { [0] = { 0x4c, 0x5c }, [1] = { 0x4d, 0x5d } }), "", "not indoors")
+
+
+-- Boats lie on the water; the long roofs of Route 23 come in slices.
+local works = { [2] = { 1, 1, 0x150 }, [3] = { 1, 1, 0x151 }, [4] = { 1, 1, 0x152 }, [5] = { 1, 1, 0x153 } }
+local harbor, made = { g = room("TILESET_JOHTO_COAST", works, 4, 2), w = 8, h = 4 }, {}
+local function yes() return true end
+local function keep(o) made[#made + 1] = o end
+Things.place(harbor, yes, keep)
+eq(made[1].kind .. made[1].x .. made[1].z .. tostring(made[1].pier), "boat22true", "a boat at a pier")
+eq(harbor.boats[2 * 8 + 5] and harbor.boats[3 * 8 + 2] and not harbor.boats[2 * 8 + 6], true, "its water")
+local pillar, slabs = { 0x102, 0x112 }, { 0x109, 0x109 }
+for z = 3, 8 do pillar[z], slabs[z] = 0x112, 0x109 end
+for z, t in ipairs({ 0x122, 0x122, 0x132, 0x142 }) do pillar[z + 8], slabs[z + 8] = t, z < 4 and 0x109 or 0x139 end
+made = {}
+local road = room("TILESET_INDIGO_PLATEAU", { [0] = pillar, pillar, slabs, slabs }, 4, 6)
+Things.place({ g = road, w = 8, h = 12 }, yes, keep)
+eq(#made, 3, "a gallery in three slices")
+eq(made[1].w .. "/" .. made[3].foot .. "/" .. made[3].face, "4/96/64", "in one piece, its wall last")
 
 -- What is on a table comes after the table; what is ridden lies lower than
 -- the row the cart sorts it by.

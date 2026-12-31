@@ -26,7 +26,7 @@ PapermonMaps.TESTED = "1.15.2"
 PapermonMaps.FOLDER = "runtime/compat/papermon/"
 PapermonMaps.MODULES = { "gleaming", "gleaming_buildings", "gleaming_facades", "gleaming_machines",
   "gleaming_props", "gleaming_ramps", "gleaming_roofs", "gleaming_rooms", "gleaming_terraces",
-  "gleaming_tall", "gleaming_things", "gleaming_tiles" }
+  "gleaming_tall", "gleaming_things", "gleaming_tiles", "gleaming_works" }
 
 local function upvalue(fn, wanted)
   if type(fn) ~= "function" then return nil end

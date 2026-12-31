@@ -313,6 +313,13 @@ function props.boulder(p)
         if o.kind=="fir" or o.kind=="bush" or Extra.leafy[o.kind] or o.kind=="shrub" or o.kind=="sapling" then
 ]==] },
   { [==[
+        local d=o and lawn[k]
+]==], [==[
+        -- A boat has the water to its right under it (gleaming_works.lua).
+        if f.boats and f.boats[i] then return p:top(u,u+size,v,v+size,Shores.low,u+32,v,size,size,1) end
+        local d=o and lawn[k]
+]==] },
+  { [==[
         end
         if not d and not tile then
 ]==], [==[
@@ -584,6 +591,8 @@ local Parts,Grid,Gleaming=module("parts"),module("crystal_grid"),module("gleamin
     local kind
     -- Water goes on under a high bridge (gleaming_terraces.lua).
     if inside and f.hung and f.hung(x,z) then return true,"water" end
+    -- And under a boat (gleaming_works.lua).
+    if inside and f.boats and f.boats[z*f.w+x] then return true,"water" end
 ]==] },
 }
 
