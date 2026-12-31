@@ -85,7 +85,7 @@ TutorMaster.TEXT = {
   later = "{STRBUF} can\nlearn more once\vyou have more\nbadges!",
   knowsAll = "{STRBUF} already\nknows every move\vI can teach it!",
   done = "There! {STRBUF}\nlearned it.",
-  eggHello = "An Egg move? Free,\nof course.\fShall I?",
+  eggHello = "An Egg move? Free,\nof course.\fStronger ones need\nmore Badges.\fShall I?",
   bye = "Go show them what\nyou've learned!",
 }
 

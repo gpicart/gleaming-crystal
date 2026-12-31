@@ -214,6 +214,24 @@ do
   Ai.state.battle = nil
 end
 
+-- An accuracy drop at -2 has done what it can, while an attack works.
+do
+  DEFS.FLASH = { id = "FLASH", power = 0, type = "NORMAL", effect = "EFFECT_ACCURACY_DOWN", category = "STATUS",
+    accuracy = 100 }
+  local function flash(o, stage, moves)
+    local b = battle(o)
+    b.stages.player.accuracy = stage
+    local cart = board(b, moves or { "TACKLE", "FLASH" })
+    local d = AiValue.down(cart, cart.byId.FLASH)
+    Ai.state.battle = nil
+    return d
+  end
+  eq(flash({}, -1), nil, "Flash at -1: Polished's rule")
+  eq(flash({}, -2), Ai.DISMISS, "Flash at -2: dismissed")
+  eq(flash({}, -2, { "FLASH", "GROWL" }), nil, "with no attack: Polished's rule")
+  eq(flash({ difficulty = "normal" }, -2), nil, "Normal: Polished's rule")
+end
+
 -- ------------------------------------------------- defensive boosts
 do
   local b = battle()

@@ -10,6 +10,11 @@
 -- knows every egg move, or whose species has none, is told so.  No option:
 -- she is a person in a house.
 --
+-- The badges cap what an attack may hit for (Sets.powerCap, the rule of the
+-- trainers' sets: 60 below five badges, 80 below eight, anything from
+-- eight); a status move is always there.  The house's Tutor Master, who
+-- shares this talk, goes by the same rule.
+--
 -- She is an object added to DAYCARE when the data is routed, with a
 -- one-command script, as GoldenrodPeople.lua adds its four.
 local Util = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or "cart/runtime")
@@ -28,12 +33,13 @@ EggTutor.NPC = { map = "DAYCARE", x = 7, y = 3, sprite = "SPRITE_LASS", movement
 
 EggTutor.TEXT = {
   hello = "Hi! I'm the Day-\nCare couple's\vdaughter.\fI can teach a\nPokémon a move it"
-    .. "\vcould know from\van Egg.\fIt's ¥{PRICE} a\nmove. Want one?",
+    .. "\vcould know from\van Egg.\fStronger moves\nneed more Badges.\fIt's ¥{PRICE} a\nmove. Want one?",
   noMoney = "Oh… You don't\nhave enough money.",
   which = "Which Pokémon?",
   egg = "An Egg can't\nlearn anything\vyet!",
   none = "{STRBUF} has no\nEgg moves I can\vteach, sorry.",
   knowsAll = "{STRBUF} already\nknows every Egg\vmove!",
+  strong = "The Egg moves left\nfor {STRBUF}\vneed more Badges!",
   done = "There! {STRBUF}\nlearned it.",
   bye = "Come back any\ntime!",
 }
@@ -60,23 +66,40 @@ function EggTutor.eggMoves(data, mon)
   return {}
 end
 
--- The ones it does not know, in the table's order.  Second value: whether
--- the species has any at all.
-function EggTutor.offer(data, mon)
+-- Moves whose listed power is not what they hit for.
+EggTutor.POWER = { GYRO_BALL = 80, DUAL_CHOP = 80, TRIPLE_AXEL = 100 }
+
+function EggTutor.power(data, move)
+  if EggTutor.POWER[move] then return EggTutor.POWER[move] end
+  local def = data and data.moves and data.moves[move]
+  return def and tonumber(def.power) or 0
+end
+
+-- The most power she teaches with `save`'s badges.
+function EggTutor.cap(save)
+  local count = require(ROOT .. "battle.Whiteout").badgeCount(save)
+  return require(ROOT .. "battle.challenge.Sets").powerCap(count)
+end
+
+-- The ones it does not know, in the table's order, none over `cap` (nil for
+-- no cap).  Second value: whether the species has any at all; third: how
+-- many the cap left out.
+function EggTutor.offer(data, mon, cap)
   local all = EggTutor.eggMoves(data, mon)
   local known = {}
   for _, m in ipairs(type(mon) == "table" and mon.moves or {}) do
     local id = type(m) == "table" and m.id or m
     if id then known[id] = true end
   end
-  local out, seen = {}, {}
+  local out, seen, strong = {}, {}, 0
   for _, move in ipairs(all) do
     if not known[move] and not seen[move] then
       seen[move] = true
-      out[#out + 1] = move
+      if cap and EggTutor.power(data, move) > cap then strong = strong + 1
+      else out[#out + 1] = move end
     end
   end
-  return out, #all > 0
+  return out, #all > 0, strong
 end
 
 -- ------------------------------------------------------------ the talk
@@ -88,8 +111,15 @@ local function yesNo(vm, text)
   return coroutine.yield({ kind = "yesorno" }) and true or false
 end
 
--- `env`: money(), pay(n), sfx(name), name(mon), data(), teach(mon, moves,
--- done) (done(true) once a move is learned).  `lines` (the house's Tutor
+-- What she says when she cannot help `mon`: the line's key and the answer.
+local function refusal(any, strong)
+  if not any then return "none", "none" end
+  if strong > 0 then return "strong", "strong" end
+  return "knowsAll", "all"
+end
+
+-- `env`: money(), pay(n), sfx(name), name(mon), data(), save(), teach(mon,
+-- moves, done) (done(true) once a move is learned).  `lines` (the house's Tutor
 -- Master) overrides some of EggTutor.TEXT.  `price`: the house's Tutor
 -- Master teaches for 0; nil is EggTutor.PRICE (half with CASUAL).
 function EggTutor.talk(vm, env, lines, price)
@@ -103,6 +133,7 @@ function EggTutor.talk(vm, env, lines, price)
   -- Half with CASUAL; the greeting says the price.
   price = price or require(ROOT .. "Options").price(env.save and env.save() or nil, EggTutor.PRICE)
   local People = require(ROOT .. "GoldenrodPeople")
+  local cap = env.save and EggTutor.cap(env.save()) or nil
   if not yesNo(vm, People.priced(T.hello, price)) then return vm:showRaw(T.bye), "no" end
   if env.money() < price then return vm:showRaw(T.noMoney), "money" end
   -- B on the move list, or a Pokemon she can't help, is back to the party
@@ -118,13 +149,11 @@ function EggTutor.talk(vm, env, lines, price)
       last = "egg"
     else
       vm:setStringBuffer(env.name(mon))
-      local moves, any = EggTutor.offer(env.data(), mon)
-      if not any then
-        vm:showRaw(T.none)
-        last = "none"
-      elseif #moves == 0 then
-        vm:showRaw(T.knowsAll)
-        last = "all"
+      local moves, any, strong = EggTutor.offer(env.data(), mon, cap)
+      if #moves == 0 then
+        local line, answer = refusal(any, strong)
+        vm:showRaw(T[line])
+        last = answer
       elseif S().block(vm, function(done) env.teach(mon, moves, done) end) then
         break
       else

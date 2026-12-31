@@ -9,8 +9,9 @@
 --     Islands never;
 --   * the species: one met in the wild somewhere (the grass, the water, the
 --     swarms, the rods, the trees and the rocks; its plain form), none of
---     the "no eggs" group (the legendaries, Unown, the babies), and none
---     the route already has;
+--     the "no eggs" group (the legendaries, Unown, the babies), none the
+--     route already has, and none too far evolved or too strong for the
+--     route's level (OutbreakLevels.lua: no Arbok at level 3);
 --   * both from a hash of the day (BugContest.now, the engine's wCurDay)
 --     and the trainer ID, so the day's outbreak is the same all day and
 --     differs between players;
@@ -40,6 +41,8 @@ local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/
   :gsub("^%./", ""):gsub("[/\\]", ".") .. ".Patch")
 local MODULE = ...
 local ROOT = (MODULE or "cart.runtime.Outbreaks"):gsub("Outbreaks$", "")
+
+local Levels = require(ROOT .. "OutbreakLevels")
 
 local Outbreaks = {}
 
@@ -93,12 +96,13 @@ end
 
 -- The pools, from the cache's encounters.lua and pokemon rows:
 -- { routes = { johto = {...}, kanto = {...} }, species = {...},
---   onRoute = { map -> { species -> true } } }, every list sorted.
+--   onRoute = { map -> { species -> true } }, slot = { map -> level bytes },
+--   levels = OutbreakLevels' { reach, met, base } }, every list sorted.
 function Outbreaks.build(encounters, pokemon)
   encounters, pokemon = encounters or {}, pokemon or {}
   local regions = encounters.regions or {}
   local routes = { johto = {}, kanto = {} }
-  local onRoute = {}
+  local onRoute, slotBytes = {}, {}
   for _, map in ipairs(sortedKeys(encounters.grass or {})) do
     local region = tostring(regions[map] or ""):lower()
     local row = encounters.grass[map]
@@ -117,6 +121,7 @@ function Outbreaks.build(encounters, pokemon)
         end
       end
       onRoute[map] = here
+      slotBytes[map] = Levels.slotBytes(row, Outbreaks.SLOT, Outbreaks.TODS)
     end
   end
   local species = {}
@@ -128,11 +133,13 @@ function Outbreaks.build(encounters, pokemon)
     end
     if type(def) == "table" and not none then species[#species + 1] = id end
   end
-  return { routes = routes, species = species, onRoute = onRoute }
+  local levels = { reach = Levels.reach(pokemon), met = Levels.met(encounters, Outbreaks.SOURCES),
+    base = encounters.badgeBaseLevels or {} }
+  return { routes = routes, species = species, onRoute = onRoute, slot = slotBytes, levels = levels }
 end
 
 -- The day's outbreak: { map, species, day } (the cache's species), or nil.
-function Outbreaks.pick(pools, day, trainerId, kanto)
+function Outbreaks.pick(pools, day, trainerId, kanto, badges)
   if not pools then return nil end
   local list = {}
   for _, m in ipairs(pools.routes.johto or {}) do list[#list + 1] = m end
@@ -143,9 +150,10 @@ function Outbreaks.pick(pools, day, trainerId, kanto)
   local h = Outbreaks.hash(day, trainerId)
   local map = list[h % #list + 1]
   local here = pools.onRoute[map] or {}
+  local low, high = Levels.range(pools.slot[map], badges or 0, pools.levels.base)
   local choices = {}
   for _, s in ipairs(pools.species) do
-    if not here[s] then choices[#choices + 1] = s end
+    if not here[s] and Levels.fits(pools.levels, s, low, high, badges or 0) then choices[#choices + 1] = s end
   end
   if #choices == 0 then return nil end
   local species = choices[Outbreaks.hash(h, day) % #choices + 1]
@@ -168,12 +176,25 @@ local function randomizer()
   return ok and R or nil
 end
 
+-- The badges the day's outbreak is chosen with: the ones the player had
+-- when the day was first asked about, so a badge won today changes the
+-- species tomorrow and not at noon.
+function Outbreaks.badges(save, day)
+  local ok, Whiteout = pcall(require, ROOT .. "battle.Whiteout")
+  local now = ok and Whiteout.badgeCount(save) or 0
+  local rec = Outbreaks.record(save)
+  if rec.badgeDay ~= day then rec.badgeDay, rec.badges = day, now end
+  return rec.badges or now
+end
+
 -- The outbreak in play for `save` (the species as met: mapped when the
 -- randomizer maps the wild), or nil.
 function Outbreaks.today(save, day)
   if type(save) ~= "table" or not extrasOn(save) then return nil end
   local player = save.player or {}
-  local o = Outbreaks.pick(Outbreaks.state.pools, day or today(), tonumber(player.id) or 0, hofEntered(save))
+  day = day or today()
+  local o = Outbreaks.pick(Outbreaks.state.pools, day, tonumber(player.id) or 0, hofEntered(save),
+    Outbreaks.badges(save, day))
   if not o then return nil end
   local R = randomizer()
   o.met = (R and R.state.map) and R.mapped(R.state.map, o.species) or o.species

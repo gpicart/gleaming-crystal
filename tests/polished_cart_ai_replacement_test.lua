@@ -104,6 +104,26 @@ do
   eq(Ai.replacement(tower), 2, "Hard, a prebuilt roster: the parity layer only")
 end
 
+-- ------------------------------------------------- Hard: the ace kept
+do
+  local function fire(speed) return mon({ types = { "FIRE" }, moves = { { id = "EMBER" } }, hp = 100,
+    stats = { hp = 100, attack = 50, defense = 50, speed = speed, specialAttack = 50, specialDefense = 50 } }) end
+  local function grass(level, hp, speed)
+    return mon({ types = { "GRASS" }, moves = { { id = "VINE" } }, level = level, hp = hp, maxHp = 200,
+      stats = { hp = 200, attack = 50, defense = 50, speed = speed or 10, specialAttack = 50, specialDefense = 50 } })
+  end
+  local function pick(bench, player)
+    local b = battle({ bench = bench, player = player, difficulty = "hard" })
+    b:volatile(player).usedMoves = { "EMBER" }
+    return Ai.replacement(b)
+  end
+  -- An attack does 20 here: Vine needs five on the Fire mon.
+  eq(pick({ grass(45, 20), grass(30, 15), grass(50, 20) }, fire(100)), 3, "none gets to act: the lowest level")
+  eq(pick({ grass(30, 40), grass(45, 60), grass(50, 40) }, fire(100)), 3, "none wins: the closest of those that act")
+  local water = mon({ types = { "WATER" }, moves = { { id = "WATER_GUN" } }, level = 50, hp = 160, maxHp = 200 })
+  eq(pick({ grass(30, 40), grass(45, 60), water }, fire(100)), 4, "one wins: it comes in, ace or not")
+end
+
 -- ------------------------------------------------- the patch on the engine
 do
   Ai.patchReplacement(Battle)
