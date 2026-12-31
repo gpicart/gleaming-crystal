@@ -9,6 +9,7 @@ The mod's version is the one in `cart/manifest.json`, which the launcher reads a
 - **Kanto's sea and Cerulean's fountain, as they should look.** Since 2.0 the buoys of Routes 2, 12, 16, 19, 20 and 21 and the rail of Route 12's pier had pieces of a fountain painted over them, and Cerulean's own fountain was Polished's grey one. The buoys and the pier are whole again and the fountain has its moving water back. With Papermon both stand, as do the plants of the Game Corners, and the Dept. Stores' counters and the walls of the S.S. Aqua's cabins are in one piece.
 - **Back pictures keep their white.** Pokemon with a white body, such as Sirfetch'd or Alolan Vulpix, were see-through from behind over anything but a white ground. The first start after updating reads the ROM again.
 - **Menus tidied up.** The Psychic tag has its colour again in the party, the summary, the Pokedex, the DexNav and the PC. The bag's menu reads Use, Give, Toss and Sel like its Quit. Long names in the GUIDE, the AGENDA and OPTIONS go in the small font instead of being cut ("Raikou and Entei"), other mods' options keep "Pokédex" and "3D", and a long type no longer touches the level in the party.
+- **Route 31's Finch waits for you to speak to him.** He battles once you have beaten everyone on Routes 30 and 31, but he spotted you, played the battle tune and walked up just to say so, and with everyone beaten you had to speak to him twice. Now he stands still like the other routes' leaders, and the first talk is enough.
 
 ## 2.0.0 (2026-12-26)
 
