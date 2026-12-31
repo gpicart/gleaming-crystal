@@ -76,6 +76,7 @@ its own of both, so alone it leaves seams, flat houses and spikes on floors.
 | `gleaming_rooms` | Indoors: potted plants, bins and the crib by Polished's own tiles, counters in one piece, the wall over a table, what stays flat |
 | `gleaming_tall` | Furniture two cells tall, by indoor tileset: fridges, dressers, bookcases, machines |
 | `gleaming_things` | The small things Polished adds outdoors: berry trees, mailboxes, lamps, tombs, statues |
+| `gleaming_works` | The bigger ones: Goldenrod Harbor's tower and boats, Olivine's bunting, Cherrygrove Bay's cherry tree, Route 23's galleries |
 | `gleaming_props`, `gleaming_machines` | Trees, palms, pillars, graves, rocks, buoys, Cerulean's fountain (by the name the cart gives its drawn tiles); the Magnet Tunnel's consoles and drills |
 | `gleaming_terraces` | Heights outdoors: stairs, cliffs, bridges, ponds |
 | `gleaming_ramps` | High ground that goes on into a flat map: it slopes down over its last three cells |

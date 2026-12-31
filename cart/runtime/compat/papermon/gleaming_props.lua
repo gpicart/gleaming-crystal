@@ -4,7 +4,7 @@
 -- each thing), so no rule for a tile of Crystal's can meet them.
 local _,module=...
 local Mesh=module("mesh")
-local Props={grave=90040,leafy={berry=true,apricorn=true,cherry=true,oak=true,canopy=true,palm=true,
+local Props={grave=90040,leafy={berry=true,apricorn=true,cherry=true,blossom=true,oak=true,canopy=true,palm=true,
     jungle=true,trunked=true}}
 local rise,slope=Mesh.indoorRise,Mesh.indoorDepth
 local min,max=math.min,math.max

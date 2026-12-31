@@ -6,6 +6,7 @@
 -- Numbers only: no picture is kept here.
 local _,module=...
 local Mesh=module("mesh")
+local Works=module("gleaming_works")
 local Things={}
 local rise,slope=Mesh.indoorRise,Mesh.indoorDepth
 local floor,ceil=math.floor,math.ceil
@@ -107,6 +108,7 @@ function Things.place(f,claim,push)
     local rules=lists[g.ts.base]
     if not rules then return end
     local at=module("gleaming_rooms").reader(g)
+    Works.place(f,at,claim,push)
     for z=0,f.h-1 do
         for x=0,f.w-1 do
             for _,rule in ipairs(rules) do
@@ -133,6 +135,7 @@ local function piece(p,block,foot,b)
 end
 
 function Things.install(props,turned,block)
+    Works.install(props,turned,block,piece)
     function props.thing(p,o)
         for _,b in ipairs(o.shape) do piece(p,block,o.shape.foot,b) end
     end
