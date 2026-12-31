@@ -365,6 +365,13 @@ do
   local c1 = team({ 5 })
   Scaling.trainerParty(cap1, c1, env)
   eq(c1[1].statExp.attack, 0, "Cap's first battle: DIFFICULTY leaves its EVs")
+  -- Nor its levels, on any DIFFICULTY (gpicart's playtest, 2026-12-31).
+  for _, difficulty in ipairs({ "normal", "hard", "ultra" }) do
+    env.settings = { difficulty = difficulty, levelScaling = "all" }
+    local c = team({ 7, 8 })
+    eq(Scaling.trainerParty(cap1, c, env), 0, "Cap's first battle: no raise (" .. difficulty .. ")")
+    eq(c[1].level * 10 + c[2].level, 78, "his two stay at 7 and 8")
+  end
 end
 
 -- B on the team pass: a boss row with moves, evolved, takes new moves; a
