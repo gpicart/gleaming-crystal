@@ -14,6 +14,7 @@ end
 local Papermon = require("cart.runtime.compat.Papermon")
 local Pics = require("cart.runtime.compat.PapermonPics")
 local Venues = require("cart.runtime.compat.PapermonVenues")
+local Fx = require("cart.runtime.compat.PapermonFx")
 local BattleCards = require("cart.runtime.ui.BattleCards")
 local VoxelBattle = require("cart.runtime.compat.VoxelBattle")
 
@@ -238,6 +239,62 @@ eq(venue("WARM_BEACH", "ROUTE", "", { surfing = true }), "sea", "and its sea")
 eq(venue("SHAMOUTI_ISLAND", "TOWN", "", {}), own("SHAMOUTI_ISLAND", "TOWN"), "on land, its own guess")
 eq(venue("FARAWAY_ISLAND_SOUTH", "ISOLATED", "", {}), "route", "an island is not a room")
 eq(venue("VIOLET_GYM", "INDOOR", "", nil), "indoors", "a map it knows is asked to it")
+
+-- ------------------------------------------------------------ the moves' colours
+
+local function range(a, b, c)
+  return ("%.2f %.2f%s"):format(a, b, c == nil and "" or " " .. tostring(c))
+end
+eq(range(Fx.arena(0x1B)), "0.00 0.30", "a negative is a dark arena")
+eq(range(Fx.arena(0xFF)), "0.00 0.30", "and so is an all black one")
+eq(range(Fx.arena(0x00)), "0.75 1.00", "a white flash leaves the arena there")
+eq(range(Fx.arena(0x90)), "0.25 1.00", "a softer one lights it less")
+eq(Fx.veil(0xE4), 0, "no veil on the Pokemon's own colours")
+eq(Fx.veil(0x00), -1, "all white")
+eq(Fx.veil(0xFF), 1, "all black")
+local red = { { 200, 100, 0 } }
+eq(Fx.veiled(red, 0x00)[1][3], 255 * Fx.MON_LIGHT, "a lit Pokemon goes towards white")
+eq(Fx.veiled(red, 0x00)[1][1] < 255, true, "and is not a white cut-out")
+eq(Fx.veiled(red, 0xFF)[1][1], 200 * (1 - Fx.MON_DARK), "a dark one towards black")
+eq(red[1][1], 200, "the palette itself does not change")
+eq(Fx.tinted({ { 0, 0, 0 } }, { { 100, 100, 100 } })[1][1], 100 * Fx.MON_TINT, "a palette of a move goes in halfway")
+
+-- A scene that asks as Papermon's does: the arena's range, then a sprite's.
+local asked
+local function ownRange(byte)
+  if not byte or byte == 0xE4 then return 0, 1, true end
+  return 9, 9, false
+end
+local move = { anim = { bg = { bgp = 0x1B, scx = 0, scy = 0 } } }
+local function ask(state)
+  asked = { bgp = state.anim.bg.bgp, on = Fx.state.on }
+  return range(Fx.range(ownRange, state.anim.bg.bgp))
+end
+eq(Fx.frame(ask, move), "0.00 0.30 false", "the arena goes dark")
+eq(asked.bgp, nil, "with the byte put away from the pictures")
+eq(move.anim.bg.bgp, 0x1B, "and back after")
+eq(Fx.state.on, false, "the frame is over")
+move.anim.bg.bgp = nil
+eq(Fx.frame(ask, move), "0.00 1.00 true", "no flash and no shake: as it is")
+move.anim.bg.scx = 252
+eq(Fx.frame(ask, move), "0.00 1.00 false", "a shake writes the arena's colours again")
+move.anim.bg.bgp = 0x1B
+eq(pcall(Fx.frame, function() error("x", 0) end, move), false, "an error goes on to Papermon")
+eq(move.anim.bg.bgp, 0x1B, "with the byte back")
+eq(Fx.state.on, false, "and the frame over")
+move.exitFadeBgp = function() return 0xF9 end
+eq(Fx.frame(ask, move), "9.00 9.00 false", "the fade at a battle's end is Papermon's")
+
+-- "+" is the light grey that lines a bubble.
+local side = "#+....+#"
+local sheet = picture({ "..####..", ".#++++#.", side, side, side, side, ".#++++#.", "..####.." })
+for y, row in ipairs({ "", "2345", "16", "16", "16", "16", "2345" }) do
+  for x in row:gmatch("%d") do sheet:setPixel(tonumber(x), y - 1, 170 / 255, 170 / 255, 170 / 255, 1) end
+end
+Fx.fillBubbles(sheet)
+eq(select(4, sheet:getPixel(3, 3)), Fx.BUBBLE, "a bubble is filled")
+eq(select(4, sheet:getPixel(0, 0)), 0, "and clear around")
+eq(Fx.bubbles("assets/battle_anim_gfx_rings.png"), nil, "rings stay hollow")
 
 print(("polished_cart_papermon_test: %d/%d"):format(passed, total))
 if passed ~= total then os.exit(1) end

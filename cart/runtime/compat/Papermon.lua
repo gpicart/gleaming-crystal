@@ -4,7 +4,7 @@
 --
 -- Papermon draws its own cards, buttons and message box.  They have no
 -- power, accuracy or category, their icons are Crystal's 251, and their
--- pictures know nothing of Polished's species and forms.  Four things
+-- pictures know nothing of Polished's species and forms.  Five things
 -- change, all in Papermon's own tables, none in its files:
 --
 --   * the HUD: its card module's functions draw ui/BattleCards.lua's pieces
@@ -12,7 +12,8 @@
 --   * on its own cards (CLASSIC), Polished's icon, the form's own, and the
 --     cart's data (PapermonClassic.lua);
 --   * the Pokemon's sizes, gaps and animated sprites (PapermonPics.lua);
---   * the scene of the maps Polished adds (PapermonVenues.lua).
+--   * the scene of the maps Polished adds (PapermonVenues.lua);
+--   * the colours of the moves' flashes and bubbles (PapermonFx.lua).
 --
 -- Papermon exports nothing for battles, so its tables are found as upvalues
 -- of the engine function it replaces (BattleState.drawScene), at the first
@@ -25,6 +26,7 @@ local BattleCards = require(ROOT .. "ui.BattleCards")
 local InfoCards = require(ROOT .. "ui.InfoCards")
 local InfoPanel = require(ROOT .. "battle.InfoPanel")
 local PapermonClassic = require(ROOT .. "compat.PapermonClassic")
+local PapermonFx = require(ROOT .. "compat.PapermonFx")
 local PapermonPics = require(ROOT .. "compat.PapermonPics")
 local PapermonVenues = require(ROOT .. "compat.PapermonVenues")
 local Papermon = {}
@@ -383,6 +385,8 @@ function Papermon.attach()
   Papermon.installSwap(modules.scene)
   local ok, err = pcall(Papermon.installScenes, modules)
   if not ok and st.Log then st.Log.say("papermon: its scenes as they are (%s)", tostring(err)) end
+  ok, err = pcall(PapermonFx.install, modules.scene)
+  if not ok and st.Log then st.Log.say("papermon: its move colours as they are (%s)", tostring(err)) end
   st.attached = true
   if st.Log then st.Log.say("papermon: the cart's battle HUD in its scenes") end
   return true
