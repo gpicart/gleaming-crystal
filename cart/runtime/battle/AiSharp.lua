@@ -47,7 +47,10 @@
 --     the maximum roll while another is alive.
 --
 -- The ai-wild plan (2026-11-15):
---   * PR 1: the replacement after a faint is AiSharp.incoming's pick.
+--   * PR 1: the replacement after a faint is AiSharp.incoming's pick,
+--     among those that win the race if any does; when none does, the one
+--     that comes closest of those that get to act, else the least of them,
+--     so the ace is not thrown in for nothing (AiSharp.keepAce).
 --   * PR 2: the assumed STAB (the types on the screen, a move of each the
 --     player has not shown) counts in the threat for stat moves and the
 --     priority knock-out, not for the switches; a stat-up move is
@@ -716,8 +719,56 @@ function AiSharp.worthSwitch(row, current)
   return row.resist < current.resist or row.score > current.score
 end
 
--- The replacement after a faint (ai-wild plan, PR 1): on Hard the
--- incoming rules above, nil elsewhere (Polished's GetSwitchScores pick).
+-- How a bench Pokemon that comes in for free fares against the player's:
+-- the hits it needs and the hits it takes (shown and assumed moves, maximum
+-- roll), and who is faster.  `wins`: it knocks out first.
+function AiSharp.raceRow(Ai, b, mon, index)
+  local best, threat = AiSharp.bestHit(Ai, b, mon), AiSharp.threat(Ai, b, mon, true)
+  local row = { index = index, level = mon.level or 0, best = best, share = threat / math.max(1, hp(mon)) }
+  row.deals = best > 0 and math.ceil(hp(b.player) / best) or math.huge
+  row.takes = threat > 0 and math.ceil(hp(mon) / threat) or math.huge
+  row.first = ((mon.stats and mon.stats.speed) or 0) > b:effectiveSpeed(b.player)
+  row.wins = row.deals < row.takes or (row.first and row.deals == row.takes and best > 0)
+  row.acts = best > 0 and (row.first or row.takes >= 2)
+  -- The hits it is short of winning, half a hit more when it moves second.
+  row.short = row.deals - row.takes + (row.first and 0 or 0.5)
+  return row
+end
+
+-- With no Pokemon on the bench that wins: the one closest to it among those
+-- that get to act, then the one hurt least; with none of those either, the
+-- lowest level, then the party's order (a trainer's ace is last and
+-- highest).
+function AiSharp.keepAce(rows)
+  local pick
+  for _, r in ipairs(rows) do
+    if r.acts and (not pick or r.short < pick.short or (r.short == pick.short and r.share < pick.share)) then
+      pick = r
+    end
+  end
+  if pick then return pick.index end
+  for _, r in ipairs(rows) do
+    if not pick or r.level < pick.level then pick = r end
+  end
+  return pick and pick.index or nil
+end
+
+-- The bench by the race: AiSharp.incoming among the winners, else keepAce.
+function AiSharp.raceReplacement(Ai, b)
+  local rows, wins = {}, {}
+  for i, mon in ipairs(b.enemyParty or {}) do
+    if i ~= b.enemyIndex and alive(mon) then
+      local row = AiSharp.raceRow(Ai, b, mon, i)
+      rows[#rows + 1] = row
+      if row.wins then wins[mon] = true end
+    end
+  end
+  if next(wins) then return (AiSharp.incoming(Ai, b, function(mon) return wins[mon] end)) end
+  return AiSharp.keepAce(rows)
+end
+
+-- The replacement after a faint (ai-wild plan, PR 1): on Hard the race
+-- above, nil elsewhere (Polished's GetSwitchScores pick).
 function AiSharp.replacement(Ai, b)
   if not AiSharp.active(b) then return nil end
   -- A boosted player Pokemon: one that takes the race over first.
@@ -725,6 +776,7 @@ function AiSharp.replacement(Ai, b)
   if AiSharp.raceBoost(b) >= 2 and hp(b.player) > 0 then
     pick = AiSharp.incoming(Ai, b, function(mon) return AiSharp.raceAnswer(Ai, b, mon, true) end)
   end
+  if not pick and hp(b.player) > 0 then pick = AiSharp.raceReplacement(Ai, b) end
   pick = pick or AiSharp.incoming(Ai, b)
   if pick then st.stats.replacements = (st.stats.replacements or 0) + 1 end
   return pick

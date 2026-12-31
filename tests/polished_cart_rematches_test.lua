@@ -97,6 +97,24 @@ check(#list == 0 and not any, "Ditto: none")
 check(#E.offer(data, { species = "EGG", isEgg = true }) == 0, "an egg: none")
 eq(E.PRICE, 3000, "¥3,000 a move")
 
+-- The badges cap an attack's power; a status move is always there.
+data.moves = { CRUNCH = { power = 80 }, AQUA_JET = { power = 40 }, DRAGON_DANCE = { power = 0 },
+  OUTRAGE = { power = 120 }, TRIPLE_AXEL = { power = 20 } }
+data.pokemon.DRATINI = { name = "Dratini", eggMoves = { "OUTRAGE", "TRIPLE_AXEL", "AQUA_JET", "DRAGON_DANCE" } }
+local function badges(count)
+  local set = {}
+  for i = 1, count do set[i] = true end
+  return { player = { badges = set } }
+end
+eq(E.cap(badges(4)), 60, "four badges: 60")
+eq(E.cap(badges(5)), 80, "five: 80")
+eq(E.cap(badges(8)), math.huge, "eight: anything")
+local strong, _
+list, _, strong = E.offer(data, { species = "DRATINI", moves = {} }, 60)
+eq(table.concat(list, " "), "AQUA_JET DRAGON_DANCE", "below five badges")
+eq(strong, 2, "Outrage and Triple Axel (three kicks) left out")
+eq(#E.offer(data, { species = "DRATINI", moves = {} }, math.huge), 4, "with eight, all")
+
 local function talk(opts)
   local shown = {}
   -- The party answers opts.pick once (or each of opts.picks), then B.
@@ -114,6 +132,7 @@ local function talk(opts)
   local env = {
     data = function() return data end,
     money = function() return opts.money or 10000 end,
+    save = opts.badges and function() return badges(opts.badges) end or nil,
     pay = function(n2) paid = paid + n2 end,
     name = function(m) return data.pokemon[m.species] and data.pokemon[m.species].name or m.species end,
     teach = function(_, moves, done2)
@@ -136,6 +155,21 @@ local function talk(opts)
   return shown[#shown] or "", paid, outcome, offered, shown, selects
 end
 local T = E.TEXT
+do
+  local _, _, answer, few = talk({ pick = { species = "DRATINI", moves = {} }, learn = true, badges = 0 })
+  eq(answer, "taught", "taught with no badges")
+  eq(#few, 2, "only what the badges allow")
+  local mon = { species = "DRATINI", moves = { { id = "AQUA_JET" }, { id = "DRAGON_DANCE" } } }
+  local line, cost, refused, none, said = talk({ pick = mon, badges = 0 })
+  eq(refused, "strong", "the rest need more badges")
+  eq(cost, 0, "nothing paid")
+  eq(none, nil, "no list")
+  check(table.concat(said, " "):find("more Badges", 1, true) and line == T.bye, "she says so")
+  for _, key in ipairs({ "hello", "strong" }) do
+    local filled = T[key]:gsub("{STRBUF}", "FERALIGATR"):gsub("{PRICE}", "3,000")
+    eq(#Rivals.lineErrors(filled), 0, key .. ": 18 glyphs a line")
+  end
+end
 local last, paid, outcome, offered = talk({ pick = { species = "TOTODILE", moves = {} }, learn = true })
 eq(outcome, "taught", "taught")
 eq(paid, 3000, "¥3,000 taken")

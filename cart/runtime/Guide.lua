@@ -311,7 +311,8 @@ Guide.ENTRIES = {
       "stat for a Bottle Cap and sells Ability Capsules and Patches, and Mr. Efficient sets EVs.",
     where = "Goldenrod City.", opens = "Always. The last two only with Casual." },
   { cat = "Places", title = "Egg-move tutor", module = "EggTutor",
-    text = "The Day-Care couple's daughter teaches an egg move for ¥3,000, half with Casual.",
+    text = "The Day-Care couple's daughter teaches an egg move for ¥3,000, half with Casual. " ..
+      "Stronger attacks need five and eight badges.",
     where = "The Day-Care on Route 34.", opens = "Always." },
   { cat = "Places", title = "Tree Mallet", module = "TreeMallet", fn = "has",
     text = "A key item that shakes Headbutt trees without a Pokémon that knows Headbutt."

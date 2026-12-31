@@ -40,7 +40,9 @@
 --     the stat matters (Attack against a physical attacker, Sp. Atk against
 --     a special one, Defense or Sp. Def on the side of the user's best
 --     attack, Speed against a faster player); +2 otherwise.  Accuracy and
---     evasion drops keep Polished's rule.  PUNISH's exemption comes first.
+--     evasion drops keep Polished's rule until the stat is at -2; from there
+--     they are dismissed while an attack does damage (no Flash turn after
+--     turn).  PUNISH's exemption comes first.
 --   * defensive(cart, entry): a Defense-only or Sp. Def-only boost passes
 --     AiSharp.setup only when the player's strongest threat is on that
 --     side.
@@ -63,13 +65,18 @@ AiValue.DOWN_FLOOR = -2
 AiValue.HAZARD_TARGETS = 3
 
 -- The stat a status stat-down lowers (the race reads these; accuracy and
--- evasion keep Polished's rule).
+-- evasion have SPENT_STATS).
 AiValue.DOWN_STATS = {
   EFFECT_ATTACK_DOWN = "attack", EFFECT_ATTACK_DOWN_2 = "attack",
   EFFECT_DEFENSE_DOWN = "defense", EFFECT_DEFENSE_DOWN_2 = "defense",
   EFFECT_SPEED_DOWN = "speed", EFFECT_SPEED_DOWN_2 = "speed",
   EFFECT_SP_ATK_DOWN = "specialAttack", EFFECT_SP_ATK_DOWN_2 = "specialAttack",
   EFFECT_SP_DEF_DOWN = "specialDefense", EFFECT_SP_DEF_DOWN_2 = "specialDefense",
+}
+-- The drops that only keep Polished's rule down to DOWN_FLOOR.
+AiValue.SPENT_STATS = {
+  EFFECT_ACCURACY_DOWN = "accuracy", EFFECT_ACCURACY_DOWN_2 = "accuracy",
+  EFFECT_EVASION_DOWN = "evasion", EFFECT_EVASION_DOWN_2 = "evasion",
 }
 -- Boosts that only raise a defence.
 AiValue.DEFENSIVE = {
@@ -225,16 +232,28 @@ function AiValue.score(Ai, cart, entry, score)
   return score + d
 end
 
+local function playerStage(b, stat)
+  local stages = (b.stages and b.stages[b.sideOf and b:sideOf(b.player) or "player"]) or {}
+  return stages[stat] or 0
+end
+
+-- An accuracy or evasion drop that has done what it can: the stat is at
+-- DOWN_FLOOR already and an attack does damage.
+function AiValue.spentDrop(cart, entry)
+  local stat = AiValue.SPENT_STATS[entry.def.effect]
+  return stat ~= nil and playerStage(cart.b, stat) <= AiValue.DOWN_FLOOR and (cart.best or 0) > 0
+end
+
 -- AI_Setup's "down" arm on Hard (Ai.value.down): the change, or nil to
 -- keep Polished's rule.
 function AiValue.down(cart, entry)
   local Ai = st.Ai
   if not (Ai and cart and entry and entry.def and AiValue.active(cart.b)) then return nil end
+  if AiValue.spentDrop(cart, entry) then return Ai.DISMISS end
   local stat = AiValue.DOWN_STATS[entry.def.effect]
   if not stat then return nil end
   local b = cart.b
   local f = AiValue.facts(Ai, cart)
-  local stages = (b.stages and b.stages[b.sideOf and b:sideOf(b.player) or "player"]) or {}
   local matters
   if stat == "attack" then matters = not f.special
   elseif stat == "specialAttack" then matters = f.special
@@ -245,7 +264,7 @@ function AiValue.down(cart, entry)
     matters = (stat == "defense" and side == "physical") or (stat == "specialDefense" and side == "special")
   end
   st.stats.down = st.stats.down + 1
-  if matters and f.taken >= 3 and f.toKo > 2 and (stages[stat] or 0) > AiValue.DOWN_FLOOR then
+  if matters and f.taken >= 3 and f.toKo > 2 and playerStage(b, stat) > AiValue.DOWN_FLOOR then
     return AiValue.DOWN_YES
   end
   return AiValue.DOWN_NO

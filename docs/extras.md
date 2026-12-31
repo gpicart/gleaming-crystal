@@ -208,7 +208,7 @@ Every ten in the chain also give one more try at the shiny roll (the ROM's own o
 
 ## The daily outbreak
 
-Every day one route has a Pokemon that does not live there, in the grass's third slot (one encounter in five), all day. The route and the species follow from the day and your trainer ID, so a reload does not change them and two players see different ones. Johto's routes until the Hall of Fame, then Kanto's too; the Orange Islands never. The species can be any one met in the wild somewhere in the game, except the legendaries, Unown and the babies. Professor Oak's Pokemon Talk on the radio tells it the first time you listen that day ("X may be seen around ROUTE N"), the DexNav marks its row with `!` and names it on the last row, and AGENDA lists it once Oak has told it. With the randomizer on Wild, the outbreak's species is swapped like any wild one.
+Every day one route has a Pokemon that does not live there, in the grass's third slot (one encounter in five), all day. The route and the species follow from the day and your trainer ID, so a reload does not change them and two players see different ones. Johto's routes until the Hall of Fame, then Kanto's too; the Orange Islands never. The species can be any one met in the wild somewhere in the game, except the legendaries, Unown and the babies, and it has to fit the route's level: no Pokemon that only evolves later (an Arbok at level 3), and none first met more than ten levels above. The badges you had when the day began count, so winning one does not change the day's outbreak. Professor Oak's Pokemon Talk on the radio tells it the first time you listen that day ("X may be seen around ROUTE N"), the DexNav marks its row with `!` and names it on the last row, and AGENDA lists it once Oak has told it. With the randomizer on Wild, the outbreak's species is swapped like any wild one.
 
 ## The challenges
 
@@ -224,7 +224,7 @@ Monotype, Solo, No Items and Inverse can be played with NUZLOCKE and LEVEL CAP t
 
 ## The egg-move tutor
 
-The Day-Care couple's daughter, in their house on Route 34, teaches a Pokemon in your party one of the egg moves its species can inherit, for ¥3,000 a move. B on the move list goes back to choosing a Pokemon; the money is taken only when a move is learned.
+The Day-Care couple's daughter, in their house on Route 34, teaches a Pokemon in your party one of the egg moves its species can inherit, for ¥3,000 a move. An attack's power goes by your badges: up to 60 with fewer than five, up to 80 with fewer than eight, any with eight; status moves are always there. The Tutor Master in your house keeps the same rule. B on the move list goes back to choosing a Pokemon; the money is taken only when a move is learned.
 
 ## New TMs and move tutors
 

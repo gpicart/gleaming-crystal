@@ -75,6 +75,57 @@ check(differs, "another trainer ID, other outbreaks")
 check(Outbreaks.hash(1, 2) ~= Outbreaks.hash(2, 1), "the hash depends on the order")
 check(Outbreaks.hash(139, 65535) < 2147483648, "the hash stays below 2^31")
 
+-- ------------------------------------------------------------ the levels
+do
+  local function row(level)
+    local list = {}
+    for i = 1, 7 do list[i] = { species = "PIDGEY", level = level } end
+    return { slots = { MORN = list, DAY = list, NITE = list } }
+  end
+  local wild = {
+    regions = { ROUTE_29 = "JOHTO", CAVE = "JOHTO" }, badgeBaseLevels = { [0] = 5, [8] = 40 },
+    grass = { ROUTE_29 = row(3), CAVE = { slots = { DAY = {
+      { species = "EKANS", level = 6 }, { species = "ARBOK", level = 6 }, { species = "VILEPLUME", level = 30 },
+      { species = "ONIX", level = 178 }, { species = "RATICATE", level = 4 } } } } },
+  }
+  local function mon(into, method, level)
+    local evolutions = into and { { into = into, method = method, level = level } } or {}
+    return { eggGroups = { "EGG_GROUND" }, evolutions = evolutions }
+  end
+  local dex = { PIDGEY = mon(), EKANS = mon("ARBOK", "EVOLVE_LEVEL", 22), ARBOK = mon(), VILEPLUME = mon(),
+    ODDISH = mon("GLOOM", "EVOLVE_LEVEL", 21), GLOOM = mon("VILEPLUME", "EVOLVE_ITEM"), ONIX = mon(),
+    RATTATA = mon("RATICATE", "EVOLVE_LEVEL", 20), RATICATE = mon() }
+  local p = Outbreaks.build(wild, dex)
+  eq(p.levels.reach.ARBOK, 22, "Arbok from 22")
+  eq(p.levels.reach.VILEPLUME, 21, "a stone keeps the pre-evolution's level")
+  local function met(level, badges)
+    local list = row(level)
+    p.slot.ROUTE_29 = { list.slots.DAY[3].level }
+    local seen = {}
+    for day = 0, 199 do
+      local o = Outbreaks.pick(p, day, 1, false, badges)
+      if o then seen[o.species] = true end
+    end
+    local names = {}
+    for s in pairs(seen) do names[#names + 1] = s end
+    table.sort(names)
+    return table.concat(names, " ")
+  end
+  eq(met(3, 0), "EKANS ONIX", "level 3: nothing evolved, nothing from the deep caves")
+  eq(met(25, 0), "ARBOK EKANS ONIX RATICATE VILEPLUME", "level 25: all of them")
+  eq(met(3, 8), "EKANS", "Onix's level follows the badges")
+  eq(met(178, 8), "ARBOK EKANS ONIX RATICATE VILEPLUME", "and so does the route's")
+end
+
+-- A badge won today counts tomorrow.
+do
+  local save = { player = { id = 1, badges = { true, true } } }
+  eq(Outbreaks.badges(save, 5), 2, "the day's badges")
+  save.player.badges[3] = true
+  eq(Outbreaks.badges(save, 5), 2, "a badge won today")
+  eq(Outbreaks.badges(save, 6), 3, "counts tomorrow")
+end
+
 -- ------------------------------------------------------------ the write
 local live = { ROUTE_29 = grassRow({ "PIDGEY", "SENTRET", "PIDGEY", "SENTRET", "RATTATA", "HOPPIP", "HOPPIP" }) }
 local original = live.ROUTE_29.slots.DAY[3]
