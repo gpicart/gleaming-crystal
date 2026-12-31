@@ -1,30 +1,45 @@
 -- Polished's dual map connections (data/maps/dual_connections.asm).
 --
--- Route 35 Coast South's north edge touches two maps: Olivine City on the
--- west and Route 35 Coast North on the east.  Its map header can name only
--- one north neighbour, so Polished names OLIVINE_CITY_ROUTE_35_COAST_DUAL, a
--- 26x3 map that only draws the seam, and EnterMapConnection
+-- Three map edges touch two maps each.  A map header can name only one
+-- neighbour per edge, so Polished names a filler map that only draws the seam
+-- (OLIVINE_CITY_ROUTE_35_COAST_DUAL, ROUTE_14_LUCKY_ISLAND_DUAL,
+-- CHERRYGROVE_TRAIN_TRACK), and EnterMapConnection
 -- (engine/overworld/warp_connection.asm) swaps in the real neighbour when the
--- player steps across: [wXCoord] < 30 goes to Olivine City (offset -7), the
--- rest to Route 35 Coast North (offset 15).
+-- player steps across, by their column or row against a split.
 --
--- The engine's World:tryConnection reads the header alone, so walking north
--- off Coast South landed the player on the 3-block seam map, whose border
--- block is water: the ground the player had just left "turned into water".
--- The cart picks the neighbour the same way the ROM does, for the crossing
--- only; the seam map stays the north neighbour the screen draws.
+-- The engine's World:tryConnection reads the header alone, so the player
+-- landed on the filler map, a few cells deep with nothing beyond: north of
+-- Route 35 Coast South the ground "turned into water", and surfing east from
+-- Cherrygrove Bay stopped short of Cherrygrove City's beach.  The cart picks
+-- the neighbour the same way the ROM does, for the crossing only; the filler
+-- stays the neighbour the screen draws.
 local Patch = require((debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or "cart/runtime")
   :gsub("^%./", ""):gsub("[/\\]", ".") .. ".Patch")
 local DualConnections = {}
 
 -- map id -> header direction -> { split, lesser, greater }; split is the
 -- cell column (wXCoord) for north/south, the cell row (wYCoord) for east/west.
+-- These are all the rows of the ROM's DualMapConnections.
 DualConnections.TABLE = {
   ROUTE_35_COAST_SOUTH = {
     north = {
       split = 30,
       lesser = { mapId = "OLIVINE_CITY", offset = -7 },
       greater = { mapId = "ROUTE_35_COAST_NORTH", offset = 15 },
+    },
+  },
+  ROUTE_13 = {
+    south = {
+      split = 18,
+      lesser = { mapId = "ROUTE_14", offset = 0 },
+      greater = { mapId = "LUCKY_ISLAND", offset = 9 },
+    },
+  },
+  CHERRYGROVE_BAY = {
+    east = {
+      split = 30,
+      lesser = { mapId = "CHERRYGROVE_TRAIN_TRACK", offset = 0 },
+      greater = { mapId = "CHERRYGROVE_CITY", offset = 15 },
     },
   },
 }
@@ -97,7 +112,7 @@ function DualConnections.apply(Log)
       return across(self, map, cx, cy)
     end)
   end)
-  if Log then Log.say("dual connections: Route 35 Coast South's north edge to Olivine or Coast North") end
+  if Log then Log.say("dual connections: Route 35 Coast South, Route 13 and Cherrygrove Bay") end
 end
 
 return DualConnections

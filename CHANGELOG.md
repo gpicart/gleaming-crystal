@@ -19,6 +19,7 @@ The mod's version is the one in `cart/manifest.json`, which the launcher reads a
 - **The egg-move tutor goes by your badges.** The Day-Care couple's daughter, and the Tutor Master in your house, teach attacks of up to 60 power with fewer than five badges, up to 80 with fewer than eight, and any with eight. Status moves are always there.
 - **Route 31's Finch waits for you to speak to him.** He battles once you have beaten everyone on Routes 30 and 31, but he spotted you, played the battle tune and walked up just to say so, and with everyone beaten you had to speak to him twice. Now he stands still like the other routes' leaders, and the first talk is enough.
 - **Tested on gen1recomp v0.4.21 to v0.4.31**: none of them breaks the engine code the mod patches, and the game was played on v0.4.31, so the log no longer says they were not tested. From v0.4.23 on, the engine's new TAP TO MOVE, on by default, walks to where you click the map; it works here too, and OPTIONS turns it off.
+- **You can surf from Cherrygrove Bay to Cherrygrove City.** An invisible wall stopped you just short of the beach. South of Route 13 the game also took you to a map that is only scenery, and now you arrive at Route 14 or Lucky Island.
 
 ## 2.0.0 (2026-12-26)
 
