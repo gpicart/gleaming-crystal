@@ -1,6 +1,6 @@
 # Plan: bring a 1.x save into Gleaming 2.0
 
-Status: approved by the owner on 2026-12-31 (PR 40). PR 1, the converter, is done (PR 41), and so is PR 2, the menu (`cart/runtime/OldSaves.lua`, `ui/OldSavesView.lua`; run for real by `cart/tests/drivers/bringsave.lua`).
+Status: approved by the owner on 2026-12-31 (PR 40) and done: PR 1, the converter (PR 41); PR 2, the menu (PR 44: `cart/runtime/OldSaves.lua`, `ui/OldSavesView.lua`, run for real by `cart/tests/drivers/bringsave.lua`); PR 3, playing on (see "Playing on" below).
 
 Gleaming 2.0 refused a 1.x save: CONTINUE said it needs a new game. This plan lets the player choose, inside the game, between two ways of going on:
 
@@ -32,7 +32,7 @@ A throwaway converter with those rules, on 2.0 with the 3.3.0 ROM:
 - The owner's own save with 16 badges: 208 of 208 Pokemon, every name known to 3.3.0, nothing dropped on load. The player walked out of a Pokemon Center, and the house kept its decoration.
 - The 16 old saves of `tests/fixtures/old_saves/`, from one badge to after Red: all load, keep their Pokemon and walk out of a Center.
 
-Not tried yet: going on with the story from a converted save, battles, talking to people, the phone, and saving and loading again. PR 3 is for that.
+Going on with the story from a converted save was left for PR 3.
 
 ## How it works for the player
 
@@ -50,6 +50,28 @@ Not tried yet: going on with the story from a converted save, battles, talking t
 1. **The converter.** `cart/runtime/SaveUpgrade.lua`: a pure function from a 1.x table to a 2.0 one, with its tables of flags and map names in a file of their own, and the part that takes only the Pokemon. A suite runs it on the 16 old saves and checks flag by flag against the patcher's rules. Nothing in the game calls it yet.
 2. **The menu.** The title row, the list, the question, the new slot with a playthrough id of its own (so its autosaves do not mix with the old ones), and the Pokemon placed in the PC of a new game. A picture of the screens goes to the owner before the code. Docs: CHANGELOG, `docs/install.md`, README credits.
 3. **Playing on.** Drivers that go on from converted saves at one, three, six and eight badges and after the League: story scenes, gym, phone, house, Cap and Laser, a battle, save and load. What they find is fixed here.
+
+## Playing on
+
+`cart/tests/drivers/oldsaves.lua` with `OLD_SAVES_CHAIN=1` converts six of the old saves and leaves each one where a story driver starts; its header has the two commands. EXTRAS and ANNOUNCE were on. Nothing had to be fixed in the converter.
+
+| Old save | Badges | Segments played from it |
+| --- | --- | --- |
+| `phase11-early` | 1 | `azalea` (with Cap and Laser's scene), `goldenrod` (the Day-Care, Whitney) |
+| `phase30-late` | 3 | `ecruteak`, `morty`, `olivine`, `cianwood` (Chuck) |
+| `phase32-house` | 6 | `mahogany`, `hideout` (the Rockets, Pryce), `radiotower` |
+| `phase32-league` | 8 | `league` (the Elite Four, the Hall of Fame), `vermilion`, `cerulean`, `shamouti` |
+| `phase32-red` | 16 | `silver` (Oak, Kukui, Red) |
+| `phase32-extras` | 16 | `heist` |
+
+Two runs did not pass at first, and neither was the converter's:
+
+- `azalea` lost a trainer battle on Route 33 with seed 1 and passes with seed 2, the rule `tools/longrun.sh` already follows.
+- `cerulean` stops with EXTRAS on: Laser appears on Route 5, beats the driver's party, and the driver does not find its way after the blackout. It passes with EXTRAS off.
+
+The owner's 16-badge save was also converted again: 208 of 208 Pokemon, ten places entered (the player's house among them), saved and loaded with nothing lost. Phone calls came in during the segments, such as Irwin's in `cerulean`.
+
+Not tried: 2.0 as a cartridge in the real launcher. Its slots are only covered by the suite.
 
 ## Decisions
 

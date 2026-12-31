@@ -3,12 +3,24 @@
 --   POLISHED_ROM=<rom> tools/cart_run.sh cart/tests/drivers/oldsaves.lua
 --
 -- Three of tests/fixtures/old_saves/ (the oldest, one from the middle and
--- the newest late save) and phase 32's deepest (phase 33), each read the way the game reads a save file
--- (decode, migrate, normalize, validate: nothing may be quarantined) and
--- continued; then a few steps, and START's Pokémon, Bag and the cart's own
--- rows opened and closed.  The unit test (tests/polished_old_saves_test.lua)
--- checks every fixture without LOVE; this one checks that the game runs on
--- them.
+-- the newest late save) and phase 32's deepest (phase 33), each read the way
+-- the game reads a save file (decode, migrate, normalize, validate: nothing
+-- may be quarantined), brought to 2.0 as the main menu brings one
+-- (SaveUpgrade.lua) and continued; then a few steps, and START's Pokémon,
+-- Bag and the cart's own rows opened and closed.  The unit test
+-- (tests/polished_old_saves_test.lua) checks every fixture without LOVE;
+-- this one checks that the game runs on them.
+--
+-- With OLD_SAVES_CHAIN=1 it brings the six of CHAIN instead, reads what the
+-- game says on their first steps (the achievements a save already earned)
+-- and leaves each as `<segment>-start.save` in CHECKPOINT_DIR, for the story
+-- drivers to play on from (docs/dev/old-saves-plan.md, "Playing on"):
+--
+--   OLD_SAVES_CHAIN=1 DRIVER_EXTRAS=on DRIVER_ANNOUNCE=on CHECKPOINT_DIR=<dir> \
+--     tools/cart_run.sh cart/tests/drivers/oldsaves.lua
+--   DRIVER_CHAIN=1 CHAIN_RESUME=1 CHAIN_NEXT=<next> DRIVER_EXTRAS=on \
+--     DRIVER_ANNOUNCE=on CHECKPOINT_DIR=<dir> \
+--     tools/cart_run.sh cart/tests/drivers/<segment>.lua
 local L = dofile(os.getenv("POLISHED_CART_DIR") .. "/tests/drivers/lib.lua")
 local W = dofile(os.getenv("POLISHED_CART_DIR") .. "/tests/drivers/walking.lua")(L)
 
@@ -29,6 +41,11 @@ end
 -- and phase 32's deepest save (phase 33, PR 3: the extras' last, with
 -- sixteen badges, the house, the cup and the facilities).
 local DEEP = "phase32-extras"
+-- { fixture, the story segment (tools/longrun.sh) that goes on from it }.
+local CHAIN = {
+  { "phase11-early", "azalea" }, { "phase30-late", "ecruteak" }, { "phase32-house", "mahogany" },
+  { "phase32-league", "league" }, { "phase32-red", "silver" }, { "phase32-extras", "heist" },
+}
 local function pick(all)
   local late, deep = {}, nil
   for _, f in ipairs(all) do
@@ -44,8 +61,53 @@ end
 
 local function runtimeModule(name)
   for key, value in pairs(package.loaded) do
-    if type(key) == "string" and key:sub(-#name - 1) == "." .. name and type(value) == "table" then return value, key end
+    if type(key) == "string" and type(value) == "table" and key:sub(-#name - 1) == "." .. name then
+      return value, key
+    end
   end
+end
+
+-- The fixture as the main menu would bring it.
+local function bring(name)
+  local f = assert(io.open(DIR .. "/" .. name .. ".save", "r"))
+  local raw = f:read("*a")
+  f:close()
+  local Save = require("src.core.gen2.Save")
+  local data = require("src.core.SaveSerializer").decode(raw)
+  L.check(type(data) == "table", "%s decodes", name)
+  Save.migrate(data)
+  Save.normalize(data)
+  L.check(Save.emptyReport(Save.validate(data)), "%s: nothing quarantined on load", name)
+  local new, why = runtimeModule("runtime.SaveUpgrade").whole(data)
+  L.check(new, "%s comes into 2.0 (%s)", name, tostring(why))
+  return new
+end
+
+-- A on every text until the world has been quiet for two seconds.
+local function readOn(game)
+  local quiet = 0
+  for _ = 1, 4000 do
+    if game.stack:top() or game.world:busy() then
+      L.U.tap(game, "a")
+      quiet = 0
+    else
+      quiet = quiet + 1
+    end
+    if quiet > 120 then return true end
+    L.U.wait(1)
+  end
+  return false
+end
+
+local function chain(game)
+  for _, row in ipairs(CHAIN) do
+    local name, segment = row[1], row[2]
+    game:continueGame(bring(name))
+    L.U.wait(60)
+    L.check(readOn(game), "%s: on %s, quiet", name, tostring((W.where(game.world))))
+    L.saveCheckpoint(game, segment .. "-start")
+  end
+  L.pass("%d old saves ready to play on, in %s", #CHAIN, L.checkpoints)
 end
 
 -- What only a deep save fills: COMPLETION's rows (the Hall of Fame, Red,
@@ -69,22 +131,14 @@ end
 return function(game)
   L.open("oldsaves")
   L.U.wait(30)
-  local SaveSerializer = require("src.core.SaveSerializer")
-  local Save = require("src.core.gen2.Save")
+  if os.getenv("OLD_SAVES_CHAIN") == "1" then return chain(game) end
   local function top() return game.stack:top() end
   local all = fixtures()
   L.check(#all >= 6, "six or more old saves (%d)", #all)
   local played = {}
   for _, path in ipairs(pick(all)) do
     local name = path:match("([^/]+)%.save$")
-    local f = io.open(path, "r")
-    local raw = f and f:read("*a")
-    if f then f:close() end
-    local data = raw and SaveSerializer.decode(raw)
-    L.check(type(data) == "table", "%s decodes", name)
-    Save.migrate(data); Save.normalize(data)
-    local report = Save.validate(data)
-    L.check(Save.emptyReport(report), "%s: nothing quarantined on load", name)
+    local data = bring(name)
     game:continueGame(data)
     L.U.wait(60)
     W.settle(game.world)
