@@ -1,6 +1,6 @@
 # Plan: bring a 1.x save into Gleaming 2.0
 
-Status: proposed on 2026-12-31, waiting for approval. No code yet.
+Status: approved by the owner on 2026-12-31 (PR 40). PR 1, the converter, is done; nothing in the game calls it yet.
 
 Gleaming 2.0 refuses a 1.x save today: CONTINUE says it needs a new game. This plan lets the player choose, inside the game, between two ways of going on:
 
@@ -41,7 +41,7 @@ Not tried yet: going on with the story from a converted save, battles, talking t
 3. The game asks what to bring: **Whole save** or **Only Pokemon**.
 4. CONTINUE on a 1.x save opens the same question instead of the notice.
 
-**Whole save** starts in a Pokemon Center: the one of the last town where the player healed when 3.3.0 still has it, otherwise Violet City's. There is no need to save anywhere first. What belongs to the day (wanderer, alpha, heist) is drawn again.
+**Whole save** starts in a Pokemon Center: the one of the last town where the player healed. A save that never healed in one starts in the player's bedroom. There is no need to save anywhere first. What belongs to the day (wanderer, alpha, heist) is drawn again.
 
 **Only Pokemon** starts a new game. The team, the boxes and the Pokemon in both Day-Cares wait in the PC with their level, moves, held item, nature and IVs. The new game has its own trainer ID, so they count as traded and follow the badge rule for obeying. If they do not all fit in the 20 boxes, the game says so before it starts and brings nothing. Badges, story, bag, house and records stay behind.
 
@@ -51,7 +51,7 @@ Not tried yet: going on with the story from a converted save, battles, talking t
 2. **The menu.** The title row, the list, the question, the new slot with a playthrough id of its own (so its autosaves do not mix with the old ones), and the Pokemon placed in the PC of a new game. A picture of the screens goes to the owner before the code. Docs: CHANGELOG, `docs/install.md`, README credits.
 3. **Playing on.** Drivers that go on from converted saves at one, three, six and eight badges and after the League: story scenes, gym, phone, house, Cap and Laser, a battle, save and load. What they find is fixed here.
 
-## Decisions to confirm
+## Decisions
 
 - Both ways are offered, and the whole save is the first row.
 - "Only Pokemon" gives them from the start, at their own level. A level 80 team makes the start of the story easy; the badge rule is the only brake.
