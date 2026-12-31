@@ -76,6 +76,7 @@ coding:
 - [Plan: Mt. Silver in 3D and the battle with Red](mt-silver-epic-plan.md)
 - [Plan: the naming screen, redesigned](naming-plan.md)
 - [Plan: a second wave of new moves](new-moves-wave2-plan.md)
+- [Plan: bring a 1.x save into Gleaming 2.0](old-saves-plan.md)
 - [Plan: the OPTIONS screens, redesigned](options-plan.md)
 - [Plan: the three treasures, Melody and Drake on the Orange Islands](orange-treasures-plan.md)
 - [Plan: the party menu and the summary, redesigned](party-summary-plan.md)
