@@ -15,12 +15,15 @@ local function flips(attr)
     return attr and (attr.xFlip and 1 or 0)+(attr.yFlip and 2 or 0) or 0
 end
 
+-- Tiles the cart draws itself have no place on Polished's sheet, only a name.
+local named={["kfountain:1:1"]=90052}
 local function build(ts)
     local sheet=module("gleaming_tiles")[ts.base]
     if not sheet then return false end
     local tiles,attrs={},ts.tileAttrs or {}
     for i,source in ipairs(ts.sources) do
-        tiles[i-1]=sheet.tiles[source*4+flips(attrs[i])] or unknown+i-1
+        local art=ts.artNames and ts.artNames[i]
+        tiles[i-1]=art and named[art] or sheet.tiles[source*4+flips(attrs[i])] or unknown+i-1
     end
     return {name=sheet.name,id=sheet.id,tiles=tiles}
 end

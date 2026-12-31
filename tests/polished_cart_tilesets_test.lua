@@ -332,8 +332,8 @@ eq(MapPalettes.objectSet(polished, "NITE")[1][1][1], 200, "a missing period fall
 
 -- ------------------------------------------------- redrawn tiles (2026-12-02)
 
--- Cerulean's and Celadon's fountain: the cart draws over Polished's six
--- tiles wherever a TILESET_KANTO block holds them, and moves them.
+-- Cerulean's fountain: the cart draws over Polished's six tiles wherever a
+-- TILESET_KANTO_NORTH block holds them, and moves them.
 local TownArt = dofile("cart/runtime/TownArt.lua")
 for _, frame in ipairs(TownArt.KANTO_FOUNTAIN) do
   eq(#frame, 16, "a fountain frame is 16 rows")
@@ -341,24 +341,24 @@ for _, frame in ipairs(TownArt.KANTO_FOUNTAIN) do
   for _, line in ipairs(frame) do ok = ok and #line == 24 and line:match("^[0-3]+$") ~= nil end
   check(ok, "each row 24 shades")
 end
-local picks = Tilesets.REDRAWN.TILESET_KANTO
-eq(picks[0x6b].name, "kfountain:1:1", "the top left tile is named for its 3D model")
-eq(picks[0x7d].name, "kfountain:2:3", "and the bottom right")
-eq(#picks[0x6c].anim, 8, "a row per timer value")
-check(picks[0x6c].anim[1][1] ~= picks[0x6c].anim[2][1] or picks[0x6c].anim[1][2] ~= picks[0x6c].anim[2][2],
+local picks = Tilesets.REDRAWN.TILESET_KANTO_NORTH
+eq(picks[0x108].name, "kfountain:1:1", "the top left tile is named for its 3D model")
+eq(picks[0x11a].name, "kfountain:2:3", "and the bottom right")
+eq(#picks[0x109].anim, 8, "a row per timer value")
+check(picks[0x109].anim[1][1] ~= picks[0x109].anim[2][1] or picks[0x109].anim[1][2] ~= picks[0x109].anim[2][2],
   "the jet moves from one timer value to the next")
 local kanto = {
-  id = "TILESET_KANTO",
-  blocks = { { 0, 0x6b, 0x6c, 0x6d, 0, 0x7b, 0x7c, 0x7d, 0x6b, 0, 0, 0, 0, 0, 0, 0 } },
-  -- (the last $6b is bank 1: another tile, left alone)
-  attributes = { { 0, 1, 1, 1, 0, 1, 1, 1, 1 + BANK1, 0, 0, 0, 0, 0, 0, 0 } },
+  id = "TILESET_KANTO_NORTH",
+  blocks = { { 0, 0x08, 0x09, 0x0a, 0, 0x18, 0x19, 0x1a, 0x08, 0, 0, 0, 0, 0, 0, 0 } },
+  -- (the last $08 is bank 0: another tile, left alone)
+  attributes = { { 0, 1 + BANK1, 1 + BANK1, 1 + BANK1, 0, 1 + BANK1, 1 + BANK1, 1 + BANK1, 1, 0, 0, 0, 0, 0, 0, 0 } },
   collision = { { 0, 0, 0, 0 } },
 }
-eq(Tilesets.redraw({ TILESET_KANTO = kanto }), 6, "the six tiles redrawn")
-eq(Tilesets.redraw({ TILESET_KANTO = kanto }), 0, "once")
+eq(Tilesets.redraw({ TILESET_KANTO_NORTH = kanto }), 6, "the six tiles redrawn")
+eq(Tilesets.redraw({ TILESET_KANTO_NORTH = kanto }), 0, "once")
 check(kanto.blocks[1][2] >= Tilesets.COMPOSED_BASE, "a drawn tile in the block")
 eq(kanto.attributes[1][2], TownArt.KANTO_FOUNTAIN_PALETTE, "in the water's palette")
-eq(kanto.blocks[1][9], 0x6b, "bank 1's tile is not the fountain's")
+eq(kanto.blocks[1][9], 0x08, "bank 0's tile is not the fountain's")
 local entry = kanto.composed[kanto.blocks[1][3]]
 eq(entry.name, "kfountain:1:2", "the drawn tile keeps its name")
 check(entry.anim ~= nil, "and its frames")

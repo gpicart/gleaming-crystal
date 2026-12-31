@@ -17,6 +17,8 @@ local whole={
 -- A crown over its own foot, or half hidden behind the next crown.
 local stacked={[90020]="jungle",[90021]="trunked",[90022]="pillar"}
 local foot={[90030]=true}
+-- Out at sea. The water painted around them stays.
+local afloat={[90050]="searock",[90051]="buoy"}
 -- Halves of a crown four tiles wide, and of the trunk under it. Ilex Forest
 -- also has Crystal's own, whose numbers are lawn in other tilesets.
 local halves={[90010]="crownLeft",[90011]="crownRight",[90012]="trunk",[90013]="trunk"}
@@ -59,7 +61,11 @@ function Props.groves(f,claim,push)
     Props.gates(f,claim,push)
     for z=0,f.h-2,2 do
         for x=0,f.w-2,2 do
-            if tile(x,z)==90050 then push({kind="searock",x=x,z=z,w=2,h=2,foot=(z/2+1)*16}) end
+            local kind=afloat[tile(x,z)]
+            if kind then push({kind=kind,x=x,z=z,w=2,h=2,foot=(z/2+1)*16}) end
+        end
+        for x=0,f.w-3 do
+            if tile(x,z)==90052 and claim(x,z,3,2) then push({kind="fountain",x=x,z=z,w=3,h=2,foot=(z/2+1)*16}) end
         end
     end
     local own=f.g.tileset=="TILESET_FOREST" and ilex or {}
@@ -213,6 +219,14 @@ function Props.install(props,turned,block)
     -- Rocks out at sea keep the water painted around them.
     function props.searock(p)
         turned(p,{1,0,14,15},8,8.5,{{-3,6},{1,6.2,.9},{5,4.6,1.02},{7,1.8,1.1,.5}},.85,10)
+    end
+    function props.buoy(p)
+        turned(p,{0,0,16,15},8,8.5,{{-3,6.6},{1,7,.92},{8,7,1},{9.5,5.8,1.06}},.85,12)
+    end
+    -- A basin, and the bowl over it with its jet.
+    function props.fountain(p)
+        turned(p,{0,5,24,11},12,9,{{0,10,.85},{3,11.2,.95},{5,11.6,1}},.5,16)
+        turned(p,{4,0,16,8},12,9,{{5,2.6,.75},{8,3.2,.8},{11,6.6,.95},{11.1,1.4,1.05},{15,1,1.1,.3}},.5,12)
     end
     function props.gate(p) gate(p,block) end
     function props.kiosk(p) kiosk(p,block) end
