@@ -212,7 +212,7 @@ edits.crystal_land = {
 local Shores,Facades=module("crystal_shores"),module("crystal_facades")
 ]==], [==[
 local Shores,Facades=module("crystal_shores"),module("crystal_facades")
-local Extra,Terraces=module("gleaming_props"),module("gleaming_terraces")
+local Extra,Terraces,Things=module("gleaming_props"),module("gleaming_terraces"),module("gleaming_things")
 ]==] },
   { [==[
     turned(p,{0,0,16,16},8,8.5,{{0,6.6},{7,6.6,.95},{8.4,5.8,1.05}},1,12)
@@ -221,6 +221,7 @@ local Extra,Terraces=module("gleaming_props"),module("gleaming_terraces")
 end
 -- What only Polished draws (gleaming_props.lua).
 Extra.install(props,turned,block)
+Things.install(props,turned,block)
 function props.boulder(p)
     turned(p,{0,0,16,16},8,8.5,{{0,6.4},{4,7.4,.85},{9,6.2,1},{12,3,1.06,.8}},.95,12)
 ]==] },
@@ -235,7 +236,11 @@ function props.boulder(p)
     return items,under
 ]==], [==[
     end
-    if f.g.gleaming then Extra.groves(f,claim,function(o) items[#items+1]=o end) end
+    if f.g.gleaming then
+        local function push(o) items[#items+1]=o end
+        Extra.groves(f,claim,push)
+        Things.place(f,claim,push)
+    end
     return items,under
 ]==] },
   { [==[
@@ -502,6 +507,39 @@ edits.crystal_rooms = {
 ]==], [==[
     local claimed,props=collect(g,module("gleaming_rooms").list(g,module("gleaming_props").graves(g,matches or {})),image)
 ]==] },
+  { [==[
+    local ranges={}
+    local function close(foot)
+]==], [==[
+    local ranges,rests={},{}
+    local function close(foot)
+]==] },
+  -- What stands on a piece of furniture is drawn after it (Gleaming.rest).
+  { [==[
+                raise(front,cell,low)
+                if cell.link then raise(front,cell.link,low) end
+]==], [==[
+                local first=#front.indices
+                raise(front,cell,low)
+                if cell.link then raise(front,cell.link,low) end
+                rests[z*g.w+x]={first,#front.indices}
+]==] },
+  { [==[
+            append(front,prop.mesh)
+            close(prop.footPx)
+]==], [==[
+            local first=#front.indices
+            append(front,prop.mesh)
+            for v=math.floor(m.y/16),math.ceil((m.y+m.h)/16)-1 do
+                for x=math.floor(m.x/16),math.ceil((m.x+m.w)/16)-1 do rests[v*g.w+x]={first,#front.indices} end
+            end
+            close(prop.footPx)
+]==] },
+  { [==[
+    return {base=base,front=front,ranges=ranges,ground=ground,edge="indoor",lift=stage and stageLift,
+]==], [==[
+    return {base=base,front=front,ranges=ranges,ground=ground,edge="indoor",lift=stage and stageLift,rests=rests,
+]==] },
 }
 
 edits.crystal_rules = {
@@ -561,6 +599,37 @@ edits.johto = {
     local block=image and ts and ts.blocks[i]
 ]==], [==[
     local block=image and ts and module("gleaming").block(ts,ts.blocks[i])
+]==] },
+  -- Furniture under the actor first. Drawn again in its turn, it covers
+  -- nothing: the same faces do not pass the depth test twice.
+  { [==[
+local function drawBillboard(fx,fy,body)
+]==], [==[
+local function under(wx,wz)
+    local map,rest=module("gleaming").rest(activeMaps,wx,wz)
+    if not rest or rest[2]<=map.drawn then return end
+    G.push("all")
+    G.origin()
+    G.setColor(1,1,1,1)
+    G.setShader(pen)
+    G.setDepthMode("less",true)
+    move(activeRoom,map.x,map.z)
+    if activeShining then Light.sheet(map.texture) end
+    map.entry.front:setDrawRange(rest[1]+1,rest[2]-rest[1])
+    drawBound(map.entry.front,map.texture)
+    G.setDepthMode()
+    G.pop()
+end
+
+local function drawBillboard(fx,fy,body)
+]==] },
+  { [==[
+    local x,y,scale,vertical,light=place(wx,wz)
+    light=light or 1
+]==], [==[
+    under(wx,wz)
+    local x,y,scale,vertical,light=place(wx,wz)
+    light=light or 1
 ]==] },
   { [==[
         local ok,image=pcall(fill,world,entry.g)

@@ -74,6 +74,8 @@ its own of both, so alone it leaves seams, flat houses and spikes on floors.
 | `gleaming_tiles` | The numbers, by Polished's tileset, tile and flips. From 90001 up are things Crystal has not |
 | `gleaming_buildings`, `gleaming_facades`, `gleaming_roofs` | Where the 354 buildings stand, their kinds and their roofs |
 | `gleaming_rooms` | Indoors: potted plants, bins and the crib by Polished's own tiles, counters in one piece, the wall over a table, what stays flat |
+| `gleaming_tall` | Furniture two cells tall, by indoor tileset: fridges, dressers, bookcases, machines |
+| `gleaming_things` | The small things Polished adds outdoors: berry trees, mailboxes, lamps, tombs, statues |
 | `gleaming_props`, `gleaming_machines` | Trees, palms, pillars, graves, rocks, buoys, Cerulean's fountain (by the name the cart gives its drawn tiles); the Magnet Tunnel's consoles and drills |
 | `gleaming_terraces` | Heights outdoors: stairs, cliffs, bridges, ponds |
 | `gleaming_ramps` | High ground that goes on into a flat map: it slopes down over its last three cells |
@@ -104,6 +106,18 @@ half on another is a step in the table: give all of it one number. Papermon's
 own rooms measured by hand (the player's bedroom, Elm's lab) are for Crystal's
 furniture, so `crystal_scene` leaves them out here. A plant is a list of tiles
 in `gleaming_rooms`, top to bottom.
+
+**Something lies flat?** Papermon raises what it has a Crystal rule for, and
+Polished draws much that Crystal has not. Outdoors, add a row to `lists` in
+`gleaming_things`: its shape, its width in tiles and its tiles, row by row. A
+shape is a list of boxes cut from the drawing. Indoors, add the left column of
+its tiles to `gleaming_tall`: the wall stays whole and the piece stands in front
+of it, its top above.
+
+**An object is missing?** Papermon paints by rows, from the back, so a table two
+cells deep covers what lies on its back cell. `edits.crystal_rooms` keeps which
+triangles fill each cell (`rests`), and `Gleaming.rest` has them painted right
+before the object on them.
 
 Papermon's catalogue points at Crystal's own maps, some 5 ms each to read.
 `PapermonMaps.warm` reads one a frame from the title on while the 3D is on; the
