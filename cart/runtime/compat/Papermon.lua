@@ -291,6 +291,8 @@ function Papermon.installClassic(cards)
     Papermon.extra("quick", state, x, y)
   end
   cards.moves = function(state, x, y)
+    -- Its cards are two by two; the cart's list (3D) is a column.
+    Papermon.state.grid = state
     if not Papermon.extra("moves", state, x, y, cards.typeColor, Papermon.state.held) then moves(state, x, y) end
   end
 end
@@ -384,6 +386,13 @@ function Papermon.present()
   return ok and handle ~= nil
 end
 
+-- Whether `state`'s moves were last drawn two by two, so that each arrow goes
+-- its own way.  The engine walks them as a list unless a mod says so, and
+-- Papermon does not.
+function Papermon.gridMoves(state)
+  return state ~= nil and Papermon.state.grid == state
+end
+
 function Papermon.apply(mod, Options, cache, Log)
   local st = Papermon.state
   st.find, st.cache, st.Log = mod.find, cache, Log
@@ -393,8 +402,13 @@ function Papermon.apply(mod, Options, cache, Log)
   mod.hooks:wrap("battle.status_hud_visible", function(nextHud, state)
     if not st.tried and Papermon.present() then Papermon.attach() end
     st.battle = state
+    -- A new frame: its cards say again whether they draw the moves.
+    st.grid = nil
     return nextHud(state)
   end, HookOrder.of("battle.status_hud_visible", "Papermon"))
+  mod.hooks:wrap("battle.move_grid_navigation", function(nextGrid, state)
+    return Papermon.gridMoves(state) or nextGrid(state)
+  end, HookOrder.of("battle.move_grid_navigation", "Papermon"))
 end
 
 return Papermon

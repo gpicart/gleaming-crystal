@@ -47,6 +47,8 @@ HookOrder.CHAINS = {
   -- Papermon's scene asks whether the HUD shows: the last moment to reach its
   -- tables before it prepares a frame, so the cart's link goes first.
   ["battle.status_hud_visible"] = { Papermon = 10 },
+  -- Its moves two by two: the arrows follow the cards.
+  ["battle.move_grid_navigation"] = { Papermon = 10 },
   -- A trainer's party: the cart's own fighters return their party first;
   -- the visitors raise what comes back; Shinies marks the dressed team and
   -- Nicknames names the rivals' Pokemon on it;
