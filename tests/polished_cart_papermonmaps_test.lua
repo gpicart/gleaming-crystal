@@ -190,6 +190,7 @@ stubs.crystal_mask = {}
 local cut = { 0, 0, 16, 23, {} }
 stubs.catalogue_cutouts = { palm_floor = { 0, 0, 16, 32, {} }, bedroom_plant = { cut, cut, cut } }
 stubs.gleaming = { of = function() return true end }
+stubs.gleaming_tall = run("gleaming_tall")
 local Rooms = run("gleaming_rooms")
 local function room(base, columns, w, h)
   local sources, blocks, tiles = {}, {}, {}
@@ -215,6 +216,16 @@ local found = Rooms.list(house, {})
 eq(#found, 2, "two plants")
 eq(found[1].key .. found[1].x .. found[1].z .. found[1].art[2], "gleaming_bush008", "the bush, half a cell lower")
 eq(found[2].key .. found[2].x .. found[2].z .. found[2].h, "gleaming_palm102", "the palm, two cells tall")
+-- A fridge, stove or dresser stands whole, its top half over the wall's row.
+local builders = {}
+Rooms.install(builders)
+local kitchen = Rooms.list(room("TILESET_JOHTO_HOUSE", { [0] = { 0x06, 0x16, 0x26, 0x36 } }, 2, 2), {})
+eq(#kitchen, 1, "one fridge")
+eq(kitchen[1].key .. kitchen[1].x .. kitchen[1].z .. kitchen[1].h, "gleaming_tall002", "two cells tall")
+eq(#Rooms.list(room("TILESET_MUSEUM", { [0] = { 0x06, 0x16, 0x26, 0x36 } }, 2, 2), {}), 0, "by its tileset's tiles")
+eq(type(builders[kitchen[1].builder]), "function", "with a builder of its own")
+local bank = room("TILESET_HIDEOUT", { [0] = { 0x26, 0x16, 0x26, 0x36 } }, 2, 2)
+eq(#Rooms.list(bank, {}), 0, "a bank of machines along a side wall stays in one piece")
 local stub = { key = "gate_stub", x = 0, z = 0, w = 1, h = 2 }
 eq(#Rooms.list(room("TILESET_GATE", {}, 2, 4), { stub }), 0, "a counter that goes on is one piece")
 eq(#Rooms.list(room("TILESET_GATE", {}, 2, 2), { stub }), 1, "a short one stays")
@@ -246,6 +257,33 @@ local sea = { w = 6, h = 2, g = { tileset = "TILESET_KANTO", w = 3 },
   tile = function(x, z) return z == 0 and (x == 0 and 90051 or x == 3 and 90052) or 1 end }
 Props.groves(sea, function() return true end, function(o) pushed[#pushed + 1] = o.kind .. o.x end)
 eq(table.concat(pushed, " "), "buoy0 fountain3", "a buoy and the fountain")
+
+-- What Polished adds outdoors stands: berry trees, mailboxes, street lamps.
+stubs.gleaming_rooms = Rooms
+local Things = run("gleaming_things")
+local function things(base, columns)
+  local grid, list = room(base, columns, 4, 2), {}
+  Things.place({ g = grid, w = 8, h = 4 }, function(_, _, w, h) return w * h <= 8 end,
+    function(o) list[#list + 1] = o.kind .. o.x .. o.z .. "/" .. o.foot end)
+  return table.concat(list, " ")
+end
+eq(things("TILESET_JOHTO_MODERN", { [2] = { 1, 1, 0x4c, 0x5c }, [3] = { 1, 1, 0x4d, 0x5d } }),
+  "berry22/32", "a berry tree")
+eq(things("TILESET_KANTO", { [0] = { 0x10a, 0x11a }, [1] = { 0x10a, 0x11b } }), "thing00/16", "a mailbox")
+eq(things("TILESET_JOHTO_COAST", { [4] = { 0x109, 0x11d, 0x10e, 0x11e } }), "thing40/32", "a street lamp")
+eq(things("TILESET_HOTEL", { [0] = { 0x4c, 0x5c }, [1] = { 0x4d, 0x5d } }), "", "not indoors")
+
+-- What is on a table comes after the table; what is ridden lies lower than
+-- the row the cart sorts it by.
+local shelf = { x = 10, z = 0, entry = { w = 4, h = 4, scene = { rests = { [6] = "table", [10] = "pit" } } } }
+local on, range = Gleaming.rest({ shelf }, 12 * 16 + 8, 2 * 16)
+eq(on, shelf, "the map under a ball")
+eq(range, "table", "and the table it lies on")
+eq(Gleaming.rest({ shelf }, 8, 16), nil, "nothing off the map")
+local ride = { npcs = { { px = 12 * 16, py = 15, spriteYOffset = 17 } } }
+ride.drawPeople = function() range = select(2, Gleaming.rest({ shelf }, 12 * 16 + 8, 31)) end
+Gleaming.people(ride, 1)
+eq(range, "pit", "a ride's own row")
 
 local dir = os.getenv("PAPERMON_DIR")
 if dir then

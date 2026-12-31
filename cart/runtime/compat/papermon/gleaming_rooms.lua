@@ -84,6 +84,8 @@ local function reader(g)
     end
 end
 
+Rooms.reader=reader
+
 local function matches(at,rule,x,z)
     for i=2,#rule do
         local want,have=rule[i],at(x,z+i-2)
@@ -101,6 +103,30 @@ local function placed(name,x,z)
     local a,down=kind.art,z%2*8
     return {key="gleaming_"..name,builder=kind.builder or "gleaming."..name,floor=kind.floor or "clear",
         x=x/2,z=floor(z/2),w=kind.w or 1,h=math.ceil((down+a[2]+a[4])/16),art={a[1],down+a[2],a[3],a[4],a[5]}}
+end
+
+-- A tall piece of furniture (gleaming_tall.lua), one cell of it at a time.
+local tall=module("gleaming_tall")
+local function upright(rule,x,z)
+    local down,t=z%2*8,rule.t or 0
+    local bottom=rule.b or (#rule-1)*8
+    return {key="gleaming_tall",builder=rule.builder,x=x/2,z=floor(z/2),w=1,h=math.ceil((down+bottom)/16),
+        art={0,down+t,16,bottom-t,{}}}
+end
+local function stand(at,rules,all,g)
+    for x=0,g.w*2-2,2 do
+        local z=0
+        while z<g.h*2-1 do
+            local rows=1
+            for _,rule in ipairs(rules) do
+                if matches(at,rule,x,z) and not (rule.after and at(x,z-1)==rule.after) then
+                    all[#all+1],rows=upright(rule,x,z),#rule-1
+                    break
+                end
+            end
+            z=z+rows
+        end
+    end
 end
 
 -- Side counters are longer than Crystal's: its short ones would stand on the
@@ -191,6 +217,7 @@ function Rooms.list(g,given)
             z=z+rows
         end
     end
+    stand(at,tall[g.ts.base] or {},all,g)
     return all
 end
 
@@ -269,8 +296,28 @@ local function crib(p)
     block(g,0,16,0,7,0,25,pixel(1,28))
 end
 
+-- A row of the drawing is always height plus distance from the front.
+local function furniture(rule)
+    local first,last=rule.t or 0,rule.b or (#rule-1)*8
+    return function(p)
+        local g=Geometry.new(p,last-first)
+        for _,b in ipairs(rule.parts or {{0,16,first,last,rule[1]}}) do
+            local l,r,t,bottom,lid=b[1],b[2],b[3]-first,b[4]-first,b[5]
+            local near=last-first-bottom
+            g:box(l,r,0,bottom-t-lid,near,near+lid,{l,t+lid,1,1},{l,t+lid,r-l,bottom-t-lid},{l,t,r-l,lid},
+                {l,t+lid,1,bottom-t-lid})
+        end
+    end
+end
+
 local own={crib=crib,onix=onix}
 function Rooms.install(registry)
+    for base,rules in pairs(tall) do
+        for i,rule in ipairs(rules) do
+            rule.builder="gleaming."..base.."_"..i
+            registry[rule.builder]=furniture(rule)
+        end
+    end
     for name,kind in pairs(kinds) do
         if not kind.builder then registry["gleaming."..name]=own[name] or plant(kind) end
     end
