@@ -11,7 +11,8 @@
 --   * continues on one press (decision 5): Continue loads the game, without
 --     the engine's second panel, and asks about a newer autosave on that same
 --     press (Autosave.continueOffer).  A save from Gleaming 1.x is not
---     loaded: a notice says it needs a new game (SaveGuard.oldLine);
+--     loaded: the question of how to bring it opens (ui/OldSavesView.lua),
+--     as from the "1.x save" row (OldSaves.lua);
 --   * moves the cursor with left and right too, on a row of buttons (the
 --     same steps as up and down: the engine's list is not changed).
 --
@@ -148,14 +149,22 @@ function TitleView.fileView(menu, Save)
   return menu.cartFileView or nil
 end
 
--- CONTINUE on a 1.x save: the notice, and true (nothing is loaded).
-function TitleView.refuseOld(menu, SaveGuard, Ask, eachMon)
-  if not (SaveGuard and Ask and SaveGuard.oldLine(menu.save, eachMon)) then return false end
-  Ask.tell(menu.game, SaveGuard.OLD_LINE_TEXT)
+-- The "1.x save" row, and CONTINUE on a 1.x save: `open(menu, entry)` shows
+-- the screens that bring one over, and true (nothing is loaded).
+function TitleView.openOld(menu, value, deps, open, eachMon)
+  local OldSaves = deps.OldSaves
+  if not OldSaves then return false end
+  if value == OldSaves.ROW.value then
+    open(menu, nil)
+    return true
+  end
+  if value ~= "continue" or not deps.SaveGuard.oldLine(menu.save, eachMon) then return false end
+  open(menu, OldSaves.active(OldSaves.find()) or { slot = "", save = menu.save })
   return true
 end
 
--- deps: Autosave (its continueOffer and newerFor), Ask, SaveGuard.
+-- deps: Autosave (its continueOffer and newerFor), Ask, SaveGuard, OldSaves,
+-- OldSavesView.
 function TitleView.apply(mod, cache, Log, deps)
   deps = deps or {}
   local okM, MainMenu = Patch.require("src.ui.gen2.MainMenu")
@@ -170,10 +179,15 @@ function TitleView.apply(mod, cache, Log, deps)
   local Autosave = deps.Autosave
   local party
 
+  local function openOld(menu, entry)
+    party = party or Party.context(cache)
+    deps.OldSavesView.open(menu, entry, { OldSaves = deps.OldSaves, cache = cache, party = party })
+  end
+
   local choose = Patch.original(MainMenu, "choose")
   Patch.wrap(MainMenu, "choose", function(self, value, ...)
+    if TitleView.openOld(self, value, deps, openOld, Mon.eachSaveMon) then return end
     if value ~= "continue" then return choose(self, value, ...) end
-    if TitleView.refuseOld(self, deps.SaveGuard, deps.Ask, Mon.eachSaveMon) then return end
     if Autosave and Autosave.continueOffer(self, deps.Ask) then return end
     if self.onContinue then self.onContinue(self.save) end
   end)

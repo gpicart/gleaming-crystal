@@ -369,6 +369,7 @@ run "Cart: the Pokedex restyled, PR 3 (Area's frame, the search, the Unown Dex)"
 run "Drivers: phase 31, PR 1 (the free checks and chain mode's assertions)" "$LUA" tests/polished_driver_checks_test.lua
 run "Old saves: phase 32, PR 4 (six earlier versions load)" "$LUA" tests/polished_old_saves_test.lua
 run "A 1.x save brought into 2.0 (old saves plan, PR 1)" "$LUA" tests/polished_cart_save_upgrade_test.lua
+run "Cart: a 1.x save brought from the main menu (old saves plan, PR 2)" "$LUA" tests/polished_cart_old_saves_test.lua
 run "Cart: songs, effects and cries, differential against Polished (needs a cache, skips without one)" \
   "$LUA" tests/polished_cart_audio_diff_test.lua
 

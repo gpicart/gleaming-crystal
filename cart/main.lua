@@ -1390,10 +1390,15 @@ return function(mod)
   row("ui.TradeView.apply", function()
     require(runtime .. "ui.TradeView").apply(mod, cache, Log)
   end)
+  -- A 1.x save brought over from the main menu (docs/dev/old-saves-plan.md).
+  row("OldSaves.apply", function()
+    require(runtime .. "OldSaves").apply(mod, Log)
+  end)
   row("ui.TitleView.apply", function()
     require(runtime .. "ui.TitleView").apply(mod, cache, Log, {
       Autosave = require(runtime .. "Autosave"), Ask = require(runtime .. "ui.Ask"),
-      SaveGuard = require(runtime .. "SaveGuard"),
+      SaveGuard = require(runtime .. "SaveGuard"), OldSaves = require(runtime .. "OldSaves"),
+      OldSavesView = require(runtime .. "ui.OldSavesView"),
     })
   end)
   row("Retry.apply", function()

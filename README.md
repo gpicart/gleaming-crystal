@@ -8,7 +8,7 @@ Based on [Polished Crystal](https://github.com/Rangi42/polishedcrystal) by Rangi
 
 ![GleamingUI, before and after](https://github.com/gpicart/gleaming-crystal/releases/latest/download/gleamingui-before-after.png)
 
-> **Two lines.** This page is about **Gleaming 2.0**: Polished Crystal 3.3.0, in 2D, with a new save. **Gleaming 1.x**, on the branch [`1.x`](https://github.com/gpicart/gleaming-crystal/tree/1.x), stays on Polished Crystal 3.2.3 with the 3D view and only gets fixes; its last release is [v1.0.2](https://github.com/gpicart/gleaming-crystal/releases/tag/v1.0.2). A 1.x save does not continue in 2.0. While the latest release is still a 1.x one, 2.0 is not out yet.
+> **Two lines.** This page is about **Gleaming 2.0**: Polished Crystal 3.3.0, in 2D. **Gleaming 1.x**, on the branch [`1.x`](https://github.com/gpicart/gleaming-crystal/tree/1.x), stays on Polished Crystal 3.2.3 with the 3D view and only gets fixes; its last release is [v1.0.2](https://github.com/gpicart/gleaming-crystal/releases/tag/v1.0.2). 2.0 can [bring your 1.x save](docs/install.md#from-1x-to-20), whole or only its Pokemon. While the latest release is still a 1.x one, 2.0 is not out yet.
 
 > **About AI.** I made Gleaming Crystal with the help of AI (Claude, by Anthropic), which wrote most of the code under my direction. The art direction, the gameplay, the features and every decision are mine. More in [Use of AI](#use-of-ai).
 
@@ -93,6 +93,7 @@ Please do not report problems to the Polished Crystal or gen1recomp developers: 
 - Polished Crystal is built on [pokecrystal](https://github.com/pret/pokecrystal), the pret disassembly of Pokemon Crystal.
 - **gen1recomp** is by BOIS CLUB GAMES, LLC.
 - **Gen 2 Voxel Mod**, which Gleaming 1.x plays beside, is by Gmarc.
+- **Polished Crystal's Save Patcher** is by [vulcandth](https://github.com/fellowship-of-the-roms/polished-save-patcher) (MIT license). Bringing a 1.x save follows its rules from 3.2.3 to 3.3.0.
 - **Papermon** is by Nexhas28. The part of Gleaming that works inside its 3D map is based on Nexhas28's Papermon (https://github.com/Nexhas28/papermon) and is under its license, GPLv3 with an attribution term.
 - **Gleaming Crystal**, GleamingUI and my extras are by me, built with AI assistance (see below).
 

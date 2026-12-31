@@ -82,10 +82,13 @@ With the cartridge, give the launcher the new Release's `gleaming_crystal.g1rcar
 ### From 1.x to 2.0
 
 - **You need the 3.3.0 ROM** (step 3). The mod asks for it once.
-- **Your 1.x save does not continue.** Polished Crystal 3.3.0's maps and events are not 3.2.3's, so 2.0 starts from a new game. CONTINUE on a 1.x save says so and leaves the save as it is.
+- **You can bring your 1.x save.** The main menu shows a **1.x save** row when it finds one, in plain Crystal's slots (the mod alone) or in the 1.x cartridge's. CONTINUE on a 1.x save opens the same question. Pick one of two:
+  - **Whole save**: story, team, boxes, bag, house, records. You start in the Pokemon Center of the last town where you healed (in your bedroom if you never did), and the day's outbreaks, wanderer and heists are drawn again.
+  - **Only Pokemon**: a new game, with the team, the boxes and the Pokemon of both Day-Cares in the PC from the start. They are registered in the Pokedex and count as traded, so the high-level ones obey as you earn badges. Everything else stays behind.
+- **The 1.x save is only read.** What you bring goes to a slot of its own, in the game you are running (a new game takes its slot the first time you save), and the launcher lists it with the others. You can go on playing the old one in 1.x.
 - **The 2.0 cartridge is a new one**, "Gleaming Crystal 2", beside the 1.x one in the launcher, and each keeps its own saves. gen1recomp keeps one copy of each mod, so going from one to the other, the card says "This cart will not start" and offers to install the version that cartridge pins. It keeps the ROMs of both, so you give each one once; the first boot after a change reads its ROM again.
 - **The MODS list may say "Conflict"** beside Gleaming Crystal 2.0 while the Voxel Mod of the 1.x cartridge is installed. The 2.0 cartridge starts all the same, because it runs no other mod. If it also needs the ROM, the word covers that notice: look in Details.
-- **With the mod alone**, both versions use plain Crystal's save folder: start 2.0 in another slot if you want to keep a 1.x save, and switch the Voxel Mod off.
+- **With the mod alone**, both versions use plain Crystal's save folder: the 1.x saves stay in their slots, and what you bring gets another one. Do not start a plain New Game in a slot whose 1.x save you want to keep, and switch the Voxel Mod off.
 - **To stay on 1.x**, keep your cartridge or its zip, and do not take the launcher's update to 2.0.
 
 ## Where it has been tried
