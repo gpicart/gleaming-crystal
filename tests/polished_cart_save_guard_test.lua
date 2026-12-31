@@ -4,7 +4,6 @@
 package.path = "./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;" .. package.path
 
 local SaveGuard = require("cart.runtime.SaveGuard")
-local Ask = require("cart.runtime.ui.Ask")
 
 local checks = require("tests.polished_harness").new()
 local check, eq = checks.check, checks.eq
@@ -49,10 +48,6 @@ eq(SaveGuard.oldLine({ gleamingCart = { v = 2 }, party = { polishedMon() } }, ea
 eq(SaveGuard.oldLine({ party = { crystalMon() } }, eachMon), false, "plain Crystal's has its own line")
 eq(SaveGuard.oldLine({ party = {} }, eachMon), false, "an empty save")
 eq(SaveGuard.oldLine(nil, eachMon), false, "no save")
-eq(#Ask.lines(SaveGuard.OLD_LINE_TEXT), 4, "the notice is four lines")
-for _, line in ipairs(Ask.lines(SaveGuard.OLD_LINE_TEXT)) do
-  check(#line <= 18, "a line of the notice fits: " .. line)
-end
 
 -- foreign: told once per game, on a settled world
 local shown = {}

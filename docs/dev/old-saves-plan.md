@@ -1,8 +1,8 @@
 # Plan: bring a 1.x save into Gleaming 2.0
 
-Status: approved by the owner on 2026-12-31 (PR 40). PR 1, the converter, is done; nothing in the game calls it yet.
+Status: approved by the owner on 2026-12-31 (PR 40). PR 1, the converter, is done (PR 41), and so is PR 2, the menu (`cart/runtime/OldSaves.lua`, `ui/OldSavesView.lua`; run for real by `cart/tests/drivers/bringsave.lua`).
 
-Gleaming 2.0 refuses a 1.x save today: CONTINUE says it needs a new game. This plan lets the player choose, inside the game, between two ways of going on:
+Gleaming 2.0 refused a 1.x save: CONTINUE said it needs a new game. This plan lets the player choose, inside the game, between two ways of going on:
 
 - **The whole save.** Story, team, boxes, bag, house, Cap and Laser, records and options.
 - **Only the Pokemon.** A new game, with the old team and boxes waiting in the PC.
@@ -43,7 +43,7 @@ Not tried yet: going on with the story from a converted save, battles, talking t
 
 **Whole save** starts in a Pokemon Center: the one of the last town where the player healed. A save that never healed in one starts in the player's bedroom. There is no need to save anywhere first. What belongs to the day (wanderer, alpha, heist) is drawn again.
 
-**Only Pokemon** starts a new game. The team, the boxes and the Pokemon in both Day-Cares wait in the PC with their level, moves, held item, nature and IVs. The new game has its own trainer ID, so they count as traded and follow the badge rule for obeying. If they do not all fit in the 20 boxes, the game says so before it starts and brings nothing. Badges, story, bag, house and records stay behind.
+**Only Pokemon** starts a new game. The team, the boxes and the Pokemon in both Day-Cares wait in the PC with their level, moves, held item, nature and IVs. The new game has its own trainer ID, so they count as traded and follow the badge rule for obeying. They are registered in the Pokedex, as after a trade. The new game takes a slot of its own on its first SAVE, so leaving before that changes nothing. If they do not all fit in the 20 boxes, the game says so before it starts and brings nothing. Badges, story, bag, house and records stay behind.
 
 ## PRs
 

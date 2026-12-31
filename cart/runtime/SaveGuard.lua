@@ -20,16 +20,14 @@
 --
 -- The stamp's `v` is the line of Gleaming the save belongs to.  1.x played on
 -- Polished 3.2.3, whose maps, events and flags are not 3.3.0's, so a 1.x save
--- cannot go on in 2.0: the main menu's CONTINUE says so and leaves the save
--- as it is (ui/TitleView.lua, SaveGuard.oldLine).
+-- does not go on as it is: the main menu's CONTINUE asks how to bring it over
+-- (SaveGuard.oldLine, OldSaves.lua) and leaves it untouched.
 local Patch = require(((...) or "cart.runtime."):match("^(.-runtime%.)") .. "Patch")
 
 local SaveGuard = {}
 
 SaveGuard.KEY = "gleamingCart"
 SaveGuard.LINE = 2
--- ui/Ask.lua wraps it: four lines of eighteen columns.
-SaveGuard.OLD_LINE_TEXT = "This save is from Gleaming 1.x. This version needs a new game."
 SaveGuard.FOREIGN_TEXT = "This save was not\nmade with Gleaming\fCrystal, so its\nPokémon keep their\vold stats."
 
 -- A Crystal .sav has 14 boxes and the cart 20: the engine's export keeps
