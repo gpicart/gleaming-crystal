@@ -868,7 +868,7 @@ return function(mod)
   row("Squirtbottle.apply", function()
     require(runtime .. "Squirtbottle").apply(Log)
   end)
-  -- Polished's dual map connections: north off Route 35 Coast South.
+  -- Polished's dual map connections: the map edges that touch two maps.
   row("DualConnections.apply", function()
     require(runtime .. "DualConnections").apply(Log)
   end)
