@@ -24,9 +24,10 @@ PapermonMaps.PIPELINE = "papermon:hd"
 PapermonMaps.TESTED = "1.15.2"
 -- The cart's modules, by the name Papermon's loader asks for.
 PapermonMaps.FOLDER = "runtime/compat/papermon/"
-PapermonMaps.MODULES = { "gleaming", "gleaming_buildings", "gleaming_facades", "gleaming_machines",
-  "gleaming_props", "gleaming_ramps", "gleaming_roofs", "gleaming_rooms", "gleaming_terraces",
-  "gleaming_tall", "gleaming_things", "gleaming_tiles", "gleaming_works" }
+PapermonMaps.MODULES = { "gleaming", "gleaming_buildings", "gleaming_cliffs", "gleaming_facades",
+  "gleaming_lab", "gleaming_ledges", "gleaming_machines", "gleaming_props", "gleaming_ramps",
+  "gleaming_roofs", "gleaming_rooms", "gleaming_tall", "gleaming_terraces", "gleaming_things",
+  "gleaming_tiles", "gleaming_works" }
 
 local function upvalue(fn, wanted)
   if type(fn) ~= "function" then return nil end

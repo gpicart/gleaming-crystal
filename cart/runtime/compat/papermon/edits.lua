@@ -15,7 +15,14 @@ edits.crystal_caves = {
 local Objects=module("catalogue_objects_b")
 ]==], [==[
 local Objects=module("catalogue_objects_b")
-local Machines=module("gleaming_machines")
+local Machines,Ledges=module("gleaming_machines"),module("gleaming_ledges")
+]==] },
+  { [==[
+local function surface(m,beds,g,x,z,y)
+    m:floor(x,z,1,1,y)
+]==], [==[
+local function surface(m,beds,g,x,z,y,u,v)
+    m:floor(x,z,1,1,y,u,v or u and z)
 ]==] },
   { [==[
 
@@ -34,14 +41,36 @@ end
 -- Polished draws lava and open sky inside the cells of its walls. They stay
 -- down (gleaming_tiles.lua names them) while the rock around them is raised.
 local lowArt=90002
+-- Where the outline of a peak crosses a tile, only its rock goes up.
+local outline={[90109]={0,1,1,0,1,1},[90110]={0,0,1,1,0,1}}
+local function peak(front,u,v,y,tile)
+    local o=outline[tile]
+    if not o then return end
+    local p={}
+    for i=1,5,2 do p[#p+1]={u+o[i]/2,y,v+o[i+1]/2} end
+    front:tri(p[1],p[2],p[3],p[1][1],p[1][3],p[2][1],p[2][3],p[3][1],p[3][3],1)
+end
+local function low(tile) return tile==lowArt or outline[tile] end
+-- One level up, the rock right behind the outline of a peak is level with it.
+local function outlined(g,c,heights)
+    if shelf(g,c.x,c.z,heights)>Elevation.rise then return false end
+    for dx=-1,1,2 do
+        local o=g:cell(c.x+dx,c.z)
+        local t=o and o.tiles
+        if t and (outline[t[2]] and outline[t[3]] or outline[t[1]] and outline[t[4]]) then return true end
+    end
+    return false
+end
 local function lavaside(front,beds,g,c,heights)
     local t=c.tiles
-    if not (t[1]==lowArt or t[2]==lowArt or t[3]==lowArt or t[4]==lowArt) then return false end
+    if not (low(t[1]) or low(t[2]) or low(t[3]) or low(t[4])) then return false end
     local y=shelf(g,c.x,c.z,heights)/16
     for i=0,3 do
         local u,v=c.x+(i%2)/2,c.z+math.floor(i/2)/2
-        local h=(t[i+1]==lowArt or t[i+1]==1) and 0 or y
+        local h=(low(t[i+1]) or t[i+1]==1) and 0 or y
         front:floor(u,v,.5,.5,h)
+        -- The rock below slopes, so the lower tile starts at its foot.
+        peak(front,u,v,i<2 and y or math.max(1,y-1),t[i+1])
         beds[v*4*g.w+u*2]={h,h}
     end
     return true
@@ -54,6 +83,8 @@ local function stone(base,front,beds,g,c,heights)
 ]==], [==[
     local x,z=c.x,c.z
     if lavaside(front,beds,g,c,heights) then return end
+    if g.gleaming and Ledges.stone(base,front,beds,g,c,heights,surface) then return end
+    if g.gleaming and Ledges.wall(front,beds,g,c,heights) then return end
     if g.gleaming and (Machines.stone(base,front,beds,g,c,heights) or Machines.bank(base,front,beds,g,c,heights)) then return end
 ]==] },
   { [==[
@@ -62,11 +93,85 @@ local function stone(base,front,beds,g,c,heights)
     elseif not (g.gleaming and Machines.outcrop(front,beds,g,c,heights) or not g.gleaming and Rocks.outcrop(front,g,c)) then
 ]==] },
   { [==[
+        if shape then return hillside(front,beds,g,x,z,shape,mirror,top) end
+]==], [==[
+        if g.gleaming then shape=not outlined(g,c,heights) and Machines.corner(g,c,shape) end
+        if shape then return hillside(front,beds,g,x,z,shape,mirror,top) end
+]==] },
+  { [==[
         local k=z*g.w+x
         local y=math.max(Elevation.rise,heights[k-g.w] or 0,heights[k+g.w] or 0,
             x>0 and heights[k-1] or 0,x+1<g.w and heights[k+1] or 0)
 ]==], [==[
         local y=shelf(g,x,z,heights)
+]==] },
+  { [==[
+                    if cell and cell.coll==255 and g.caveBorder then level=g.caveBorder end
+                    surface(base,beds,g,x,z,level/16)
+]==], [==[
+                    if cell and cell.coll==255 and g.caveBorder then level=g.caveBorder end
+                    local climb=g.gleaming and cell and Machines.shy(g,cell,level/16)
+                    if climb then hillside(base,beds,g,x,z,climb,false,1)
+                    elseif g.gleaming and cell and Ledges.open(g,cell,heights) then Ledges.wall(base,beds,g,cell,heights)
+                    else surface(base,beds,g,x,z,level/16) end
+]==] },
+}
+
+-- Flights of several cells, and the walls of Cliff Edge (gleaming_ledges.lua).
+edits.crystal_elevation = {
+  { [==[
+local Elevation={rise=16,lip=6,fall=32}
+]==], [==[
+local _,module=...
+local Elevation={rise=16,lip=6,fall=32}
+local Ledges=module("gleaming_ledges")
+]==] },
+  { [==[
+            if stairs(c,ice) then
+                steps[k]=true
+                connect(x,z,z+1,Elevation.rise)
+]==], [==[
+            if steps[k] then
+                -- Part of the flight that begins above.
+            elseif stairs(c,ice) then
+                local last=z
+                repeat
+                    steps[last*w+x]=true
+                    last=last+1
+                until not (g.gleaming and stairs(g:cell(x,last),ice))
+                connect(x,z,last,Elevation.rise*(last-z))
+]==] },
+  { [==[
+    -- Resolve the four steps from the two dry landing heights. A block
+    -- edit can leave a stair drawing with no flight behind it.
+    for k in pairs(steps) do
+        local top,bottom=heights[k-w],heights[k+w]
+]==], [==[
+    Ledges.heights(g,heights)
+    local ends={}
+    for k in pairs(steps) do ends[k]={Ledges.flight(g,steps,heights,k)} end
+    -- Resolve the four steps from the two dry landing heights. A block
+    -- edit can leave a stair drawing with no flight behind it.
+    for k in pairs(steps) do
+        local top,bottom=ends[k][1],ends[k][2]
+]==] },
+}
+
+-- A rock two cells wide has one even top from end to end.
+edits.crystal_rocks = {
+  { [==[
+local smallFront={0,1,1, 0,1,1, 0,0,0}
+]==], [==[
+local smallFront={0,1,1, 0,1,1, 0,0,0}
+local smallSide={0,1,1, 0,1,1, 0,1,1}
+]==] },
+  { [==[
+    local shape,dx=spec[1],spec[2]
+]==], [==[
+    local shape,dx=spec[1],spec[2]
+    if g.gleaming and shape==smallFront and c.tiles[1]==c.tiles[3] and c.tiles[2]==c.tiles[4] then
+        return smallSide,dx<0,course/16
+    end
 ]==] },
 }
 
@@ -201,6 +306,13 @@ local Gleaming=module("gleaming")
         tileset=own and own.name or def.tileset,tilesetId=own and own.id or def.tilesetId,environment=def.environment,palette=def.palette,
 ]==] },
   { [==[
+    if tags[coll] then cell[tags[coll]]=true end
+]==], [==[
+    if tags[coll] then cell[tags[coll]]=true end
+    -- Polished's $3b is a current that carries the player, on level water.
+    if self.gleaming and coll==0x3b then cell.waterfall=nil end
+]==] },
+  { [==[
     local world=self.world
 ]==], [==[
     local world=self.gleaming or self.world
@@ -213,6 +325,7 @@ local Shores,Facades=module("crystal_shores"),module("crystal_facades")
 ]==], [==[
 local Shores,Facades=module("crystal_shores"),module("crystal_facades")
 local Extra,Terraces,Things=module("gleaming_props"),module("gleaming_terraces"),module("gleaming_things")
+local Cliffs=module("gleaming_cliffs")
 ]==] },
   { [==[
     turned(p,{0,0,16,16},8,8.5,{{0,6.6},{7,6.6,.95},{8.4,5.8,1.05}},1,12)
@@ -316,7 +429,8 @@ function props.boulder(p)
         local d=o and lawn[k]
 ]==], [==[
         -- A boat has the water to its right under it (gleaming_works.lua).
-        if f.boats and f.boats[i] then return p:top(u,u+size,v,v+size,Shores.low,u+32,v,size,size,1) end
+        local wide=f.boats and f.boats[i]
+        if wide then return p:top(u,u+size,v,v+size,Shores.low,u+wide,v,size,size,1) end
         local d=o and lawn[k]
 ]==] },
   { [==[
@@ -403,7 +517,10 @@ function props.boulder(p)
   { [==[
                 slab(Parts.at(front,nil,row[i+1],row[i+2]),row[i+3],row[i+4],8,row[i+5],row[i+6],row[i+7],row[i+8],row[i+9])
 ]==], [==[
-                slab(Parts.at(front,nil,row[i+1],row[i+2],row[i+10] and row[i+1]+row[i+10],row[i+10] and row[i+2]),row[i+3],row[i+4],8,row[i+5],row[i+6],row[i+7],row[i+8],row[i+9])
+                local p=Parts.at(front,nil,row[i+1],row[i+2],row[i+10] and row[i+1]+row[i+10],row[i+10] and row[i+2])
+                if not (terrace and row[i+9] and Cliffs.rock(p,row[i+3],row[i+4],row[i+5],row[i+6],row[i+7],row[i+8])) then
+                    slab(p,row[i+3],row[i+4],8,row[i+5],row[i+6],row[i+7],row[i+8],row[i+9])
+                end
 ]==] },
   { [==[
                 closeEdge(front,row[i+1],row[i+2],row[i+3],row[i+4],row[i+5],row[i+6],row[i+7],row[i+8],row[i+9])
@@ -487,12 +604,28 @@ local contact,radiance
 }
 
 edits.crystal_mask = {
+  { [==[
+    [29]={wall={13,"| 82 83"}},
+}
+]==], [==[
+    [29]={wall={13,"| 82 83"}},
+}
+local _,module=...
+local Lab=module("gleaming_lab")
+solids[Lab.id]=Lab.solids
+]==] },
   -- The cabins' tables and chairs against a plain wall and its foot.
   { [==[
     [19]={["2,3,9,10"]={"desk",8},["16,16,10,12"]={"desk",8},["19,62,54,43"]={"shelf",4},["54,43,59,60"]={"shelf"},
 ]==], [==[
     [19]={["2,3,9,10"]={"desk",8},["16,16,10,12"]={"desk",8},["19,62,54,43"]={"shelf",4},["54,43,59,60"]={"shelf"},
         ["0,0,9,10"]={"desk",8},["0,0,10,12"]={"desk",8},["2,3,10,12"]={"desk",8},["0,0,84,85"]={"seat",8},
+]==] },
+  { [==[
+-- Doors drawn upright in an inner wall, whatever their collision says.
+]==], [==[
+mixed[Lab.id]=compilePatterns({Lab.mixed})[1]
+-- Doors drawn upright in an inner wall, whatever their collision says.
 ]==] },
   { [==[
     if not tiles then return edge and wall or c.counter and counter or object,true end

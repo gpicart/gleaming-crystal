@@ -154,10 +154,12 @@ local height
 stubs.gleaming_terraces = { append = function(_, rock) height = rock.vertices[1][2] end }
 local Machines = run("gleaming_machines")
 local cave = { tilesetId = 29, w = 4, blocks = { 0x19, 0 }, border = 0, def = { width = 2 } }
-function cave.cell(_, x, z) return x >= 0 and x < 4 and z >= 0 and z < 2 and { walkable = x > 1 } or nil end
+function cave.cell(_, x, z)
+  return x >= 0 and x < 4 and z >= 0 and z < 2 and { x = x, z = z, tiles = {}, walkable = x > 1 } or nil
+end
 local heights = {}
 for x = 0, 3 do heights[x], heights[4 + x] = 16, 32 end
-local function stone(x, z) Machines.outcrop({}, {}, cave, { x = x, z = z }, heights) return height end
+local function stone(x, z) Machines.outcrop({}, {}, cave, cave:cell(x, z), heights) return height end
 eq(stone(1, 0), 1, "the stone's back cell, on the lower ground")
 eq(stone(1, 1), 1, "and its front cell, beside the higher, on the same")
 cave.tilesetId = 1
@@ -191,6 +193,7 @@ local cut = { 0, 0, 16, 23, {} }
 stubs.catalogue_cutouts = { palm_floor = { 0, 0, 16, 32, {} }, bedroom_plant = { cut, cut, cut } }
 stubs.gleaming = { of = function() return true end }
 stubs.gleaming_tall = run("gleaming_tall")
+stubs.gleaming_lab = run("gleaming_lab")
 local Rooms = run("gleaming_rooms")
 local function room(base, columns, w, h)
   local sources, blocks, tiles = {}, {}, {}
@@ -304,6 +307,102 @@ local ride = { npcs = { { px = 12 * 16, py = 15, spriteYOffset = 17 } } }
 ride.drawPeople = function() range = select(2, Gleaming.rest({ shelf }, 12 * 16 + 8, 31)) end
 Gleaming.people(ride, 1)
 eq(range, "pit", "a ride's own row")
+
+-- A drop of several levels shows the rock's drawing once a level.
+local Cliffs = run("gleaming_cliffs")
+local planes = {}
+local pen = { pt = function(_, x, y, z) return { x, y, z } end,
+  plane = function(_, a, _, c, _, u, v, w, h) planes[#planes + 1] = { a[2], c[2], u, v, w, h } end }
+Cliffs.side(pen, 0, 8, 8, 8, -48, { 0, 4, 8, 4 }, 0, 0, 1)
+eq(#planes .. "/" .. planes[3][1] .. "/" .. planes[3][2], "3/-32/-48", "three levels, three times")
+eq(planes[1][6], 8, "with the whole tile")
+planes = {}
+Cliffs.side(pen, 0, 8, 8, 8, -16, { 0, 4, 8, 4 }, 0, 0, 1)
+eq(#planes .. "/" .. planes[1][4], "1/4", "a side of one level has its own strip")
+eq(Cliffs.rock(pen, 0, 0, 16, 16, 0, 0), false, "rock as high as it is drawn stays as it was")
+planes = {}
+eq(Cliffs.rock(pen, 0, 0, 64, 64, 0, 0) and #planes, 4, "a wall of four levels")
+
+-- Outdoors on a grid of letters: rock, ground, water, stairs and planks.
+stubs.gleaming_cliffs = Cliffs
+stubs.crystal_shores = { low = -3, beyond = function() return false end, kind = function() return nil end }
+stubs.crystal_caves = { sample = function() return function() return 0 end end }
+local Terraces = run("gleaming_terraces")
+local letters = { ["#"] = { 7, 75 }, ["."] = { 0, 1, true }, ["~"] = { 0x29, 2, nil, true }, ["S"] = { 0,
+    Terraces.stair, true },
+  ["="] = { 0, Terraces.planks, true }, ["-"] = { 0x29, Terraces.planks, nil, true } }
+local function land(id, rows)
+  local yard = { id = id, gleaming = true, tileset = "T", w = #rows[1], h = #rows }
+  local cells = {}
+  for z, line in ipairs(rows) do for x = 1, yard.w do
+    local k = letters[line:sub(x, x)]
+    cells[#cells + 1] = { x = x - 1, z = z - 1, coll = k[1], tiles = { k[2], k[2], k[2], k[2] },
+        walkable = k[3], water = k[4] }
+  end end
+  yard.cell = function(_, x, z) return x >= 0 and z >= 0 and x < yard.w and z < yard.h and
+      cells[z * yard.w + x + 1] or nil end
+  local f = { g = yard, w = yard.w * 2, h = yard.h * 2, tiles = {} }
+  f.cell = function(x, z) return yard:cell(math.floor(x / 2), math.floor(z / 2)) end
+  f.tile = function(x, z) local c = f.cell(x, z) return c and c.tiles[1] end
+  local rim = {}
+  for i = 0, f.w * f.h - 1 do rim[i] = f.tile(i % f.w, math.floor(i / f.w)) == 75 or nil end
+  return f, rim
+end
+local function levels(id, rows)
+  local f, rim = land(id, rows)
+  return Terraces.build(f, { mouth = {}, height = 16 }, rim, {}), f, rim
+end
+local hill, field2, rim2 = levels("HILL", { "......", "##S###", "......", "~~~~~~" })
+eq(hill and hill.level(0, 0), 16, "ground above a flight")
+eq(hill and hill.level(0, 4), 0, "and the ground at its foot")
+planes = {}
+Terraces.edges(pen, hill, rim2, field2, 0, 0)
+eq(#planes, 2, "raised ground is closed where the map ends: behind and to its west")
+local rows = { "..####..", "..~~~~..", "..KKKK..", "..~~~~..", "########", "..S.....", "~~~~~~~~" }
+for plank, state in pairs({ ["="] = "walked on", ["-"] = "sailed under" }) do
+  for i, line in ipairs(rows) do rows[i] = line:gsub("K", plank) end
+  local f = land("BRIDGE", rows)
+  Terraces.build(f, { mouth = {}, height = 16 }, {}, {})
+  eq(Terraces.hung(f)(8, 4), true, "a bridge " .. state .. " has the river under it")
+  eq(Terraces.hung(f)(8, 2), false, "and the river is no bridge")
+  for i, line in ipairs(rows) do rows[i] = line:gsub("[=-]", "K") end
+end
+
+-- In caves: a run of stairs climbs evenly, and loose stones share a level.
+local Ledges = run("gleaming_ledges")
+local run3 = { gleaming = true, w = 1 }
+local top, bottom = Ledges.flight(run3, { [1] = true, [2] = true, [3] = true }, { [0] = 48, [4] = 0 }, 2)
+eq(top .. "/" .. bottom, "32/16", "the middle one of three flights")
+eq(Ledges.flight(run3, { [1] = true }, { [0] = 16, [2] = 0 }, 1), 16, "one alone, from its top")
+stubs.crystal_rocks.boulder = function(m) m.vertices[#m.vertices + 1] = { 0, 0, 0 } end
+stubs.mesh.new = function() return { vertices = { { 0, 0, 0 } } } end
+local pebbles = { tilesetId = 1, w = 3, blocks = { 0, 0 }, border = 0, def = { width = 2 } }
+local line = { { tiles = { 12 } }, { tiles = { 12 } }, { tiles = { 1 }, walkable = true } }
+for i, c in ipairs(line) do c.x, c.z = i - 1, 0 end
+pebbles.cell = function(_, x, z) return z == 0 and line[x + 1] or nil end
+Machines.outcrop({}, {}, pebbles, line[1], { [2] = 32 })
+eq(height, 2, "a rock on the level of the field it belongs to")
+
+-- The laboratory: its machines by the tiles of its own sheet.
+local Lab = stubs.gleaming_lab
+eq(Lab.sheet({ sources = { 9, 0x130 } }).tiles[1], 0x130, "its tiles keep the sheet's numbers")
+local lab = room(Lab.base, { [0] = { 0x130, 0x68, 0x78, 1 } }, 4, 2)
+local machines = Rooms.list(lab, {})
+eq(#machines, 1, "one tank")
+eq(machines[1].key .. machines[1].w .. machines[1].h, "gleaming_tank33", "three cells wide")
+eq(#machines[1].art[5] >= machines[1].art[4], true, "with a run for every row of its drawing")
+eq(type(builders["gleaming.tank"]), "function", "and its builder")
+
+-- Goldenrod Harbor's stalls: the keeper's place between the posts is free.
+local stall = {}
+for x, t in ipairs({ 0x126, 0x127, 0x128, 0x127, 0x128, 0x127, 0x128, 0x129 }) do stall[x - 1] = { t } end
+local claimed = {}
+made = {}
+stubs.gleaming_works.place({ g = room("TILESET_JOHTO_COAST", stall, 4, 4), w = 8, h = 8 },
+  function(x, z) return stall[x] and stall[x][z + 1] or 0 end,
+  function(x, z, w, h) claimed[#claimed + 1] = x .. z .. w .. h return true end, keep)
+eq(made[1] and made[1].kind, "stall", "a stall")
+eq(table.concat(claimed, " "), "0084 0423 6423", "its roof and its two posts")
 
 local dir = os.getenv("PAPERMON_DIR")
 if dir then
