@@ -2,7 +2,7 @@
 -- stand on two by two cells. Lengths are pixels of the drawing.
 local _,module=...
 local Mesh,Parts,Rocks=module("mesh"),module("parts"),module("crystal_rocks")
-local Machines={console=90060,drill=90062,body=90061}
+local Machines={console=90060,drill=90062,body=90061,rubble=90100,cart=90101,plate=90102,rail=90103,track=90104}
 
 local function box(p,x,X,y,Y,z,Z,lid,face)
     p:top(x,X,z,Z,Y,lid[1],lid[2],lid[3],lid[4],1)
@@ -65,8 +65,9 @@ local function donor(g)
 end
 
 -- Lay floor at the height of the open ground in front of a cell.
-local function ground(base,beds,g,c,heights,from)
-    local level,z=0,c.z
+local function ground(base,beds,g,c,heights,from,level)
+    local z=c.z
+    level=level or 0
     for i=1,3 do
         local y=heights and heights[(z+i)*g.w+c.x]
         if y then level=y/16;break end
@@ -78,10 +79,42 @@ local function ground(base,beds,g,c,heights,from)
     return level
 end
 
+-- The rails go on under a cart, and under the plate that turns it.
+local function track(g,c)
+    for _,d in ipairs({{-1,0},{1,0},{0,-1},{0,1}}) do
+        local o=g:cell(c.x+d[1],c.z+d[2])
+        local t=o and o.tiles[1]
+        if t==(d[2]==0 and Machines.rail or Machines.track) then return o end
+    end
+end
+local function cart(p)
+    box(p,1,15,1,10,5,14,{1,1,14,8},{1,9,14,7})
+end
+local function plate(p)
+    box(p,1,16,0,5,1,16,{1,1,15,12},{1,12,15,4})
+end
+-- Loose stones on the ground, half as high as a boulder.
+local function rubble(front,c,level)
+    local first=#front.vertices
+    Rocks.boulder(front,c.x,c.z,c.x,c.z,1,.42)
+    for i=first+1,#front.vertices do front.vertices[i][2]=front.vertices[i][2]+level end
+end
+local around
+local function small(base,front,beds,g,c,heights)
+    local t=c.tiles[1]
+    local draw=t==Machines.cart and cart or t==Machines.plate and plate
+    if not draw and t~=Machines.rubble then return false end
+    g.bareFloor=g.bareFloor or donor(g) or c
+    local level=ground(base,beds,g,c,nil,draw and track(g,c) or g.bareFloor,around(g,c,heights))
+    if draw then draw(Parts.at(front,nil,c.x,c.z,nil,nil,level)) else rubble(front,c,level) end
+    return true
+end
+
 -- Returns true for the cells of a machine. The model goes with its last row,
 -- so people in front of it are drawn over it.
 function Machines.stone(base,front,beds,g,c,heights)
     local t=c.tiles[1]
+    if small(base,front,beds,g,c,heights) then return true end
     if t~=Machines.console and t~=Machines.drill and t~=Machines.body then return false end
     g.bareFloor=g.bareFloor or donor(g) or c
     local level=ground(base,beds,g,c,heights,g.bareFloor)
@@ -133,13 +166,53 @@ local function footprint(g,c)
     return {{x,z},{x+1,z},{x,z+1},{x+1,z+1}}
 end
 
-local function around(g,c,heights)
+local function near(g,c,heights)
     local cells=footprint(g,c)
     for reach=1,4 do
         local y=lowest(g,cells,heights,reach)
-        if y then return y/16 end
+        if y then return y end
     end
     return 0
+end
+-- A field of rocks is on one level, the lowest that any of them touches.
+local function loose(c)
+    local t=c and c.tiles[1]
+    return t==12 or t==Machines.rubble
+end
+function around(g,c,heights)
+    if not loose(c) then return near(g,c,heights)/16 end
+    local field=g.rockField or {}
+    g.rockField=field
+    if field[c] then return field[c] end
+    local list,low,seen={c},math.huge,{[c]=true}
+    local i=1
+    while i<=#list do
+        local o=list[i]
+        i=i+1
+        low=math.min(low,near(g,o,heights))
+        for _,d in ipairs(sides) do
+            local n=g:cell(o.x+d[1],o.z+d[2])
+            if loose(n) and not seen[n] then seen[n]=true;list[#list+1]=n end
+        end
+    end
+    for _,o in ipairs(list) do field[o]=low/16 end
+    return low/16
+end
+
+-- The rock south of the rails would hide them: it climbs away from them, and
+-- so do its corners.
+local climb,turn={0,0,0,.5,.5,.5,1,1,1},{0,0,0,0,0,.5,0,.75,1}
+local function behind(g,c)
+    local north=g:cell(c.x,c.z-1)
+    local t=north and north.tiles[1]
+    return t==Machines.rail or t==Machines.cart or t==Machines.plate
+end
+function Machines.shy(g,c,level)
+    return c.coll==0xb2 and level==1 and behind(g,c) and climb
+end
+function Machines.corner(g,c,shape)
+    local a,b=c.tiles[1],c.tiles[2]
+    return shape and (a==1 and b==5 or a==7 and b==1) and behind(g,c) and turn or shape
 end
 
 function Machines.outcrop(front,beds,g,c,heights)

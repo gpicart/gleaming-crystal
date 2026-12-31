@@ -4,7 +4,7 @@
 -- into the next map keeps the height the next map has.
 local _,module=...
 local Parts=module("parts")
-local Shores=module("crystal_shores")
+local Shores,Cliffs=module("crystal_shores"),module("gleaming_cliffs")
 local Terraces={stair=90070,planks=90080,rise=16}
 local floor,max=math.floor,math.max
 local around={{1,0},{-1,0},{0,1},{0,-1}}
@@ -18,23 +18,42 @@ local function wall(c,o,dx,dz)
         or dx==1 and (c.coll==0xb0 or o.coll==0xb1) or dx==-1 and (c.coll==0xb1 or o.coll==0xb0)
 end
 
--- A bridge people go under is water or open ground to the game meanwhile.
--- It hangs at the height of its ends all the same.
+-- Falling water counts as ground people cannot climb, not as water.
+local function flowing(c) return c.water or c.coll==0x33 or c.coll==0x3b end
+
+-- A bridge people go under is water or open ground to the game meanwhile, and
+-- one they walk on has both its sides shut (0xb2, 0xb3). It hangs at the
+-- height of its ends all the same. An end stands on the bank: it has planks on
+-- one side only.
 local over=setmetatable({},{__mode="k"})
 local function crossing(c) return over[c] end
-local function findBridges(g)
+local function planked(c) return c and c.tiles[1]==Terraces.planks end
+
+-- What goes on under a bridge: the open cell before or behind it.
+local function beneath(g,c)
+    for i=1,4 do
+        for z=c.z+i,c.z-i,-2*i do
+            local o=g:cell(c.x,z)
+            if o and not planked(o) and (flowing(o) or o.walkable) then return o end
+        end
+    end
+end
+
+-- Falls with a river above them: they climb like stairs.
+local rivers={YELLOW_FOREST=true}
+local fall=setmetatable({},{__mode="k"})
+local function survey(g)
     for k=0,g.w*g.h-1 do
         local c=g:cell(k%g.w,floor(k/g.w))
-        if c.tiles[1]==Terraces.planks and c.coll<0xb0 then
-            local o=g:cell(c.x,c.z+1)
-            if o and o.tiles[1]==Terraces.planks then o=g:cell(c.x,c.z+2) end
-            over[c]=c.water or o and o.walkable and not o.water or nil
-        end
+        over[c]=planked(c) and planked(g:cell(c.x-1,c.z)) and planked(g:cell(c.x+1,c.z)) and beneath(g,c) and
+            true or nil
+        fall[c]=rivers[g.id] and c.coll==0x33 or nil
     end
 end
 local function wet(c) return c.water and not crossing(c) end
 
 local function isStair(c)
+    if c and fall[c] then return true end
     if not c or not c.walkable then return false end
     for i=1,4 do if c.tiles[i]==Terraces.stair then return true end end
     return false
@@ -61,10 +80,13 @@ local seams={
     ROUTE_47={rise=16,pins={{50,18,6},{18,14,6},{21,0,6},{24,10,5},{13,17,7},{33,0,6}},
         north={[21]=6,[22]=6,[23]=6,[24]=6,[25]=6,[26]=6,[27]=6,[28]=6,[29]=6,[30]=6,[31]=6,[32]=6,
         [33]=6,[34]=6,[35]=6}},
-    RUGGED_ROAD_NORTH={rise=16,pins={{10,15,6},{24,15,6},{29,11,6}},south={[4]=4,[5]=4,[6]=4,[7]=4,[9]=6,[10]=6,
+    RUGGED_ROAD_NORTH={rise=16,pins={{10,15,6},{24,15,6},{29,11,10},{0,0,10},{2,1,8},{0,8,8},{0,15,6},{18,2,10},
+        {33,1,12},{30,17,8}},south={[0]=6,[1]=6,[2]=6,[30]=8,[31]=8,[32]=8,[33]=8,[4]=4,[5]=4,[6]=4,[7]=4,[9]=6,[10]=6,
         [11]=6,[12]=6,[13]=6,[14]=6,
         [16]=4,[17]=4,[18]=4,[19]=4,[20]=4,[21]=4,[23]=6,[24]=6,[25]=6,[26]=6,[27]=6}},
-    RUGGED_ROAD_SOUTH={rise=16,north={[9]=6,[10]=6,[11]=6,[12]=6,[13]=6,[14]=6,
+    SNOWTOP_MOUNTAIN_INSIDE={rise=16,pins={{31,1,5},{34,1,7},{35,16,7},{32,22,5}}},
+    RUGGED_ROAD_SOUTH={rise=16,pins={{0,3,6}},north={[0]=6,[1]=6,[2]=6,[31]=8,[32]=8,[33]=8,[9]=6,[10]=6,[11]=6,
+        [12]=6,[13]=6,[14]=6,
         [16]=4,[17]=4,[18]=4,[19]=4,[20]=4,[21]=4,[23]=6,[24]=6,[25]=6,[26]=6,[27]=6}}
 }
 
@@ -124,6 +146,15 @@ local function shoreline(f,ids)
     return shores
 end
 
+-- Whether the water of a region goes down a fall.
+local function falls(g,region)
+    for _,c in ipairs(region.cells) do
+        local o=g:cell(c.x,c.z+1)
+        if o and fall[o] then return true end
+    end
+    return false
+end
+
 -- Ground one can cross without stairs, by cell.
 local function regions(f,T)
     local g=f.g
@@ -158,7 +189,7 @@ local function regions(f,T)
             end
             -- Small water inside the land is a pond, at the height of its banks.
             region.water=wet(c)
-            region.wet=region.water and (region.edge or #region.cells>60)
+            region.wet=region.water and not falls(g,region) and (region.edge or #region.cells>60)
         end
     end
     return ids,list
@@ -184,9 +215,10 @@ local function flights(f,ids)
                 if rise and below and z==0 then above={y=below.y+rise} end
                 if above and below and above~=below then
                     -- A low step can start halfway down its cell.
-                    local t=g:cell(x,z).tiles
-                    local half=last-z==1 and t[1]~=Terraces.stair and t[2]~=Terraces.stair
-                    out[#out+1]={x=x,z=z,n=last-z,above=above,below=below,half=half}
+                    local c=g:cell(x,z)
+                    local t=c.tiles
+                    local half=not fall[c] and last-z==1 and t[1]~=Terraces.stair and t[2]~=Terraces.stair
+                    out[#out+1]={x=x,z=z,n=last-z,above=above,below=below,half=half,fall=fall[c]}
                 end
             end
             z=last+1
@@ -502,36 +534,23 @@ local function hang(f,level,rim,runs)
     end
 end
 
--- Falling water counts as ground people cannot climb, not as water.
-local function flowing(c) return c.water or c.coll==0x33 or c.coll==0x3b end
-
--- What goes on under a bridge: the open cell before or behind it.
-local function beneath(g,c)
-    for i=1,4 do
-        for z=c.z+i,c.z-i,-2*i do
-            local o=g:cell(c.x,z)
-            if o and not crossing(o) and (flowing(o) or o.walkable) then return o end
-        end
-    end
-end
-
 local function walkers(g,ids,runs)
     local levels,steps={},{}
     for k,r in pairs(ids) do
         local c=g:cell(k%g.w,floor(k/g.w))
-        if crossing(c) then
+        if crossing(c) and c.coll<0xb0 then
             local o=beneath(g,c)
             r=o and ids[o.z*g.w+o.x] or {y=0}
         end
         if r.y~=0 then levels[k]=r.y end
     end
     for _,l in ipairs(runs) do
-        local fall=(l.above.y-l.below.y)/l.n
+        local drop=(l.above.y-l.below.y)/l.n
         for i=0,l.n-1 do
             local k=(l.z+i)*g.w+l.x
-            local top=l.above.y-fall*i
-            steps[k]={top=top,bottom=top-fall,rise=fall/4,half=l.half}
-            levels[k]=top-fall/2
+            local top=l.above.y-drop*i
+            steps[k]={top=top,bottom=top-drop,rise=drop/4,half=l.half,fall=l.fall}
+            levels[k]=top-drop/2
         end
     end
     local sample=module("crystal_caves").sample
@@ -554,6 +573,12 @@ local function massif(f,high,k)
         end
     end
     return true
+end
+-- One with rock on every side, by its first tile, and the ground behind it.
+local leant={CINNABAR_ISLAND={x=28,z=4}}
+local function leans(f,x,z)
+    local one=leant[f.g.id]
+    return one and one.x==x and one.z==z
 end
 local function loose(f,high,x,z)
     for i=0,3 do
@@ -583,7 +608,7 @@ function Terraces.mounds(f,T,rim,high,level)
     for z=0,f.h-4,2 do
         for x=0,f.w-4,2 do
             if mound(x,z) then
-                local y=max(level(x-1,z+3),level(x+4,z+3),level(x+1,z+4))
+                local y=max(level(x-1,z+3),level(x+4,z+3),level(x+1,z+4),leans(f,x,z) and level(x,z-1) or 0)
                 for n=0,15 do
                     local i,j=n%4,floor(n/4)
                     local k=(z+j)*W+x+i
@@ -596,9 +621,6 @@ function Terraces.mounds(f,T,rim,high,level)
     end
     return out
 end
-
--- Its crater and its ruins are drawn over the cliffs.
-local skip={CINNABAR_ISLAND=true}
 
 -- The heights known by hand, on their pieces of ground.
 local function given(hill,ids,list,w)
@@ -633,8 +655,8 @@ end
 -- What crystal_land asks for: `level` of a tile, `corners` of a rock tile,
 -- `steps` by cell, and the two height functions of the scene. Nil when flat.
 function Terraces.build(f,T,rim,high)
-    if not f.g.gleaming or skip[f.g.id] then return end
-    findBridges(f.g)
+    if not f.g.gleaming then return end
+    survey(f.g)
     local ids,list=regions(f,T)
     local hill=known[f.g.id]
     given(hill,ids,list,f.g.w)
@@ -676,10 +698,12 @@ function Terraces.ponds(f,mesh,first,level)
     end
 end
 
--- Whether a tile is a bridge with water under it: no bank is drawn there.
+-- Whether a tile is a bridge with water under it, or a fall that climbs: no
+-- bank is drawn there.
 function Terraces.hung(f)
     return function(x,z)
         local c=f.cell(x,z)
+        if c and fall[c] then return true end
         local o=c and crossing(c) and beneath(f.g,c)
         return o and flowing(o) or false
     end
@@ -690,7 +714,16 @@ function Terraces.under(mesh,g,c,terrace)
     local o=crossing(c) and beneath(g,c)
     if not o then return end
     local y=terrace.level(o.x*2,o.z*2)+(flowing(o) and Shores.low or 0)
-    Parts.at(mesh,nil,c.x,c.z,o.x,o.z):top(0,16,0,16,y,0,0,16,16,1)
+    local p=Parts.at(mesh,nil,c.x,c.z,o.x,o.z)
+    p:top(0,16,0,16,y,0,0,16,16,1)
+    -- Under a wide bridge the river falls between its two rows.
+    local n=g:cell(c.x,c.z+1)
+    local on=n and crossing(n) and beneath(g,n)
+    local low=on and flowing(o) and flowing(on) and terrace.level(on.x*2,on.z*2)+Shores.low
+    if low and low<y then
+        local q=Parts.at(mesh,nil,c.x,c.z,o.x,o.z,y/16)
+        for u=0,8,8 do Cliffs.side(q,u,16,u+8,16,low-y,{u,0,8,8},u,0,1) end
+    end
 end
 
 -- Rock hangs from the highest ground it touches, so its edge can end in the
@@ -730,6 +763,10 @@ end
 -- Four treads and four risers, two rows of the drawing each.
 function Terraces.stairs(mesh,x,z,flight)
     local p=Parts.at(mesh,nil,x,z)
+    if flight.fall then
+        local y,Y=flight.bottom+Shores.low,flight.top+Shores.low
+        return p:plane(p:pt(0,Y,0),p:pt(16,Y,0),p:pt(16,y,16),p:pt(0,y,16),0,0,16,16,1.04)
+    end
     local start,deep=0,4
     if flight.half then
         start,deep=8,2
@@ -748,24 +785,34 @@ end
 
 -- Close the drop beside a tile that has lower ground, not rock, next to it.
 -- Under the end of a bridge the bank goes down.
+local function outside(f,x,z) return x<0 or z<0 or x>=f.w or z>=f.h end
+-- How far the ground beside a tile lies below it. The map after this one
+-- brings its own ground; where there is none, the land ends in a drop.
+local function drop(f,terrace,rim,tx,tz,dx,dz)
+    local X,Z=tx+dx,tz+dz
+    local c,y=f.cell(tx,tz),terrace.level(tx,tz)
+    if wet(c) then y=y+Shores.low end
+    if outside(f,X,Z) then return not Shores.beyond(f,X,Z) and -y end
+    if rim[Z*f.w+X] and not terrace.mounds[Z*f.w+X] then return false end
+    local o,planks=f.cell(X,Z),crossing(c)
+    local low=crossing(o) and not planks and dz==0 and 0 or terrace.level(X,Z)
+    -- A river that goes on lower down under a bridge falls behind it.
+    local on=wet(c) and dz==1 and crossing(o) and beneath(f.g,o)
+    if on then low=terrace.level(on.x*2,on.z*2) end
+    if o.water or on then low=low+Shores.low end
+    return low<y and not isStair(o) and (planks and max(low-y,-5) or low-y)
+end
 function Terraces.edges(p,terrace,rim,f,tx,tz)
-    local y,u,v=terrace.level(tx,tz),tx%2*8,tz%2*8
-    if y==0 then return end
-    local c=f.cell(tx,tz)
-    local planks=crossing(c)
-    local function drop(dx,dz)
-        local X,Z=tx+dx,tz+dz
-        if X<0 or Z<0 or X>=f.w or Z>=f.h or rim[Z*f.w+X] and not terrace.mounds[Z*f.w+X] then return end
-        local o=f.cell(X,Z)
-        local low=crossing(o) and not planks and dz==0 and 0 or terrace.level(X,Z)
-        if o.water then low=low+Shores.low end
-        return low<y and not isStair(f.cell(X,Z)) and (planks and max(low-y,-5) or low-y)
+    local u,v=tx%2*8,tz%2*8
+    if terrace.level(tx,tz)==0 then return end
+    local function side(dx,dz,x,z,X,Z,strip,light)
+        local y=drop(f,terrace,rim,tx,tz,dx,dz)
+        if y then Cliffs.side(p,x,z,X,Z,y,strip,u,v,light) end
     end
-    local s,n,w,e=drop(0,1),drop(0,-1),drop(-1,0),drop(1,0)
-    if s then p:plane(p:pt(u,0,v+8),p:pt(u+8,0,v+8),p:pt(u+8,s,v+8),p:pt(u,s,v+8),u,v+4,8,4,.8) end
-    if n then p:plane(p:pt(u+8,0,v),p:pt(u,0,v),p:pt(u,n,v),p:pt(u+8,n,v),u,v,8,4,.7) end
-    if w then p:plane(p:pt(u,0,v),p:pt(u,0,v+8),p:pt(u,w,v+8),p:pt(u,w,v),u,v,4,8,.75) end
-    if e then p:plane(p:pt(u+8,0,v+8),p:pt(u+8,0,v),p:pt(u+8,e,v),p:pt(u+8,e,v+8),u+4,v,4,8,.75) end
+    side(0,1,u,v+8,u+8,v+8,{u,v+4,8,4},.8)
+    side(0,-1,u+8,v,u,v,{u,v,8,4},.7)
+    side(-1,0,u,v,u,v+8,{u,v,4,8},.75)
+    side(1,0,u+8,v+8,u+8,v,{u+4,v,4,8},.75)
 end
 
 -- The rock behind a thing that leans on a cliff, from the ground up to the

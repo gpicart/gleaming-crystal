@@ -217,6 +217,7 @@ function Rooms.list(g,given)
             z=z+rows
         end
     end
+    module("gleaming_lab").list(g,at,all)
     stand(at,tall[g.ts.base] or {},all,g)
     return all
 end
@@ -312,6 +313,7 @@ end
 
 local own={crib=crib,onix=onix}
 function Rooms.install(registry)
+    module("gleaming_lab").install(registry)
     for base,rules in pairs(tall) do
         for i,rule in ipairs(rules) do
             rule.builder="gleaming."..base.."_"..i

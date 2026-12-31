@@ -11,8 +11,11 @@ local lists={
     TILESET_JOHTO_COAST={
         {"steel",4,24,0x120,0x121,0x122,0x123,0x125,0x131},{"steel",4,12,0x120,0x121,0x122,0x123,0x142,0x131},
         {"boat",4,2,0x150,0x151,0x152,0x153},{"boat",4,2,0x170,0x171,0x172,0x173},
-        {"bunting",12,4,0x1c5,0x194},{"stub",1,1,0x174}
+        {"bunting",12,4,0x1c5,0x194},{"stub",1,1,0x174},
+        {"stall",8,8,0x126,0x127,0x128,0x127,0x128,0x127,0x128,0x129},{"tub",2,2,0x101,0x102,0x111,0x112},
+        {"plank",6,2,0x15b,0x15c,0x15c,0x15c,0x15c,0x15b}
     },
+    TILESET_KANTO={{"ruin",4,8,0x100,0xd,0x100,0x103,0x110,0x121,0x112,0x113}},
     TILESET_JOHTO_TRADITIONAL={{"blossom",6,6,false,0x146,0x147,0x148,0x149,false,0x146,0x156,0x157,0x158,0x159,0x149}}
 }
 local function matches(at,rule,x,z)
@@ -22,16 +25,24 @@ local function matches(at,rule,x,z)
     end
     return true
 end
--- Olivine's street goes on under the flags.
+-- Olivine's street goes on under the flags, and the keeper of a stall stands
+-- between its posts.
 local function room(rule,claim,x,z)
+    if rule[1]=="stall" then return claim(x,z,8,4) and claim(x,z+4,2,3) and claim(x+6,z+4,2,3) end
     if rule[1]~="bunting" then return claim(x,z,rule[2],rule[3]) end
     return claim(x,z,1,4) and claim(x+11,z,1,4) and claim(x+1,z,10,1)
 end
 
--- No bank goes around a boat: `f.boats` has its tiles (edits.crystal_shores).
+-- No bank goes around what is over the water: `f.boats` has its tiles, with
+-- how far to its right there is water to copy (edits.crystal_shores).
+local afloat={boat=2,stall=4}
 local function float(f,x,z,rule)
     f.boats=f.boats or {}
-    for i=0,rule[2]*rule[3]-1 do f.boats[(z+math.floor(i/rule[2]))*f.w+x+i%rule[2]]=true end
+    for i=0,rule[2]*afloat[rule[1]]-1 do
+        local u=i%rule[2]
+        -- Between two stalls there are only four tiles of water.
+        f.boats[(z+math.floor(i/rule[2]))*f.w+x+u]=(rule[2]-math.floor(u/4)*4)*8
+    end
 end
 
 -- Route 23's long roofs of slabs between columns. Each ends to the south in a
@@ -85,7 +96,7 @@ function Works.place(f,at,claim,push)
             for x=0,f.w-rule[2] do
                 if matches(at,rule,x,z) and room(rule,claim,x,z) then
                     local boat=rule[1]=="boat"
-                    if boat then float(f,x,z,rule) end
+                    if afloat[rule[1]] then float(f,x,z,rule) end
                     push({kind=rule[1],pier=boat and not Shores.kind(f,x,z-1),x=x,z=z,
                         w=rule[2],h=rule[3],foot=math.ceil((z+rule[3])/2)*16})
                 end
@@ -98,6 +109,8 @@ end
 local shapes={
     boat={foot=15,{7,25,1,15,11,0,9},{3,7,3,13,11,0,7},{25,29,3,13,11,0,7},{0,3,4,11,11,0,6},{29,32,4,11,11,0,6}},
     stub={foot=8,{2,6,5,8,4,1},{0,8,0,5,6,0,3}},
+    stall={foot=56,{0,16,26,56,10,1},{49,65,26,56,10,1},{16,24,26,34,3,1},{41,49,26,34,3,1},{0,64,0,26,22,0,20}},
+    tub={foot=16,{0,14,0,16,12,0,8}},plank={foot=15,{2,8,11,15,3,1},{40,46,11,15,3,1},{0,48,0,12,9,0,9}},
     bunting={foot=32,{0,8,27,32,6},{2,6,5,27,4,1},{0,8,0,5,6},{88,96,27,32,6},{90,94,5,27,4,1},{88,96,0,5,6},
         {8,32,0,1,1,3},{32,64,1,2,1,3},{64,88,0,1,1,3},
         {9,16,1,7,1,3},{17,24,1,7,1,3},{25,31,1,6,1,3},{28,31,6,7,1,3},{41,48,2,8,1,3},{57,64,2,8,1,3},
@@ -124,6 +137,10 @@ function Works.install(props,turned,block,piece)
         local foot=o.h*8
         block(p,0,32,0,foot,foot-40,foot,0,0,32,0,foot)
         p:top(0,32,foot-40,foot,foot+.3,8,17,16,6,1)
+    end
+    -- What is left of the Cinnabar Lab: its front, and its floor under the lava.
+    function props.ruin(p)
+        block(p,0,32,0,32,20,64,0,0,32,32,32)
     end
     function props.blossom(p,_,segments)
         turned(p,{16,34,16,12},24,41,{{0,5,.6},{16,3.4,.5}},.8,8)
