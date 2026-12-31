@@ -1,5 +1,7 @@
 # Plan: bring a 1.x save into Gleaming 2.0
 
+> What this plan calls 2.0 is released as **1.2.0**, and its 1.x is 1.0.
+
 Status: approved by the owner on 2026-12-31 (PR 40) and done: PR 1, the converter (PR 41); PR 2, the menu (PR 44: `cart/runtime/OldSaves.lua`, `ui/OldSavesView.lua`, run for real by `cart/tests/drivers/bringsave.lua`); PR 3, playing on (see "Playing on" below).
 
 Gleaming 2.0 refused a 1.x save: CONTINUE said it needs a new game. This plan lets the player choose, inside the game, between two ways of going on:

@@ -1,4 +1,4 @@
--- A save of Gleaming 1.x (Polished Crystal 3.2.3) turned into one of 2.0
+-- A save of Gleaming 1.0 (Polished Crystal 3.2.3) turned into one of 1.2
 -- (3.3.0), or only its Pokemon (docs/dev/old-saves-plan.md).
 --
 -- Pure: tables in, a new table out, and the save given is never written.
@@ -187,12 +187,12 @@ end
 
 -- ------------------------------------------------------------ the two ways
 
--- The whole save, for 2.0.  nil and a reason when it is not a 1.x one.
+-- The whole save, for 1.2.  nil and a reason when it is not a 1.0 one.
 function SaveUpgrade.whole(old)
   if type(old) ~= "table" or type(old.player) ~= "table" then return nil, "not a save" end
   local stamp = type(old[SaveUpgrade.KEY]) == "table" and old[SaveUpgrade.KEY] or {}
   if stamp.foreign then return nil, "not Gleaming's" end
-  if (tonumber(stamp.v) or 1) >= SaveUpgrade.LINE then return nil, "already 2.0's" end
+  if (tonumber(stamp.v) or 1) >= SaveUpgrade.LINE then return nil, "already 1.2's" end
   local save = copy(old)
   SaveUpgrade.engineFlags(save)
   SaveUpgrade.events(save)
@@ -213,7 +213,7 @@ local function addDayCare(out, dayCare)
   if dayCare.hasEgg and dayCare.egg then out[#out + 1] = copy(dayCare.egg) end
 end
 
--- Every Pokemon of a 1.x save, in order: the team, the boxes, the two Day
+-- Every Pokemon of a 1.0 save, in order: the team, the boxes, the two Day
 -- Cares and the eggs waiting there.  And the letters the team carried.
 function SaveUpgrade.pokemon(old)
   local out, letters = {}, {}
@@ -236,7 +236,7 @@ function SaveUpgrade.pokemon(old)
   return out, letters
 end
 
--- Puts a 1.x save's Pokemon in the boxes of a new 2.0 one, and its letters
+-- Puts a 1.0 save's Pokemon in the boxes of a new 1.2 one, and its letters
 -- in the mailbox.  How many, or nil and "full" with nothing written.
 function SaveUpgrade.givePokemon(old, new)
   local mons, letters = SaveUpgrade.pokemon(old)

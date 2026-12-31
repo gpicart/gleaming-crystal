@@ -1,15 +1,15 @@
--- The saves of Gleaming 1.x found from 2.0's main menu, and bringing one
+-- The saves of Gleaming 1.0 found from 1.2's main menu, and bringing one
 -- over (docs/dev/old-saves-plan.md, PR 2).
 --
---   OldSaves.find     every 1.x save in plain Crystal's slots (the mod
---                     alone) and in the 1.x cartridge's.  Read only: it goes
+--   OldSaves.find     every 1.0 save in plain Crystal's slots (the mod
+--                     alone) and in the 1.0 cartridge's.  Read only: it goes
 --                     by the engine's list of slots and never touches one
 --   OldSaves.whole    the whole save (SaveUpgrade.whole) written to a slot
 --                     of its own, which becomes the one CONTINUE opens
 --   OldSaves.newGame  a new game with the save's Pokemon in the PC from the
 --                     start.  It moves to a slot of its own on its first
 --                     SAVE, so leaving before that changes nothing and a
---                     2.0 save in the slot in use is never written over
+--                     1.2 save in the slot in use is never written over
 --
 -- A brought save is another game to the engine: it gets a playthrough id of
 -- its own, so its autosaves do not mix with the old one's.  The rules of the
@@ -23,9 +23,9 @@ local DexForms = require(ROOT .. "DexForms")
 
 local OldSaves = {}
 
--- The 1.x cartridge's id, as the launcher keeps its saves.
+-- The 1.0 cartridge's id, as the launcher keeps its saves.
 OldSaves.CART = "gleaming_crystal"
-OldSaves.ROW = { value = "old_saves", label = "1.x save" }
+OldSaves.ROW = { value = "old_saves", label = "1.0 save" }
 -- On a new game's save until its first SAVE: it still needs its slot.  In
 -- the save, so a retry's or an autosave's copy of it keeps it.
 OldSaves.MARK = "gleamingOwnSlot"
@@ -75,7 +75,7 @@ function OldSaves.find()
   return out
 end
 
--- The entry of the save CONTINUE would open, when that is a 1.x one.
+-- The entry of the save CONTINUE would open, when that is a 1.0 one.
 function OldSaves.active(entries)
   local Data = SaveData()
   local cart = Data.getCart()
@@ -230,14 +230,14 @@ function OldSaves.apply(mod, Log)
     OldSaves.state.pending = nil
     local count = OldSaves.give(old, p.save, mod.game and mod.game.data)
     p.save[OldSaves.MARK] = true
-    if Log then Log.say("old saves: %s Pokemon of a 1.x save in the new game's PC", tostring(count)) end
+    if Log then Log.say("old saves: %s Pokemon of a 1.0 save in the new game's PC", tostring(count)) end
   end)
   local save = Patch.original(Save(), "save")
   Patch.wrap(Save(), "save", function(data, ...)
     OldSaves.settle(data)
     return save(data, ...)
   end)
-  if Log then Log.say("old saves: the main menu's 1.x save row") end
+  if Log then Log.say("old saves: the main menu's 1.0 save row") end
 end
 
 return OldSaves

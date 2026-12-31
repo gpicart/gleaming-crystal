@@ -21,8 +21,8 @@
 -- The logo's wordmark reads GLEAMING CRYSTAL (gpicart, 2026-11-17): "POLISHED"
 -- is a strip of 8 letters on the logo's last row, white strokes in a pink
 -- outline; "GLEAMING" has 8 letters too and is drawn in the same strokes
--- (L, E, I and A as Polished's; G, M and N new).  Since 2.0 (gpicart,
--- 2026-12-25) the ribbon reads GLEAMING CRYSTAL 2.0: GLEAMING and Polished's
+-- (L, E, I and A as Polished's; G, M and N new).  Since 1.2 (gpicart,
+-- 2026-12-25) the ribbon reads GLEAMING CRYSTAL 1.2: GLEAMING and Polished's
 -- own CRYSTAL sit SHIFT pixels further left and a plate with the number
 -- follows them, clear of the TM.  On the colour screen the letters of GLEAMING
 -- and the number fade from white to gold top to bottom, and once the entrance
@@ -77,7 +77,7 @@ TitleCredit.WORD_CLEAR = { 37, 85 }     -- the columns POLISHED takes on the ROM
 TitleCredit.CRYSTAL_SPAN = { 86, 126 }  -- and CRYSTAL
 TitleCredit.SHIFT = 9                   -- both go this far left, for the number
 TitleCredit.WORD_RIGHT = 84 - TitleCredit.SHIFT  -- GLEAMING's last outline column
-TitleCredit.NUMBER = "2.0"
+TitleCredit.NUMBER = "1.2"
 TitleCredit.NUMBER_X = 119              -- the number's first outline column
 TitleCredit.WORD_GLYPHS = {
   G = { "#....", "..###", "..#..", "..#..", "..##.", "#...." },
@@ -87,6 +87,7 @@ TitleCredit.WORD_GLYPHS = {
   M = { "..#.#..", "...#...", ".......", "..#.#..", "..###..", "..###.." },
   I = { "..", "..", "..", "..", "..", ".." },
   N = { "..##..", "...#..", "..#...", "..##..", "..##..", "..##.." },
+  ["1"] = { "#.#", "..#", "#.#", "#.#", "#.#", "..." },
   ["2"] = { "....#", "###..", "##..#", "#..##", "..###", "....." },
   ["0"] = { "#...#", "..#..", "..#..", "..#..", "..#..", "#...#" },
   ["."] = { "##", "##", "##", "##", "..", ".." },
@@ -236,7 +237,7 @@ local function stamp(image, word, x0, outline, stroke, gold)
   end
 end
 
--- Redraws the ribbon on `image` as GLEAMING CRYSTAL 2.0, in its own colours,
+-- Redraws the ribbon on `image` as GLEAMING CRYSTAL 1.2, in its own colours,
 -- with gold rows when `gold` (the colour screen).  False without a logo.
 function TitleCredit.drawWordmark(image, gold, word)
   local outline, stroke = ribbonColours(image)

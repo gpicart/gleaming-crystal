@@ -1,6 +1,6 @@
--- The screens that bring a save of Gleaming 1.x over (docs/dev/
--- old-saves-plan.md, PR 2), opened by the main menu's "1.x save" row or by
--- CONTINUE on a 1.x save.
+-- The screens that bring a save of Gleaming 1.0 over (docs/dev/
+-- old-saves-plan.md, PR 2), opened by the main menu's "1.0 save" row or by
+-- CONTINUE on a 1.0 save.
 --
 --   the list      one card a save: the name, where it is, the badges and the
 --                 play time; skipped with only one save
@@ -26,14 +26,14 @@ OldSavesView.__index = OldSavesView
 OldSavesView.isOpaque = true
 
 OldSavesView.LABELS = {
-  list = "1.x saves", question = "Bring what?", back = "B Back", close = "A OK", whole = "Whole save",
+  list = "1.0 saves", question = "Bring what?", back = "B Back", close = "A OK", whole = "Whole save",
   wholeDetail = "Story, team, bag and house", pokemon = "Only Pok\xc3\xa9mon",
   pokemonDetail = "A new game, %d wait in the PC", mod = "Mod alone, slot %s", cart = "Cartridge, slot %s",
   badges = "%d Badges", badge = "1 Badge",
 }
 -- What is told after a pick: a line and its detail.
 OldSavesView.TOLD = {
-  done = { "Your save is in slot %s", "The 1.x one is as it was" },
+  done = { "Your save is in slot %s", "The 1.0 one is as it was" },
   failed = { "It could not be saved", "Nothing was changed" },
   full = { "They do not all fit", "The PC has 20 boxes of 20" },
   none = { "No Pok\xc3\xa9mon in this save", "There is nothing to bring" },
@@ -199,7 +199,7 @@ function OldSavesView:update(_dt)
   end
 end
 
--- Opens the screens over the main menu: every 1.x save, or straight to
+-- Opens the screens over the main menu: every 1.0 save, or straight to
 -- `entry`'s question.  env: OldSaves, cache, party.
 function OldSavesView.open(menu, entry, env)
   local game, OldSaves, TOLD = menu.game, env.OldSaves, OldSavesView.TOLD

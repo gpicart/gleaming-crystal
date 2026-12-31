@@ -8,7 +8,7 @@ I made it with the help of AI (Claude, by Anthropic). The design and every decis
 
 ## This listing is the mod alone
 
-This entry is the mod by itself, for whoever wants to choose the mods beside it. **To play it as I test it, install the Gleaming Crystal 2 cart instead**: it pins this mod, runs no other, and gives the game its own save folder.
+This entry is the mod by itself, for whoever wants to choose the mods beside it. **To play it as I test it, install the Gleaming Crystal 1.2 cart instead**: it pins this mod, runs no other, and gives the game its own save folder.
 
 ## Install
 
@@ -18,8 +18,8 @@ You need gen1recomp v0.4.7 or newer, Pokemon Crystal 1.1 imported by the launche
 
 - Engine `>=0.4.7`, tested on v0.4.7 to v0.4.31. The mod changes the engine from the inside, so a newer engine may break it: it still loads, and says so in the log.
 - Profile `total_conversion`, with `engine_internals`.
-- **Gmarc's Gen 2 Voxel Mod has to be off**: 2.0 plays in 2D, and the two refuse to run together. The 3D is on Gleaming Crystal 1.x.
-- **A save from 1.x does not continue**: 2.0 is a new game, on Polished Crystal 3.3.0.
+- **Gmarc's Gen 2 Voxel Mod has to be off**: the two refuse to run together. It works with Gleaming Crystal 1.0. For 3D here, use Nexhas28's [Papermon](https://github.com/Nexhas28/papermon).
+- **From 1.0**: 1.2 needs the Polished Crystal 3.3.0 ROM, and the main menu brings your 1.0 save over, whole or only its Pokemon.
 - Most other mods expect plain Crystal's maps and species and may not work: start a new save to try one.
 - Without the cart, the mod shares plain Crystal's save folder.
 

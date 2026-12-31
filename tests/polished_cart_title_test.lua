@@ -144,7 +144,7 @@ local function gleaming()
   local last = TitleCredit.NUMBER_X + #number[1] - 1
   eq(select(4, logo:getPixel(TitleCredit.NUMBER_X, 64)), 1, "the number's plate is drawn")
   eq(select(1, logo:getPixel(141, 66)) == 0.9 and last < 140, true, "clear of the TM")
-  eq(version:match("^%d+"), TitleCredit.NUMBER:match("^%d+"), "the number is the manifest's line")
+  eq(version:match("^%d+%.%d+"), TitleCredit.NUMBER, "the number is the manifest's")
   local grey = fakeImage()
   for x = 41, 84 do for y = 64, 71 do grey:setPixel(x, y, 0.3, 0.3, 0.3, 1) end end
   for x = 42, 70 do grey:setPixel(x, 66, 0.6, 0.6, 0.6, 1) end

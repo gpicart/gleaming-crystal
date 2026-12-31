@@ -61,4 +61,4 @@ gen1recomp itself is not in this repository. The cart is pinned to its release v
 | --- | --- | --- |
 | Pokemon Crystal 1.1, the base game, imported by gen1recomp | - | `f2f52230b536214ef7c9924f483392993e226cfb` |
 | Polished Crystal 3.3.0, given to the cart | `polishedcrystal-3.3.0.gbc` | `fd653cd1cef00c167c58b61b90bf8944ce02dfa1` |
-| Polished Crystal 3.2.3, given to the cart of the 1.x releases (branch `1.x`) | `polishedcrystal-3.2.3.gbc` | `6930b48af5844d373e3c9130f26d6dd1084cf4ed` |
+| Polished Crystal 3.2.3, given to the cart of the 1.0 releases (branch `1.x`) | `polishedcrystal-3.2.3.gbc` | `6930b48af5844d373e3c9130f26d6dd1084cf4ed` |

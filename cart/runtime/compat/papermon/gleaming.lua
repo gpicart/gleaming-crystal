@@ -1,4 +1,4 @@
--- Gleaming Crystal 2.0 (Polished Crystal 3.3.0) in Crystal's own tile numbers.
+-- Gleaming Crystal 1.2 (Polished Crystal 3.3.0) in Crystal's own tile numbers.
 -- The cart renumbers every tile and names its own tilesets, and each renderer
 -- here knows a map by Crystal's numbers. This turns a cart tile into the
 -- Crystal tile that draws the same thing (gleaming_tiles.lua, by the tile of

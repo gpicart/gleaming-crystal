@@ -1,5 +1,5 @@
 -- The cartridge (docs/dev/full-cart-plan.md, PR 1): cart/export_g1rcart.lua
--- writes a sealed+ cart pinning Gleaming Crystal and nothing else: 2.0 has no
+-- writes a sealed+ cart pinning Gleaming Crystal and nothing else: 1.2 has no
 -- 3D (docs/dev/voxel-off.md).  The file is read back with the engine's own CartManifest, and the
 -- engine's Loader.planCart says what a player's launcher does with it.
 package.path = "./?.lua;./?/init.lua;.upstream/?.lua;.upstream/?/init.lua;" .. package.path
@@ -76,7 +76,7 @@ os.remove(tmp .. ".pub2")
 os.remove(tmp .. ".json")
 
 local cart = assert(CartManifest.decode(read(tmp .. ".pub")))
-eq(cart.id, "gleaming_crystal_2", "an id of its own: 2.0's saves are not in the 1.x cartridge's folder")
+eq(cart.id, "gleaming_crystal_2", "an id of its own: 1.2's saves are not in the 1.0 cartridge's folder")
 eq(cart.version, mod.version, "the cart's version is the mod's")
 eq(cart.seal, "sealed+", "sealed+: a fixed version and no other mod")
 eq(cart.engine, mod.game_version, "the engine range is the mod's own")

@@ -1,7 +1,7 @@
 {
   "id": "gleaming_crystal",
   "name": "Gleaming Crystal",
-  "version": "2.0.0",
+  "version": "1.2.0",
   "github": "gpicart/gleaming-crystal",
   "api": 2,
   "game_version": ">=0.4.7",

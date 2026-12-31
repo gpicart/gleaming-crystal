@@ -1,13 +1,13 @@
 -- Writes gleaming_crystal.g1rcart: the launcher's cartridge, the game as it is
 -- tested (docs/dev/full-cart-plan.md).  It pins one mod, Gleaming Crystal, at
 -- the version in cart/manifest.json.  The seal is sealed+: the launcher refuses
--- any other version of it and runs no other mod.  The 1.x cartridge also
--- pinned Gmarc's Gen 2 Voxel Mod; 2.0 has no 3D (docs/dev/voxel-off.md).
+-- any other version of it and runs no other mod.  The 1.0 cartridge also
+-- pinned Gmarc's Gen 2 Voxel Mod; 1.2 has no 3D (docs/dev/voxel-off.md).
 --
 -- The cartridge's id is not the mod's: the launcher keeps a cartridge's saves
--- in saves/cart_<id>, and a 1.x save cannot go on in 2.0 (Polished 3.2.3's
--- maps and flags are not 3.3.0's), so 2.0 has a folder of its own and the
--- 1.x cartridge keeps its saves.
+-- in saves/cart_<id>, and a 1.0 save cannot go on in 1.2 (Polished 3.2.3's
+-- maps and flags are not 3.3.0's), so 1.2 has a folder of its own and the
+-- 1.0 cartridge keeps its saves.
 --
 -- Run from a gen1recomp checkout (it uses the engine's own CartManifest, so
 -- the file is exactly what the launcher reads back):
@@ -67,7 +67,7 @@ f:close()
 
 local cart = {
   id = "gleaming_crystal_2",
-  title = "Gleaming Crystal 2",
+  title = "Gleaming Crystal 1.2",
   version = mod.version,
   author = "gpicart",
   summary = "Polished Crystal 3.3.0 on the Crystal engine, from your own ROM, with new rivals, islands and screens",

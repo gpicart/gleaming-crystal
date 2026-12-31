@@ -2,7 +2,7 @@
 """Draws cart/label.png, the cartridge's label art (cart/export_g1rcart.lua).
 
 The art is the cart's own: three crystals over a teal sky and the title
-(1.x's label is the same drawing in violet, so the two lines tell apart),
+(1.0's label is the same drawing in violet, so the two lines tell apart),
 drawn here from polygons on a 125x110 grid and scaled by four, with nothing
 taken from the ROM or from anyone's art.  The launcher's own Game Boy Color
 labels are 500x441, so that is the size written.
@@ -99,7 +99,7 @@ def draw():
     d.line([(0, 76), (W, 76)], fill=(255, 210, 90))
     d.line([(0, 78), (W, 78)], fill=(120, 90, 40))
     word(im, 63, 79, "GLEAMING", 17, ((255, 246, 190), (255, 222, 110), (232, 160, 50)), (70, 40, 10))
-    word(im, 63, 96, "CRYSTAL 2.0", 11, ((230, 248, 255), (160, 222, 255), (96, 170, 240)), (20, 30, 90))
+    word(im, 63, 96, "CRYSTAL 1.2", 11, ((230, 248, 255), (160, 222, 255), (96, 170, 240)), (20, 30, 90))
     return im
 
 

@@ -42,7 +42,7 @@ with its files and its notes, and the owner publishes it.
 
 6. Create the Release as a **draft** that targets that commit, with the tag
    `v<version>` (GitHub creates the tag when the draft is published), the
-   notes (the CHANGELOG's section) and five files:
+   notes (only what is new, short; the CHANGELOG has the detail) and five files:
    - `gleaming_crystal-<version>.zip`
    - `gleaming_crystal-<version>.zip.sha256`
    - `gleaming_crystal.g1rcart`
@@ -60,7 +60,7 @@ with its files and its notes, and the owner publishes it.
 
 9. Install from the Release on a clean gen1recomp, through the `.g1rcart`,
    following `docs/install.md` to a new game and a save. The cartridge's
-   card installs its pin, Gleaming Crystal. 2.0.0 was tried beside 1.0.2 before
+   card installs its pin, Gleaming Crystal. 1.2.0 was tried beside 1.0.2 before
    its Release (`docs/install.md`, "Where it has been tried"); what is left for
    the day is the download itself, which needs the Release to be public.
 10. The mod index (`bryanthaboi/gen1recomp-mod-index`): the mod's entry
@@ -71,14 +71,18 @@ with its files and its notes, and the owner publishes it.
 
 ## The two lines
 
-- **2.x is released from `main`, 1.x from the branch `1.x`** (Polished 3.2.3
+- **1.2 is released from `main`, 1.0 from the branch `1.x`** (Polished 3.2.3
   with the 3D view, fixes only). Both have the mod id `gleaming_crystal`; the
-  cartridges have ids of their own, `gleaming_crystal` for 1.x and
-  `gleaming_crystal_2` for 2.x, so their saves never mix.
-- **A 1.x Release after 2.0.0 must not become GitHub's "latest"**: untick "Set
+  cartridges have ids of their own, `gleaming_crystal` for 1.0 and
+  `gleaming_crystal_2` for 1.2, so their saves never mix. The `2` in that id, and
+  in the stamp on a save (`SaveGuard.LINE`), counts the lines, not the version:
+  1.2 was called 2.0 until just before its Release. Changing either would
+  leave its saves behind.
+- **A 1.0 Release after 1.2.0 must not become GitHub's "latest"**: untick "Set
   as the latest release". The README links `/releases/latest/`, and the
   launcher's update for the mod alone reads it.
-- **2.0.0 is an update a 1.x player of the zip is offered.** The notes open
-  with what it asks of them: the 3.3.0 ROM, a new save, the Voxel Mod off.
-- The Voxel Mod's pin belongs to the 1.x line; that branch's copy of this page
+- **1.2.0 is an update a 1.0 player of the zip is offered.** The notes open
+  with what it asks of them: the 3.3.0 ROM, bringing the save over from the main
+  menu, the Voxel Mod off.
+- The Voxel Mod's pin belongs to the 1.0 line; that branch's copy of this page
   says how to move it. On `main` the 3D is off ([voxel-off.md](voxel-off.md)).

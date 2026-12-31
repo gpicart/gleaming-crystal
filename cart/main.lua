@@ -1399,7 +1399,7 @@ return function(mod)
   row("ui.TradeView.apply", function()
     require(runtime .. "ui.TradeView").apply(mod, cache, Log)
   end)
-  -- A 1.x save brought over from the main menu (docs/dev/old-saves-plan.md).
+  -- A 1.0 save brought over from the main menu (docs/dev/old-saves-plan.md).
   row("OldSaves.apply", function()
     require(runtime .. "OldSaves").apply(mod, Log)
   end)

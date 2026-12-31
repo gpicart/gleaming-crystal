@@ -1,8 +1,8 @@
-# Gleaming Crystal 2
+# Gleaming Crystal 1.2
 
 Based on [Polished Crystal](https://github.com/Rangi42/polishedcrystal) by Rangi42 and its contributors, made with Rangi42's OK. A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-**Gleaming Crystal 2.0 as I test it.** This cart plays all of Polished Crystal 3.3.0, read from your own ROM, with GleamingUI, my interface, and my extras: two extra rivals, new places and facilities, a house of your own, a phone-style Pokégear, Hard and Ultra difficulties with an improved AI, and many options. It is not a new game: the content is Polished Crystal's.
+**Gleaming Crystal 1.2 as I test it.** This cart plays all of Polished Crystal 3.3.0, read from your own ROM, with GleamingUI, my interface, and my extras: two extra rivals, new places and facilities, a house of your own, a phone-style Pokégear, Hard and Ultra difficulties with an improved AI, and many options. It is not a new game: the content is Polished Crystal's.
 
 I made it with the help of AI (Claude, by Anthropic). The design and every decision are mine. More in the [README](https://github.com/gpicart/gleaming-crystal#use-of-ai).
 
@@ -10,9 +10,9 @@ I made it with the help of AI (Claude, by Anthropic). The design and every decis
 
 It is a **sealed+** cart: one mod, [Gleaming Crystal](https://github.com/gpicart/gleaming-crystal) itself, at the cart's version, and nothing else runs on it.
 
-The cart gives the game its own save folder, apart from plain Crystal's and from Gleaming Crystal 1.x's cart. A save from 1.x does not continue here: 2.0 is a new game.
+The cart gives the game its own save folder, apart from plain Crystal's and from Gleaming Crystal 1.0's cart. The main menu can bring a 1.0 save over, whole or only its Pokemon.
 
-**2.0 plays in 2D.** The 3D view, with Gmarc's Gen 2 Voxel Mod, is on Gleaming Crystal 1.x, which stays on Polished Crystal 3.2.3.
+**The cart plays in 2D.** For the map and the battles in 3D, install the Gleaming Crystal mod alone with Nexhas28's [Papermon](https://github.com/Nexhas28/papermon). Gmarc's Gen 2 Voxel Mod only works with Gleaming Crystal 1.0, which stays on Polished Crystal 3.2.3.
 
 Want other mods beside it? Install the Gleaming Crystal mod alone instead.
 

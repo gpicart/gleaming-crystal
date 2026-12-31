@@ -116,7 +116,7 @@ HookOrder.CHAINS = {
   },
 
   -- Chains with one link of the cart's: the engine's default, as before.
-  ["ui.title_menu.items"] = { NewGame = 5, OldSaves = -5 },  -- the rows' names, the 1.x save row
+  ["ui.title_menu.items"] = { NewGame = 5, OldSaves = -5 },  -- the rows' names, the 1.0 save row
   ["intro.oak_speech.build"] = { NewGame = 0 },
   ["player.sprite"] = { NewGame = 0 },
   ["save.new_game"] = { Boot = 0 },

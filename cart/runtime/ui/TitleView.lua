@@ -10,14 +10,14 @@
 --     in rows of three; a grey line under them when a newer autosave exists;
 --   * continues on one press (decision 5): Continue loads the game, without
 --     the engine's second panel, and asks about a newer autosave on that same
---     press (Autosave.continueOffer).  A save from Gleaming 1.x is not
+--     press (Autosave.continueOffer).  A save from Gleaming 1.0 is not
 --     loaded: the question of how to bring it opens (ui/OldSavesView.lua),
---     as from the "1.x save" row (OldSaves.lua);
+--     as from the "1.0 save" row (OldSaves.lua);
 --   * moves the cursor with left and right too, on a row of buttons (the
 --     same steps as up and down: the engine's list is not changed).
 --
 -- With no save the card is not drawn and New Game is the lit button.  The
--- cart's version ("v2.0.0", the manifest's) sits small and grey in the
+-- cart's version ("v1.2.0", the manifest's) sits small and grey in the
 -- bottom right corner, as Polished prints its own on its title screen
 -- (gpicart: on screen once the game is public).
 --
@@ -149,7 +149,7 @@ function TitleView.fileView(menu, Save)
   return menu.cartFileView or nil
 end
 
--- The "1.x save" row, and CONTINUE on a 1.x save: `open(menu, entry)` shows
+-- The "1.0 save" row, and CONTINUE on a 1.0 save: `open(menu, entry)` shows
 -- the screens that bring one over, and true (nothing is loaded).
 function TitleView.openOld(menu, value, deps, open, eachMon)
   local OldSaves = deps.OldSaves

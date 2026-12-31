@@ -8,7 +8,7 @@ Based on [Polished Crystal](https://github.com/Rangi42/polishedcrystal) by Rangi
 
 ![GleamingUI, before and after](https://github.com/gpicart/gleaming-crystal/releases/latest/download/gleamingui-before-after.png)
 
-> **Two lines.** This page is about **Gleaming 2.0**: Polished Crystal 3.3.0, in 2D. **Gleaming 1.x**, on the branch [`1.x`](https://github.com/gpicart/gleaming-crystal/tree/1.x), stays on Polished Crystal 3.2.3 with the 3D view and only gets fixes; its last release is [v1.0.2](https://github.com/gpicart/gleaming-crystal/releases/tag/v1.0.2). 2.0 can [bring your 1.x save](docs/install.md#from-1x-to-20), whole or only its Pokemon. While the latest release is still a 1.x one, 2.0 is not out yet.
+> **Two versions.** This page is about **Gleaming 1.2**, on Polished Crystal 3.3.0. **Gleaming 1.0**, on the branch [`1.x`](https://github.com/gpicart/gleaming-crystal/tree/1.x), stays on Polished Crystal 3.2.3 with Gmarc's 3D view and only gets fixes; its last release is [v1.0.2](https://github.com/gpicart/gleaming-crystal/releases/tag/v1.0.2). 1.2 can [bring your 1.0 save](docs/install.md#from-10-to-12), whole or only its Pokemon.
 
 > **About AI.** I made Gleaming Crystal with the help of AI (Claude, by Anthropic), which wrote most of the code under my direction. The art direction, the gameplay, the features and every decision are mine. More in [Use of AI](#use-of-ai).
 
@@ -69,7 +69,7 @@ Almost everything is an option. Want it closer to Polished Crystal? **EXTRAS Off
 
 ## Installing
 
-You need gen1recomp v0.4.7 or newer, Pokemon Crystal 1.1 and the Polished Crystal 3.3.0 ROM (1.x's 3.2.3 ROM does not work). Neither ROM comes with the mod.
+You need gen1recomp v0.4.7 or newer, Pokemon Crystal 1.1 and the Polished Crystal 3.3.0 ROM (1.0's 3.2.3 ROM does not work). Neither ROM comes with the mod.
 
 1. Get the [latest Release](https://github.com/gpicart/gleaming-crystal/releases/latest).
 2. Give the launcher the **cartridge** (`gleaming_crystal.g1rcart`), the recommended way: the game as I test it, with its own save folder. Or unzip **the mod alone** (`gleaming_crystal-<version>.zip`) into `mods/` to run other mods beside it.
@@ -77,8 +77,8 @@ You need gen1recomp v0.4.7 or newer, Pokemon Crystal 1.1 and the Polished Crysta
 
 ### Other mods
 
-- **Gmarc's Gen 2 Voxel Mod does not work with 2.0**: the launcher asks you to disable it first. To play in 3D, use Papermon, or Gleaming 1.x.
-- **Nexhas28's [Papermon](https://github.com/Nexhas28/papermon) works with 2.0**: the map and the battles in 3D ([extras.md](docs/extras.md#the-map-in-3d-with-papermon)).
+- **Gmarc's Gen 2 Voxel Mod does not work with 1.2**: the launcher asks you to disable it first. To play in 3D, use Papermon, or Gleaming 1.0.
+- **Nexhas28's [Papermon](https://github.com/Nexhas28/papermon) works with 1.2**: the map and the battles in 3D ([extras.md](docs/extras.md#the-map-in-3d-with-papermon)).
 - Most gen1recomp mods expect Crystal's maps and Pokemon, and mods with followers or visible wild Pokemon do not work well with it yet. Try another mod on a new save, and check a problem without Gleaming Crystal before you report it to its author.
 
 ## Reporting a problem
@@ -92,8 +92,8 @@ Please do not report problems to the Polished Crystal or gen1recomp developers: 
 - **Polished Crystal** is by Rangi42 and many contributors. Its credits are in [CREDITS.md](https://github.com/Rangi42/polishedcrystal/blob/v3.3.0/CREDITS.md) (version 3.3.0, the one this mod reads). The game's content comes from their work. Rangi42 gave me the OK for this project before it was published.
 - Polished Crystal is built on [pokecrystal](https://github.com/pret/pokecrystal), the pret disassembly of Pokemon Crystal.
 - **gen1recomp** is by BOIS CLUB GAMES, LLC.
-- **Gen 2 Voxel Mod**, which Gleaming 1.x plays beside, is by Gmarc.
-- **Polished Crystal's Save Patcher** is by [vulcandth](https://github.com/fellowship-of-the-roms/polished-save-patcher) (MIT license). Bringing a 1.x save follows its rules from 3.2.3 to 3.3.0.
+- **Gen 2 Voxel Mod**, which Gleaming 1.0 plays beside, is by Gmarc.
+- **Polished Crystal's Save Patcher** is by [vulcandth](https://github.com/fellowship-of-the-roms/polished-save-patcher) (MIT license). Bringing a 1.0 save follows its rules from 3.2.3 to 3.3.0.
 - **Papermon** is by Nexhas28. The part of Gleaming that works inside its 3D map is based on Nexhas28's Papermon (https://github.com/Nexhas28/papermon) and is under its license, GPLv3 with an attribution term.
 - **Gleaming Crystal**, GleamingUI and my extras are by me, built with AI assistance (see below).
 

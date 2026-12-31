@@ -13,7 +13,7 @@ local Credits = {}
 
 -- Each line at most 20 tiles, centred by leading spaces as the engine's are.
 Credits.LINES = {
-  GLEAMING = " GLEAMING CRYSTAL 2",
+  GLEAMING = "GLEAMING CRYSTAL 1.2",
   MOD_BY = "       MOD BY",
   AUTHOR = "       GPICART",
   BASED_ON = "      BASED ON",

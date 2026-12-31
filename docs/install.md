@@ -2,7 +2,7 @@
 
 Gleaming Crystal is a mod for gen1recomp. This repository holds no game: you need gen1recomp, a Pokemon Crystal 1.1 ROM, and a Polished Crystal 3.3.0 ROM. Both ROMs are yours to supply.
 
-> This page is for **Gleaming 2.0**. For the 1.x releases, on Polished Crystal 3.2.3 with the 3D view, follow [the 1.x page](https://github.com/gpicart/gleaming-crystal/blob/1.x/docs/install.md).
+> This page is for **Gleaming 1.2**. For the 1.0 releases, on Polished Crystal 3.2.3 with the 3D view, follow [the 1.0 page](https://github.com/gpicart/gleaming-crystal/blob/1.x/docs/install.md).
 
 ## 1. gen1recomp v0.4.7 or newer
 
@@ -36,7 +36,7 @@ The mod reads Polished Crystal **3.3.0** and no other version. Get it in one of 
 
 Either way, check that its SHA-1 is `fd653cd1cef00c167c58b61b90bf8944ce02dfa1` (`sha1sum polishedcrystal-3.3.0.gbc`, or `certutil -hashfile polishedcrystal-3.3.0.gbc SHA1` on Windows).
 
-**If the mod refuses your ROM**, it is not that build. The 3.3.0 release has more than one ROM (the regular one and a "faithful" one), and the source also builds debug ROMs; only the regular one is read, because the mod finds everything in it by address. A ROM of another Polished version (3.2.3, which Gleaming 1.x reads, or a beta), a patched ROM or a ROM hack of it is refused too. Download the regular `polishedcrystal-3.3.0.gbc` again from the release page and check its SHA-1.
+**If the mod refuses your ROM**, it is not that build. The 3.3.0 release has more than one ROM (the regular one and a "faithful" one), and the source also builds debug ROMs; only the regular one is read, because the mod finds everything in it by address. A ROM of another Polished version (3.2.3, which Gleaming 1.0 reads, or a beta), a patched ROM or a ROM hack of it is refused too. Download the regular `polishedcrystal-3.3.0.gbc` again from the release page and check its SHA-1.
 
 ## 4. The cartridge, or the mod alone
 
@@ -48,7 +48,7 @@ Download `gleaming_crystal.g1rcart` and give it to the launcher where it offers 
 
 - It pins **one mod**, Gleaming Crystal at this Release's version. The launcher downloads it from this Release and checks it against the sha256 the cartridge carries, so it refuses a zip that is not the one released. If the mod is missing, or installed at another version, the cartridge's card offers to install the right one.
 - It is **sealed**: no other mod runs on it, the Voxel Mod included, whether you have it installed or not.
-- It gives the game **its own save folder** (`saves/cart_gleaming_crystal_2/`), apart from plain Crystal's and from the 1.x cartridge's.
+- It gives the game **its own save folder** (`saves/cart_gleaming_crystal_2/`), apart from plain Crystal's and from the 1.0 cartridge's.
 
 ### The mod alone
 
@@ -79,22 +79,22 @@ With the cartridge, give the launcher the new Release's `gleaming_crystal.g1rcar
 - When a new version reads more out of the ROM, it extracts the ROM again on its first boot (the same wait, with no bar). Nothing is asked of you.
 - A new version says in the [CHANGELOG](../CHANGELOG.md) whether saves of the one before still load.
 
-### From 1.x to 2.0
+### From 1.0 to 1.2
 
 - **You need the 3.3.0 ROM** (step 3). The mod asks for it once.
-- **You can bring your 1.x save.** The main menu shows a **1.x save** row when it finds one, in plain Crystal's slots (the mod alone) or in the 1.x cartridge's. CONTINUE on a 1.x save opens the same question. Pick one of two:
+- **You can bring your 1.0 save.** The main menu shows a **1.0 save** row when it finds one, in plain Crystal's slots (the mod alone) or in the 1.0 cartridge's. CONTINUE on a 1.0 save opens the same question. Pick one of two:
   - **Whole save**: story, team, boxes, bag, house, records. You start in the Pokemon Center of the last town where you healed (in your bedroom if you never did), and the day's outbreaks, wanderer and heists are drawn again.
   - **Only Pokemon**: a new game, with the team, the boxes and the Pokemon of both Day-Cares in the PC from the start. They are registered in the Pokedex and count as traded, so the high-level ones obey as you earn badges. Everything else stays behind.
-- **The 1.x save is only read.** What you bring goes to a slot of its own, in the game you are running (a new game takes its slot the first time you save), and the launcher lists it with the others. You can go on playing the old one in 1.x.
-- **The 2.0 cartridge is a new one**, "Gleaming Crystal 2", beside the 1.x one in the launcher, and each keeps its own saves. gen1recomp keeps one copy of each mod, so going from one to the other, the card says "This cart will not start" and offers to install the version that cartridge pins. It keeps the ROMs of both, so you give each one once; the first boot after a change reads its ROM again.
-- **The MODS list may say "Conflict"** beside Gleaming Crystal 2.0 while the Voxel Mod of the 1.x cartridge is installed. The 2.0 cartridge starts all the same, because it runs no other mod. If it also needs the ROM, the word covers that notice: look in Details.
-- **With the mod alone**, both versions use plain Crystal's save folder: the 1.x saves stay in their slots, and what you bring gets another one. Do not start a plain New Game in a slot whose 1.x save you want to keep, and switch the Voxel Mod off.
-- **To stay on 1.x**, keep your cartridge or its zip, and do not take the launcher's update to 2.0.
+- **The 1.0 save is only read.** What you bring goes to a slot of its own, in the game you are running (a new game takes its slot the first time you save), and the launcher lists it with the others. You can go on playing the old one in 1.0.
+- **The 1.2 cartridge is a new one**, "Gleaming Crystal 1.2", beside the 1.0 one in the launcher, and each keeps its own saves. gen1recomp keeps one copy of each mod, so going from one to the other, the card says "This cart will not start" and offers to install the version that cartridge pins. It keeps the ROMs of both, so you give each one once; the first boot after a change reads its ROM again.
+- **The MODS list may say "Conflict"** beside Gleaming Crystal 1.2 while the Voxel Mod of the 1.0 cartridge is installed. The 1.2 cartridge starts all the same, because it runs no other mod. If it also needs the ROM, the word covers that notice: look in Details.
+- **With the mod alone**, both versions use plain Crystal's save folder: the 1.0 saves stay in their slots, and what you bring gets another one. Do not start a plain New Game in a slot whose 1.0 save you want to keep, and switch the Voxel Mod off.
+- **To stay on 1.0**, keep your cartridge or its zip, and do not take the launcher's update to 1.2.
 
 ## Where it has been tried
 
 - **Linux**: version 1.0.0 was installed from its Release zip on a clean gen1recomp v0.4.7, following this page, to a new game, a save and a second boot that continues it. The import panel was stood in for by a script; everything else was as written here.
-- **Linux, 1.x and 2.0 side by side**: in the launcher of gen1recomp v0.4.7, the 1.0.2 cartridge with its two mods and the 2.0 cartridge, from one to the other and back, with a save in each that continues and is not touched by the other. This was before 2.0's Release, so a script handed over the zip its cartridge downloads; the hash check ran.
+- **Linux, 1.0 and 1.2 side by side**: in the launcher of gen1recomp v0.4.7, the 1.0.2 cartridge with its two mods and the 1.2 cartridge, from one to the other and back, with a save in each that continues and is not touched by the other. This was before 1.2's Release, so a script handed over the zip its cartridge downloads; the hash check ran.
 - **Windows**: this is where I play it.
 - **macOS and other systems**: untried. gen1recomp runs on them, and the mod should as well, since it is only Lua.
 

@@ -7,8 +7,8 @@ twice, once the public repository exists (`docs/dev/full-cart-plan.md`, PR 2):
 - `mods/gpicart@gleaming_crystal/`: the mod alone, the Release's
   `gleaming_crystal-<version>.zip`.
 - `carts/gpicart@gleaming_crystal_2/`: the sealed+ cart, pinning the mod.  Its
-  id is not 1.x's (`gleaming_crystal`), so the launcher keeps 2.0's saves apart
-  and never updates a 1.x cartridge into a game its save cannot play.
+  id is not 1.0's (`gleaming_crystal`), so the launcher keeps 1.2's saves apart
+  and never updates a 1.0 cartridge into a game its save cannot play.
 
 This folder holds what does not change between releases: each entry's fixed
 `meta.json` fields and its `description.md`. `tools/release.sh` writes the

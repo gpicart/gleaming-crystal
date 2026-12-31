@@ -40,11 +40,11 @@ check(not SaveGuard.check(plain, eachMon), "and stays foreign on the next load")
 local empty = { party = {} }
 check(SaveGuard.check(empty, eachMon) and empty.gleamingCart.v == SaveGuard.LINE, "an empty save is taken")
 
--- oldLine: a save of Gleaming 1.x, which 2.0 does not continue
-eq(SaveGuard.oldLine({ gleamingCart = { v = 1 }, party = { polishedMon() } }, eachMon), true, "stamped by 1.x")
+-- oldLine: a save of Gleaming 1.0, which 1.2 does not continue
+eq(SaveGuard.oldLine({ gleamingCart = { v = 1 }, party = { polishedMon() } }, eachMon), true, "stamped by 1.0")
 eq(SaveGuard.oldLine({ gleamingOptions = {}, party = { polishedMon() } }, eachMon), true, "older than the stamp")
 eq(SaveGuard.oldLine(old, eachMon), true, "and still old once check has stamped it")
-eq(SaveGuard.oldLine({ gleamingCart = { v = 2 }, party = { polishedMon() } }, eachMon), false, "2.0's own")
+eq(SaveGuard.oldLine({ gleamingCart = { v = 2 }, party = { polishedMon() } }, eachMon), false, "1.2's own")
 eq(SaveGuard.oldLine({ party = { crystalMon() } }, eachMon), false, "plain Crystal's has its own line")
 eq(SaveGuard.oldLine({ party = {} }, eachMon), false, "an empty save")
 eq(SaveGuard.oldLine(nil, eachMon), false, "no save")
