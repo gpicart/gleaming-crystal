@@ -118,6 +118,9 @@ local function title(out, m, x, y)
   return nx
 end
 
+-- What the INFO panel's cards are made of too (ui/InfoCards.lua).
+BattleCards.parts = { card = card, bar = bar, title = title }
+
 -- The status badge: the three letters in the small font on the status
 -- colour, on the card's top right corner, with a rim of the card's paper
 -- round it.  It rises BADGE_RISE px over the card.
@@ -603,8 +606,10 @@ local function context(state)
   }
 end
 
--- The stat tags on the cards' cells (ui/StatTags.lua chooses them).
+-- The stat tags on the cards' cells (ui/StatTags.lua chooses them); the
+-- INFO panel says them itself.
 local function tags(state, side, x, y, hud, Hud)
+  if state.cartInfoOpen then return end
   local cells = BattleCards.tagCells(side, x, y)
   local tiles = {}
   for i, c in ipairs(cells) do tiles[i] = { c[1] / 8, c[2] / 8 } end

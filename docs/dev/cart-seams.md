@@ -791,3 +791,5 @@ Every reader of the time, by kind (calendar: the game's clock; stopwatch: real t
 - **PR 14** (the full run).
   - `cart/runtime/SharedScenes.lua` wraps `World.loadPlayerData`: Route 23's two maps share one scene (`wRoute23SceneID`), so `World.mapScenes` gets a metatable that keeps the north's under the south's name. The seam: `scene_var`'s variable in the map table, and the scenes kept by it.
   - `Collision.patchCaveMouth` and `Collision.patchStoneWarp` answer collisions $74 and $61 of the ROM. `Play.criticalArm` tells `ThrowPokeBall`'s script of a critical capture.
+
+The INFO panel (START on the battle menu): `BattleState.update` wrapped once more (`runtime/battle/InfoPanel.lua`), over SELECT's wrap: START opens it, and while it is open the engine's update runs with an input that answers no key. The engine's `battle.menu_auxiliary` hook is not used because it hands no battle screen and is off in the Battle Tower. The panel is drawn in `Hud`'s wrap of `BattleState.drawBottom`; the flag `cartInfoOpen` is on the battle screen and never saved.

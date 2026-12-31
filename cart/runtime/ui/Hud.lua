@@ -33,6 +33,9 @@ Hud.StatTags = require((...):match("^(.-)[^%.]+$") .. "StatTags")
 Hud.Cards = require((...):match("^(.-)[^%.]+$") .. "BattleCards")
 local SmallFont = require((...):match("^(.-)[^%.]+$") .. "SmallFont")
 local BoxCard = require((...):match("^(.-)[^%.]+$") .. "BoxCard")
+-- START on the menu: the INFO panel over the scene.
+local InfoCards = require((...):match("^(.-)[^%.]+$") .. "InfoCards")
+local InfoPanel = require((...):match("^(.-)ui%.[^%.]+$") .. "battle.InfoPanel")
 
 -- Tile ids, as constants/charmap.asm names them (BATTLEEXTRA_GFX_START $5f).
 Hud.FIRST = 0x5f
@@ -110,7 +113,8 @@ function Hud.quickColours(palette, mode, resolved)
   return { cap = c.outline, ink = ink, grey = c.shadow, paper = c.fill }
 end
 
-function Hud.drawQuick(state, hint, ox)
+-- Draws `layout(colours)` with the text box's colours, flat.
+local function drawInBox(state, layout)
   local GbcPalette = require("src.render.GbcPalette")
   local Chrome = require("src.ui.gen2.Chrome")
   local palette = state:textboxPalette() or Chrome.DEFAULT_BOX_PALETTE
@@ -118,8 +122,22 @@ function Hud.drawQuick(state, hint, ox)
   local G = love.graphics
   local shader = G.getShader()
   G.setShader()
-  Hud.Cards.drawList((Hud.quickLayout(hint, ox, Hud.quickColours(palette, mode, GbcPalette.resolve(palette)))))
+  Hud.Cards.drawList((layout(Hud.quickColours(palette, mode, GbcPalette.resolve(palette)))))
   G.setShader(shader)
+end
+
+function Hud.drawQuick(state, hint, ox)
+  drawInBox(state, function(col) return Hud.quickLayout(hint, ox, col) end)
+end
+
+-- START's hint, under SELECT's item.
+Hud.INFO_Y = 128
+function Hud.drawInfoKey(state)
+  drawInBox(state, function(col)
+    local out = {}
+    InfoCards.key(out, "Info", Hud.QUICK_X + InfoCards.keyWidth("Info"), Hud.INFO_Y, col)
+    return out
+  end)
 end
 
 -- ------------------------------------------------------------ pure layout
@@ -563,6 +581,10 @@ function Hud.patch(BattleState, hud, Log)
     -- The cards draw the menu's buttons and the move list themselves.
     if Hud.Cards.on(self) and Hud.Cards.action(self) then return Hud.Cards.drawBottomAround(self, ox) end
     local result = originalBottom(self, ox, ...)
+    if InfoPanel.isOpen(self) then
+      InfoCards.draw(self, ox)
+      return result
+    end
     -- The cards put the weather on a chip of their own; here it goes beside
     -- the enemy's name (Hud.weatherAt).
     if self.phase == "menu" and self.battle and hud:available() and self:bottomUIVisible()
@@ -576,6 +598,7 @@ function Hud.patch(BattleState, hud, Log)
     if self.phase == "menu" and not Hud.Cards.on(self) and not (self.bgMode and self:bgMode() == "voxel") then
       local hint = Hud.Cards.quickHint(self)
       if hint then Hud.drawQuick(self, hint, ox) end
+      if InfoPanel.hint(self) then Hud.drawInfoKey(self) end
     end
     return result
   end)

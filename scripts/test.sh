@@ -127,6 +127,7 @@ run "Cart: Crystal's engine flag names on Polished's table" "$LUA" tests/polishe
 run "Cart: Polished's battle HUD layouts" "$LUA" tests/polished_cart_hud_test.lua
 run "Cart: the text box's % from Polished's font" "$LUA" tests/polished_cart_textglyphs_test.lua
 run "Cart: the battle cards (battle HUD plan)" "$LUA" tests/polished_cart_battle_cards_test.lua
+run "Cart: INFO on START in battle (docs/extras.md)" "$LUA" tests/polished_cart_infopanel_test.lua
 run "Cart: the summary (three tabs)" "$LUA" tests/polished_cart_summary_test.lua
 run "Cart: the information unlocks (info unlocks plan, PR 1)" "$LUA" tests/polished_cart_info_unlocks_test.lua
 run "Cart: where each TM comes from (TM finder plan, PR 1)" "$LUA" tests/polished_cart_tmsources_test.lua

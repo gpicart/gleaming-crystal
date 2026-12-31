@@ -22,6 +22,8 @@ local ROOT = (debug.getinfo(1, "S").source:match("([%w_/\\.]-runtime)[/\\]") or 
   :gsub("^%./", ""):gsub("[/\\]", ".") .. "."
 local HookOrder = require(ROOT .. "HookOrder")
 local BattleCards = require(ROOT .. "ui.BattleCards")
+local InfoCards = require(ROOT .. "ui.InfoCards")
+local InfoPanel = require(ROOT .. "battle.InfoPanel")
 local PapermonClassic = require(ROOT .. "compat.PapermonClassic")
 local PapermonPics = require(ROOT .. "compat.PapermonPics")
 local PapermonVenues = require(ROOT .. "compat.PapermonVenues")
@@ -178,11 +180,17 @@ end
 
 function Papermon.drawMenu(state)
   paint("action", function(L)
-    BattleCards.drawMenu(state, L.buttons.x, L.buttons.y)
     BattleCards.drawWeather(state, L.weather.x, L.weather.y)
+    if InfoPanel.isOpen(state) then return BattleCards.drawList(InfoCards.beside(InfoPanel.model(state), L)) end
+    BattleCards.drawMenu(state, L.buttons.x, L.buttons.y)
     local hint = BattleCards.quickHint(state)
     local x, y = BattleCards.quickAt(L, hint)
     if x then BattleCards.drawList((BattleCards.quickChip(hint, L.quick.room, x, y))) end
+    if InfoPanel.hint(state) then
+      local out = {}
+      InfoCards.chip(out, "Info", L.quick.right, (y or L.quick.row + 19) - 16)
+      BattleCards.drawList(out)
+    end
   end)
 end
 
@@ -287,8 +295,10 @@ function Papermon.installClassic(cards)
     return team(party, visible, edge, top, player)
   end
   cards.commands = function(state, x, y)
+    if InfoPanel.isOpen(state) and Papermon.extra("back", state, x, y) then return end
     commands(state, x, y)
     Papermon.extra("quick", state, x, y)
+    Papermon.extra("start", state, x, y)
   end
   cards.moves = function(state, x, y)
     -- Its cards are two by two; the cart's list (3D) is a column.
@@ -393,7 +403,14 @@ function Papermon.gridMoves(state)
   return state ~= nil and Papermon.state.grid == state
 end
 
+-- Whether an open INFO panel would show nowhere: its scenes draw, on its own
+-- cards, without the cart's tools.
+function Papermon.noInfo()
+  return Papermon.state.attached and not Papermon.on() and PapermonClassic.state.tools == nil
+end
+
 function Papermon.apply(mod, Options, cache, Log)
+  InfoPanel.state.veto = Papermon.noInfo
   local st = Papermon.state
   st.find, st.cache, st.Log = mod.find, cache, Log
   BattleCards.state.options = BattleCards.state.options or Options
